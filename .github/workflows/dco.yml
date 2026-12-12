@@ -44,8 +44,24 @@ jobs:
           git fetch --no-tags berkman main:refs/remotes/berkman/main
           git fetch --no-tags mickens main:refs/remotes/mickens/main
 
-      - name: Check sign-offs
+      # A pull request must not be able to change its own check: the script and its upstream-ref list come from the
+      # base commit (as the docs-only guard does in framework.yml), not from the PR's tree. The one exception is the
+      # bootstrap: when the base has no copy yet (the PR that introduces the check), the PR's copy runs, with a loud
+      # warning. See docs/UPSTREAM_SYNC.md.
+      - name: Check sign-offs (the base's copy of the script)
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/ci/dco-check.mjs --base "$BASE" --head "$HEAD"
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/dco-base"
+          mkdir -p "$dir"
+          if git show "$BASE:scripts/ci/dco-check.mjs" > "$dir/dco-check.mjs" 2>/dev/null; then
+            # Both files from the base; a base with the script but no ref list is an error, never a fallback.
+            git show "$BASE:scripts/ci/dco-upstream-refs.json" > "$dir/dco-upstream-refs.json"
+            echo "Running the base's ($BASE) copy of scripts/ci/dco-check.mjs and dco-upstream-refs.json."
+          else
+            echo "::warning title=DCO bootstrap::The base ($BASE) has no scripts/ci/dco-check.mjs, so this run uses the PR's own copy. This happens once, for the PR that introduces the check; it is not a protection against changes to the check."
+            cp scripts/ci/dco-check.mjs scripts/ci/dco-upstream-refs.json "$dir/"
+          fi
+          node "$dir/dco-check.mjs" --base "$BASE" --head "$HEAD" --repo "$GITHUB_WORKSPACE"

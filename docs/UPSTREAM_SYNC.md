@@ -31,7 +31,7 @@ node scripts/ci/dco-check.mjs --base origin/release/tessero --head HEAD --refs b
 
 Exit 0: all good. Exit 1: a commit lacks a matching sign-off. Exit 2: usage, config or ref error (fetch the remotes first).
 
-CI runs it as `.github/workflows/dco.yml` on every pull request. It fetches `berkman/main` and `mickens/main` and checks `base..head`. A local `commit-msg` hook (`.husky/commit-msg`, and the same job in `lefthook.yml`) rejects a message with no `Signed-off-by:` trailer before the commit is made.
+CI runs it as `.github/workflows/dco.yml` on every pull request. It fetches `berkman/main` and `mickens/main` and checks `base..head`. See "A pull request cannot change its own check" below for which copy of the script runs. A local `commit-msg` hook (`.husky/commit-msg`, and the same job in `lefthook.yml`) rejects a message with no `Signed-off-by:` trailer before the commit is made.
 
 ## Runbook: take upstream changes
 
@@ -76,6 +76,14 @@ Work from a clean checkout; use a worktree if the main one is busy.
 6. Push the branch and open a pull request into `release/tessero`.
 
 7. **Land it with a merge commit, never a squash and never a rebase merge.** A squash makes one new commit that replaces the upstream authors, and rebase merging rewrites every commit; both fail the DCO check and sever the history with the upstream, so the next sync re-conflicts on everything.
+
+## A pull request cannot change its own check
+
+The workflow runs the **base commit's** copy of `scripts/ci/dco-check.mjs` and `scripts/ci/dco-upstream-refs.json` (read with `git show <base sha>:<path>` into a temporary directory, the pattern the docs-only guard uses in `framework.yml`), against the PR's `base..head` range. A PR that edits the script or the ref list is therefore still judged by the old rules; its change takes effect for later PRs once merged. `scripts/ci/dco-workflow.test.mjs` guards this shape of the workflow.
+
+**One-time bootstrap.** When the base has no `scripts/ci/dco-check.mjs` (the PR that introduces the check), there is nothing to run, so that run uses the PR's own copy and prints a `DCO bootstrap` warning annotation. That run is not a protection against changes to the check; review those files by hand in that PR. If the base has the script but not the ref list, the run fails rather than falling back.
+
+Limit: GitHub runs the workflow file from the PR's own head, so a PR can still edit `dco.yml` itself. Close that gap outside this repo: require review of `.github/workflows/dco.yml` and `scripts/ci/` (CODEOWNERS plus a branch rule), or mark the DCO job required in branch protection.
 
 ## Our own commits
 
