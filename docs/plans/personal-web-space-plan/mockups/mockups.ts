@@ -18,9 +18,9 @@ const P2_NOTE = 'A P2 screen; not built yet (§7.6, §7.7).'
 
 type S = Parameters<Mockup['draw']>[0]
 
-const profileSection = (s: S, y: number): number => {
-  y = s.label('Your profile', y)
-  return s.layerRow('<client>', y, { muted: 'Reads your profile' })
+const contextSection = (s: S, y: number): number => {
+  y = s.label('Your context', y)
+  return s.layerRow('<client>', y, { muted: 'Reads <categories> until <time>' })
 }
 
 const copyPicker = (s: S): number => {
@@ -38,6 +38,7 @@ export const MOCKUPS: Mockup[] = [
       s.header('Approve a request')
       s.tabBar('myAgent')
       let y = s.layerRow('Who is asking', TOP, { muted: '<grantee>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
       y = s.layerRow('What it can open', y, { muted: '<folder>' })
       y = s.layerRow('What it can do', y, { muted: 'Read' })
       y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
@@ -46,7 +47,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, 'The approve screen of delegated-agent-access-plan, with web space rows. "What it can do" is "Read" or "Read and change"; "For how long" is "For <n> hours" or "For <n> days".', 'Approve asks for the phone lock first.'],
+    notes: [TAB_NOTE, 'The approve screen of delegated-agent-access-plan, with web space rows. "What it can do" is "Read" or "Read and change"; "For how long" is "For <n> hours" or "For <n> days".', 'Approve asks for the phone lock first.', '"What for" is the purpose text of the request; the VTA records it with the approval (§3.4).'],
   },
   {
     file: '02-who-can-read-it.svg',
@@ -54,7 +55,7 @@ export const MOCKUPS: Mockup[] = [
     draw: (s) => {
       s.header('Who can read it')
       s.tabBar('myAgent')
-      let y = profileSection(s, TOP)
+      let y = contextSection(s, TOP)
       y = s.label('Your web space', y + 12)
       y = s.layerRow('<grantee>', y, { muted: 'Opens <folder> until <time>' })
       y = s.layerRow('<sub-agent>, through <grantee>', y, { muted: 'Opens <folder> until <time>' })
@@ -69,13 +70,13 @@ export const MOCKUPS: Mockup[] = [
     draw: (s) => {
       s.header('Who can read it')
       s.tabBar('myAgent')
-      let y = s.label('Your profile', TOP)
-      y = s.body('No app or school can read your profile.', y + 4)
+      let y = s.label('Your context', TOP)
+      y = s.body('No tool can read your context.', y + 4)
       y = s.label('Your web space', y + 12)
       s.body('No one can open your web space.', y + 4)
     },
     omits: { primary: NO_PRIMARY },
-    notes: [TAB_NOTE, 'The profile line is the existing string ProfileNoReaders. Each section is empty on its own; both are shown empty here.'],
+    notes: [TAB_NOTE, 'The context line is the delegated-access plan\'s string (its §6.3). Each section is empty on its own; both are shown empty here.'],
   },
   {
     file: '04-grant-details.svg',
@@ -98,7 +99,7 @@ export const MOCKUPS: Mockup[] = [
     draw: (s) => {
       s.header('Who can read it')
       s.tabBar('myAgent')
-      let y = profileSection(s, TOP)
+      let y = contextSection(s, TOP)
       y = s.label('Your web space', y + 12)
       y = s.errorNotice('Your web space host is not answering.', y + 4, 'No one can open your files until it is back. Your VTA still decides who may.')
       s.layerRow('<grantee>', y + 8, { muted: 'Opens <folder> until <time>' })
@@ -232,6 +233,22 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: {},
     notes: [TAB_NOTE, P2_NOTE, 'Shown too when membership or write access ended since the picker was opened.'],
+  },
+  {
+    file: '16-activity-web-space.svg',
+    title: `Activity with web space events (${PLAN} §6.8)`,
+    draw: (s) => {
+      s.header('Activity')
+      s.tabBar('myAgent')
+      let y = s.label('Log checked: unchanged', TOP)
+      y = s.layerRow('You let <grantee> open <folder>', y + 8, { muted: 'For: <purpose>' })
+      y = s.layerRow('<sub-agent>, through <grantee>, can open <folder>', y)
+      y = s.layerRow('You revoked <grantee>', y)
+      y = s.layerRow('<client> read <category>', y, { muted: 'For: <purpose>' })
+      s.body('File opens are not listed.', y + 8)
+    },
+    omits: { primary: 'a list with no main action (delegated-agent-access-plan §6.6).' },
+    notes: [TAB_NOTE, 'The Activity view of delegated-agent-access-plan, with this plan\'s rows beside its context rows (§6.8). Each row also shows its time.', 'The sub-agent row sits under its parent in the app; the kit draws it flush. No path below the granted folder and no file content is shown.'],
   },
 ]
 
