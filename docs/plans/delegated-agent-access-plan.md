@@ -1063,7 +1063,7 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDING
 | Could a permitted party append an action receipt to the VTA audit log? | VTI-Q62 | X-2 stub only (7.21), P2 | no receipts; Activity from the VTA and HCP logs |
 | Could the VTA push permission changes to permitted subscribers? | VTI-Q63 | X-3 stub only (7.21), P2 | polling `hcp/audit/read`; the HCP revocation notice |
 | Where would the VTA hold an agent's verification state, and how would Keyring read it? | VTI-Q65 | X-4 stub only (7.21), P2 | no verification line |
-| How does the person's Management Client lift a revocation record (VTI-ACL-087), or is a lift only the operator's command (`vta acl lift-revocation`)? | VTI-Q66 | nothing built; informs 7.22, P1 | the agent connects as a new agent; Keyring offers no lift |
+| How does the person's Management Client lift a revocation record (VTI-ACL-087), or is a lift only the operator's command (`vta acl lift-revocation`)? (shared with personal-web-space-plan) | VTI-Q66 | nothing built; informs 7.22, P1 | the agent connects as a new agent; Keyring offers no lift |
 
 Not blocked on anyone else. The demo client lane is ours.
 
