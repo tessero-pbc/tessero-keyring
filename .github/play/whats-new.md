@@ -1,7 +1,9 @@
 # Google Play release notes for the next build (at most 500 characters).
+# Every staging build and every promotion uses this file, changed or not.
 # Lines starting with # are ignored.
 
-• First test build of Tessero Keyring, with the new Tessero look.
-• Connects only through Tessero's own servers. A separate app from Keyring: it starts with a new wallet.
-• Notifications are not on yet; open the app to get messages.
-• Try: create a wallet, connect with another tester by QR code, exchange a credential, send a message. Feedback: keyring@tessero.network
+• A short notice and the Terms of Use now come first; please agree to continue. Your wallet stays as it is.
+• New in Settings: delete your mailbox data, or wipe this phone (this deletes everything in the app and cannot be undone).
+• Messages are confirmed only after they are saved.
+• Try: update, then exchange messages with another tester, some while the app is closed.
+• Notifications are not on yet. Feedback: keyring@tessero.network

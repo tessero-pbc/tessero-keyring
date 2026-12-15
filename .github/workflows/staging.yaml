@@ -740,24 +740,19 @@ jobs:
           COMMIT_MSG=$(git log -1 --pretty=%B 2>/dev/null || echo "")
 
           CLEAN_MSG=$(echo "$COMMIT_MSG" | sed -E 's/^Merge (pull request #[0-9]+|branch [^[:space:]]+ into [^[:space:]]+)[[:space:]]*//; s/^from [^[:space:]]+[[:space:]]*//')
+          # Trailers are for git, not for testers.
+          CLEAN_MSG=$(echo "$CLEAN_MSG" | sed -E '/^(Signed-off-by|Co-authored-by|Co-Authored-By):/d')
           CLEAN_MSG=$(echo "$CLEAN_MSG" | sed '/^[[:space:]]*$/d' | head -20 | tr '\n' ' ' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
           if [ -z "$CLEAN_MSG" ] || [ ${#CLEAN_MSG} -lt 5 ]; then
             CLEAN_MSG="Release ${{ env.APP_VERSION }}-staging (Build ${{ env.APP_BUILD_NUMBER }})"
           fi
 
-          # A release's own Play notes win, as on the promotion, but only when
-          # this release changed the file, so one release's notes never ship
-          # with the next. Lines starting with # are the file's instructions.
-          PLAY_NOTES=.github/play/whats-new.md
-          PREV_TAG=$(git describe --tags --abbrev=0 --match 'staging-v*' HEAD^ 2>/dev/null || true)
-          if [ -s "$PLAY_NOTES" ] && [ -n "${PREV_TAG:-}" ] \
-            && [ -n "$(git log -1 --format=%H "$PREV_TAG..HEAD" -- "$PLAY_NOTES" 2>/dev/null)" ]; then
-            FROM_FILE=$(sed '/^[[:space:]]*#/d' "$PLAY_NOTES" | sed '/./,$!d' | head -c 500 || true)
-            if [ -n "$(printf '%s' "$FROM_FILE" | tr -d '[:space:]')" ]; then
-              CLEAN_MSG="$FROM_FILE"
-              echo "using $PLAY_NOTES"
-            fi
+          # A release's own Play notes win, as on the promotion, whether or not
+          # they changed since the last build (release-notes.mjs).
+          FROM_FILE=$(node scripts/ci/release-notes.mjs .github/play/whats-new.md 500)
+          if [ -n "$FROM_FILE" ]; then
+            CLEAN_MSG="$FROM_FILE"
           fi
 
           {
@@ -1201,22 +1196,15 @@ jobs:
             if [ -z "$COMMIT_MSG" ] || [ "$COMMIT_MSG" = "null" ]; then
               COMMIT_MSG=$(git log -1 --pretty=%B 2>/dev/null || echo "")
             fi
-            NOTES=$(echo "$COMMIT_MSG" | sed -E 's/^Merge (pull request #[0-9]+|branch [^[:space:]]+ into [^[:space:]]+)[[:space:]]*//; s/^from [^[:space:]]+[[:space:]]*//' | sed '/^[[:space:]]*$/d' | head -5 | tr '\n' ' ' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
+            NOTES=$(echo "$COMMIT_MSG" | sed -E 's/^Merge (pull request #[0-9]+|branch [^[:space:]]+ into [^[:space:]]+)[[:space:]]*//; s/^from [^[:space:]]+[[:space:]]*//' | sed -E '/^(Signed-off-by|Co-authored-by|Co-Authored-By):/d' | sed '/^[[:space:]]*$/d' | head -5 | tr '\n' ' ' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
           fi
 
           # A release's own notes win: the same plain-words bullets as the build's
-          # card on the command center. Used only when this release changed the
-          # file, so one release's notes are never shipped with the next.
-          NOTES_FILE=.github/testflight/whats-new.md
-          if [ -s "$NOTES_FILE" ] && [ -n "${PREV_TAG:-}" ] \
-            && [ -n "$(git log -1 --format=%H "$PREV_TAG..HEAD" -- "$NOTES_FILE" 2>/dev/null)" ]; then
-            # Lines starting with # are the file's own instructions, not notes.
-            # App Store Connect's "What to Test" holds at most 4000 characters.
-            FROM_FILE=$(sed '/^[[:space:]]*#/d' "$NOTES_FILE" | sed '/./,$!d' | head -c 3900 || true)
-            if [ -n "$(printf '%s' "$FROM_FILE" | tr -d '[:space:]')" ]; then
-              NOTES="$FROM_FILE"
-              echo "using $NOTES_FILE"
-            fi
+          # card on the command center, whether or not they changed since the last
+          # build (release-notes.mjs). "What to Test" holds at most 4000 characters.
+          FROM_FILE=$(node scripts/ci/release-notes.mjs .github/testflight/whats-new.md 3900)
+          if [ -n "$FROM_FILE" ]; then
+            NOTES="$FROM_FILE"
           fi
 
           if [ -z "$NOTES" ] || [ ${#NOTES} -lt 5 ]; then
