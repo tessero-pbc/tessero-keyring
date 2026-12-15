@@ -1,0 +1,245 @@
+// The mockups for delegated-agent-access-plan.md, drawn with scripts/plans/mockup-kit. Every visible string is copied
+// from the plan's section 6 copy (6.2 to 6.8); text in angle brackets is the plan's own field marker, shown as the
+// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1). Regenerate after any
+// change here, to section 6's copy, or to the theme tokens:
+//   node --experimental-strip-types docs/plans/delegated-agent-access-plan/mockups/mockups.ts
+//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/delegated-agent-access-plan/mockups
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { CONTENT_W, HEADER_BOTTOM, TAB_TOP, type Mockup, writeMockups } from '../../../../scripts/plans/mockup-kit/kit.ts'
+
+const PLAN = 'delegated-agent-access-plan'
+const TOP = HEADER_BOTTOM + 24
+const BOTTOM = TAB_TOP - 64
+const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are; the tab reads "AI agents" when agent connect is on (§6).'
+const NO_ACTION = 'a read-only timeline with no action (§6.6).'
+
+type S = Parameters<Mockup['draw']>[0]
+
+const approveRows = (s: S, y: number): number => {
+  y = s.layerRow('Who is asking', y, { muted: '<client>, run by <operator>' })
+  y = s.layerRow('What for', y, { muted: '<purpose>' })
+  y = s.layerRow('What it can read', y, { muted: '<categories>' })
+  return s.layerRow('For how long', y, { muted: 'Once, within 10 minutes' })
+}
+
+const activityRows = (s: S, y: number): number => {
+  y = s.layerRow('<client> read <category>', y, { muted: 'For: <purpose>' })
+  y = s.layerRow('You approved <client>', y)
+  return s.layerRow('<client> was told access ended', y)
+}
+
+const settingsRows = (s: S): number => {
+  let y = s.label('Your VTA enforces these', TOP)
+  y = s.layerRow('Never give my context to', y, { muted: 'None' })
+  y = s.layerRow('Ask me before my VTA', y, { muted: 'None' })
+  y = s.label('Connected tools are asked to follow these', y + 10)
+  y = s.layerRow('Share', y, { muted: 'On its own' })
+  y = s.layerRow('Sign', y, { muted: 'Needs my approval' })
+  return s.layerRow('Transact', y, { muted: 'Never' })
+}
+
+export const MOCKUPS: Mockup[] = [
+  {
+    file: '01-approve-request.svg',
+    title: `Approve a request (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = approveRows(s, TOP)
+      s.body('Approving lets this tool read what is listed, for this purpose. What it does with what it reads is up to the tool.', y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, '"For how long" shows "Once, within 10 minutes" for a one-use request or "For <n> hours" for a timed one (§6.2).', 'Approve asks for the phone lock first. A screen reader reads each row as "label, value".'],
+  },
+  {
+    file: '02-approve-sending.svg',
+    title: `Approve a request: sending the answer (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = approveRows(s, TOP)
+      s.body('Sending your answer to your VTA…', y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Waiting: both buttons are disabled while the answer is on its way, with the existing spinner beside the line (§6.2).', 'After 30 seconds with no reply from the VTA, the not-sent error replaces this (screen 6).'],
+  },
+  {
+    file: '03-approve-approved.svg',
+    title: `Approve a request: approved (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = s.heading('Approved.', TOP)
+      s.body('<client> can read what is listed until <time>.', y + 8)
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Shown only once the VTA confirms the grant is issued (§3.2). "Done" returns to the screen the person came from.'],
+  },
+  {
+    file: '04-approve-declined.svg',
+    title: `Approve a request: declined (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = s.heading('Declined.', TOP)
+      s.body('Nothing was shared.', y + 8)
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Shown after "Decline" (§6.2). Back without answering leaves the request pending until it expires.'],
+  },
+  {
+    file: '05-approve-expired.svg',
+    title: `Approve a request: expired (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      s.errorNotice('This request has expired.', TOP, 'Nothing was shared.')
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'No answer by the request expiry counts as declined; Keyring sends nothing (§3.2).'],
+  },
+  {
+    file: '06-approve-not-sent.svg',
+    title: `Approve a request: the answer was not sent (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = s.errorNotice('Your VTA did not get your answer.', TOP, 'Nothing was shared.')
+      approveRows(s, y + 12)
+      s.primaryButton('Try again', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The request stays below the error. "Try again" sends the same answer again, with the phone lock, until the request expires (§3.2).'],
+  },
+  {
+    file: '07-safety-settings.svg',
+    title: `Safety settings (${PLAN} §6.4)`,
+    draw: (s) => {
+      s.header('Safety settings')
+      s.tabBar('myAgent')
+      const y = settingsRows(s)
+      s.body('A tool that says it follows your rules is asked, not enforced. Your VTA cannot see what it does.', y + 8)
+      s.primaryButton('Save', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Share, Sign and Transact each read "On its own", "Needs my approval" or "Never"; the values shown are examples. "None" is the empty state of the first two rows.', 'Section labels in the muted label style are a mockup choice. While saving, the action reads "Saving…".'],
+  },
+  {
+    file: '08-safety-settings-error.svg',
+    title: `Safety settings: not saved (${PLAN} §6.4)`,
+    draw: (s) => {
+      s.header('Safety settings')
+      s.tabBar('myAgent')
+      const y = s.errorNotice('Your VTA did not save this. Nothing changed.', TOP)
+      s.placeholder(y + 12, [CONTENT_W * 0.7, CONTENT_W * 0.6, CONTENT_W * 0.7, CONTENT_W * 0.5])
+      s.primaryButton('Save', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The grey bars stand for the rows of screen 7, showing the old values the VTA lists back (§3.4).'],
+  },
+  {
+    file: '09-revoke-done.svg',
+    title: `Revoke: done (${PLAN} §6.5)`,
+    draw: (s) => {
+      s.header(undefined, { placeholder: '<client>' })
+      s.tabBar('myAgent')
+      s.bottomSheet((q, y) => {
+        y = q.body('Revoked. Its next request will be refused.', y)
+        y = q.body('Work it already started is not guaranteed to stop.', y + 8)
+        y = q.body('Revoked. "<client>" was told at <time>.', y + 8)
+        return q.primaryButton('Done', y + 16)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'In the existing revoke sheet over the grant details, which are titled with the client name. The third line is the existing told line (hcp/copy.ts); the not-told line replaces it when the notice was not delivered (§6.5).'],
+  },
+  {
+    file: '10-revoke-incomplete.svg',
+    title: `Revoke incomplete (${PLAN} §6.5)`,
+    draw: (s) => {
+      s.header(undefined, { placeholder: '<client>' })
+      s.tabBar('myAgent')
+      s.bottomSheet((q, y) => {
+        y = q.heading('Revoke incomplete', y)
+        y = q.body('These still have access:', y + 8)
+        y = q.placeholder(y + 12, [CONTENT_W * 0.6, CONTENT_W * 0.5])
+        y = q.body('Work it already started is not guaranteed to stop.', y + 12)
+        return q.primaryButton('Try again', y + 16)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The grey bars stand for one row per remaining entry, by its name (§3.5). The grant row reads "Revoke incomplete" in Who can read it until a sweep completes.'],
+  },
+  {
+    file: '11-activity.svg',
+    title: `Activity (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Activity')
+      s.tabBar('myAgent')
+      const y = s.label('Log checked: unchanged', TOP)
+      activityRows(s, y + 8)
+    },
+    omits: { primary: NO_ACTION },
+    notes: [TAB_NOTE, 'Each row also shows its time. Filtered per tool and per grant. No content that was read is ever shown (§3.6).'],
+  },
+  {
+    file: '12-activity-empty.svg',
+    title: `Activity: empty (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Activity')
+      s.tabBar('myAgent')
+      s.body('Nothing has been read yet.', TOP)
+    },
+    omits: { primary: NO_ACTION },
+    notes: [TAB_NOTE, 'No check line is shown when there is nothing to check.'],
+  },
+  {
+    file: '13-activity-check-failed.svg',
+    title: `Activity: the log check failed (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Activity')
+      s.tabBar('myAgent')
+      const y = s.errorNotice('This log could not be checked.', TOP, 'Entries may be missing or changed.')
+      activityRows(s, y + 12)
+    },
+    omits: { primary: NO_ACTION },
+    notes: [TAB_NOTE, 'A failed check never hides entries: the rows stay below the error (§3.6).'],
+  },
+  {
+    file: '14-guided-start.svg',
+    title: `Guided start: first page (${PLAN} §6.7)`,
+    draw: (s) => {
+      s.header('What Keyring protects')
+      s.tabBar('myAgent')
+      s.body('Keyring approves and ends what your tools can read through your VTA. It cannot control what a tool does elsewhere.', TOP)
+      s.primaryButton('Continue', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Later pages reuse screens 1 to 5 for a first request from the demo client, and screen 9 for the practice revoke (§6.7).'],
+  },
+  {
+    file: '15-key-view.svg',
+    title: `Keys on your VTA (${PLAN} §6.8)`,
+    draw: (s) => {
+      s.header('Keys on your VTA')
+      s.tabBar('myAgent')
+      const y = s.layerRow('<key>', TOP, { muted: 'Used by: <name>' })
+      s.layerRow('<key>', y, { muted: 'Used by: <name>' })
+    },
+    omits: { primary: 'read-only, with no action (§6.8).' },
+    notes: [TAB_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
+  },
+]
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  for (const f of writeMockups(path.dirname(fileURLToPath(import.meta.url)), MOCKUPS)) console.log(f)
+}

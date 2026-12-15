@@ -1,0 +1,29 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/delegated-agent-access-plan/mockups",
+  "layout": 1,
+  "tokens": "d74c55633a62",
+  "columns": 3,
+  "width": 1968,
+  "height": 4344,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "b5b1b514c11ba84b2db3815cf0a511dfc1457878159b37bae3df61e5d014472a"
+  },
+  "svgs": {
+    "01-approve-request.svg": "6767658580055ea69aada0ad3ef5cc64fd2ea14b37457e946f2641c3766e8475",
+    "02-approve-sending.svg": "db693358eacd7ceac93d9cb9075a49eac63f226f0530ecb9b8b91f622137e21d",
+    "03-approve-approved.svg": "61ef0a447e1f66771d40560388aec91f433cf3e9fd442c93f690152d0be14a27",
+    "04-approve-declined.svg": "6421009a55f81dbc0ac486bd5ad66f051e68a616f242845355525f2cc7d42bcf",
+    "05-approve-expired.svg": "08de43904f4ca3ecf59124974f1172217abf9ccf34ce534c0f5848cc71346ea7",
+    "06-approve-not-sent.svg": "946d05bd5303762975f460db7cf279f3ce235cfd73170c9577e8bf680b29f921",
+    "07-safety-settings.svg": "06373dc94cf5371a6719675453a0eb39ff0775699a1374deb9bf85832446b452",
+    "08-safety-settings-error.svg": "4e5f49620e7d650d545af11f96fd771b999bfd27fe785b6601fe56fd696f3619",
+    "09-revoke-done.svg": "b2de562e9d6a509e336f38b22ed35811b8dcacb17ce26f5088f74c071a5f66b5",
+    "10-revoke-incomplete.svg": "acb4ce927e8519ab18b5a0085a692445b174b4ca86525ceefa2412593b3595e8",
+    "11-activity.svg": "de6cad4252815a369e05b18647e929a8b8988c59c5b61e124869f0cd4ad6a95f",
+    "12-activity-empty.svg": "a9f112d8cbd335a076b8a52b3e9eb764d86f73e386bef69cceb394d11221dc7c",
+    "13-activity-check-failed.svg": "e070f0ae8fef84c16ffc7c8473d4990248bf404cf4baf61983fee78ed76e9d33",
+    "14-guided-start.svg": "447e8c0822b2c158fbb393528f2671819e9431ee46d56b35b18133ca160492c4",
+    "15-key-view.svg": "9c587e43645229136bef0a397082047ce45dfbf17d2dbbbbda2e12e334f4af2b"
+  }
+}
