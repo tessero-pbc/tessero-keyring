@@ -346,7 +346,7 @@ Each row below is one subtask plan's tier, a stack of its own PRs (its §7.0); t
 | 1 of 12 | access plan P0 | P0 | feat/delegated-agent-access | none |
 | 2 of 12 | web space plan P0 | P0 | feat/personal-web-space | none for its 7.2; PR 1 (its 7.3, 7.4 and 7.19) for its 7.3 |
 | 3 of 12 | access plan P1 | P1 | feat/delegated-agent-access | PR 1 |
-| 4 of 12 | web space plan P1 | P1 | feat/personal-web-space | PR 2; PR 3 (its 7.8) for its 7.8 |
+| 4 of 12 | web space plan P1 | P1 | feat/personal-web-space | PR 2; PR 3 (its 7.8 and 7.23) for its 7.8 and 7.9 |
 | 5 of 12 | 7.1 | P1 | none (a run) | PR 3, PR 4 |
 | 6 of 12 | access plan P2 | P2 | feat/delegated-agent-access | PR 3 |
 | 7 of 12 | web space plan P2 | P2 | feat/personal-web-space | PR 4 |
@@ -434,7 +434,7 @@ Where people review and test the deliverable, under the regime in [`../TESTING.m
 
 **Feature branches in the nightly run.** Before either subtask plan's first step is built, the Keyring maintainers add `feat/delegated-agent-access` and `feat/personal-web-space` to the nightly run beside `main` ([`../TESTING.md`](../TESTING.md), "Feature branches join the nightly"), and record the setup in a dated companion of this plan. Owner: Keyring maintainers. Until it is set up, each tier's exit demonstration is the branch's first full integration run.
 
-**Security-boundary PRs, read by a person.** The access plan's 7.1, 7.2, 7.3, 7.19, 7.4, 7.6, 7.7, 7.8, 7.22, 7.23 and 7.14, and, if P3 is built, 7.11 and 7.20 (agent_access_subtask §8.6); and the web space plan's 7.2, 7.3, 7.4 and 7.7, and, if P3 is built, 7.6 (web_space_subtask §8.5). The security read of the whole P1 product is the access plan's 7.18, at the end of P1; it covers the web space grants too.
+**Security-boundary PRs, read by a person.** The access plan's 7.1, 7.2, 7.3, 7.19, 7.4, 7.6, 7.7, 7.8, 7.22, 7.23 and 7.14, and, if P3 is built, 7.11 and 7.20 (agent_access_subtask §8.6); and the web space plan's 7.2, 7.3, 7.4, 7.7 and 7.9, and, if P3 is built, 7.6 (web_space_subtask §8.5). The security read of the whole P1 product is the access plan's 7.18, at the end of P1; it covers the web space grants too.
 
 **Tier exit demonstrations, on real devices.** Each tier ends with its subtask plans' exit demonstrations on one iOS and one Android phone (agent_access_subtask §8.6, web_space_subtask §8.5), shown together in CAMP order:
 
@@ -448,8 +448,8 @@ Where people review and test the deliverable, under the regime in [`../TESTING.m
 | Tier | Access plan UAT rows (agent_access_subtask §8.6) | Web space plan UAT rows (web_space_subtask §8.5) | Then |
 |---|---|---|---|
 | P0 | US-1 to US-12 | US-1 to US-9, US-11, US-12, US-13, US-27 | the P0 exit demonstration above |
-| P1 | US-13 to US-23, US-35 to US-37 | US-10, US-14 to US-19 | the CAMP walk (7.1) |
-| P2 | US-25 to US-28 and US-34 (US-27 not run: not claimed) | US-20 to US-23 | the CAMP walk with P2 (7.2) |
+| P1 | US-13 to US-23, US-35 to US-37 | US-10, US-14 to US-19, US-28 | the CAMP walk (7.1) |
+| P2 | US-25 to US-28 and US-34 (US-27 not run: not claimed) | US-20 to US-23, US-29 | the CAMP walk with P2 (7.2) |
 | P3 (only if built) | US-24 and US-29 to US-33 | US-24 to US-26 | the P3 legs of the walk with P2 (7.2) |
 
 **How the deliverable ends.** Each tier's UAT runs while the next tier is built, and its fixes land through the access plan's 7.17 and 7.18 without holding back the tier they came from. Development ends with a freeze, after which only fixes land in the two feature branches. The last stretch is kept for the release candidate and the demonstration: one build of the frozen branches, on which P2's UAT, the CAMP walk with P2 (7.2) and the release gate run ([`../TESTING.md`](../TESTING.md), "How a plan ends"). The CAMP plan's own stages and their timing remain its owners' (this plan's §1.2).
