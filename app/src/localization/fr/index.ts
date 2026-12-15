@@ -70,16 +70,16 @@ const translation = {
     "LearnMoreLink": "En savoir plus sur le projet Tessero Keyring",
     // Page 2: Connections
     "ConnectionsHeading": "Créer des connexions de confiance",
-    "ConnectionsParagraph": "Scannez le code l'un de l'autre pour vous connecter. Vous confirmez tous les deux, et le relais qui transporte vos messages ne peut pas les lire.",
+    "ConnectionsParagraph": "Scannez le code QR d'un contact de confiance, ou partagez le vôtre, pour vous connecter. Vous confirmez tous les deux, et le relais qui transporte vos messages ne peut pas les lire.",
     // Page 3: Your AI agent
     "AgentHeading": "Votre agent IA",
-    "AgentParagraph": "Connectez un assistant IA que vous faites tourner sur votre propre ordinateur. Il peut discuter avec vous et utiliser uniquement les mémoires que vous autorisez. L'accès dure 4 heures, et vous pouvez le couper à tout moment.",
+    "AgentParagraph": "Connectez un assistant IA que vous faites tourner sur votre propre ordinateur. Il peut discuter avec vous et utiliser uniquement les mémoires que vous autorisez. Vous choisissez combien de temps il reste connecté, et vous pouvez le révoquer à tout moment.",
     // Page 4: Communities and rooms
     "CommunitiesHeading": "Communautés et salons",
     "CommunitiesParagraph": "Rejoignez des communautés et discutez avec leurs membres dans leurs salons. Vous choisissez ce que l'annuaire des membres montre de vous.",
     // Page 5: Polls and badges
     "PollsHeading": "Sondages et badges",
-    "PollsParagraph": "Votez aux sondages des communautés et collectionnez des badges. Vous seul voyez vos badges.",
+    "PollsParagraph": "Votez aux sondages des communautés et recevez des badges des communautés que vous rejoignez.",
     // Page 6: Security
     "SecurityHeading": "Sécurisez votre portefeuille",
     "SecurityParagraph": "Votre portefeuille est protégé par un code PIN que vous créez. Pour plus de commodité, vous pouvez également activer Face ID ou Touch ID pour déverrouiller rapidement votre portefeuille et vérifier des actions comme la création de nouvelles connexions.\n\nVos données biométriques ne quittent jamais votre appareil — elles sont utilisées uniquement pour déverrouiller l'accès et confirmer vos actions. Vous pouvez les activer ou les désactiver à tout moment dans les Paramètres.",

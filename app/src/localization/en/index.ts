@@ -75,16 +75,16 @@ const translation = {
     "LearnMoreLink": "Learn more about the Tessero Keyring project",
     // Page 2: Connections
     "ConnectionsHeading": "Create Trusted Connections",
-    "ConnectionsParagraph": "Scan each other's code to connect. You both confirm, and the relay that carries your messages can't read them.",
+    "ConnectionsParagraph": "Scan a trusted contact's QR code, or share your own, to connect. You both confirm, and the relay that carries your messages can't read them.",
     // Page 3: Your AI agent
     "AgentHeading": "Your AI Agent",
-    "AgentParagraph": "Connect an AI assistant you run on your own computer. It can chat with you and use only the memories you allow. Access lasts 4 hours, and you can cut it off any time.",
+    "AgentParagraph": "Connect an AI assistant you run on your own computer. It can chat with you and use only the memories you allow. You choose how long it stays connected, and you can revoke it any time.",
     // Page 4: Communities and rooms
     "CommunitiesHeading": "Communities and Rooms",
     "CommunitiesParagraph": "Join communities and talk with members in their rooms. You choose what the member directory shows about you.",
     // Page 5: Polls and badges
     "PollsHeading": "Polls and Badges",
-    "PollsParagraph": "Vote in community polls and collect badges. Only you see your badges.",
+    "PollsParagraph": "Vote in community polls and collect badges from the communities you join.",
     // Page 6: Security
     "SecurityHeading": "Secure by Design",
     "SecurityParagraph": "Protected by PIN and optional biometrics. Your credentials and chats are stored on your device, not with us.",

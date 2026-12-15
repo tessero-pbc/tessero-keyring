@@ -65,16 +65,16 @@ const translation = {
     "LearnMoreLink": "Saiba mais sobre o projeto Tessero Keyring",
     // Page 2: Connections
     "ConnectionsHeading": "Crie conexões confiáveis",
-    "ConnectionsParagraph": "Escaneiem o código um do outro para se conectar. Vocês dois confirmam, e o servidor que leva suas mensagens não consegue lê-las.",
+    "ConnectionsParagraph": "Digitalize o código QR de um contato confiável, ou compartilhe o seu, para se conectar. Vocês dois confirmam, e o servidor que leva suas mensagens não consegue lê-las.",
     // Page 3: Your AI agent
     "AgentHeading": "Seu agente de IA",
-    "AgentParagraph": "Conecte um assistente de IA que você roda no seu próprio computador. Ele pode conversar com você e usar só as memórias que você permitir. O acesso dura 4 horas, e você pode cortá-lo a qualquer momento.",
+    "AgentParagraph": "Conecte um assistente de IA que você roda no seu próprio computador. Ele pode conversar com você e usar só as memórias que você permitir. Você escolhe por quanto tempo ele fica conectado e pode revogá-lo a qualquer momento.",
     // Page 4: Communities and rooms
     "CommunitiesHeading": "Comunidades e salas",
     "CommunitiesParagraph": "Entre em comunidades e converse com os membros nas salas delas. Você escolhe o que o diretório de membros mostra sobre você.",
     // Page 5: Polls and badges
-    "PollsHeading": "Enquetes e selos",
-    "PollsParagraph": "Vote nas enquetes das comunidades e colecione selos. Só você vê seus selos.",
+    "PollsHeading": "Votações e distintivos",
+    "PollsParagraph": "Participe das votações das comunidades e receba distintivos das comunidades em que você entrar.",
     // Page 6: Security
     "SecurityHeading": "Proteja sua carteira",
     "SecurityParagraph": "Sua carteira é protegida por um PIN que você cria. Para conveniência, você também pode habilitar Face ID ou Touch ID para desbloquear sua carteira rapidamente e verificar ações como criar novas conexões.\n\nSeus dados biométricos nunca saem do seu dispositivo — são usados apenas para desbloquear o acesso e confirmar suas ações. Você pode habilitar ou desabilitar a qualquer momento nas Configurações.",

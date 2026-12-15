@@ -78,6 +78,9 @@ describe('the first-run slides', () => {
       ]) {
         expect(o[key]).toBeTruthy()
         expect(o[key]).not.toMatch(/VTA|Not that kind of agent|agent secret|agente secreto/)
+        // Review of #31: access does not end after 4 hours on its own ("Keep it connected"), and whether others
+        // see a member's badges is each community's setting, so the tour promises neither.
+        expect(o[key]).not.toMatch(/4 h|4 heures|4 horas|only you see|vous seul|só você/i)
       }
       expect(o.CredentialsHeading).toBeUndefined()
     }
