@@ -275,7 +275,7 @@ Paths under `packages/core/src/modules/` at the baseline. Verified by `git cat-f
 | Keys and devices | `trust-tasks/module/vtaKeys.ts`, `vtaOwner.ts`, `vtaRotation.ts`, `trust-tasks/screens/VtaCreateAgent.tsx`, `LostPhoneCard.tsx` | key view; restore after the only phone is lost |
 | Push | production iOS `aps-environment` absent from `app/ios/AriesBifold/AriesBifold.entitlements` (present only in the PushTest entitlements) | native entitlement |
 
-Outside this repository: openvti-starter `examples/hcp-schools` (two demo sites driving `vta-agent-memory hcp connect`) and the `vta-agent-memory` HCP client. **Assumption:** they stay usable as the demo client's base; fallback: the TS client on openvti-starter's `feat/hcp-agent-client` branch, same tier.
+Outside this repository: openvti-starter `examples/hcp-schools` (two demo sites driving `vta-agent-memory hcp connect`, from a prerelease of the harness that has the command; the upstream harness release does not) and the VTI repository's HCP client crate `vta-hcp-client`. **Assumption:** they stay usable as the demo client's base; fallback, same tier: the demo page calls `vta-hcp-client` directly. What each needs from the harness and the VTA is camp-keyring-plan §10.1.
 
 ## 3. Design
 
@@ -352,9 +352,9 @@ Built from `hcp/audit/read` (events `context.read`, `grant.issued`, `grant.revok
 
 ### 3.8 Our own demo client
 
-A demo assistant page in openvti-starter, beside `examples/hcp-schools`, reusing its `hcp-site` code: it asks the person's VTA for context with a purpose and a time frame through the existing HCP client, then answers with a model over what it read. Later tiers add sign-in with Keyring through a community, a declared `directives/2.0` client that refuses uses a `deny` covers, and a choice between two model providers. It is the counterpart in every test of this plan.
+A demo assistant page in openvti-starter, beside `examples/hcp-schools`, reusing its `hcp-site` code (what it relies on from the agent memory harness is camp-keyring-plan §10.1): it asks the person's VTA for context with a purpose and a time frame through the existing HCP client, then answers with a model over what it read. Later tiers add sign-in with Keyring through a community, a declared `directives/2.0` client that refuses uses a `deny` covers, and a choice between two model providers. It is the counterpart in every test of this plan.
 
-**Sign-in through a VTC.** The demo page is not itself an `auth/oob` relying party: Keyring would then send its claim to the page, a channel to a client. The lab stack's VTC (on by default in openvti-starter) is the relying party, as in Keyring's existing community sign-in (`trust-tasks/module/oobSignIn.ts`: the endpoints come from the community's verified DID document, the claim goes to the community, and the person's VTA signs `identify` and `grant` as the persona). The person joins the lab community once; the page sends them to the VTC's member portal to sign in and then reads who is signed in from the VTC (openvti-starter `@starter/vtc-client` `memberProof()`, member portal `/v1/member/me`). **Assumption:** the page can rely on the VTC's member session for that person. Fallback, same tier: the page identifies the person by the VTA that answered its grant request and offers no separate sign-in; 7.6's acceptance is then the grant's requester shown as signed in.
+**Sign-in through a VTC.** The demo page is not itself an `auth/oob` relying party: Keyring would then send its claim to the page, a channel to a client. The lab stack's VTC (openvti-starter's `vtc` compose profile, started for these runs) is the relying party, as in Keyring's existing community sign-in (`trust-tasks/module/oobSignIn.ts`: the endpoints come from the community's verified DID document, the claim goes to the community, and the person's VTA signs `identify` and `grant` as the persona). The person joins the lab community once; the page sends them to the VTC's member portal to sign in and then reads who is signed in from the VTC (openvti-starter `@starter/vtc-client` `memberProof()`, member portal `/v1/member/me`). **Assumption:** the page can rely on the VTC's member session for that person; the VTC's member session serves its own portal today, so this is a dependency on the VTC (camp-keyring-plan §10.1). Fallback, same tier: the page identifies the person by the VTA that answered its grant request and offers no separate sign-in; 7.6's acceptance is then the grant's requester shown as signed in.
 
 ### 3.9 Extension points
 
@@ -435,7 +435,7 @@ Every assumption the plan makes, in one place. Each is also stated where it is u
 | Assumption | Where | Reason | Fallback, same tier | Investigated |
 |---|---|---|---|---|
 | The VTI requirement texts quoted in §4 are unchanged at the commit VTI ships | §1.3 | the spec is read at main, not a release | re-quote at registration of the §10 asks | read at `dtgwg-vti-spec` main `1719ed49e` |
-| The starter's `hcp-schools` sites and the `vta-agent-memory` client stay usable as the demo client's base | §2 | they are the starter's own HCP examples | the TS client on the starter's `feat/hcp-agent-client` branch | the starter's examples, read |
+| The starter's `hcp-schools` sites and the HCP client they drive stay usable as the demo client's base | §2 | they are the starter's own HCP examples | the demo page calls `vta-hcp-client` directly | the starter's examples and the harness at upstream main `c51ae4e69` read: `hcp connect` is in a prerelease only |
 | The one-scan start's address hand-off is a bootstrap disclosure, not an integration point | §3.2 | it is outbound, once, from a one-time address, with no reply path | the person gives the client the VTA's DID; Keyring sends nothing | `vtaAskFlow.ts`, `vtaAskSend.ts` read |
 | An action's grant can be shown as one use | §3.2, 7.2 | the person must see that an action happens once | a `temporary` grant with the shortest term; "Within <n> minutes" | no one-use term in HCP Drafts 3 and 4, nor in `hcp/grants/request` 0.1 to 0.3 at `7dc6564ff`; VTI-Q57 |
 | The recipient of an action travels as a trailing "Sent to:" line of the purpose | §3.2 | HCP's purpose has a description the person reads; there is no recipient field | "Sent to" / "Not stated by the tool" | no recipient field at `7dc6564ff`; VTI-Q57 |
@@ -1039,7 +1039,7 @@ One stub test per extension contract of §3.9 (X-1 to X-4), each against a fake 
 
 ### 8.2 Lab (we own the VTA, mediator and demo client)
 
-The lab stack from openvti-starter at its pins (VTA, mediator and the VTC, which is on by default), with the demo client: an action request approved once (7.2), a note written under a write grant and then confirmed or rejected (7.20, 7.20a; P3, run only if built), a second demo page instance kept reading after the first is revoked, refusal after revoke, audit within 60 s, standing rule refusal, `revocation.notified` both outcomes (a dropped notification endpoint for "not told"). By hand; results in a dated companion.
+The lab stack from openvti-starter at its pins (VTA, mediator and the VTC, started with its `vtc` compose profile), with the demo client: an action request approved once (7.2), a note written under a write grant and then confirmed or rejected (7.20, 7.20a; P3, run only if built), a second demo page instance kept reading after the first is revoked, refusal after revoke, audit within 60 s, standing rule refusal, `revocation.notified` both outcomes (a dropped notification endpoint for "not told"). By hand; results in a dated companion.
 
 ### 8.3 Journey
 
@@ -1151,7 +1151,7 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../../VTI_UPSTREAM_FIND
 | Where would the VTA hold an agent's verification state, and how would Keyring read it? | VTI-Q65 | X-4 stub only (7.21), P3 | no verification line |
 | How does the person's Management Client lift a revocation record (VTI-ACL-087), or is a lift only the operator's command (`vta acl lift-revocation`)? (shared with web_space_subtask) | VTI-Q66 | nothing built; informs 7.22, P1 | the agent connects as a new agent; Keyring offers no lift |
 
-Not blocked on anyone else. The demo client lane is ours.
+Not blocked on anyone else. The demo client lane is ours. Every backend function this plan relies on, asked or already served, with its owner, when it is needed and its fallback, is in camp-keyring-plan §10.1; the backend teams own those changes.
 
 ## 11. Open questions
 

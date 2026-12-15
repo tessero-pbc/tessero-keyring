@@ -71,6 +71,8 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 
 **Where it stands:** a draft over two draft subtask plans. No tier waits on an upstream answer: each ask has a same-tier fallback in its subtask plan (§10).
 
+**What we need from the backend.** One place lists everything Keyring relies on from the VTA, the VTC, the agent memory harness, Trust Tasks and the web space draft: what each piece does, whether it exists today, which step first needs it, and what happens if it is late (§10.1, with a per-tier summary in §10.2). The backend teams own those changes and the plans assume they deliver them. Two requested P2 items have a fallback that does not deliver the capability itself: recovering a lost only phone, and the alert while the app is closed.
+
 **Open decisions**
 
 | Question | Recommendation | Who decides | By when, or what it blocks |
@@ -271,6 +273,8 @@ Flow walkthroughs: not applicable, because the flows are in the subtask plans' �
 
 **Moving items between tiers.** Items in P3 can be moved into P1 or P2, and other items between tiers, based on stakeholder feedback. A move changes the step's tier and its stack row, graph node, acceptance and stories' tiers; step ids never change. Moves are recorded in the plan's reviews section (§12). Requested items stay in P0 to P2 unless a stakeholder asks to move them.
 
+What each tier needs from the VTA, the VTC, the agent memory harness and Trust Tasks, and what happens if a piece is late, is §10.1 and §10.2; the backend teams own those changes and nothing in this order waits on a pull request from us.
+
 Each tier is a complete, working product that builds on the one before. If time runs out after any tier, what exists works. A tier's exit criterion is "ships and works on its own", shown by a named demo or test, never "all its items are done". No step depends on a later tier.
 
 | Tier | Exit criterion | Demo or test |
@@ -433,7 +437,7 @@ By reference: agent_access_subtask §9 and web_space_subtask §9. This plan adds
 
 ## 10. Upstream asks and blocked on whom
 
-Recorded in each subtask plan's upstream section, each registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md). Listed here by the CAMP step each one touches. VTI asks go to Glenn; VTI-Q64 goes to the PWS draft's editors.
+Recorded in each subtask plan's upstream section, each registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md). Listed here by the CAMP step each one touches. Every backend function the plans rely on, asked or already served, is in this plan's §10.1. VTI asks go to Glenn; VTI-Q64 goes to the PWS draft's editors.
 
 | Ask | Id | Blocks (step, tier) | Fallback meanwhile |
 |---|---|---|---|
@@ -453,6 +457,100 @@ Recorded in each subtask plan's upstream section, each registered in [`../VTI_UP
 
 Beyond the asks: the CAMP step 6 reshape needs Glenn's agreement (Overview); the reference web space host is outside our control (web space plan 7.5).
 
+### 10.1 Dependencies on the VTA, the VTC, the agent memory harness and Trust Tasks
+
+The one place that says what Keyring's plans (this plan, its two subtask plans and [`fpc-keyring-plan.md`](./fpc-keyring-plan.md)) need from the backend, when, and what exists today. Each row is derived from each step's acceptance, the design and the upstream asks of the plan it is in, and was re-checked at upstream source.
+
+**How to read it.**
+
+- **Backend changes are dependencies, owned by the backend teams.** The plans and their order assume each owner delivers its rows. "Optional unblock" names where a pull request from us could help if a row is late; it is optional and appears nowhere else: in no step, stack table or order.
+- **Every integration point ends at a VTA or a VTC** (agent_access_subtask §1.5, web_space_subtask §1.5); no row adds a channel into Keyring.
+- **A fixture is not a backend change.** Where a row's fallback is "the fixture VTA handler", that is a test fixture of ours that stands in for the VTA in the lab (web_space_subtask §3.6); the real VTA is unchanged.
+- **Exists today?** is stated against the **lab pin** (openvti-starter `pins.json` at its main `e44e37423`: VTA 0.100.0 and VTC 0.47.0, both at `OpenVTC/verifiable-trust-infrastructure` `0faeda7d9`) and against **upstream main** (`61e6a2707` of the same repository, 145 commits later). Other sources, at their main: `trustoverip/dtgwg-vti-spec` `1719ed49e`, `loyalagents/hcp-spec` `269a4eec7` (Draft 3 published, Draft 4 in preparation), `OpenVTC/vta-agent-memory` `c51ae4e69` (release v0.8.4), `trustoverip/dtgwg-trust-tasks-tf` `72b57266c`, `w3c-ccg/portable-web-spaces-spec` `f5239966c`, the reference host `interop-alliance/web-spaces-server` `bdf48c80e` and its conformance suite at `e1c3972c1` (v0.40.1). "Lab pin" in a cell means present at both unless it says otherwise.
+- **Needed by** is the first step, and its tier, that cannot ship as specified without the row. "Access plan" is agent_access_subtask, "web space plan" web_space_subtask, "sheet plan" fpc-keyring-plan.
+- A row marked **not recorded as an ask** was found by the audit of this revision (finding 2 of [this revision's companion](./camp-keyring-plan/2026-12-15-bam-2.md)): no VTI ask records it; it has a same-tier fallback and is flagged for the maintainers to decide whether to register one.
+
+#### The VTA
+
+Owner of every row: the VTI team (the VTA).
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| A tool asks for context with a purpose and a time, and the person consents on the phone: `hcp/grants/request` 0.1 to 0.3, consent through `task-consent/request/0.1` with the HCP items as effects (`vta-hcp/src/request.rs`) | lab pin; the `hcp` build feature is on in the pin | access plan 7.1, 7.3, 7.5, P0 | nothing: it exists | none |
+| An action approved for one use, with its recipient as a field: a one-use grant term and a structured recipient | not yet: `grantType` is only `temporary` or `persistent` at the lab pin and at main, and in HCP Drafts 3 and 4 | access plan 7.2, P0 | the shortest `temporary` term, "Within <n> minutes", the recipient read from the purpose text (VTI-Q57) | none: it needs the HCP editors first |
+| Revoke refuses the tool's next request and tells it: `hcp/grants/revoke/0.1`, the notice `hcp/grants/revoked/0.1`, the audit event `revocation.notified` (`delivered` or `abandoned`) | lab pin | access plan 7.4, P0 | nothing: it exists | none |
+| Find and remove a revoked agent's sub-agents: `acl/list/0.4` with the `subtree` direction, `acl/revoke/0.3`, `device/disable/0.1`; each entry lists its `delegatedBy` (one level) | lab pin | access plan 7.4, P0; web space plan 7.4, P1 | nothing: it exists | none |
+| Revoking an entry also ends the entries derived from it (a cascade) | not yet: revoke does not cascade at the lab pin or at main | informs access plan 7.4, P0 | Keyring sweeps and shows "incomplete" for any that remain (VTI-Q55) | none: a specification question first |
+| The person's safety settings: `hcp/directives/{set,list,remove}/0.1`, `hcp/rules/{set,list,remove}/0.1` | lab pin | access plan 7.7, P1 | the screen shows the approval rules only (VTI-Q58, a runtime check) | none |
+| "Ask me before my VTA does this": approval rules (`policy/*`, `consent/approver-{set,list}/1.0`) | lab pin; **enforcement is off until the VTA's `[policy] enforcement = true` is set** | access plan 7.7, P1 | the lab stack's VTA configuration turns enforcement on; where a deployed VTA leaves it off, the row reads "asked, not enforced" (**not recorded as an ask**) | a pull request to openvti-starter's lab configuration (ours) |
+| Activity: `hcp/audit/read/0.1` with `context.read`, `grant.issued`, `grant.revoked`, `revocation.notified`; the log check `audit/verify` | lab pin; the VTA's own bundle is `audit/verify/0.1`, and a 1.0 bundle sits in the repository's top-level `trust-tasks/` | access plan 7.8, P1 | rows shown with "Not checked" (VTI-Q58) | none |
+| A revoked agent stays refused: revocation records and the `subjectRevoked` refusal (sent as `permissionDenied` with `details.reason: "subjectRevoked"` until the task releases declare the code) | **upstream main only**, from `3f2a8411e`; not at the lab pin | access plan 7.22, P1 (proven with a fake VTA); web space plan 7.2, P0 (the fixture handler follows main) | on the lab pin the same agent enrols again (frame L1s) and 7.22 is proven with a fake VTA; the lab proof waits for the lab pin to pass `3f2a8411e` | none: the pin is advanced in openvti-starter (ours) |
+| Lifting a revocation record from the person's Management Client: `acl/lift-revocation/0.1` | not yet at the VTA: the lift is the operator command `vta acl lift-revocation` at main; the task is registered in the Trust Tasks registry at `72b57266c` | nothing built; informs access plan 7.22, P1 and web space plan 7.3, P0 | Keyring offers no lift; the tool comes back under a new identity (VTI-Q66) | a pull request serving the registered task over the existing lift |
+| The reach of a revocation record for a web space capability | upstream main only: the reach is set from the revoked entry's scopes and only widens | informs web space plan 7.2, P0 | the fixture handler scopes it to the web space (AS-5, VTI-Q71) | none |
+| Notes a tool adds: `hcp/entries/create` 0.1 and 0.2 (served to HCP clients), `confirm/0.1`, `revise` and `withdraw` 0.3, the per-tool entry limit, `vta/memory` writes kept from tools as `model-inferred` | lab pin | access plan 7.20, P3 | a tool's inferences reach the person only through `vta/memory` (VTI-Q60) | none |
+| Recovering management after the only phone is lost | not yet: `hcp/management-client/set` keeps several device keys (0.1 at the lab pin, 0.2 at main), which needs a second device | access plan 7.14, P2 | remove-then-rotate from a second device; the only linked phone says it cannot be recovered yet (VTI-Q56). This fallback does not recover a lost only phone | none: a design first |
+| Waking the phone for a pending request while the app is closed: `device/set-wake/0.2`, `push/wake/0.2` to a push gateway, or a mediator wake (`messaging/wake/request/0.1`); draft bundles | lab pin (draft); a push gateway must also be deployed (`push-notifications-plan.md`) | access plan 7.15, P2 | the request shows when Keyring is next opened (Flow J's notifications-off path); the alert itself does not ship (**not recorded as an ask**) | none |
+| Web space capabilities issued, listed, revoked and checked by the VTA, and the host's status (`pws/capabilities/*`, `pws/host/status`, draft names, web_space_subtask §3.6) | not yet: no web space or `pws/*` task at the lab pin or at main | web space plan 7.2, P0; its 7.8, P1 (audit events) | our fixture VTA handler in the lab (VTI-Q59) | a pull request proposing the task bundles from our fixture handler's schemas |
+| The VTA provisions the Space at the host and names it in the person's DID document | not yet: DID documents are edited only whole (`webvh/dids/update`, `dids/update`); no service-entry task | web space plan 7.2, P0 | the host's own tools create the Space; the VTA returns the endpoint in `pws/host/status` (AS-6, AS-7, VTI-Q59) | none |
+| The person's files, export and import through the VTA: `pws/files/list`, `pws/export/request`, `pws/import/request`, a one-use download link; and for the sheet, `pws/files/put`, `pws/files/delete`, `pws/space/delete` | not yet | web space plan 7.7, P2; sheet plan 7.3, P2 | the fixture VTA handler in the lab; chunked reads over Trust Tasks (AS-10, AS-15); for the sheet, the host's own tools (VTI-Q59) | as for the capability row |
+| Copy a draft into a group room: `pws/copy/request`, then the member write `rooms/keys/act` (0.8 to 0.12 at the lab pin, 0.13 at main) | `rooms/keys/act` at the lab pin; `pws/copy/request` not yet | web space plan 7.6, P3 | the fixture handler serves the copy; without the rooms write phase the action is hidden (VTI-Q59, AS-11) | none |
+| The keys the VTA holds, for the key view: `keys/list/0.2` | lab pin; 0.3, 0.5 and `dids/keys/list` at main only | access plan 7.11, P3 | nothing: 0.2 is enough | none |
+| An enforcer finds the person's preferences, action receipts in the audit log, a permission-change feed, an agent's verification state | not yet | access plan 7.21 (stubs only), P3 | each contract's own fallback (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65) | none |
+
+#### The VTC
+
+Owner of every row: the VTI team (the VTC).
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| A member signs in through their community, the person's VTA signing: `auth/oob/*` with the VTC as relying party for its own member portal | lab pin | access plan 7.6, P1 | nothing: it exists | none |
+| A third-party page (our demo page) relies on that sign-in: the VTC's `GET /v1/member/me` answers the portal's own session (cookie or bearer); openvti-starter's `memberProof()` signs in by the older SIOP route, not `auth/oob` | not yet for a third party, at the lab pin or at main | access plan 7.6, P1 | the page identifies the person by the VTA that answered its grant request (agent_access_subtask §3.8 fallback) (**not recorded as an ask**) | none until the VTC team chooses a design |
+| The lab VTC runs: `vtc-service` in openvti-starter's compose profile `vtc` (`WITH_VTC` or the tunnel mode); not started by default | lab pin | access plan 7.6, P1 | nothing: the lab run starts the profile | none |
+| Group rooms the VTC hosts, a member posting a record (`rooms/records/put`, `vtc/rooms/community/*`) | lab pin; newer versions for post-quantum member keys at main | web space plan 7.6, P3 | the copy action is hidden (AS-11) | none |
+
+#### The agent memory harness
+
+Owner of every row: the harness maintainers; for `vta-hcp-client`, the VTI team. Our demo page (access plan 7.5, 7.9, 7.16, 7.20a) is ours, in openvti-starter; it is built on these rows.
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| An HCP client that asks with a purpose and a time and reads under the grant (`hcp connect`) | not in the upstream harness (`c51ae4e69`, v0.8.4); in a fork's prerelease tags of the harness (v0.8.4-fork.14, which openvti-starter's `hcp-schools` pins), and as the crate `vta-hcp-client` in the VTI repository (0.2.0 at the lab pin, 0.6.0 at main) | access plan 7.5, P0 | the demo page pins the same prerelease `hcp-schools` uses, or calls `vta-hcp-client` directly (**not recorded as an ask**) | a pull request rewiring the harness's HCP client on `vta-hcp-client` |
+| The client is told of a revoke: `hcp/grants/revoked` verified, acknowledged and reported | in the prerelease and the crate | access plan 7.5, P0 | the refusal of the next request is itself the notice | none |
+| The client follows directives and refuses a use a `deny` covers, declaring `directives/2.0` | the prerelease withholds what `deny` and `ask-first` cover; the crate only reports directives; neither declares `directives/2.0` | access plan 7.9, P1 | the demo page applies the directives the crate reports, without the declaration; the settings row stays "asked, not enforced" (**not recorded as an ask**) | a pull request adding the declaration to the crate |
+| Two clients under different names over one context | yes: a per-visit identity store, and `pair --name` | access plan 7.13, P1 | nothing: it exists | none |
+| A sub-agent: an agent gives a narrower entry to another agent | not in the harness or the crate | access plan 7.13 and this plan's 7.1, P1 (the lab sweep) | a lab script acting as the agent writes the sub-agent's entry with the VTA's own `acl` tasks (**not recorded as an ask**) | none |
+| The client writes a note: `hcp/entries/create` 0.2 with a purpose | the VTA serves it to HCP clients; the crate does not offer it | access plan 7.20a, P3 | the demo page sends the task itself over the client's session | a pull request adding create to the crate |
+| Pairing an agent with the person's VTA (`pair`) | upstream main (v0.8.4) | access plan 7.22, P1 (Keyring maps the VTA's refusal; the harness need not) | nothing: it exists | none |
+
+#### Trust Tasks
+
+Owner: the Trust Tasks task force (`trustoverip/dtgwg-trust-tasks-tf`).
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| The framework (`SPEC.md` 1.0) and the registered tasks the plans send or receive: `task-consent/request/0.1`, `decision/0.2`, `auth/oob/*`, `audit/verify/0.1`, `acl/*`, `hcp/*`, `rooms/*` | at `72b57266c` | access plan 7.1, P0 | nothing: it exists | none |
+| The TypeScript library `@openvtc/trust-tasks` | Keyring's `packages/core` uses `^0.27.8`; upstream is at 0.31.32 | access plan 7.1, P0 | **Assumption:** 0.27.8 carries what these steps send, because they use tasks Keyring already sends; fallback, same tier: move to the current version in the step that first needs a newer task | none |
+| `acl/lift-revocation/0.1` | registered at `72b57266c`; not served by the VTA | informs access plan 7.22, P1 | as the VTA's lift row (VTI-Q66) | none |
+| Draft `pws/*` task specifications | not registered | web space plan 7.2, P0 | the fixture handler's own drafts (VTI-Q59) | as the VTA's capability row |
+
+#### The PWS draft and its reference host
+
+Owner: the PWS draft's editors; the reference host's maintainers.
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| Spaces, Collections and zCaps over HTTP Signatures (Portable Web Spaces v0.5), and the reference host's routes for creating a Space, receiving a revocation, export and import | at `f5239966c` and `bdf48c80e` (0.48.0) | web space plan 7.5, P1 | our fixture host on a separate machine, recorded as a fixture run | none |
+| A host checks a capability with its issuer on every request | not yet: the profile "does not yet define a revocation operation" | web space plan 7.5, P1 | revocations posted to the host; "within a minute" (VTI-Q64) | none |
+| The DID service `type` for a web space | not yet: "not yet specified" | web space plan 7.2, P0 | `PersonalWebSpace` is ours (AS-7) | none |
+| Signed export provenance | at `f5239966c` | web space plan 7.7, P2 | nothing: the VTA's own signature is in addition | none |
+
+### 10.2 Needed by tier
+
+- **P0 needs** what the VTA serves today for asking, consenting and revoking (grant request and consent, revoke and the notice, the entry listing for the sweep), the Trust Tasks registry and library, and an HCP client for the demo page (the prerelease or the crate). Late but covered: the one-use term (VTI-Q57), the cascade (VTI-Q55) and every web space task (VTI-Q59, through our fixture handler).
+- **P1 adds** the settings and Activity tasks (present), approval rules with enforcement turned on, member sign-in at the lab VTC, a client applying directives, revocation records (at main only, so the lab proof waits for the lab pin to move), and the reference web space host. Late but covered: a third-party page relying on the VTC's sign-in, the `directives/2.0` declaration, a sub-agent written by the harness, the host's status check (VTI-Q64).
+- **P2 adds** recovery after losing the only phone (VTI-Q56) and the closed-app wake with a deployed push gateway; for both, the fallback ships but does not deliver the capability. Export, import and the sheet's file tasks are covered by the fixture handler (VTI-Q59).
+- **P3 adds** notes written by a tool (present at the VTA; the client crate lacks create), room member write (present), the key list (present) and the extension contracts' asks (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65).
+
 ## 11. Open questions
 
 1. The two open decisions in the Overview.
@@ -464,7 +562,7 @@ Beyond the asks: the CAMP step 6 reshape needs Glenn's agreement (Overview); the
 |---|---|
 | 1 | none: this file as first written |
 | 2 | [`2026-12-15-bam.md`](./camp-keyring-plan/2026-12-15-bam.md): steps not requested by the CAMP plan or the capabilities sheet move to P3; each tier gets its one-line narrative and the note on moving items between tiers |
-| 3 | [`2026-12-15-bam-2.md`](./camp-keyring-plan/2026-12-15-bam-2.md): step 7.3, Keyring's part of the replication guide and onboarding kit (P2) |
+| 3 | [`2026-12-15-bam-2.md`](./camp-keyring-plan/2026-12-15-bam-2.md): step 7.3, Keyring's part of the replication guide and onboarding kit (P2); the backend dependency tables (this plan's §10.1, §10.2) and the audit of every step for backend work not recorded as an ask |
 
 The human checkpoints and UAT of this plan's §8.4 were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's Rev 2 companion records the retier that followed.
 

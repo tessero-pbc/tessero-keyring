@@ -410,7 +410,7 @@ Registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md) by th
 |---|---|---|---|
 | The VTA acting for an outside web space host; here, also writing and deleting files and deleting the space (§3.5) | VTI-Q59 | 7.3, P2 | the fixture VTA handler in the lab; without it, option B |
 
-Beyond the ask: 7.3 waits for the web space plan's 7.7.
+Beyond the ask: 7.3 waits for the web space plan's 7.7. What this plan's rows rely on from the VTA, the VTC and the other backend pieces is camp-keyring-plan §10.1.
 
 ## 11. Open questions
 

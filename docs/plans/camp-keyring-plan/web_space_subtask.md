@@ -846,7 +846,7 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../../VTI_UPSTREAM_FIND
 | When the VTA revokes a capability entry it issued for an outside host, what is the record's revoked scope: the web space's context, or `all` because the entry names no context (VTI-ACL-084)? | VTI-Q71 | 7.2, P0 (the scoping the fixture handler mirrors) | the fixture handler scopes the record to the web space (AS-5); if the VTA answers `all`, AS-5's fallback |
 | To the PWS draft's editors (not to VTI): could the draft let a host check a capability's status with its issuer on every request, or pull a revocation list from it at most every 60 seconds? | VTI-Q64 | 7.5, P1 (the reference host run) | the VTA posts revocations to the host's revocation endpoint, or the host pulls the list; the revoke outcome reads "within a minute" (frame D3m) |
 
-The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothing else blocks this plan.
+The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothing else blocks this plan. Every backend function this plan relies on, with its owner, when it is needed and its fallback, is in camp-keyring-plan §10.1; the fixture VTA handler is a lab fixture of ours, not a change to the VTA.
 
 ## 11. Open questions
 
