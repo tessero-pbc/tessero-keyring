@@ -7,7 +7,7 @@
   "height": 5208,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "acd5a3532f3375c9cc1b46e8b5c197aaba0671a2efdc002544023d67ee4bfb49"
+    "sha256": "31c17412d647522802e13dde200fd3d84d37f6e41e6dfc6fd736f655a39eb720"
   },
   "svgs": {
     "01-approve-folder-grant.svg": "ca990422e7583b2859ae2ac6e351c2c59b6a3326fa2029eb89a353e555d286e3",
@@ -15,16 +15,18 @@
     "03-who-can-read-it-empty.svg": "a5b865e4ca0c17ceaae624ea93e3104c0ae4ed0bd892296815791c6a0cebb2cd",
     "04-grant-details.svg": "482a2327e736c2d7aaad48c57f4bbe9eafbda24ec091f5e5b336b9c44f0da413",
     "05-host-unreachable.svg": "0f78354db15a5cbf123df03aa8955f003199465a9bbed3b7cda33117fbb4f096",
-    "06-your-web-space.svg": "4a68d9d91f0eab2897074c8ec6c8ae2d9d7c02e26af914c9ee90571c41e96bb4",
+    "06-your-web-space.svg": "5649cb2fa6d54ba2d5a5cd65ff68ef122ebfd9557fcd4a023d9dde02cb837f0a",
     "07-export.svg": "94bc146577dcc59ea8ad27c0451ebe158ea71b59e8c488ba9788a2069355e132",
     "08-export-ready.svg": "30a0a25fa1d90d33bb5661d76fd93e4007675273c094c19a823b9a678b2f1cd4",
     "09-export-error.svg": "1ddc68b34a8bdb363263cd47be5fb05c5d62b6da5ab523317c6374c572b2a543",
-    "10-import.svg": "c14289433cf628d6f3c7f10d4a5b1dfd0246b507933a660fb9f576b4e432a839",
+    "10-import.svg": "7897feb9c8cb7776fa76cd25f0c612440dd10038a079ae7d4e21d0bd6b4d27b6",
     "11-room-picker.svg": "a6e3a861ce8ba8a82389b115808d4c159dd0586d43830fd4f383fc992e46a925",
     "12-room-picker-empty.svg": "c7cbc656da930de267ac6142628f5acb8ac6dd0099088d73a7fccf851c866fc0",
     "13-copy-confirm.svg": "90eb963b456dce2e9077dab931c1c3df7dee4ae6d5ec95d08811d6f8273191ab",
     "14-copy-done.svg": "80127191ba7d4706b427ed92edf4aa3dde4719881471f0f9c945385a2c672c2c",
     "15-copy-error.svg": "7b8a39828e1b2d5e920fe6494631d58dc3ab12bcbc95921cf48beae63f35f648",
-    "16-activity-web-space.svg": "e4f0f443664f4305441d3dcfb4a987887170f108c9944052b9a47e46bb853b12"
+    "16-activity-web-space.svg": "e4f0f443664f4305441d3dcfb4a987887170f108c9944052b9a47e46bb853b12",
+    "17-approve-revoked-earlier.svg": "37720e6cf4f281a4a2305bb53ca419af61648459ab49045336a98197c0725355",
+    "18-import-unsigned.svg": "d13d9b406f8286de0cfbbfbd6508f04c3e164a128460b2ed829d3e45bf30079e"
   }
 }

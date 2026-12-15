@@ -32,9 +32,9 @@ flowchart LR
 ```
 The person's path, in the plan's copy: a request, the decision, the shared grant screen with its two sections, revoke, and the host-down state, and the record in Activity. (§3.4, §6)
 
-![Screens 1–16: 1. Approve a request to open a web space folder, with what it is for; 2. Who can read it, with context readers, web space grants and a sub-agent; 3. Who can read it with nothing shared; 4. A web space grant's details with Revoke; 5. Who can read it when the web space host is not answering; 6. Your web space, with Export and Import; 7. Export your web space; 8. The export is ready; 9. The export failed; 10. Import a web space; 11. Choose a group room; 12. No group room to write to; 13. Confirm the copy into a room; 14. Copied; 15. The room did not take the copy; 16. Activity with web space approvals, a sub-agent and a revoke](./personal-web-space-plan/mockups/sheet.png)
+![Screens 1–16: 1. Approve a request to open a web space folder, with what it is for; 2. Who can read it, with context readers, web space grants and a sub-agent; 3. Who can read it with nothing shared; 4. A web space grant's details with Revoke; 5. Who can read it when the web space host is not answering; 6. Your web space, with Export and Import; 7. Export your web space; 8. The export is ready; 9. The export failed; 10. Import a web space; 11. Choose a group room; 12. No group room to write to; 13. Confirm the copy into a room; 14. Copied; 15. The room did not take the copy; 16. Activity with web space approvals, a sub-agent and a revoke; 17. A request from a grantee revoked earlier; 18. Import an export that is not signed](./personal-web-space-plan/mockups/sheet.png)
 
-The screens in flow order: the approval, the shared grant screen full and empty, a grant's details, the host-down state, then the P2 screens: the web space with export and import, and copying a draft into a group room; last, the P1 Activity view with web space events. (§6)
+The screens in flow order: the approval, the shared grant screen full and empty, a grant's details, the host-down state, then the P2 screens: the web space with export and import, and copying a draft into a group room; then the P1 Activity view with web space events; last, two screens added in Rev 4: the request from a grantee revoked earlier (P0) and the warning before importing an unsigned export (P2). (§6)
 Sources (SVG, generated from [`mockups.ts`](./personal-web-space-plan/mockups/mockups.ts)):
 [1 approve](./personal-web-space-plan/mockups/01-approve-folder-grant.svg) ·
 [2 who can read it](./personal-web-space-plan/mockups/02-who-can-read-it.svg) ·
@@ -51,21 +51,23 @@ Sources (SVG, generated from [`mockups.ts`](./personal-web-space-plan/mockups/mo
 [13 confirm copy](./personal-web-space-plan/mockups/13-copy-confirm.svg) ·
 [14 copied](./personal-web-space-plan/mockups/14-copy-done.svg) ·
 [15 copy error](./personal-web-space-plan/mockups/15-copy-error.svg) ·
-[16 activity](./personal-web-space-plan/mockups/16-activity-web-space.svg)
+[16 activity](./personal-web-space-plan/mockups/16-activity-web-space.svg) ·
+[17 revoked earlier](./personal-web-space-plan/mockups/17-approve-revoked-earlier.svg) ·
+[18 unsigned import](./personal-web-space-plan/mockups/18-import-unsigned.svg)
 
 Not drawn: the sending, approved, declined, not-sent and expired states and the revoke outcomes, which are the delegated-access screens 2 to 6, 9 and 10 with the grantee's name; loading spinners. (§6)
 
 **Walk through it.** Eight flows, frame by frame in §6.1.
-- *Approve (Flow A):* 1. a tool asks to open a folder, and Keyring shows "Approve a request" (screen 1); 2. the person taps "Approve" and unlocks; 3. the grant appears in "Who can read it" (screen 2). Declined, expired or not sent, nothing is shared, as on the delegated-access screens.
-- *Who can read it (Flow B):* context readers and web space grants in one list (screen 2), or the empty lines (screen 3).
+- *Approve (Flow A):* 1. a tool asks to open a folder, and Keyring shows "Approve a request" (screen 1); 2. the person taps "Approve" and unlocks; 3. the grant appears in "Who can read it" (screen 2). Declined, expired or not sent, nothing is shared, as on the delegated-access screens. A grantee the person revoked earlier is shown as refused, with only "Decline" (screen 17).
+- *Who can read it (Flow B):* context readers and web space grants in one list (screen 2), two grantees on one folder as two rows, or the empty lines (screen 3), or "You have no web space yet." before one is set up.
 - *A sub-agent (Flow C):* the person approves nothing new; a narrower grant shows indented under its parent (screen 2) and in the parent's details (screen 4).
 - *Revoke (Flow D):* a grant's details, "Revoke" (screen 4); then "Revoked. Its next request will be refused." ("… within a minute." on a host without the per-request check), or "Revoke incomplete" with "Try again" while a sub-agent still has access.
 - *Host down (Flow E):* "Your web space host is not answering." above the rows, with "Try again" (screen 5).
-- *Export and import (Flow F, P2, not built):* screens 6 to 10; the export link comes from the VTA and works once, for one hour.
+- *Export and import (Flow F, P2, not built):* screens 6 to 10; the export link comes from the VTA and works once, for one hour; an export not signed by the person's VTA is imported only after a warning (screen 18).
 - *Activity (Flow H, P1):* "You let <grantee> open <folder>" with "For: <purpose>", a sub-agent under its parent, "You revoked <grantee>", and "File opens are not listed." (screen 16).
 - *Copy into a group room (Flow G, P2, not built):* pick a room (screen 11, or 12 when there is none), confirm (screen 13), then "Copied to <room>." (screen 14) or the error (screen 15).
 
-**What it claims, and what it does not.** The VTA decides who may open what: the host checks every request with the VTA, so a revoked grant is refused at its next request. A grant can be passed on to a sub-agent only narrower than its own, and revoking the grant ends what was passed on, or Keyring says which parts remain. **The host can read the files it stores**: this plan does not encrypt files against the host, keeps no version history and does not sync. A copy someone already downloaded stays with them (§1.2, §3.3, §3.4, §9).
+**What it claims, and what it does not.** The VTA decides who may open what: the host checks every request with the VTA, so a revoked grant is refused at its next request (within a minute on a host that cannot check each request, §3.6). A grantee the person revoked cannot be given access again by asking anew: the VTA refuses it until the block is lifted (§3.3). A grant can be passed on to a sub-agent only narrower than its own, and revoking the grant ends what was passed on, or Keyring says which parts remain. **The host can read the files it stores**: this plan does not encrypt files against the host, keeps no version history and does not sync. A copy someone already downloaded stays with them (§1.2, §3.3, §3.4, §9).
 
 **How it works underneath.** The rule everything follows: other software connects to the person's VTA, or to a community's VTC (the community service that runs on a VTA, and that hosts group rooms), and never to Keyring. Keyring never talks to the host or to the tool. It manages the person's VTA; the VTA issues each grant as a signed capability to the grantee, and the host asks the VTA about every capability it is shown. Copying a draft into a group room goes from the VTA to the room's VTC. Any host that implements the contract in §3.6 can be the person's web space (§1.5, §3.1, §3.6, §3.9).
 
@@ -80,21 +82,22 @@ flowchart LR
 ```
 What talks to what. The host and the grantee are extension points; with neither connected, the lab uses our fixture host and fixture grantee. Every arrow from them ends at the VTA. (§3.1, §3.6, §3.9)
 
-**Two levels of control.** *Standard control* is this plan's scope and needs nothing outside it: the host asks the VTA about every request, a revoke makes the capability refused at once, and the VTA records the revoke in its audit log. *Extended control* is optional: someone else may supply an enforcement extension that acts outside the VTA. It connects only as a client or subscriber of the VTA, through contracts we define; our product is complete without it, and we make no claim about what it would block. So the screens say plainly what is not enforced: a copy someone already downloaded stays with them, and work already running is not guaranteed to stop (§1.5, §6).
+**Two levels of control.** *Standard control* is this plan's scope and needs nothing outside it: the host asks the VTA about every request, a revoke makes the capability refused at its next request (within a minute on a host without the per-request check), and the VTA records the revoke in its audit log. *Extended control* is optional: someone else may supply an enforcement extension that acts outside the VTA. It connects only as a client or subscriber of the VTA, through contracts we define; our product is complete without it, and we make no claim about what it would block. So the screens say plainly what is not enforced: a copy someone already downloaded stays with them, and work already running is not guaranteed to stop (§1.5, §6).
 
 **How we'll know it works**
 
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
-| Existing profile grants look and behave the same on the generic grant record | jest, grant adapters and the profile screen (§8.1) | CI | Planned |
+| Existing profile grants look and behave the same on the generic grant record | jest, built and proved by delegated-agent-access-plan step 7.19 | CI | Planned |
 | An approval names who, what it can open, what it can do and how long, and fails closed on expiry | jest, approve screen with a web space request (§8.1) | CI | Planned |
-| A revoked capability is refused at the host's next request | lab run, fixture grantee against the fixture host (§8.2) | Lab stack | Planned |
+| A revoked capability is refused at the host's next request, including the next request of an operation already under way | lab run, fixture grantee against the fixture host (§8.2) | Lab stack | Planned |
+| A grantee the person revoked is refused when it asks again, and Keyring says so | jest, approve rows; lab, the fixture VTA handler (7.2, 7.3) | CI, lab | Planned |
 | A sub-agent's capability is never wider than its parent's, and revoking the parent ends it or reports it as remaining | jest with a fake VTA; lab sweep (§8.1, §8.2) | CI, lab | Planned |
 | An approval shows what the access is for, and the VTA records it | jest, approve rows; lab, the fixture VTA's audit event (§8.1, §8.2) | CI, lab | Planned |
 | Approvals, sub-agents and revokes show in Activity; file opens are not listed | jest with a fixture VTA audit log (7.8) | CI | Planned |
 | Two grantees on one folder: revoking one leaves the other working | P1 journey (7.5) | Lab stack, by hand | Not run |
 | The journey works with the PWS draft's reference host | lab run against the reference host, and the draft's conformance suite (7.5) | Lab stack, by hand | Not run |
-| A signed export is checked on import, and a changed one is refused | fixture host to fixture host (7.7) | Lab stack | Planned (P2) |
+| A signed export is checked on import, a changed one is refused, and an unsigned one is imported only after the person is warned | fixture host to fixture host (7.7) | Lab stack | Planned (P2) |
 | The host cannot read the files | Not covered: not claimed (§1.2) | — | Not covered |
 
 **Where it stands:** a draft with no code. The VTA tasks that issue and revoke a web space capability do not exist upstream yet (VTI-Q59); until they do, every tier runs on our fixture VTA handler and fixture host in the lab (§2, §10).
@@ -103,12 +106,13 @@ What talks to what. The host and the grantee are extension points; with neither 
 
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
-| Moving a draft into a group room: copy the file, or post a reference to it in the web space? | Copy: the room's own access rules then govern it, and no room member needs a web space capability (§5) | Keyring maintainers | Blocks 7.6 |
+| Moving a draft into a group room: copy the file, or post a reference to it in the web space? | Copy: the room's own access rules then govern it, and no room member needs a web space capability (§5) | Keyring maintainers | 7.6 is planned on the recommended answer (AS-14); the other answer changes 7.6's send and its confirm copy |
 
 **Decisions made**
 
 | Decision | Who | When | Why |
 |---|---|---|---|
+| A grantee the person revoked stays refused when it asks again, until the block is lifted on the VTA; Keyring does not lift it | Keyring maintainers | Rev 4 (§12) | The VTA keeps a revocation record (VTI-ACL-083 to -087), and no online lift is served yet (§3.3, VTI-Q70) |
 | The VTA controls access to the web space; the host checks every request with the VTA | Keyring maintainers | Rev 1 (§12) | One place decides and can end access at once (§3.1) |
 | Fit the W3C CCG PWS draft: a folder is a Collection, the reference host is the P1 target, and where the draft has no answer (status check, purpose, pointer digest) we assume and ask its editors (VTI-Q64) | Keyring maintainers | Rev 3 (§12) | A host anyone can run, without waiting on the draft (§1.3, §3.6) |
 | Keyring is the management interface: it holds the VTA admin key, approves and revokes, and never talks to the host | Keyring maintainers | Rev 1 (§12) | The phone manages; the VTA enforces (§3.1) |
@@ -118,7 +122,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 | Every integration and extension point connects to a VTA or a VTC; nothing connects to Keyring, and no third party gets a private channel into the app | Keyring maintainers | Rev 1 (§12) | The VTA and the VTC are where access is decided and recorded (§1.5) |
 | Standard control is ours and complete; extended control is an optional extension on the VTA's contracts, and we claim nothing about what it blocks | Keyring maintainers | Rev 1 (§12) | No screen may promise what we do not enforce (§1.5) |
 
-**Not doing:** encryption of files against the host, version history, sync between devices, file browsing or editing in Keyring, group sharing from a web space, and a production host (§1.2).
+**Not doing:** encryption of files against the host, version history, sync between devices, opening, previewing or editing files in Keyring (P2 lists names only), group sharing from a web space, and a production host (§1.2).
 
 ---
 
@@ -151,7 +155,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 - A copy a grantee already downloaded stays with it; revoke refuses the next request only.
 - No production host. The plan ships the contract and a fixture host for tests.
 - No change to the VTI stack; gaps are upstream asks (§10).
-- **Not every personal-storage capability.** **Assumption:** the CAMP capabilities list's personal-storage rows (74 to 81: manage a space, create one, add content, edit, search, delete, add to and remove from a personal group) count as met by a web space whose grants fit this plan's model, because the grant and the host contract are what Keyring owns. Rows 76 to 79 (add content, edit, search, delete) are not met by this plan: Keyring does not open or edit files (above), and a grantee or the host's own tools do those. Fallback, same tier: if CAMP needs them in Keyring, they go to a later plan and no tier here changes.
+- **Not every personal-storage capability.** **Assumption AS-13:** the CAMP capabilities list's personal-storage rows (74 to 81: manage a space, create one, add content, edit, search, delete, add to and remove from a personal group) count as met by a web space whose grants fit this plan's model, because the grant and the host contract are what Keyring owns. Rows 76 to 79 (add content, edit, search, delete) are not met by this plan: Keyring does not open or edit files (above), and a grantee or the host's own tools do those. Fallback, same tier: if CAMP needs them in Keyring, they go to a later plan and no tier here changes.
 - Individual file opens are not logged or shown (step 7.8): the PWS draft (§1.3) has no access logging, only write attribution at the host.
 
 #### 1.2.1 Where this differs from the CAMP plan
@@ -161,14 +165,14 @@ Each difference below is a choice of this plan, not a limit of the stack. Each c
 - **No hard stop.** CAMP's plan has revoke stop running work. Here revoke refuses the grantee's next request at the host, and a copy already downloaded stays with it (this plan's §1.2, §6.1 frame D3). Could be addressed through X-3 (a permission-change feed an enforcer subscribes to).
 - **No encryption against the host.** CAMP's plan describes encrypted personal storage. Here the host stores and can read the files (§1.2). The PWS draft supports, without requiring, client-side encryption (its Encrypted Collections profile); a host on that profile can be connected at 3.9.1 without a change to the grant model.
 - **The capability format and the host's status check are ours.** The PWS draft authorizes with zCaps and keeps revocation at the host; this plan's per-request check with the VTA is an assumption with a fallback (§3.3, §3.6), asked of the draft's editors as VTI-Q64.
-- **Enforcement steps that need a third-party product are not taken.** No tier waits on an enforcement extension (§1.5 principle 2). Could be addressed through X-1 to X-4.
+- **Steps that rely on a product outside this plan are not part of it; they can be added through the extension points.** Each tier works on its own and never depends on a later tier or on work outside this plan; an enforcement extension (§1.5 principle 2) is one such product. Could be addressed through X-1 to X-4.
 - **Revoke is three or four taps, not a single tap.** "Who can read it", the row, "Revoke", then the confirmation (Flow D). A one-tap revoke from the list row is a Could item, off every tier (delegated-agent-access-plan §7.0).
 
 ### 1.3 Baseline
 
-Tessero Keyring `origin/release/tessero` at `2ef03218b` (paths below verified there). VTI specification `dtgwg-vti-spec` at `416899c`, read from a sibling checkout because `scripts/openvtc/PINS.json` does not pin it (**Assumption:** the requirement texts quoted in this plan's §4 are unchanged at the pin VTI ships; fallback: re-quote at registration of this plan's §10 asks, same tier). The rooms plan as on `origin/release/tessero` at `2ef03218b`.
+Tessero Keyring `origin/release/tessero` at `2ef03218b` (paths below verified there). VTI specification `trustoverip/dtgwg-vti-spec` main at `1719ed49ecef`, read from upstream through the GitHub API (not from a local checkout, because `scripts/openvtc/PINS.json` does not pin it); the quotes of VTI-ACL-070, -073, -080 and -082 in §4 are unchanged from the earlier baseline `416899c`, and VTI-ACL-083 to -089 (revocation records, added at `afd792629418`) are new to this revision (**Assumption AS-12**, §5.1). The VTA: `OpenVTC/verifiable-trust-infrastructure` main at `7dc6564ffecc`, read the same way; revocation records are implemented there from `3f2a8411e303` (`vti-common/src/acl/revocation.rs`, the refusal `subjectRevoked`, a lift only offline through `vta acl lift-revocation`). **The lab's pinned VTA 0.100.0 predates them**, so a re-grant to a revoked subject succeeds in the lab VTA and is refused at VTA main; this plan's fixture VTA handler follows VTA main (§3.3, step 7.2). The rooms plan as on `origin/release/tessero` at `2ef03218b`.
 
-**The PWS draft.** W3C CCG "Portable Web Spaces v0.5" (formerly "Wallet Attached Storage"), an experimental draft under regular revision, read at <https://github.com/w3c-ccg/portable-web-spaces-spec> commit `f5239966c22d`, with its Authorization Profile v0.1, Encrypted Collections and Replication companions. It is cited by commit because it still takes breaking changes. The draft's open-source reference server and conformance suite are public repositories; this plan calls them "the reference host" and "the conformance suite", and records the commit of each run in the companion of that run. What it says that this plan uses: a Space is a namespace for Collections created by a controller DID (`POST {base}spaces/`); a Collection is a flat folder of Resources at `{base}space/{space_id}/{collection_id}/{resource_id}`; authorization is zCaps over HTTP Signatures, rooted at the Space controller, with delegation that may set `expires`; revocation is not yet defined by the profile (the reference host keeps revocations it is sent); export is an optional tar archive that the server may sign per object; a DID document may name the service, with the service `type` not yet specified.
+**The PWS draft.** W3C CCG "Portable Web Spaces v0.5" (formerly "Wallet Attached Storage"), an experimental draft under regular revision, read at <https://github.com/w3c-ccg/portable-web-spaces-spec> commit `f5239966c22d` (still the head of main for this revision), with its Authorization Profile v0.1 (which, from `254c80f776dc`, also allows a DID URL as a capability's invocation target; this plan's mapping uses the HTTP URL target), Encrypted Collections and Replication companions. It is cited by commit because it still takes breaking changes. **The reference host** is `interop-alliance/web-spaces-server`, pinned for step 7.5 at `bdf48c80e5fc` (the draft's own text still calls it by its former name); **the conformance suite** is `interop-alliance/pws-conformance-suite`, pinned at `e1c3972c1810` (v0.40.1), whose `pws-conformance` command runs against any PWS server by URL. 7.5 records the commit of each in its run's companion; a newer commit is adopted deliberately, by changing these pins. The draft's companion App Connect profile (`interop-alliance/app-connect-spec` at `f9472acaf399`), by which a web application gets delegated storage capabilities from a PWS wallet in one exchange, is not used: here the grantee asks the person's VTA (§3.4). What it says that this plan uses: a Space is a namespace for Collections created by a controller DID (`POST {base}spaces/`); a Collection is a flat folder of Resources at `{base}space/{space_id}/{collection_id}/{resource_id}`; authorization is zCaps over HTTP Signatures, rooted at the Space controller, with delegation that may set `expires`; revocation is not yet defined by the profile (the reference host keeps revocations it is sent, at `POST /space/{space_id}/zcaps/revocations/{revocation_id}`); export is an optional archive, which the reference host makes at `POST /space/{space_id}/export` and restores at `POST /space/{space_id}/import`, and which a server with a signing key accompanies with signed provenance; a DID document may name the service, with the service `type` not yet specified.
 
 ### 1.4 Words
 
@@ -197,7 +201,7 @@ Paths under `packages/core/src/modules/` at the baseline.
 | Approve and revoke | `connected-agents/hcp/screens/HcpApproveView.tsx`, `hcp/revoke.ts`, `hcp/reconcile.ts`, copy in `hcp/copy.ts`; extended by `delegated-agent-access-plan.md` steps 7.3 and 7.4 | web space rows |
 | VTA client | Trust Tasks to the VTA over the mediator (`trust-tasks/module/vtaAgent.ts`) | any `pws/*` task |
 | Rooms | `rooms/` module (for example `rooms/screens/RoomInfo.tsx`); member write is `openvtc-rooms-plan.md` phase R3 | nothing for this plan beyond R3 |
-| Web space | nothing in Keyring; nothing in VTI at `416899c` | everything in §3 |
+| Web space | nothing in Keyring; nothing in VTI at `1719ed49ecef` (a search of `spec/` at that commit for storage and web space terms found none; its "capability" is a power named in an access control entry, VTI-ACL-030 onward, not a token for an outside host) | everything in §3 |
 
 ## 3. Design
 
@@ -209,7 +213,7 @@ Paths under `packages/core/src/modules/` at the baseline.
 - **The grantee** asks the VTA for a capability, presents it to the host, and may ask the VTA for a narrower one for a sub-agent.
 - **A community's VTC** hosts the group room a draft may be copied into (§3.8). Only the person's VTA reaches it for this plan, through the rooms member path; Keyring sends it nothing for a copy.
 
-**Assumption (R1):** the VTA issuing, checking and revoking the capability is what "the VTA controls access" means here; the host enforces only what the VTA answers. Fallback, same tier: until VTI-Q59 is answered, our fixture VTA handler on the draft task names in §3.6 does this in the lab.
+**Assumption AS-1:** the VTA issuing, checking and revoking the capability is what "the VTA controls access" means here; the host enforces only what the VTA answers. Fallback, same tier: until VTI-Q59 is answered, our fixture VTA handler on the draft task names in §3.6 does this in the lab.
 
 ### 3.2 The `pws` grant type
 
@@ -235,23 +239,25 @@ A compact JWS signed by the VTA's assertion key, with these claims:
 | `par` | parent capability id, for a sub-agent's | absent on a capability the person approved |
 | `purpose` | the purpose text of the approved request (§3.4 step 1) | shown on the approve screen (§6.2) and recorded in the VTA's audit event (§3.4 step 6); hosts ignore it |
 
-**An access control entry.** The VTA issues each capability as an access control entry of its own (VTI-ACL-070: delegated authority must be expressed as an entry), and the token is that entry's presentable form. The `par` chain is therefore the entries' delegation chain, and VTI-ACL-073, -080 and -082 (§4) and VTI-Q55 apply to it. **Assumption**, asked as part of VTI-Q59; fallback, same tier: if the VTA keeps capabilities apart from its entries, Keyring sweeps by `par` as in 7.4's fallback and the screens do not change.
+**An access control entry.** The VTA issues each capability as an access control entry of its own (VTI-ACL-070: delegated authority must be expressed as an entry), and the token is that entry's presentable form. The `par` chain is therefore the entries' delegation chain, and VTI-ACL-073, -080 and -082 (§4) and VTI-Q55 apply to it. **Assumption AS-2**, asked as part of VTI-Q59; fallback, same tier: if the VTA keeps capabilities apart from its entries, Keyring sweeps by `par` as in 7.4's fallback and the screens do not change.
 
-**Assumption:** the format is a compact JWS with these claims against our fixture host, because no VTI format exists (VTI-Q59). The PWS draft (§1.3) instead authorizes with zCaps invoked over HTTP Signatures and rooted at the Space controller's key, and has no `purpose` field. Against a host on the draft, the VTA, which holds the controller key, issues the capability as a zCap delegation from that key: `sub` as the invoker, `space` and `path` as the invocation target, `act` as the allowed HTTP methods (`GET`; `GET`, `PUT`, `POST`, `DELETE`), `exp` as `expires`, `par` as the parent capability; `purpose` stays at the VTA. Fallback, same tier: keep the JWS against the fixture host for P0 and P1 and record the reference host run (7.5) as not run; whatever format is used is parsed behind the same `PwsCapability` type in `personal-space/capability.ts`, and Keyring never parses the token itself (it reads the fields the VTA lists).
+**Revocation records.** Because a capability is an access control entry (AS-2), revoking it is a revocation under VTI-ACL-083 to -089: the VTA keeps a durable record for the grantee's DID that never expires (VTI-ACL-085) and refuses any later write that would give that DID an entry overlapping the revoked scope (VTI-ACL-086), until the record is lifted (VTI-ACL-087). A revoked grantee that asks again is therefore refused: the VTA marks its request `subjectRevoked` when it lists it (§3.4 step 1), and an approve that reaches the issue anyway is refused with `subjectRevoked` (§3.4 step 2); Keyring shows frame A1r (§6.1, §6.2), whose only action is "Done". Keyring does not lift a record: at VTA main the lift is an offline operator command only, and the online lift task is not yet served (VTI-Q70); a lift from Keyring is not claimed by this plan. A grantee that comes back under a new DID is a new request, shown like any other. **Assumption AS-5:** the record's reach is the web space only, so revoking a tool's web space access does not bar the same tool's context grants. Under VTI-ACL-084 the reach is `all` where the entry names no context, which would bar every later entry for that DID on the VTA; the fixture VTA handler scopes each capability entry to a context for the person's web space, and VTI-Q71 asks how the VTA scopes it. Fallback, same tier: if the reach is `all`, A1r's copy is unchanged, and the same refusal reaches the delegated-access plan's requests from that DID (its approve sheet then shows its own refused state). The lab's pinned VTA 0.100.0 keeps no records (§1.3): there the refusal comes from the fixture handler only.
+
+**Assumption AS-3:** the format is a compact JWS with these claims against our fixture host, because no VTI format exists (VTI-Q59). The PWS draft (§1.3) instead authorizes with zCaps invoked over HTTP Signatures and rooted at the Space controller's key, and has no `purpose` field. Against a host on the draft, the VTA, which holds the controller key, issues the capability as a zCap delegation from that key: `sub` as the invoker, `space` and `path` as the invocation target, `act` as the allowed HTTP methods (`GET`; `GET`, `PUT`, `POST`, `DELETE`), `exp` as `expires`, `par` as the parent capability; `purpose` stays at the VTA. Fallback, same tier: keep the JWS against the fixture host for P0 and P1 and record the reference host run (7.5) as not run; whatever format is used is parsed behind the same `PwsCapability` type in `personal-space/capability.ts`, and Keyring never parses the token itself (it reads the fields the VTA lists).
 
 **Optional term tie.** When a tool asks for a web space capability alongside a context grant (an HCP grant from the same tool), the request may name that grant (`hcpGrantId`), and the VTA then sets `exp` no later than that grant's term and revokes the capability when the grant is revoked. Without it, the two are separate grants on the same screen.
 
-**Assumption:** 30 days at most and 24 hours by default, so that a forgotten grant ends on its own. Fallback: the VTA's own limit, whichever is shorter, shown on the approve screen as the VTA returns it.
+**Assumption AS-4:** 30 days at most and 24 hours by default, so that a forgotten grant ends on its own. Fallback: the VTA's own limit, whichever is shorter, shown on the approve screen as the VTA returns it.
 
 **Narrowing.** A grantee asks the VTA for a sub-agent capability. The VTA refuses unless the parent permits re-delegation and the new capability is within the parent in every axis: `path` equal to or under the parent's, `act` a subset, `exp` no later (VTI-ACL-073). Keyring does not approve narrowings; it shows them under the parent (§6.3) and they end with it (§3.4).
 
 ### 3.4 Flows: request, approve, list, revoke
 
-1. **Request.** The grantee sends `pws/capabilities/request` to the VTA with `space`, `path`, `act`, a requested `exp` and a `purpose` text. The VTA holds it as pending and notifies Keyring as it does for HCP grant requests.
-2. **Approve.** Keyring shows this plan's §6.2. "Approve" (after the phone lock) sends `pws/capabilities/approve` with the request id; the VTA issues the capability to the grantee. "Decline" sends `pws/capabilities/decline`. No answer by the request's expiry means declined; Keyring sends nothing and shows the expired state of `delegated-agent-access-plan.md` §6.2.
+1. **Request.** The grantee sends `pws/capabilities/request` to the VTA with `space`, `path`, `act`, a requested `exp` and a `purpose` text. The VTA holds it as pending and notifies Keyring as it does for HCP grant requests. When the grantee's DID has a revocation record whose reach overlaps the request (§3.3, "Revocation records"), the VTA answers the grantee `subjectRevoked` at once and still lists the request, marked `refusal: "subjectRevoked"`, so the person sees that it was refused (frame A1r); "Done" there sends `pws/capabilities/decline`, which only clears it from the list.
+2. **Approve.** Keyring shows this plan's §6.2. "Approve" (after the phone lock) sends `pws/capabilities/approve` with the request id; the VTA issues the capability to the grantee. "Decline" sends `pws/capabilities/decline`. No answer by the request's expiry means declined; Keyring sends nothing and shows the expired state of `delegated-agent-access-plan.md` §6.2. An approve the VTA refuses with `subjectRevoked` (a record written after the request was listed) issues nothing, and Keyring shows A1r.
 3. **List.** `pws/capabilities/list` returns every live capability with `par`, so Keyring nests sub-agent rows under their parent.
 4. **Revoke.** Keyring sends `pws/capabilities/revoke` once with the capability id. The VTA marks it and every capability whose `par` chain reaches it as revoked and appends a revocation event to its audit log; the host's next status check for any of them returns `revoked` (VTI-ACL-080). Keyring then re-lists: the record becomes `revoked` only when no capability in the revoked lineage is listed live (VTI-ACL-082); otherwise `incomplete`, with `remaining` set to the grantees' names, and "Try again" repeats the revoke and the re-list. Offline: the local `revoking` record is the queue, retried at app start, on opening the list and on "Try again", as for HCP.
-5. **Host status.** `pws/host/status` returns `reachable` or `unreachable` and the time of the VTA's last successful check. Keyring shows §6.5 when it is `unreachable`.
+5. **Host status.** `pws/host/status` returns `reachable`, `unreachable` (with the time of the VTA's last successful check) or `none` when the person's DID document names no web space. Keyring shows §6.5 when it is `unreachable`, and the line "You have no web space yet." (§6.3) when it is `none`. Setting up a web space is not a Keyring screen (§3.6, "Provisioning").
 6. **Audit events.** The VTA appends an event to its audit log for each approve (grantee, `path`, `act`, `exp` and `purpose`), decline, narrowing (with `par`) and revoke (with the lineage it ended). The `pws` adapter reads them for the Activity view of delegated-agent-access-plan §6.6 (this plan's step 7.8, Flow H). Opens of individual files are not events: the host serves them, and the PWS draft has no access logging (this plan's §1.2). The events are asked as part of VTI-Q59; meanwhile the fixture VTA handler writes them in the lab.
 
 ### 3.5 The shared grant screen
@@ -260,13 +266,13 @@ The one "Who can read it" screen is `delegated-agent-access-plan.md` §3.3 and �
 
 ### 3.6 The web space host contract
 
-**Draft task names (VTA side), pending VTI-Q59:** `pws/capabilities/request/0.1`, `approve/0.1`, `decline/0.1`, `list/0.1`, `revoke/0.1`, `status/0.1` (the host's check) and `pws/host/status/0.1`; for P2, `pws/files/list/0.1` (the names under a path, which the VTA reads from the host under a one-use read capability, as for export), `pws/export/request/0.1` and `pws/copy/request/0.1`. Our fixture VTA handler implements them in the lab.
+**Draft task names (VTA side), pending VTI-Q59:** `pws/capabilities/request/0.1` (refused or marked `subjectRevoked` under §3.3's revocation records), `approve/0.1` (refused with `subjectRevoked` likewise), `decline/0.1`, `list/0.1`, `revoke/0.1`, `status/0.1` (the host's check) and `pws/host/status/0.1`; for P2, `pws/files/list/0.1` (the names under a path, which the VTA reads from the host under a one-use read capability, as for export), `pws/export/request/0.1`, `pws/import/request/0.1` and `pws/copy/request/0.1`. Our fixture VTA handler implements them in the lab.
 
-**Provisioning.** **Assumption:** the person's VTA creates the Space as its controller (the PWS draft's `POST {base}spaces/` with the controller DID, §1.3) and creates a Collection for each folder a grant names, with the controller key it holds; Keyring never calls the host. Fallback, same tier: the Space and its Collections are created once with the host's own tools and the VTA is given the controller key; the fixture host creates them on first write.
+**Provisioning.** **Assumption AS-6:** the person's VTA creates the Space as its controller (the PWS draft's `POST {base}spaces/` with the controller DID, §1.3) and creates a Collection for each folder a grant names, with the controller key it holds; Keyring never calls the host. Fallback, same tier: the Space and its Collections are created once with the host's own tools and the VTA is given the controller key; the fixture host creates them on first write.
 
-**The pointer.** The person's DID document carries one service entry, `{"id": "#pws", "type": "PersonalWebSpace", "serviceEndpoint": "<host URL>/<space id>/"}`. **Assumption:** a DID service entry is the convention, asked as part of VTI-Q59; the PWS draft allows a DID document to point at the service but has not specified the entry's `type`, so `PersonalWebSpace` is ours until it does. Fallback: the VTA returns the endpoint in `pws/host/status`.
+**The pointer.** The person's DID document carries one service entry, `{"id": "#pws", "type": "PersonalWebSpace", "serviceEndpoint": "<host URL>/<space id>/"}`. **Assumption AS-7:** a DID service entry is the convention, asked as part of VTI-Q59; the PWS draft allows a DID document to point at the service but has not specified the entry's `type`, so `PersonalWebSpace` is ours until it does. Fallback: the VTA returns the endpoint in `pws/host/status`.
 
-**A file pointer.** A memory item, an HCP entry or a room record names a stored file as `{"space": "<space id>", "path": "<collection>/<file>", "sha256": "<hex digest>"}`, so that a reader can check it got the same bytes. **Assumption:** the PWS draft has no pointer convention (a SHA-256 digest appears only in its request `Digest` header and its archive provenance), so this form is ours. Fallback, same tier: the VTA returns the path and the SHA-256 of the file it reads (`pws/files/list` carries both), and a pointer is that pair.
+**A file pointer.** A memory item, an HCP entry or a room record names a stored file as `{"space": "<space id>", "path": "<collection>/<file>", "sha256": "<hex digest>"}`, so that a reader can check it got the same bytes. **Assumption AS-8:** the PWS draft has no pointer convention (a SHA-256 digest appears only in its request `Digest` header and its archive provenance), so this form is ours. Fallback, same tier: the VTA returns the path and the SHA-256 of the file it reads (`pws/files/list` carries both), and a pointer is that pair.
 
 **Host HTTP interface:**
 
@@ -278,19 +284,19 @@ The one "Who can read it" screen is `delegated-agent-access-plan.md` §3.3 and �
 
 On a host on the PWS draft, `<endpoint><path>` is `{base}space/{space_id}/{collection_id}/{resource_id}` and the request carries the draft's `Capability-Invocation` and `Authorization: Signature` headers in place of the two above (§3.3); the answers are the same.
 
-The host calls `pws/capabilities/status` on every request and caches nothing; a status it cannot obtain is a refusal. **Assumption:** a per-request check, mirroring VTI-ACL-080. The PWS draft does not have one: its revocation is local to the host and not yet defined by the profile (the reference host records revocations it is sent at `POST /space/{space_id}/zcaps/revocations/{revocation_id}`). This is asked of the draft's editors as VTI-Q64. Fallback, same tier: on revoke, the VTA posts the revocation of the capability and of its lineage to the host's revocation endpoint, or the host pulls a revocation list from the VTA at most every 60 seconds; either way the revoke outcome reads "Revoked. Its next request will be refused within a minute." (frame D3m, §6.1), and 7.2's lab check waits up to 60 seconds.
+The host calls `pws/capabilities/status` on every request and caches nothing; a status it cannot obtain is a refusal. **Assumption AS-9:** a per-request check, mirroring VTI-ACL-080. The PWS draft does not have one: its revocation is local to the host and not yet defined by the profile (the reference host records revocations it is sent at `POST /space/{space_id}/zcaps/revocations/{revocation_id}`). This is asked of the draft's editors as VTI-Q64. Fallback, same tier: on revoke, the VTA posts the revocation of the capability and of its lineage to the host's revocation endpoint, or the host pulls a revocation list from the VTA at most every 60 seconds; either way the revoke outcome reads "Revoked. Its next request will be refused within a minute." (frame D3m, §6.1), and 7.2's lab check waits up to 60 seconds.
 
 **Fixture host:** `e2e/pws-fixture-host/` (new), a Node server implementing the table above over a temporary folder, with its own `node --test` suite.
 
 ### 3.7 Export and import (P2)
 
-Export: Keyring sends `pws/export/request` to the VTA; the VTA issues itself a one-use read capability for the space root and asks the host for an archive (`GET <endpoint>?export=tar`), then serves that archive at a link on the VTA's own endpoint, valid once, for one hour, and returns the link to Keyring. The link never points at the host, so neither Keyring nor the browser it opens talks to the host. **Assumption:** the VTA can serve a one-use download link (asked as part of VTI-Q59; our fixture VTA handler does it in the lab). Fallback, same tier: Keyring reads the archive from the VTA in chunks over Trust Tasks (`pws/export/chunk`, draft), as room blobs are read, and saves it on the phone. Import: the VTA writes an archive into an empty space at a host the person names, with a one-use write capability. Neither moves grants: capabilities name the old host's space and end with it.
+Export: Keyring sends `pws/export/request` to the VTA; the VTA issues itself a one-use read capability for the space root and asks the host for an archive (`GET <endpoint>?export=tar` on the fixture host; `POST {base}space/{space_id}/export` on the reference host, §1.3), then serves that archive at a link on the VTA's own endpoint, valid once, for one hour, and returns the link to Keyring. The link never points at the host, so neither Keyring nor the browser it opens talks to the host. **Assumption AS-10:** the VTA can serve a one-use download link (asked as part of VTI-Q59; our fixture VTA handler does it in the lab). Fallback, same tier: Keyring reads the archive from the VTA in chunks over Trust Tasks (`pws/export/chunk`, draft), as room blobs are read, and saves it on the phone. Import: the person gives an export address and a host address; the VTA fetches the archive at the export address (an unused export link of its own, or an archive made with a host's own tools and put at an address the VTA can read) and `export.sig.json` beside it, checks it as below, and writes it into an empty space at the named host with a one-use write capability (`POST {base}space/{space_id}/import` on the reference host). **Assumption AS-15:** import takes the archive by address, because Keyring sends the VTA nothing but Trust Tasks and carries no file. Fallback, same tier: Keyring sends the archive to the VTA in chunks over Trust Tasks (`pws/import/chunk`, draft), the mirror of the export fallback. Neither export nor import moves grants: capabilities name the old host's space and end with it.
 
-**Signed archive.** The VTA computes the SHA-256 of the archive it serves and signs `{space, digest, createdAt}` with its assertion key, served beside the archive as `export.sig.json`. On import the VTA checks the signature against the person's DID and the digest against the archive, and refuses a mismatch ("The export could not be checked. Nothing was changed.", §6.6). The PWS draft lets the *host* sign what it exports, one attestation per object by the host's DID; where the host does, the VTA also keeps those attestations and checks them on import. The VTA's signature is ours and is additional: it says the person's VTA made the export. Keyring's export is one route: a second team may export with the host's own tooling, and the VTA imports such an archive as unsigned, with the host's attestations checked when present.
+**Signed archive.** The VTA computes the SHA-256 of the archive it serves and signs `{space, digest, createdAt}` with its assertion key, served beside the archive as `export.sig.json`. On import the VTA checks the signature against the person's DID and the digest against the archive, and refuses a mismatch ("The export could not be checked. Nothing was changed.", §6.6). The PWS draft lets the *host* sign what it exports, one attestation per object by the host's DID; where the host does, the VTA also keeps those attestations and checks them on import. The VTA's signature is ours and is additional: it says the person's VTA made the export. Keyring's export is one route: a second team may export with the host's own tooling. An archive with no `export.sig.json` is **unsigned**: the VTA reports it as such before writing anything (`pws/import/request` answers `unsigned: true`), Keyring shows frame F5u ("This export was not made by your VTA, so it cannot be checked."), and the VTA writes it only on "Import anyway", with the host's attestations checked when present. A signature that is present but does not match is refused, never offered as unsigned.
 
 ### 3.8 Copy a draft into a group room (P2)
 
-From a file's row, "Move to a group room" lists the rooms the person is a member of with write access (`openvtc-rooms-plan.md`, phase R3) whose host is a community's VTC; Keyring then sends `pws/copy/request` (draft, pending VTI-Q59) to its VTA, and the VTA reads the file under a one-use capability and writes it as a room record through the rooms member path (`rooms/keys/act` at the VTA, which presents to the room's VTC). A room on a standalone room host is not offered: it is neither a VTA nor a VTC (this plan's §1.5). **Assumption:** member write in a VTC-hosted room is the rooms plan's supported path (its R1 record scopes R2 to community-hosted rooms). Fallback, same tier: the action is hidden, as when the write phase has not shipped. The file stays in the web space. Conditional on the open decision (this plan's §5); until it is decided this step is not started. If the rooms plan's write phase has not shipped, the action is hidden.
+From a file's row, "Copy to a group room" lists the rooms the person is a member of with write access (`openvtc-rooms-plan.md`, phase R3) whose host is a community's VTC; Keyring then sends `pws/copy/request` (draft, pending VTI-Q59) to its VTA, and the VTA reads the file under a one-use capability and writes it as a room record through the rooms member path (`rooms/keys/act` at the VTA, which presents to the room's VTC). A room on a standalone room host is not offered: it is neither a VTA nor a VTC (this plan's §1.5). **Assumption AS-11:** member write in a VTC-hosted room is the rooms plan's supported path (its R1 record scopes R2 to community-hosted rooms). Fallback, same tier: the action is hidden, as when the write phase has not shipped. The file stays in the web space. The room record carries the file's name and the file pointer of this plan's §3.6 (with its SHA-256), so a member can check the bytes. The VTA records the copy in its audit log (room, path, digest); Activity rows for copies are not in this plan. **Assumption AS-14:** the open decision (this plan's §5) goes as recommended, a copy and not a reference, and step 7.6 is specified and built on that answer. Fallback, same tier: if the decision goes the other way, 7.6 posts a reference (the pointer only) and each member who opens it is a grantee asked for under Flow A; the picker and the error frames stay, and the confirm copy changes to "A link goes to <room>. Each member who opens it asks you first."
 
 ### 3.9 Extension points
 
@@ -310,10 +316,15 @@ Each point is generic: any party may connect. With nothing connected, the defaul
 
 ## 4. Constraints (cited)
 
-- VTI 03a, VTI-ACL-070: "Delegated authority MUST be expressed as an access control entry. A node MUST NOT infer authority from the fact that a subject is able to execute a protocol, hold a key, or reach an endpoint." A host that served a request only because it carried a well-formed token, without asking the VTA, would infer authority from holding a key; hence the status check.
+Quoted from `trustoverip/dtgwg-vti-spec` `spec/03a-access-control.md` at `1719ed49ecef` (this plan's §1.3).
+
+- VTI 03a, VTI-ACL-070: "Delegated authority MUST be expressed as an access control entry. A node MUST NOT infer authority from the fact that a subject is able to execute a protocol, hold a key, or reach an endpoint." A node here is a VTA or a VTC, not an outside host, so the requirement binds the VTA that issues the capability and is applied to the host by analogy: a host that served a request only because it carried a well-formed token, without asking the VTA, would infer authority from holding a key; hence the status check. The binding ask to hosts is VTI-Q64.
 - VTI-ACL-073: "Re-delegation MUST be refused unless the delegating entry explicitly permits it, and a re-delegated entry MUST NOT be wider in any axis than the entry it derives from."
 - VTI-ACL-080: "Removing or narrowing an entry MUST take effect at the next authorization decision made under it. A node MUST NOT defer the effect to the expiry of an existing session, token or cached decision."
 - VTI-ACL-082: "A node MUST NOT report a revocation as successful while any entry granting authority within the revoked scope remains effective. Where a sweep cannot remove such an entry, the node MUST report the revocation as incomplete and MUST identify the entries that remain."
+- VTI-ACL-083: "A node that removes an entry by revocation MUST, in the same atomic operation, write a **revocation record** for the entry's subject." VTI-ACL-085: "A revocation record MUST be durable. It MUST NOT expire […]"
+- VTI-ACL-086: "A node MUST refuse any write that would leave a subject holding an entry whose reach overlaps that subject's revoked scope […] an operation that defines a code for it MUST use that code, named `subjectRevoked`."
+- VTI-ACL-087: "A node MUST remove a revocation record only by **lifting** it, in an operation that does nothing else. […] A node MUST NOT lift a record implicitly […]" Hence frame A1r, and no lift in Keyring (§3.3).
 
 ## 5. Decisions and rejected alternatives
 
@@ -322,9 +333,32 @@ Each point is generic: any party may connect. With nothing connected, the defaul
 3. **Grants bound to the grantee's key.** Rejected: bearer links, because a forwarded link would open the folder for anyone.
 4. **One grant screen with two grant types.** Rejected: a separate web space list, because a person would have two places to look and could miss a live grant.
 5. **Groups share in rooms.** Rejected: group grants on a web space, because rooms already carry membership, epochs and their own access rules (`openvtc-rooms-plan.md`).
-6. **Copy, not reference, when moving a draft into a room** (open, recommended): with a copy, the room's rules govern it and no member needs a capability; a reference would make every member a web space grantee, revoked separately from their room membership. Who decides: Keyring maintainers; blocks 7.6.
+6. **Copy, not reference, when moving a draft into a room** (open, recommended): with a copy, the room's rules govern it and no member needs a capability; a reference would make every member a web space grantee, revoked separately from their room membership. Who decides: Keyring maintainers. 7.6 is planned on the recommended answer (AS-14), with the other answer's fallback stated there.
 7. **The export link is on the VTA** (§3.7). Rejected: a one-use link at the host, because Keyring or the browser it opens would then talk to the host directly, against §1.5 principle 1.
 8. **Copy only into rooms a VTC hosts** (§3.8). Rejected: also offering rooms on a standalone room host, which is neither a VTA nor a VTC.
+9. **A revoked grantee stays refused, and Keyring does not lift the block** (§3.3). Rejected: a "Let it in again" action in Keyring, because the VTA serves no online lift yet (VTI-Q70) and a lift is an administrator's separate act (VTI-ACL-087); a person who wants the tool back can approve it under a new identity.
+
+### 5.1 Assumptions
+
+Every assumption in this plan, where it is used, why, and its fallback in the same tier. "Investigated" means the fact around it was read (upstream source, spec or Keyring code) and only the remainder is assumed.
+
+| Id | Assumption | Where | Reason | Same-tier fallback | Investigated or assumed |
+|---|---|---|---|---|---|
+| AS-1 | The VTA issuing, checking and revoking the capability is what "the VTA controls access" means | §3.1 | VTI places access decisions at the VTA (VTI-ACL-070) | the fixture VTA handler does it in the lab until VTI-Q59 is answered | investigated: no VTI task for an outside host exists (§2) |
+| AS-2 | Each capability is an access control entry at the VTA | §3.3 | VTI-ACL-070 requires delegated authority to be an entry | Keyring sweeps by `par` (7.4's fallback); screens unchanged | investigated: VTI-ACL-070, -073, -080, -082 read; the VTA's choice is asked (VTI-Q59) |
+| AS-3 | A compact JWS against the fixture host; a zCap delegation from the controller key against a host on the PWS draft | §3.3 | no VTI format; the draft uses zCaps over HTTP Signatures | JWS against the fixture host for P0 and P1; the reference host run recorded as not run | investigated: the draft and the reference host's routes read (§1.3) |
+| AS-4 | At most 30 days, 24 hours by default | §3.3 | a forgotten grant ends on its own | the VTA's own limit, whichever is shorter, shown as returned | assumed: a product choice |
+| AS-5 | A revocation record's reach is the web space only | §3.3 | under VTI-ACL-084 an entry naming no context reaches `all` | if the reach is `all`, A1r's copy is unchanged and the delegated-access plan's requests from that DID are refused too | investigated: VTI-ACL-083 to -089 and the VTA's `revocation.rs` read; the scoping is asked (VTI-Q71) |
+| AS-6 | The VTA provisions the Space and its Collections with the controller key | §3.6 | the draft creates a Space by `POST {base}spaces/` with the controller DID | the host's own tools create them once and the VTA is given the key; the fixture host creates them on first write | investigated: the draft and the reference host's provisioning gate read |
+| AS-7 | A DID service entry of type `PersonalWebSpace` names the host | §3.6 | the draft leaves the service `type` unspecified | the VTA returns the endpoint in `pws/host/status` | investigated: the draft read |
+| AS-8 | A file pointer is `{space, path, sha256}` | §3.6 | the draft has no pointer convention | the path and SHA-256 that `pws/files/list` returns | investigated: the draft read |
+| AS-9 | The host checks a capability's status with the VTA on every request | §3.6 | VTI-ACL-080; the draft keeps revocation at the host | the VTA posts revocations to the host, or the host pulls a list within 60 seconds; copy "within a minute" (D3m) | investigated: the reference host's revocation route read; asked as VTI-Q64 |
+| AS-10 | The VTA can serve a one-use download link | §3.7 | keeps the browser off the host (§1.5) | Keyring reads the archive in chunks over Trust Tasks | assumed: asked as part of VTI-Q59 |
+| AS-11 | Member write in a VTC-hosted room is the rooms plan's supported path | §3.8 | the rooms plan scopes its write phase to community-hosted rooms | the action is hidden | investigated: the rooms plan read at the baseline |
+| AS-12 | The VTI requirement texts quoted in §4 are unchanged at the release VTI ships | §1.3 | the spec is read at main, not at a release | re-quote at the registration of §10's asks | investigated: re-read at `1719ed49ecef` |
+| AS-13 | The capabilities list's personal-storage rows 74 to 81 count as met by this grant model, except rows 76 to 79 | §1.2 | Keyring owns the grant and the host contract, not file editing | rows 76 to 79 go to a later plan; no tier changes | investigated: the rows read |
+| AS-14 | The open decision goes as recommended: copy, not reference | §3.8, §5 item 6 | the room's rules then govern the copy | 7.6 posts a reference; each opener asks under Flow A | assumed: the maintainers' decision |
+| AS-15 | Import takes the archive by address | §3.7 | Keyring carries no file | Keyring sends the archive in chunks (`pws/import/chunk`, draft) | assumed |
 
 ## 6. UX: screens, states, copy, accessibility
 
@@ -344,13 +378,14 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 |---|---|---|---|---|---|---|
 | A1 | [01 approve](./personal-web-space-plan/mockups/01-approve-folder-grant.svg) | "Approve a request"; "Who is asking" / "<grantee>"; "What for" / "<purpose>"; "What it can open" / "<folder>"; "What it can do" / "Read"; "For how long" / "For <n> hours"; "Your VTA gives this access and can end it. Your web space host checks with your VTA every time."; "Approve"; "Decline" | taps "Approve" | asks for the phone lock | A1w | 7.3; `personal-space/__tests__/approveRows.test.tsx` (new) |
 | A1p | the OS phone-lock prompt (not drawn) | the OS's own prompt | cancels it, or it fails | nothing is sent | A1 | 7.3; `approveRows.test.tsx` (new: lock refused sends nothing) |
-| A1w | delegated-access mockup 02 (sending), with A1's rows | "Sending your answer to your VTA…" | waits | sends `pws/capabilities/approve`; the VTA issues the capability to the grantee | A2 or A1e | 7.2, 7.3; `personal-space/__tests__/port.test.ts` (new) |
+| A1w | delegated-access mockup 02 (sending), with A1's rows | "Sending your answer to your VTA…" | waits | sends `pws/capabilities/approve`; the VTA issues the capability to the grantee | A2, A1e or A1r | 7.2, 7.3; `personal-space/__tests__/port.test.ts` (new) |
 | A1e | delegated-access mockup 06 (not sent), with A1's rows | "Your VTA did not get your answer.", "Nothing was shared.", "Try again" | taps "Try again" | sends again after the phone lock, until the request expires | A1w or A1x | 7.3; `approveRows.test.tsx` (new) |
 | A1x | delegated-access mockup 05 (expired) | "This request has expired.", "Nothing was shared.", "Done" | taps "Done" | sends nothing (§3.4 step 2) | end | 7.3; `approveRows.test.tsx` (new: expired sends nothing, spy on the port) |
 | A1d | delegated-access mockup 04 (declined) | "Declined.", "Nothing was shared.", "Done" | taps "Done" after "Decline" | sends `pws/capabilities/decline` | end | 7.3; `port.test.ts` (new) |
+| A1r | [17 revoked earlier](./personal-web-space-plan/mockups/17-approve-revoked-earlier.svg) | "Approve a request"; "Who is asking" / "<grantee>"; "What for" / "<purpose>"; "What it can open" / "<folder>"; "You revoked <grantee> earlier, so your VTA will not give it access again."; "Nothing was shared."; "Done" | taps "Done" | shown when the VTA lists the request marked `subjectRevoked`, or answers an approve from A1w with `subjectRevoked` (§3.3, "Revocation records"); "Done" sends `pws/capabilities/decline`, which clears it; nothing is issued | end | 7.2, 7.3; `approveRows.test.tsx` (new: a `subjectRevoked` request shows no "Approve"; an approve answered `subjectRevoked` shows A1r and issues nothing); lab: the fixture VTA handler refuses a revoked grantee's new request (§8.2) |
 | A2 | delegated-access mockup 03 (approved), with "<grantee>" | "Approved.", "<grantee> can open <folder> until <time>." for a read grant, or "<grantee> can open <folder> and change it until <time>." when `act` has `write`; "Done" | taps "Done" | the grantee opens the folder at the host; the host checks the capability with the VTA on the request; the VTA logs the approval with its purpose (§3.4 step 6) | B1 | 7.2, 7.3; `approveRows.test.tsx` (new: both approved lines); lab "PWS P0 journey" (§8.2) |
 
-**Alternate states:** empty none, because the flow starts from one request · error A1e · waiting A1w · expired A1x · cancel A1d, and back on A1, which leaves the request pending until it expires · permission denied A1p
+**Alternate states:** empty none, because the flow starts from one request · error A1e, and A1r for a grantee revoked earlier · waiting A1w · expired A1x · cancel A1d, and back on A1, which leaves the request pending until it expires · permission denied A1p, and A1r (the VTA refuses the grantee)
 
 #### Flow B: See who can read it
 
@@ -360,12 +395,13 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| B0 | Who can read it, loading (not drawn) | the existing spinner | waits | `useGrants()` merges the `hcp` and `pws` adapters' lists; reads `pws/host/status` | B1, B1n or E1 | 7.3 (on delegated-agent-access-plan 7.19); `grants/__tests__/useGrants.test.ts` (new) |
-| B1 | [02 who can read it](./personal-web-space-plan/mockups/02-who-can-read-it.svg) | "Who can read it"; "Your context": "<client>" / "Reads <categories> until <time>"; "Your web space": "<grantee>" / "Opens <folder> until <time>", "<sub-agent>, through <grantee>" / "Opens <folder> until <time>", a row in the state "Revoke incomplete" | taps a row | — | D1 | 7.3; `grants/__tests__/WhoCanReadIt.test.tsx` (new) |
+| B0 | Who can read it, loading (not drawn) | the existing spinner | waits | `useGrants()` merges the `hcp` and `pws` adapters' lists; reads `pws/host/status` | B1, B1n, B1z or E1 | 7.3 (on delegated-agent-access-plan 7.19); `grants/__tests__/useGrants.test.ts` (new) |
+| B1 | [02 who can read it](./personal-web-space-plan/mockups/02-who-can-read-it.svg) | "Who can read it"; "Your context": "<client>" / "Reads <categories> until <time>"; "Your web space": "<grantee>" / "Opens <folder> until <time>", "<sub-agent>, through <grantee>" / "Opens <folder> until <time>", a row in the state "Revoke incomplete"; two grantees on the same folder show as two rows | taps a row | — | D1 | 7.3; `grants/__tests__/WhoCanReadIt.test.tsx` (new: includes two grantees on one folder, and after revoking one the other's row stays) |
 | B1n | [03 empty](./personal-web-space-plan/mockups/03-who-can-read-it-empty.svg) | "No tool can read your context.", "No one can open your web space." | goes back | each section is empty on its own | end | 7.3; `WhoCanReadIt.test.tsx` (new: each empty section) |
+| B1z | [03 empty](./personal-web-space-plan/mockups/03-who-can-read-it-empty.svg), the web space line changed | "No tool can read your context." (or the context rows), "You have no web space yet." | goes back | `pws/host/status` answers `none`: the person's DID document names no web space (§3.4 step 5); no web space request can arrive | end | 7.3; `WhoCanReadIt.test.tsx` (new: status `none` shows the line and no host error) |
 | B1u | Who can read it, an unknown grant type | the other rows, without the unknown one | nothing | a record with an unknown `grantType` is skipped and logged without its contents | B1 | 7.3 (built by delegated-agent-access-plan 7.19); `grants/__tests__/grantRecord.test.ts` (that step's) |
 
-**Alternate states:** empty B1n · error E1 (host not answering) and B1u · waiting B0, and the row state "Revoking…" (D2w) · expired none, because a capability past its `exp` is no longer listed live by the VTA and drops off the list · cancel back, which changes nothing · permission denied none, because the list asks no permission
+**Alternate states:** empty B1n, and B1z when no web space is set up · error E1 (host not answering) and B1u · waiting B0, and the row state "Revoking…" (D2w) · expired none, because a capability past its `exp` is no longer listed live by the VTA and drops off the list · cancel back, which changes nothing · permission denied none, because the list asks no permission
 
 #### Flow C: A grantee narrows its grant for a sub-agent
 
@@ -394,7 +430,7 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 | D1c | revoke sheet, dismissed | the details again | dismisses the sheet | nothing is sent | D1 | 7.3; `GrantDetails.test.tsx` (new) |
 | D2w | Who can read it, row "Revoking…" | "Revoking…" | waits | sends `pws/capabilities/revoke` once; the VTA revokes the capability and every capability whose `par` chain reaches it, and logs the event; Keyring re-lists | D3 or D4 | 7.3, 7.4; `personal-space/__tests__/revoke.test.ts` (new) |
 | D2e | Who can read it, row "Revoking…" | "Revoking…" stays | leaves, or reopens the list | the `revoking` record is the queue, retried at app start, on opening the list and on "Try again" | D2w | 7.4; `revoke.test.ts` (new: offline, restart resumes) |
-| D3 | delegated-access mockup 09 (revoked), without the told line | "Revoked. Its next request will be refused.", "Work it already started is not guaranteed to stop.", "Done" | taps "Done" | the host's next status check returns `revoked`; the grantee gets `403` `{"error":"revoked"}` | end | 7.2, 7.3; lab: next request refused, audit event in the fixture VTA's log (§8.2) |
+| D3 | delegated-access mockup 09 (revoked), without the told line | "Revoked. Its next request will be refused.", "Work it already started is not guaranteed to stop.", "Done" | taps "Done" | the host's next status check returns `revoked`; the grantee gets `403` `{"error":"revoked"}`, including on the next request of an operation it had under way (a folder read file by file); a request the host already served stays served; a later request from the same grantee for a new capability is refused (A1r) | end | 7.2, 7.3; lab: next request refused, audit event in the fixture VTA's log; revoke during an in-flight action: the fixture grantee reads a folder file by file, the revoke lands after the first file, and the next file is refused `revoked` while the first stays read (§8.2) |
 | D3m | delegated-access mockup 09 (revoked), without the told line, first line changed | "Revoked. Its next request will be refused within a minute.", "Work it already started is not guaranteed to stop.", "Done" | taps "Done" | §3.6's fallback: the host has no per-request check; the VTA posts the revocation to the host, or the host pulls the list within 60 seconds | end | 7.2, 7.3; `revoke.test.ts` (new: the host-reported check mode picks this line); lab against the reference host (7.5) |
 | D4 | delegated-access mockup 10 (incomplete); the row reads "Revoke incomplete" | "Revoke incomplete", "These still have access:", one row per remaining grantee, "Work it already started is not guaranteed to stop.", "Try again" | taps "Try again" | repeats the revoke and the re-list (in 7.4's fallback, revokes each listed derived capability) | D2w | 7.4; `revoke.test.ts` (new: a live sub-agent capability yields `incomplete`, never `revoked`) |
 
@@ -432,16 +468,17 @@ While the host is down, grantees get `503` from it or cannot reach it; nothing i
 | F3 | [08 export ready](./personal-web-space-plan/mockups/08-export-ready.svg) | "Your export is ready.", "Open link" | taps "Open link" | the browser fetches the archive and its signature (`export.sig.json`, §3.7) from the VTA, never from the host | end | 7.7; fixture host to fixture host (§8.2) |
 | F3x | the browser, link used or older than an hour (not drawn) | "This link has expired." | starts a new export | the VTA refuses the link | F2 | 7.7; acceptance "works once and not after an hour" |
 | F2e | [09 export error](./personal-web-space-plan/mockups/09-export-error.svg) | "Your host could not make the export. Nothing was shared.", "Export" | taps "Export" | — | F2w | 7.7; `export.test.tsx` (new) |
-| F5 | [10 import](./personal-web-space-plan/mockups/10-import.svg) | "Import a web space", "Your VTA copies an export into an empty space at the host you name. Grants are not copied.", "Host address" / "<host URL>", "Import" | enters the host and taps "Import" | the VTA writes the archive with a one-use write capability; "Importing…" while it does | F6 or F5e | 7.7; `export.test.tsx` (new); byte-identical import in the lab |
+| F5 | [10 import](./personal-web-space-plan/mockups/10-import.svg) | "Import a web space", "Your VTA copies an export into an empty space at the host you name. Grants are not copied.", "Export address" / "<export URL>", "Host address" / "<host URL>", "Import" | enters both and taps "Import" | sends `pws/import/request`; the VTA fetches the archive and its signature, checks them (§3.7) and writes the archive with a one-use write capability; "Importing…" while it does | F6, F5u or F5e | 7.7; `export.test.tsx` (new); byte-identical import in the lab |
+| F5u | [18 unsigned import](./personal-web-space-plan/mockups/18-import-unsigned.svg) | "This export was not made by your VTA, so it cannot be checked.", "Import it only if you know where it came from.", "Import anyway", "Cancel" | taps "Import anyway", or "Cancel" | the VTA found no `export.sig.json` and wrote nothing; "Import anyway" sends `pws/import/request` again with `acceptUnsigned: true`, and the VTA checks the host's attestations when present; "Cancel" sends nothing | F6, F5e or F5 | 7.7; `export.test.tsx` (new: unsigned writes nothing until "Import anyway"; a present but wrong signature goes to F5e, never F5u); lab: an archive made with the host's own tools |
 | F6 | [10 import](./personal-web-space-plan/mockups/10-import.svg), done | "Your files are in the new space." | goes back | no grant moves; capabilities for the old host end with it | end | 7.7; acceptance "no grant survives the move" |
 | F5e | [10 import](./personal-web-space-plan/mockups/10-import.svg), error | "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." or "The export could not be checked. Nothing was changed." | changes the host, or goes back | nothing written | F5 | 7.7; `export.test.tsx` (new) |
 
-**Alternate states:** empty F1n · error F2e, F5e · waiting F2w, and "Importing…" on F5 · expired F3x · cancel back from F2 or F5, which sends nothing · permission denied none, because no OS permission is asked (the link opens in the browser)
+**Alternate states:** empty F1n · error F2e, F5e, and F5u for an unsigned export · waiting F2w, and "Importing…" on F5 · expired F3x · cancel back from F2 or F5, and "Cancel" on F5u, which send nothing · permission denied none, because no OS permission is asked (the link opens in the browser)
 
 #### Flow G: Copy a draft into a group room (P2, not built yet)
 
 **Who:** the person, a member with write access of a group room hosted by a community's VTC.
-**Entry:** "Your web space" (F1), a file row, "Move to a group room".
+**Entry:** "Your web space" (F1), a file row, "Copy to a group room".
 **Preconditions:** the open decision (§5) taken as recommended; the rooms plan's write phase shipped; 7.6 shipped. Otherwise the action is hidden.
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
@@ -478,6 +515,7 @@ The approve screen of `delegated-agent-access-plan.md` §6.2, with these rows fo
 - Title: "Approve a request". Rows: "Who is asking" / "<grantee>"; "What for" / "<purpose>" (the request's purpose text, §3.4 step 1); "What it can open" / "<folder>" or "<file>"; "What it can do" / "Read" or "Read and change"; "For how long" / "For <n> hours" or "For <n> days".
 - Notice: "Your VTA gives this access and can end it. Your web space host checks with your VTA every time."
 - Actions: primary "Approve" (phone lock), secondary "Decline". Sending, declined, expired and not sent: as in that plan's §6.2, with "<grantee>" for "<client>". Approved: "Approved." with "<grantee> can open <folder> until <time>." for a read grant, or "<grantee> can open <folder> and change it until <time>." when `act` has `write`.
+- Refused, a grantee revoked earlier (§3.3, "Revocation records"): the same title and the rows "Who is asking", "What for" and "What it can open"; error "You revoked <grantee> earlier, so your VTA will not give it access again." with body "Nothing was shared."; one action, "Done" (no phone lock; it clears the request). No "Approve".
 
 ### 6.3 Who can read it
 
@@ -485,7 +523,8 @@ The approve screen of `delegated-agent-access-plan.md` §6.2, with these rows fo
 - Title: "Who can read it". Sections: "Your context" (delegated-agent-access-plan §6.3), "Your web space".
 - Rows: context, "<client>" / "Reads <categories> until <time>"; web space, "<grantee>" / "Opens <folder> until <time>"; a sub-agent's, indented under its parent, "<sub-agent>, through <grantee>" / "Opens <folder> until <time>".
 - Row states: "Revoking…", "Revoke incomplete".
-- Empty sections: "No tool can read your context." (delegated-agent-access-plan §6.3) and "No one can open your web space."
+- Empty sections: "No tool can read your context." (delegated-agent-access-plan §6.3) and "No one can open your web space." With no web space set up (`pws/host/status` answers `none`, this plan's §3.4 step 5), the web space section reads "You have no web space yet." in its place.
+- Two grantees on the same folder are two rows, one each; revoking one leaves the other's row.
 - Loading: the existing spinner. No main action; a row opens its details (§6.4).
 
 ### 6.4 A web space grant's details
@@ -499,13 +538,13 @@ On the "Your web space" section: error "Your web space host is not answering." w
 
 ### 6.6 Your web space, export and import (P2)
 
-- Entry: a row "Your web space" in the My Agent tab. Title "Your web space"; row "Host" / "<host URL>"; section "Files" with the names at the top of the space as the VTA reads them (`pws/files/list`, §3.6), a folder opening to its names and a file row offering "Move to a group room" (§6.7). Empty: "Your web space is empty." Actions: "Export", "Import".
+- Entry: a row "Your web space" in the My Agent tab. Title "Your web space"; row "Host" / "<host URL>"; section "Files" with the names at the top of the space as the VTA reads them (`pws/files/list`, §3.6), a folder opening to its names and a file row offering "Copy to a group room" (§6.7). Empty: "Your web space is empty." Actions: "Export", "Import".
 - Export: title "Export your web space"; body "Your VTA asks your host for a copy of every file. You get a link that works once, for one hour."; action "Export". Working: "Your VTA is making your export…". Done: "Your export is ready." with action "Open link". Error: "Your host could not make the export. Nothing was shared." The VTA answers a used or old link with "This link has expired."
-- Import: title "Import a web space"; body "Your VTA copies an export into an empty space at the host you name. Grants are not copied."; field "Host address"; action "Import", reading "Importing…" while it works. Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and, when the archive's signature or digest does not match (§3.7), "The export could not be checked. Nothing was changed."
+- Import: title "Import a web space"; body "Your VTA copies an export into an empty space at the host you name. Grants are not copied."; fields "Export address" and "Host address"; action "Import", reading "Importing…" while it works. Unsigned (§3.7): a sheet with "This export was not made by your VTA, so it cannot be checked." and body "Import it only if you know where it came from.", actions "Import anyway" and "Cancel". Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and, when the archive's signature or digest does not match (§3.7), "The export could not be checked. Nothing was changed."
 
 ### 6.7 Copy to a group room (P2)
 
-Row action "Move to a group room"; picker title "Choose a group room", empty "You are not a member of a group room you can write to."; confirm body "A copy goes to <room>. Members of the group can read it. The file stays in your web space."; actions "Copy to room" (reading "Copying…" while it works) and "Cancel". Done: "Copied to <room>." with "Done". Error: "The room did not take the copy. Nothing was posted." with "Try again" and "Cancel". This copy assumes the recommended answer to the open decision (§5) and changes if the decision goes the other way.
+Row action "Copy to a group room"; picker title "Choose a group room", empty "You are not a member of a group room you can write to."; confirm body "A copy goes to <room>. Members of the group can read it. The file stays in your web space."; actions "Copy to room" (reading "Copying…" while it works) and "Cancel". Done: "Copied to <room>." with "Done". Error: "The room did not take the copy. Nothing was posted." with "Try again" and "Cancel". This copy assumes the recommended answer to the open decision (§5) and changes if the decision goes the other way.
 
 ### 6.8 Web space events in Activity (P1)
 
@@ -530,35 +569,44 @@ Each tier is a complete, working product that builds on the one before. If time 
 | Keyring app | Keyring app team | 7.3, 7.4, 7.8, 7.6, 7.7 |
 | VTA handler and host fixtures | Keyring app team | 7.2 |
 | Test | Test lane | 7.5 |
-| Grant layer (delegated-agent-access-plan) | Keyring app team | delegated-agent-access-plan steps 7.3 and 7.19, which this plan's 7.3 builds on; 7.1 here is a stub |
+| Grant layer (delegated-agent-access-plan) | Keyring app team | delegated-agent-access-plan steps 7.1, 7.3, 7.4, 7.8 and 7.19, which this plan's 7.3 and 7.8 build on; 7.1 here is a stub |
 | VTI upstream and the PWS draft's editors | VTI team; the PWS draft's editors (asks only, §10) | none |
 
 ```mermaid
 flowchart LR
-    d["delegated-agent-access-plan 7.3 and 7.19: approve sheet, grant record and screen"] --> s3["7.3 web space section and rows"]
+    d1["delegated-agent-access-plan 7.1: release gate"] --> d19["delegated-agent-access-plan 7.19: grant record and screen"]
+    d1 --> d3["delegated-agent-access-plan 7.3: approve sheet"]
+    d19 --> d4["delegated-agent-access-plan 7.4: revoke sheet and outcomes"]
+    d3 --> d4
+    d1 --> d8["delegated-agent-access-plan 7.8: Activity"]
+    d4 --> s3["7.3 web space section and rows"]
+    d19 --> s3
+    d3 --> s3
     s2["7.2 capability calls and fixtures"] --> s3
     s3 --> s5["7.5 the reference host"]
     s3 --> s4["7.4 sub-agents and sweep"]
     s2 --> s4
     s3 --> s8["7.8 web space events in Activity"]
-    s3 --> s6["7.6 copy to a group room"]
+    d8 --> s8
     s2 --> s7["7.7 signed export and import"]
-    linkStyle 1,2 stroke-width:4px
+    s3 --> s6["7.6 copy to a group room"]
+    s7 --> s6
+    linkStyle 0,2,5,9 stroke-width:4px
 ```
-Critical path (thick): 7.2, 7.3, 7.5, because the reference host is outside our control and its fit to §3.6 is assumed (§3.6). The grant layer of the delegated-access plan (its 7.19, and its 7.3 for the approve sheet) runs beside 7.2 and must merge before 7.3; it is that plan's P0 and off this plan's path unless it finishes after 7.2. 7.4, 7.8, 7.6 and 7.7 run in parallel after it. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
+Critical path (thick): delegated-agent-access-plan 7.1, 7.19 and 7.4, then this plan's 7.3 and 7.5. This plan's 7.3 uses that plan's grant screen (7.19), approve sheet (7.3) and revoke sheet with its outcome frames (7.4, which Flow D's D1 to D4 reuse), so it cannot merge before all three; that chain is longer than this plan's own 7.2, which runs beside it from the start. 7.5 ends the P1 path because the reference host is outside our control and its fit to this plan's §3.6 is assumed (AS-3, AS-9). 7.8 also waits for that plan's Activity view (its 7.8); 7.4 runs beside 7.5. In P2, 7.6 waits for 7.7, which builds the "Your web space" file rows that 7.6 starts from. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
 
-**Tiers and the CAMP plan's steps.** This plan serves the CAMP plan's personal storage: P0 shows a person approving and revoking another party's access to a folder of their own web space on our stack; P1 adds sub-agents, a second grantee and Activity, against the reference host. Neither tier claims the CAMP plan's data room (step 5, the rooms plan's) or encryption against the host (this plan's §1.2.1). A run with real partners is joint, and its timing is set by its owners. `delegated-agent-access-plan` §7.0 maps the other steps.
+**Tiers and the CAMP plan's steps.** This plan serves the CAMP plan's personal storage: P0 shows a person approving and revoking another party's access to a folder of their own web space on our stack; P1 adds sub-agents, a second grantee and Activity, against the reference host. Neither tier claims the CAMP plan's data room (step 5, the rooms plan's) or encryption against the host (this plan's §1.2.1). A joint run with other implementers is outside these tiers. `delegated-agent-access-plan` §7.0 maps the other steps.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 8 | 7.1 | P0 | none (moved to delegated-agent-access-plan step 7.19) | none |
 | 2 of 8 | 7.2 | P0 | feat/personal-web-space | none |
-| 3 of 8 | 7.3 | P0 | PR 2 | PR 2; delegated-agent-access-plan steps 7.3 and 7.19 merged |
+| 3 of 8 | 7.3 | P0 | PR 2 | PR 2; delegated-agent-access-plan steps 7.3, 7.4 and 7.19 merged |
 | 4 of 8 | 7.4 | P1 | PR 3 | PR 2, PR 3 |
 | 5 of 8 | 7.5 | P1 | PR 3 | PR 3 |
 | 6 of 8 | 7.8 | P1 | PR 3 | PR 3; delegated-agent-access-plan step 7.8 merged |
-| 7 of 8 | 7.6 | P2 | PR 3 | PR 3 |
-| 8 of 8 | 7.7 | P2 | PR 2 | PR 2 |
+| 7 of 8 | 7.7 | P2 | PR 2 | PR 2 |
+| 8 of 8 | 7.6 | P2 | PR 7 | PR 3, PR 7 |
 
 **Step ids are stable.** Other documents refer to these steps by id. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; a step that moves to another plan keeps its id here as a stub; ids are never reused or renumbered.
 
@@ -583,7 +631,7 @@ Moved in Rev 3. The generic grant record, the `hcp` adapter, `useGrants()`, `Gra
 
 **Owner:** Keyring app team
 
-The `pws` adapter and `personal-space/port.ts` (request list, approve, decline, list, revoke, host status) over Trust Tasks to the VTA, with the fixture VTA handler and the fixture host of §3.6. Acceptance: jest with a fake port for each call and its errors; the fixture host's `node --test` suite covers every row of the §3.6 table, including path traversal (`/a/../b`) refused as `out-of-scope` and a status it cannot obtain refused with `503`; in the lab, a fixture grantee reads a file under an approved capability and, after revoke, its next request gets `403` `revoked` (within 60 seconds in §3.6's fallback mode) and the fixture VTA's audit log holds the approval event with its `purpose` and the revocation event; no message from the grantee or the host reaches Keyring (every call in the run is a Trust Task to the VTA). Depends on VTI-Q59.
+The `pws` adapter and `personal-space/port.ts` (request list, approve, decline, list, revoke, host status) over Trust Tasks to the VTA, with the fixture VTA handler and the fixture host of §3.6. Acceptance: jest with a fake port for each call and its errors; the fixture host's `node --test` suite covers every row of the §3.6 table, including path traversal (`/a/../b`) refused as `out-of-scope` and a status it cannot obtain refused with `503`; in the lab, a fixture grantee reads a file under an approved capability and, after revoke, its next request gets `403` `revoked` (within 60 seconds in §3.6's fallback mode) and the fixture VTA's audit log holds the approval event with its `purpose` and the revocation event; revoke during an in-flight action: the fixture grantee reads a folder file by file, the revoke lands after the first file, the next file is refused `revoked` and the first stays read; revocation records (§3.3): after a revoke, the fixture VTA handler keeps a record for the grantee's DID scoped to the web space, answers that DID's next `pws/capabilities/request` with `subjectRevoked` and lists it marked so, refuses an approve of it with `subjectRevoked`, still accepts a request from a new DID, and still lets the same DID's context grants work (AS-5); the port maps `subjectRevoked` (in the code or in `details.reason`, as the VTA's pinned tasks send it) to one result type; no message from the grantee or the host reaches Keyring (every call in the run is a Trust Task to the VTA). Depends on VTI-Q59; the revocation-record behaviour follows VTA main (§1.3), not the lab's pinned VTA 0.100.0, and its scoping depends on VTI-Q71.
 
 **Fallback:** the fixture VTA handler implements the draft task names of §3.6 in the lab; P0 is demonstrated there, and the port is re-pointed when VTI-Q59 is answered.
 
@@ -591,7 +639,7 @@ The `pws` adapter and `personal-space/port.ts` (request list, approve, decline, 
 
 **Owner:** Keyring app team
 
-§3.5, §6.2 to §6.5, Flows A, B, D and E of §6.1: the approve rows for a `pws` request, the "Who can read it" screen with both sections, a grant's details, revoke through the shared outcome copy without the told line, and the host-down state. Acceptance: screen tests for each row (including "What for" with the request's purpose, and both approved lines, read and read-and-change), empty section, row state, the details with and without "Passed on to", and the host-down state with "Try again" re-reading the status; a dismissed phone lock sends nothing; the sending, approved, declined and not-sent states use the delegated-access copy with the grantee's name; an expired request sends nothing (spy on the port); the three locale files carry every key; accessibility labels read "label, value".
+§3.5, §6.2 to §6.5, Flows A, B, D and E of §6.1: the approve rows for a `pws` request, the refused state for a grantee revoked earlier (A1r), the "Who can read it" screen with both sections, the no-web-space line (B1z), a grant's details, revoke through the shared outcome copy without the told line, and the host-down state. Acceptance: A1r shows no "Approve" for a request marked `subjectRevoked` and appears too when an approve is answered `subjectRevoked`, issuing nothing; "You have no web space yet." shows when the host status is `none`; two grantees on the same folder are two rows, and revoking one leaves the other's; screen tests for each row (including "What for" with the request's purpose, and both approved lines, read and read-and-change), empty section, row state, the details with and without "Passed on to", and the host-down state with "Try again" re-reading the status; a dismissed phone lock sends nothing; the sending, approved, declined and not-sent states use the delegated-access copy with the grantee's name; an expired request sends nothing (spy on the port); the three locale files carry every key; accessibility labels read "label, value".
 
 ### 7.4 Sub-agent narrowing shown, and the revoke sweep (P1)
 
@@ -605,7 +653,7 @@ The `pws` adapter and `personal-space/port.ts` (request list, approve, decline, 
 
 **Owner:** Test lane
 
-Run the P0 journey, with a sub-agent and a second grantee on the same folder, against the PWS draft's reference host (§1.3), through the mapping of §3.3 and §3.6, and run the draft's conformance suite against the host as deployed. Acceptance: both grantees open the folder; revoking the first refuses its next request (within a minute under §3.6's fallback, frame D3m) while the second still opens it; the sub-agent is swept with its parent; three passes in a row recorded in a dated companion with the host's commit, the conformance suite's commit and result, the VTA version and logs.
+Run the P0 journey, with a sub-agent and a second grantee on the same folder, against the PWS draft's reference host, `interop-alliance/web-spaces-server` at `bdf48c80e5fc` (§1.3), through the mapping of §3.3 and §3.6, and run the draft's conformance suite, `interop-alliance/pws-conformance-suite` at `e1c3972c1810` (v0.40.1, its `pws-conformance` command against the host's URL), against the host as deployed. Acceptance: both grantees open the folder; revoking the first refuses its next request (within a minute under §3.6's fallback, frame D3m) while the second still opens it; the sub-agent is swept with its parent; three passes in a row recorded in a dated companion with the host's commit, the conformance suite's commit and result, the VTA version and logs. Depends on VTI-Q64 for the per-request status check at the host (AS-9); meanwhile the VTA posts each revocation to the reference host's `POST /space/{space_id}/zcaps/revocations/{revocation_id}`, the run expects the "within a minute" outcome (frame D3m) and the lab check waits up to 60 seconds.
 
 **Fallback:** if the reference host cannot be run or cannot be mapped (§3.3's zCap fallback), run against our fixture host deployed on a separate machine from the VTA, and record the run as a fixture run, not as interoperability.
 
@@ -613,13 +661,17 @@ Run the P0 journey, with a sub-agent and a second grantee on the same folder, ag
 
 **Owner:** Keyring app team
 
-§3.8, §6.6 (the file rows) and §6.7, Flow G of §6.1, after the open decision (§5) is taken. Acceptance: the picker lists only rooms with write access hosted by a community's VTC, and shows the empty line when there is none; "Cancel" sends nothing; a refused write shows the error with "Try again"; in the lab, a file copied into an `attributed` room hosted by the lab VTC is read by a second member; the file remains in the web space; no capability is issued to any room member; with the rooms write phase absent, the action is hidden.
+§3.8, the "Copy to a group room" action on a file row of §6.6 (the rows themselves are 7.7's), §6.7, Flow G of §6.1, on the recommended answer to the open decision (AS-14). Builds: the row action; the picker (rooms the person is a member of, with write access, whose host is a community's VTC, read from the rooms module); the confirm sheet; the `pws/copy/request` port call (draft, VTI-Q59) and its result mapping; the fixture VTA handler's copy (read under a one-use capability, write through `rooms/keys/act` to the lab VTC); the three locale files. Acceptance, jest (`personal-space/__tests__/copyToRoom.test.tsx`, new): the picker lists only rooms with write access hosted by a community's VTC, and a room on a standalone room host is not listed; the empty line when there is none; "Cancel" on the confirm sheet sends nothing (spy on the port); "Copying…" while the call is pending; a refused write, and a write refused because membership or write access ended since the picker opened, show G2e with "Try again" and "Cancel"; "Try again" sends once more; with the rooms write phase absent, the action is hidden; every key is in the three locale files; accessibility labels read "label, value". Lab: a file copied into an `attributed` room hosted by the lab VTC is read by a second member, byte for byte (its SHA-256 equals the pointer's); the file remains in the web space; no capability is issued to any room member (the VTA's capability list is unchanged); the VTA's audit log holds the copy event. Depends on VTI-Q59 (`pws/copy/request`) and on the rooms plan's write phase (AS-11).
+
+**Fallback:** with VTI-Q59 unanswered, the fixture VTA handler serves `pws/copy/request` in the lab; with the rooms write phase absent, the action is hidden and P2 is shown without it; if the open decision goes the other way, AS-14's fallback applies.
 
 ### 7.7 Signed export and import of a space (P2)
 
 **Owner:** Keyring app team
 
-§3.7 and §6.6, Flow F of §6.1, with `pws/files/list` for the "Your web space" screen. Acceptance: the screen lists the space's names from the VTA and its empty line; an export error and each import error show their copy; export from one fixture host and import into a fresh one yields byte-identical files (hashes compared); the export carries `export.sig.json` and import checks it; a changed byte or a wrong signer is refused with "The export could not be checked. Nothing was changed." and nothing written; an archive made with the host's own tooling imports as unsigned; the export link is on the VTA's endpoint, works once and not after an hour; no grant survives the move.
+§3.7 and §6.6, Flow F of §6.1, with `pws/files/list` for the "Your web space" screen and its file rows (which 7.6 then extends). Acceptance: the screen lists the space's names from the VTA and its empty line; an export error and each import error show their copy; import takes an export address and a host address (AS-15); an archive with no signature file shows F5u and writes nothing until "Import anyway", while a present but wrong signature is refused (F5e) and never offered as unsigned; export from one fixture host and import into a fresh one yields byte-identical files (hashes compared); the export carries `export.sig.json` and import checks it; a changed byte or a wrong signer is refused with "The export could not be checked. Nothing was changed." and nothing written; an archive made with the host's own tooling imports, after F5u, as unsigned; the export link is on the VTA's endpoint, works once and not after an hour; no grant survives the move. Depends on VTI-Q59 (`pws/files/list`, `pws/export/request`, `pws/import/request` and the one-use link, AS-10).
+
+**Fallback:** the fixture VTA handler serves those tasks in the lab; without the one-use link, AS-10's chunked read; without import by address, AS-15's chunked import.
 
 ### 7.8 Web space events in Activity (P1)
 
@@ -633,11 +685,11 @@ This plan's §3.4 step 6, §6.8 and Flow H of this plan's §6.1: the `pws` adapt
 
 ### 8.1 Unit (jest, `packages/core`)
 
-`cd packages/core && yarn jest src/modules/grants src/modules/personal-space src/modules/connected-agents`. Negative cases: expired request, unknown grant type, refused approve, revoke with remaining sub-agents, offline revoke, host unreachable. CI: Code Quality.
+`cd packages/core && yarn jest src/modules/grants src/modules/personal-space src/modules/connected-agents`. Negative cases: expired request, unknown grant type, refused approve, a request or approve answered `subjectRevoked` (A1r), host status `none` (B1z), revoke with remaining sub-agents, offline revoke, host unreachable, an unsigned import (F5u) and a wrongly signed one (F5e). CI: Code Quality.
 
 ### 8.2 Fixture host and lab
 
-`node --test e2e/pws-fixture-host` for the host contract. Lab: the lab stack (VTA, mediator and VTC) with the fixture VTA handler, the fixture host and the fixture grantee, on emulator and simulator: approve, open, revoke and the refusal, the sub-agent sweep, export and import. By hand; results in a dated companion.
+`node --test e2e/pws-fixture-host` for the host contract. Lab: the lab stack (VTA, mediator and VTC) with the fixture VTA handler, the fixture host and the fixture grantee, on emulator and simulator: approve, open, revoke and the refusal, revoke during an in-flight action (7.2), a revoked grantee asking again (A1r, 7.2), the sub-agent sweep, export and import. The revocation-record cases run against the fixture VTA handler only: the lab's pinned VTA 0.100.0 keeps no records (§1.3). By hand; results in a dated companion.
 
 ### 8.3 What simulators do not show
 
@@ -650,7 +702,9 @@ The CAMP plan's shared tests name edge cases. Each maps to a test here, to the d
 | CAMP edge case | Where it is tested |
 |---|---|
 | Timeout (a request no one answers) | frame A1x; `approveRows.test.tsx` (expired sends nothing) |
-| Revoke during an action | not claimed for a web space: a download in progress is the host's, and work already started is not guaranteed to stop (frame D3) |
+| Revoke during an action | the grantee's next request in an operation under way is refused (frame D3; 7.2's lab case: a folder read file by file, revoked after the first file); a request the host already served is not undone, and work already started is not guaranteed to stop |
+| Reconnect after revoke (a revoked grantee asks again) | frame A1r; `approveRows.test.tsx` and 7.2's fixture VTA case (`subjectRevoked`); a new DID is a new request |
+| A second grantee on the same folder | frame B1; `WhoCanReadIt.test.tsx`; the P1 journey (7.5): revoking one leaves the other able to open the folder |
 | Stopping sub-agents | the sweep of 7.4 (Flow D, frame D4): sub-agent capabilities are refused at their next request; stopping the sub-agent itself is not claimed |
 | Lost connection | frames A1e, D2e and E1; `revoke.test.ts` (offline, restart resumes) |
 | Authorize, revoke and reconstruct | the P1 journey (§7.0); reconstruct is the Activity view from the VTA audit log (7.8, Flow H) |
@@ -668,8 +722,10 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDING
 
 | Ask | Id | Blocks (step, tier) | Fallback meanwhile |
 |---|---|---|---|
-| Could the VTA issue, list, revoke and status-check a capability for an outside web space host, with a convention for where a person's host is named? | VTI-Q59 | 7.2, P0 | the fixture VTA handler on the draft task names (§3.6) |
+| Could the VTA issue, list, revoke and status-check a capability for an outside web space host, with a convention for where a person's host is named? | VTI-Q59 | 7.2, P0; also 7.8, P1 (the audit events) and 7.6 and 7.7, P2 (`pws/copy/request`, `pws/files/list`, the export link and import) | the fixture VTA handler on the draft task names (§3.6) |
 | Does revoking an entry end the entries derived from it, or must the caller sweep? | VTI-Q55 | 7.4, P1 | Keyring revokes each listed derived capability and reports "incomplete" |
+| Will the VTA serve the online lift of a revocation record (`acl/lift-revocation`), and may the person's management client call it? | VTI-Q70 | informs 7.3, P0 (frame A1r offers no lift); a lift from Keyring is not claimed (§3.3) | a revoked grantee stays refused (A1r); the person may approve it under a new DID |
+| When the VTA revokes a capability entry it issued for an outside host, what is the record's revoked scope: the web space's context, or `all` because the entry names no context (VTI-ACL-084)? | VTI-Q71 | 7.2, P0 (the scoping the fixture handler mirrors) | the fixture handler scopes the record to the web space (AS-5); if the VTA answers `all`, AS-5's fallback |
 | To the PWS draft's editors (not to VTI): could the draft let a host check a capability's status with its issuer on every request, or pull a revocation list from it at most every 60 seconds? | VTI-Q64 | 7.5, P1 (the reference host run) | the VTA posts revocations to the host's revocation endpoint, or the host pulls the list; the revoke outcome reads "within a minute" (frame D3m) |
 
 The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothing else blocks this plan.
@@ -686,5 +742,6 @@ The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothi
 | 1 | [`2026-12-15-bam.md`](./personal-web-space-plan/2026-12-15-bam.md) |
 | 2 | [`2026-12-15-bam-2.md`](./personal-web-space-plan/2026-12-15-bam-2.md) |
 | 3 | [`2026-12-15-bam-3.md`](./personal-web-space-plan/2026-12-15-bam-3.md) |
+| 4 | [`2026-12-15-bam-4.md`](./personal-web-space-plan/2026-12-15-bam-4.md) |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.

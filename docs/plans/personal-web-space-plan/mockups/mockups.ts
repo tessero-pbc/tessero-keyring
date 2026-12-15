@@ -122,7 +122,7 @@ export const MOCKUPS: Mockup[] = [
       s.tertiaryButton('Import', y + 8)
     },
     omits: { primary: 'a screen with two equal, rarely used actions, drawn as tertiary buttons (§6.6).' },
-    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Move to a group room" (§6.6, §6.7). Empty: "Your web space is empty."'],
+    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Copy to a group room" (§6.6, §6.7). Empty: "Your web space is empty."'],
   },
   {
     file: '07-export.svg',
@@ -167,11 +167,12 @@ export const MOCKUPS: Mockup[] = [
       s.header('Import a web space')
       s.tabBar('myAgent')
       const y = s.body('Your VTA copies an export into an empty space at the host you name. Grants are not copied.', TOP)
-      s.layerRow('Host address', y + 8, { muted: '<host URL>' })
+      const h = s.layerRow('Export address', y + 8, { muted: '<export URL>' })
+      s.layerRow('Host address', h, { muted: '<host URL>' })
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one." and "The new host refused the import. Nothing was changed." (§6.6).'],
+    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and "The export could not be checked. Nothing was changed." (§6.6). Rev 4 adds the "Export address" field.'],
   },
   {
     file: '11-room-picker.svg',
@@ -249,6 +250,37 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: { primary: 'a list with no main action (the delegated-access plan, §6.6).' },
     notes: [TAB_NOTE, 'The Activity view of delegated-agent-access-plan, with this plan\'s rows beside its context rows (§6.8). Each row also shows its time.', 'The sub-agent row sits under its parent in the app; the kit draws it flush. No path below the granted folder and no file content is shown.'],
+  },
+  {
+    file: '17-approve-revoked-earlier.svg',
+    title: `Approve a request: a grantee revoked earlier (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<grantee>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
+      y = s.layerRow('What it can open', y, { muted: '<folder>' })
+      s.errorNotice('You revoked <grantee> earlier, so your VTA will not give it access again.', y + 8, 'Nothing was shared.')
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Added in Rev 4. Shown when the VTA marks the request subjectRevoked, or answers an approve with it (§3.3, "Revocation records"). No "Approve" and no phone lock; "Done" clears the request.', 'Keyring does not lift the block (§5 item 9).'],
+  },
+  {
+    file: '18-import-unsigned.svg',
+    title: `Import a web space: unsigned export (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Import a web space')
+      s.tabBar('myAgent')
+      s.body('Your VTA copies an export into an empty space at the host you name. Grants are not copied.', TOP)
+      s.bottomSheet((q, y) => {
+        y = q.errorNotice('This export was not made by your VTA, so it cannot be checked.', y, 'Import it only if you know where it came from.')
+        y = q.primaryButton('Import anyway', y + 16)
+        return q.secondaryButton('Cancel', y + 12)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 4. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
   },
 ]
 
