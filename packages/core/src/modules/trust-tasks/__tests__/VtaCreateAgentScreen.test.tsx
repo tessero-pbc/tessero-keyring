@@ -264,8 +264,8 @@ describe('create my agent: the address comes first', () => {
 
 /**
  * The address step scans too (228: "now the scanning QR code part isn't
- * here"). A host's page shows either the agent's address as a QR, which
- * fills the field, or its automatic-connection QR, which goes to that flow.
+ * here"). A host's page shows the agent's address as a QR, which fills the
+ * field.
  */
 describe('create my agent: the address can be scanned', () => {
   afterEach(() => agentAddressScan.cancel())
@@ -295,33 +295,19 @@ describe('create my agent: the address can be scanned', () => {
     }
   })
 
-  // The host's page shows a code to scan (its connection QR) as well as the
-  // address: a person holding only the code met "It starts with did:webvh:".
-  test('the step says the hosting service shows a code or the address, naming no provider', () => {
-    for (const [words, code] of [
-      [enCopy, /\bcode\b/i],
-      [frCopy, /\bcode\b/i],
-      [ptBrCopy, /código/i],
+  // The host shows the agent's address, usually with a QR of it (the scanner
+  // takes only an address).
+  test('the step names the address and that it can be scanned, naming no provider', () => {
+    for (const [words, code, address] of [
+      [enCopy, /\bcode\b/i, /address/i],
+      [frCopy, /\bcode\b/i, /adresse/i],
+      [ptBrCopy, /código/i, /endereço/i],
     ] as const) {
       expect(words.CreateAgent.AddressBody).toMatch(code)
+      expect(words.CreateAgent.AddressBody).toMatch(address)
       expect(words.CreateAgent.AddressBody).toContain('did:webvh:')
       expect(words.CreateAgent.AddressBody).not.toMatch(/farm/i)
     }
-  })
-
-  test("a host's automatic-connection QR goes to that flow, asking the person there", () => {
-    const scanHost = jest.spyOn(vtaAgent, 'scanHostOffer')
-    const navigation = useNavigation() as unknown as { navigate: jest.Mock }
-    navigation.navigate.mockClear()
-    const tree = show()
-    fireEvent.press(tree.getByTestId(id('AgentCreateContinue')))
-    fireEvent.press(tree.getByTestId(id('AgentCreateScanAddress')))
-    const callback = 'https://vtafarm-api.ic3.dev/api/v1/mobile-connections/callback/r.S'
-    act(() => {
-      expect(agentAddressScan.claim(JSON.stringify({ vta_did: VTA, callback_url: callback }))).toEqual({ taken: true })
-    })
-    expect(scanHost).toHaveBeenCalledWith({ vtaDid: VTA, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
-    expect(navigation.navigate).toHaveBeenCalledWith(Screens.VtaLink)
   })
 })
 

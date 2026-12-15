@@ -19,13 +19,6 @@ import type { EnrolmentOffer } from '@bifold/trust-tasks'
 import { AGENT_NOT_FOUND_CONFIRM_MS, agentGoneVerdict, type AgentGoneWhy } from './agentGone'
 import { didPrefix } from './didPrefix'
 import { withKeyLock } from './keyedRecords'
-import {
-  AGENT_HOST_QR_LIFETIME_MS,
-  AgentHostConnectionError,
-  connectWithAgentHost,
-  type AgentHostDeps,
-  type AgentHostOffer,
-} from './agentHostConnection'
 import type { AgentLabel } from './agentLabel'
 import {
   AGENT_LAST_KNOWN_MAX_AGE_MS,
@@ -413,40 +406,12 @@ export interface VtaAgentDeps {
    * {@link OwnerCheckNotConfigured}.
    */
   deviceCanOwn?: DeviceCanOwn
-  /** An agent host's automatic connection: its waits, for tests (fetch is `fetch` above). */
-  agentHost?: Pick<AgentHostDeps, 'sleep' | 'now'>
-  /** How long to wait between sign-in tries once a host says the agent is ready; tests shorten it. */
-  hostSignInRetryMs?: number
   /** How long a call waits on a sign-in before abandoning it (AGENT_SIGN_IN_DEADLINE_MS); tests shorten it. */
   signInDeadlineMs?: number
 }
 
-/**
- * Once an agent host says the agent is ready for this phone (`awaiting_mobile`),
- * signing in is tried this many times, HOST_SIGN_IN_RETRY_MS apart: the agent
- * has just restarted with this phone on its access list and may take a moment
- * to answer.
- */
-export const HOST_SIGN_IN_TRIES = 24
-export const HOST_SIGN_IN_RETRY_MS = 5000
-
 /** The longest name a person can give an agent on this phone. */
 export const AGENT_NICKNAME_MAX = 40
-
-/** Why an automatic connection stopped, as a link failure: the reason the older screens know, and the host's own. */
-function hostFailure(error: AgentHostConnectionError): VtaLinkFailure {
-  const reason: VtaLinkFailure['reason'] =
-    error.reason === 'expired' || error.reason === 'timedOut'
-      ? 'expired'
-      : error.reason === 'unreachable' || error.reason === 'busy' || error.reason === 'unavailable'
-        ? 'unreachable'
-        : error.reason === 'taken' || error.reason === 'notAccepted'
-          ? 'refused'
-          : 'failed'
-  // The host's own words go behind Details only for a failed setup, which its doc calls safe to display.
-  const detail = error.hostError ? `${error.message}: ${error.hostError}` : error.message
-  return { reason, hostReason: error.reason, detail }
-}
 
 /** A refusal that means the agent no longer accepts this phone at all. */
 const ACCESS_REVOKED = /not in (the )?ACL|unauthori[sz]ed|forbidden|revoked/i
@@ -717,10 +682,6 @@ function keepable(types: readonly string[]): boolean {
   return chars <= AGENT_LAST_KNOWN_MAX_CHARS
 }
 
-function agentIsUp(agent: Agent): boolean {
-  return (agent as unknown as { isInitialized?: boolean }).isInitialized !== false
-}
-
 /**
  * The agent asked to be linked is one this phone already has (IN-132): it is
  * refused, matched by its DID and never by a name, and the person is offered
@@ -811,8 +772,6 @@ export class VtaAgentController {
   /** The agent whose in-memory key fetcher is installed (`installKeyFetcher`). */
   private fetcherFor?: Agent
   private offer?: EnrolmentOffer
-  /** A scanned agent-host QR waiting for the person to confirm. Holds a credential: never logged. */
-  private hostOffer?: AgentHostOffer
   /** Bumped by every new attempt and every cancel, so a late reply from an abandoned one moves nothing. */
   private attemptToken = 0
   private reconnectAttempt = 0
@@ -1473,7 +1432,6 @@ export class VtaAgentController {
   private async leaveCurrent(): Promise<void> {
     this.attemptToken++
     this.offer = undefined
-    this.hostOffer = undefined
     this.ownerFor = undefined
     if (this.retryTimer) clearTimeout(this.retryTimer)
     this.retryTimer = undefined
@@ -1848,7 +1806,6 @@ export class VtaAgentController {
   /** A scanned or pasted enrolment offer: ask the person before anything is minted. */
   scanOffer(offer: EnrolmentOffer) {
     this.offer = offer
-    this.hostOffer = undefined
     this.ownerFor = undefined
     this.dispatch({ type: 'offerScanned', vtaDid: offer.vta, label: offer.label, offerUrl: offer.url, exp: offer.exp })
   }
@@ -1866,7 +1823,6 @@ export class VtaAgentController {
           : undefined
     this.attemptToken++
     this.offer = undefined
-    this.hostOffer = undefined
     this.ownerFor = undefined
     this.dispatch({ type: 'cancelled' })
     // Given up on purpose: its temporary key is not offered again (IN-135).
@@ -2034,201 +1990,11 @@ export class VtaAgentController {
   }
 
   /**
-   * A scanned agent-host QR (`{ vta_did, callback_url }`): ask the person
-   * before anything is minted or sent, showing the agent and the host's site.
-   * The callback is kept out of the state the screens read.
-   */
-  scanHostOffer(offer: AgentHostOffer) {
-    this.hostOffer = offer
-    this.offer = undefined
-    this.ownerFor = undefined
-    this.dispatch({
-      type: 'offerScanned',
-      vtaDid: offer.vtaDid,
-      label: offer.vtaDid.split(':')[3] ?? offer.vtaDid,
-      offerUrl: offer.host,
-      exp: this.now() + AGENT_HOST_QR_LIFETIME_MS,
-      via: 'host',
-    })
-  }
-
-  /**
-   * The person agreed to an agent host's automatic connection: this phone's
-   * did:key — the form a host's Admin DID takes — goes to the callback, the
-   * phone waits while the host sets the agent up, then signs in and rotates
-   * as every link does, and tells the host it connected. A phone with no
-   * screen lock is refused first, as for "Create my agent": it becomes an
-   * administrator, and the agent is remembered as its own.
-   */
-  private async confirmHostOffer(agent: Agent): Promise<void> {
-    const offer = this.hostOffer
-    if (!offer || this.state.link.kind !== 'confirming') return
-    // A code the person confirms after it has lapsed (the phone slept on this
-    // screen, IN-135) is said to have, before anything is sent: the host
-    // would refuse it, and only after a key had been made for it.
-    if (this.state.link.exp && this.now() > this.state.link.exp) {
-      this.hostOffer = undefined
-      this.dispatch({ type: 'confirmed' })
-      this.dispatch({
-        type: 'failed',
-        failure: { reason: 'expired', hostReason: 'expired', detail: 'the code lapsed before it was confirmed' },
-      })
-      return
-    }
-    const token = ++this.attemptToken
-    const live = () => token === this.attemptToken
-    this.dispatch({ type: 'confirmed' })
-    const identities = this.identityStore(agent)
-    const label = offer.vtaDid.split(':')[3] ?? offer.vtaDid
-    try {
-      if (this.hasAgent(offer.vtaDid)) throw new AgentAlreadyOnPhone(offer.vtaDid)
-      const canOwn = this.deps.deviceCanOwn
-      if (canOwn && !(await canOwn())) throw new DeviceCannotOwn()
-      this.ownerFor = offer.vtaDid
-      if (await this.resumeEarlierLink(agent, offer.vtaDid, label, identities, live)) return
-      if (!live()) return
-      await connectWithAgentHost(offer, {
-        ...(this.deps.fetch ? { fetch: this.deps.fetch } : {}),
-        ...this.deps.agentHost,
-        shouldStop: () => !live(),
-        adminDid: async () => {
-          await resolveVtaMediator(agent, offer.vtaDid)
-          const did = await createVtiTemporaryDidKey(agent)
-          await identities.setManager({
-            vtaDid: offer.vtaDid,
-            did,
-            createdAt: new Date(this.now()).toISOString(),
-            stage: 'temporary',
-          })
-          return did
-        },
-        onAccepted: (accepted) => {
-          if (!live()) return
-          this.dispatch({ type: 'submitted', code: '' })
-          this.dispatch({
-            type: 'hostStage',
-            step: accepted.status === 'provisioning' ? 'creating' : 'connecting',
-            now: this.now(),
-          })
-        },
-        onStatus: (status) => {
-          if (live()) {
-            this.dispatch({
-              type: 'hostStage',
-              step: status === 'provisioning' ? 'creating' : 'connecting',
-              now: this.now(),
-            })
-          }
-        },
-        link: async () => {
-          if (!live()) throw new AgentHostConnectionError('cancelled')
-          const signedIn = await this.signInOnceReady(agent, offer.vtaDid, identities, live)
-          if (!live()) throw new AgentHostConnectionError('cancelled')
-          this.dispatch({ type: 'granted' })
-          // With the agent in use now: a lock while the host worked hands over a
-          // new one. The signed-in client goes along only if it was made on
-          // that agent; a lock since then leaves it on a shut-down one, and the
-          // link signs in afresh.
-          const current = this.agent ?? agent
-          await this.finishLink(
-            current,
-            offer.vtaDid,
-            label,
-            current === agent ? identities : this.identityStore(current),
-            live,
-            signedIn.agent === current ? signedIn.client : undefined
-          )
-        },
-        warn: (message) => agent.config?.logger?.warn?.(`[TrustTasks:VtaAgent] ${message}`),
-      })
-    } catch (error) {
-      if (!live()) return
-      if (error instanceof AgentHostConnectionError && error.reason === 'cancelled') return
-      const failure =
-        error instanceof AgentHostConnectionError
-          ? hostFailure(error)
-          : error instanceof DeviceCannotOwn
-            ? { reason: 'refused' as const, detail: 'no screen lock', hostReason: 'needsScreenLock' as const }
-            : error instanceof CommunityAgentRefused
-              ? { reason: 'communityAgent' as const, detail: error.message }
-              : error instanceof AgentAlreadyOnPhone
-                ? { reason: 'alreadyLinked' as const, detail: error.message }
-                : withSwapReason(
-                    { reason: 'failed', detail: error instanceof Error ? error.message : String(error) },
-                    error
-                  )
-      this.ownerFor = undefined
-      this.set({ status: 'failed', error: failure.detail })
-      this.dispatch({ type: 'failed', failure })
-    } finally {
-      if (live()) this.hostOffer = undefined
-    }
-  }
-
-  /**
-   * Sign in as the temporary key once a host says the agent is ready. The
-   * agent has just restarted with this phone on its access list, so a
-   * refusal or silence is tried again, a few seconds apart, before giving up.
-   */
-  private async signInOnceReady(
-    agent: Agent,
-    vtaDid: string,
-    identities: VtiIdentityStore,
-    live: () => boolean
-  ): Promise<{ client: VtaClient; agent: Agent }> {
-    const wait = this.deps.agentHost?.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
-    let last: unknown
-    for (let attempt = 0; attempt < HOST_SIGN_IN_TRIES; attempt++) {
-      if (!live()) throw new AgentHostConnectionError('cancelled')
-      // Tessero Keyring locked meanwhile (IN-135): its agent is shut down until the
-      // person unlocks, when a new one is handed over. Waiting for it spends
-      // no try, and each try signs in with the agent in use now — the one
-      // this began with may be shut down for good.
-      while (!agentIsUp(this.agent ?? agent)) {
-        if (!live()) throw new AgentHostConnectionError('cancelled')
-        await wait(this.deps.hostSignInRetryMs ?? HOST_SIGN_IN_RETRY_MS)
-      }
-      const now = this.agent ?? agent
-      if (now !== agent) {
-        agent = now
-        identities = this.identityStore(now)
-      }
-      // The first try is "connecting this phone"; a retry says which try it is.
-      this.dispatch(
-        attempt === 0
-          ? { type: 'hostStage', step: 'connecting', now: this.now() }
-          : { type: 'hostStage', step: 'signingIn', attempt: attempt + 1, of: HOST_SIGN_IN_TRIES, now: this.now() }
-      )
-      await this.reset()
-      const client = this.client(agent, vtaDid, identities)
-      this.set({ status: 'connecting', error: undefined })
-      try {
-        const connected = await withDeadline(
-          client.connect(),
-          this.deps.grantConnectDeadlineMs ?? GRANT_CONNECT_DEADLINE_MS
-        )
-        if (connected) {
-          await client.whoAmI()
-          // With the agent it was signed in on: a lock after this hands over another.
-          return { client, agent }
-        }
-        last = new Error('the agent did not answer')
-      } catch (error) {
-        last = error
-      }
-      await wait(this.deps.hostSignInRetryMs ?? HOST_SIGN_IN_RETRY_MS)
-    }
-    await this.reset()
-    throw last instanceof Error ? last : new Error(String(last))
-  }
-
-  /**
    * The person agreed to link: submit the temporary key, wait for the admin,
    * then sign in as that key and rotate onto a long-lived one. Every step
    * moves the machine; the screen only renders it.
    */
   async confirmOffer(agent: Agent): Promise<void> {
-    if (this.hostOffer) return this.confirmHostOffer(agent)
     const offer = this.offer
     if (!offer || this.state.link.kind !== 'confirming') return
     this.backedOut.delete(offer.vta)
@@ -2533,7 +2299,6 @@ export class VtaAgentController {
   async switchToExisting(agent: Agent, vtaDid: string): Promise<void> {
     this.attemptToken++
     this.offer = undefined
-    this.hostOffer = undefined
     this.ownerFor = undefined
     this.addingFrom = undefined
     this.set({ addingAgent: false })

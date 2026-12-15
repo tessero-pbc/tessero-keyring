@@ -30,7 +30,6 @@ import { isGuardianCardLink } from '../../sedi/holder/guardianCardLink'
 import { phoneCodesOn } from '../../sedi/identity/phoneCodesOn'
 import { agentHomeScreen } from '../screens/agentHome'
 
-import { AgentHostConnectionError, looksLikeAgentHostQr, parseAgentHostQr } from './agentHostConnection'
 import { bareDid, classifyDid } from './classifyDid'
 import { sameIdentity } from './didScid'
 import { attachedManifest, isWebInteractionLink, joinLinkShape, readJoinLink } from './joinLink'
@@ -103,7 +102,6 @@ export const MESSAGES_LINK = 'tessero://messages'
 export const isMessagesLink = (text: string): boolean => text.trim() === MESSAGES_LINK
 
 export type KeyringAgentLinkKind =
-  | 'agentHost'
   | 'triggerLink'
   | 'approvals'
   | 'enrolment'
@@ -122,9 +120,6 @@ export type KeyringAgentLinkKind =
  */
 export function keyringAgentLinkKind(text: string): KeyringAgentLinkKind | undefined {
   const trimmed = text.trim()
-  // An agent host's automatic connection: JSON with a callback. Claimed even
-  // when it fails its checks, so the scanner says why rather than "invalid".
-  if (looksLikeAgentHostQr(trimmed)) return 'agentHost'
   // A state office's Guardian card link (tessero://guardian-card?u=…): claimed by its prefix even with the SEDI
   // switches off, so it is answered in words rather than handed to the connection flow.
   if (isGuardianCardLink(trimmed)) return 'guardianCard'
@@ -669,25 +664,6 @@ export async function routeKeyringAgentLink(
 ): Promise<void> {
   const trimmed = text.trim()
   switch (keyringAgentLinkKind(trimmed)) {
-    case 'agentHost': {
-      let offer
-      try {
-        offer = parseAgentHostQr(trimmed)
-      } catch (error) {
-        if (error instanceof AgentHostConnectionError && error.reason === 'hostNotAllowed') {
-          throw new KeyringLinkError(
-            "This code is from a site Tessero Keyring doesn't connect to, so nothing was sent. Use the Admin DID option on your agent host's page instead."
-          )
-        }
-        throw error
-      }
-      if (!offer)
-        throw new KeyringLinkError("This agent host's code couldn't be read. Make a new one and scan it again.")
-      await makeRoomForAgent(offer.vtaDid)
-      vtaAgent.scanHostOffer(offer)
-      navigate('VtaLink')
-      return
-    }
     case 'approvals':
       // Look at the other agents as well: the request a notification is for
       // may wait at one that is not current, and a tap made while Tessero Keyring is

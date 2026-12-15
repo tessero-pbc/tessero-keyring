@@ -2,6 +2,9 @@
   "prefix": "com.ariesbifold:id/",
   "keys": {
     "AbortGoToCredentialsButton": ["src/components/modals/CommonRemoveModal.tsx"],
+    "AboutDemo": ["src/screens/About.tsx"],
+    "AboutPrivacyNotice": ["src/screens/About.tsx"],
+    "AboutTermsOfUse": ["src/screens/About.tsx"],
     "Accept": ["src/screens/Terms.tsx"],
     "AcceptCredentialOffer": [
       "src/modules/openid/screens/OpenIDCredentialOffer.tsx",
@@ -872,6 +875,12 @@
     "DeleteMemoryKeep": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],
     "DeleteMemoryOutcome": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],
     "DeleteMemorySheet": ["src/modules/connected-agents/screens/DeleteMemorySheet.tsx"],
+    "DeleteMyData": ["src/screens/Settings.tsx"],
+    "DeleteMyDataCancel": ["src/screens/DeleteMyData.tsx"],
+    "DeleteMyDataConfirm": ["src/screens/DeleteMyData.tsx"],
+    "DeleteMyDataDone": ["src/screens/DeleteMyData.tsx"],
+    "DeleteMyDataResult": ["src/screens/DeleteMyData.tsx"],
+    "DeleteMyDataWorking": ["src/screens/DeleteMyData.tsx"],
     "DenyConsentButton": [
       "src/modules/trust-tasks/screens/MyAgent.ids.ts",
       "src/modules/trust-tasks/screens/RequestCard.tsx"
@@ -2258,7 +2267,6 @@
     "VtaClaimResultMessage": ["src/modules/trust-tasks/screens/VtaClaim.ids.ts"],
     "VtaClaimUnverified": ["src/modules/trust-tasks/screens/VtaClaim.ids.ts"],
     "VtaLinkAdding": ["src/modules/trust-tasks/screens/VtaLink.tsx"],
-    "VtaLinkAgentAddress": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkAwaitingApproval": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkBackToVta": ["src/modules/trust-tasks/screens/VtaLink.tsx"],
     "VtaLinkButton": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
@@ -2287,10 +2295,6 @@
     "VtaLinkForOtherPhone": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkGiveKeyHow": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkHost": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
-    "VtaLinkHostSettingUp": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
-    "VtaLinkHostSite": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
-    "VtaLinkHostStepElapsed": ["src/modules/trust-tasks/screens/HostSetupSteps.tsx"],
-    "VtaLinkHostSteps": ["src/modules/trust-tasks/screens/HostSetupSteps.tsx"],
     "VtaLinkKeyQr": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkLinkedBody": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkManualDid": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
@@ -2306,10 +2310,7 @@
     "VtaLinkShowAsText": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkShowTheCode": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkShowingKey": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
-    "VtaLinkState": [
-      "src/modules/trust-tasks/screens/HostSetupSteps.tsx",
-      "src/modules/trust-tasks/screens/VtaLink.ids.ts"
-    ],
+    "VtaLinkState": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkSuggestedLabel": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkTryAgain": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkWaitingForPhone": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
@@ -2328,6 +2329,16 @@
     "WhatItRemembersRow": ["src/modules/connected-agents/screens/WhatItRemembersSheet.tsx"],
     "WhatOthersSee": ["src/modules/connected-agents/components/AnswersOthersRow.tsx"],
     "WhereToUseLink": ["src/screens/ScanHelp.tsx"],
+    "WipePhone": ["src/screens/Settings.tsx"],
+    "WipePhoneAnyway": ["src/screens/WipePhone.tsx"],
+    "WipePhoneCancel": ["src/screens/WipePhone.tsx"],
+    "WipePhoneClose": ["src/screens/WipePhone.tsx"],
+    "WipePhoneConfirm": ["src/screens/WipePhone.tsx"],
+    "WipePhoneFailed": ["src/screens/WipePhone.tsx"],
+    "WipePhoneRelayProblem": ["src/screens/WipePhone.tsx"],
+    "WipePhoneTryAgain": ["src/screens/WipePhone.tsx"],
+    "WipePhoneWiped": ["src/screens/WipePhone.tsx"],
+    "WipePhoneWorking": ["src/screens/WipePhone.tsx"],
     "WitnessChoiceCancel": ["src/modules/vrc/components/WitnessChoiceModal.tsx"],
     "WitnessChoiceProceedWithout": ["src/modules/vrc/components/WitnessChoiceModal.tsx"],
     "WitnessDeactivate": ["src/modules/vrc/components/WitnessStatusBanner.tsx"],
@@ -2460,8 +2471,6 @@
     "VettingApplicantStep_": ["src/modules/trust-tasks/screens/VtiVetting.tsx"],
     "VettingVetterStep_": ["src/modules/trust-tasks/screens/VtiVetting.tsx"],
     "View": ["src/components/listItems/NotificationListItem.tsx"],
-    "VtaLinkHostStepLabel_": ["src/modules/trust-tasks/screens/HostSetupSteps.tsx"],
-    "VtaLinkHostStep_": ["src/modules/trust-tasks/screens/HostSetupSteps.tsx"],
     "button-": ["src/components/views/Banner.tsx"],
     "icon-": ["src/components/views/Banner.tsx"],
     "select:": ["src/modules/openid/screens/OpenIDProofChangeCredential.tsx", "src/screens/ProofChangeCredential.tsx"],
@@ -3773,9 +3782,6 @@
       "src/modules/trust-tasks/screens/VtaCreateAgent.tsx": "key"
     },
     {
-      "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.agentAddress"
-    },
-    {
       "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.awaitingApproval"
     },
     {
@@ -3828,12 +3834,6 @@
     },
     {
       "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.host"
-    },
-    {
-      "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.hostSettingUp"
-    },
-    {
-      "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.hostSite"
     },
     {
       "src/modules/trust-tasks/screens/VtaLink.tsx": "VtaLinkIds.keyQr"

@@ -118,8 +118,8 @@ describe('every other kind of code keeps its route', () => {
     ['an agent-connect code of another major version', 'triggerLink', BASE.replace('%2F0.1', '%2F1.0')],
     ['an agent-connect code with more after its version', 'triggerLink', BASE.replace('%2F0.1', '%2F0.1%2Fx')],
     [
-      "an agent host's automatic connection",
-      'agentHost',
+      "an old agent host's automatic connection QR (no longer supported)",
+      undefined,
       JSON.stringify({ vta_did: 'did:webvh:abc:vta.example', callback_url: 'https://host.example/cb' }),
     ],
     ['a Guardian card link', 'guardianCard', 'tessero://guardian-card?u=https%3A%2F%2Foffice.example%2Fcard'],

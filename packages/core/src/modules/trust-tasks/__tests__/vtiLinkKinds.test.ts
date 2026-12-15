@@ -29,9 +29,9 @@ const oobInvitation = Buffer.from(
 
 const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   [
-    'agent host QR (JSON with a callback)',
+    'an old agent host QR (JSON with a callback): no longer ours',
     '{"vta_did":"did:webvh:Qm:a","callback_url":"https://h.example/cb"}',
-    'agentHost',
+    undefined,
   ],
   [
     'trigger link (a community sign-in)',
