@@ -134,6 +134,25 @@ test('a dependency lock or patch change ships too', (t) => {
   assert.match(stdout, /yarn\.lock/)
 })
 
+test('a build made on a branch that later merged is the last build, not an older nearer tag', (t) => {
+  const { git, write, commit, run } = repo(t)
+  git('checkout', '-q', '-b', 'pr')
+  write('app/src/a.ts', 'export const a = 5\n')
+  write(TF, '• For 212\n')
+  write(PLAY, '• For 212\n')
+  commit('feat: built from the pull request branch')
+  git('tag', 'staging-v0.2.0-212')
+  git('checkout', '-q', '-')
+  write('app/src/b.ts', 'export const b = 1\n')
+  commit('fix: b on the release branch')
+  git('tag', 'staging-v0.2.0-211')
+  git('merge', '-q', '--no-ff', '--no-edit', 'pr')
+  // Nearest by distance is 211; the last build in this history is 212, built from the merged branch.
+  const { stdout } = run()
+  assert.match(stdout, /since staging-v0\.2\.0-212/)
+  assert.doesNotMatch(stdout, /not in this branch's history/)
+})
+
 test('a newer staging tag outside this branch stops the build', (t) => {
   const { git, write, commit, run } = repo(t)
   git('checkout', '-q', '-b', 'other')

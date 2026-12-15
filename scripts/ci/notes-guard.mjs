@@ -12,6 +12,10 @@
 // dependencies), the root package.json, yarn.lock and .yarn/patches/; tests, mocks, docs and tool configs aside.
 // "Updated" means the notes a tester reads differ: the file's lines other than its `#` instructions.
 // It cannot tell whether new notes describe this build rather than an older one; that stays with whoever writes them.
+//
+// The last build is the highest-numbered staging tag in the branch's history. A higher one outside it stops the build.
+// That also catches Harvard's staging tags (the same names on other commits, and numbers past ours) if they were ever
+// pushed here: never run `git push --tags` from a clone that carries them.
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 
@@ -19,7 +23,7 @@ export const NOTES_FILES = ['.github/testflight/whats-new.md', '.github/play/wha
 const ROOT_SHIPPED = ['package.json', 'yarn.lock', '.yarn/patches']
 const NOT_SHIPPED = new RegExp(
   [
-    '(^|/)(__tests__|__mocks__|e2e|testing|fixtures)/',
+    '(^|/)(__tests__|__mocks__|e2e)/',
     '\\.test\\.[cm]?[jt]sx?$',
     '\\.md$',
     '^app/(universal-link-site|witness-link-site)/',
@@ -63,12 +67,17 @@ const notesAt = (cwd, rev, file) =>
 
 /** What changed since the last staging tag: the tag, shipped files, the notes left as they were, and a newer tag. */
 export function notesCheck(cwd = process.cwd()) {
-  const tag = git(cwd, 'describe', '--tags', '--abbrev=0', '--match', 'staging-v*', 'HEAD')
-  const newest = git(cwd, 'tag', '--list', 'staging-v*')
-    .split('\n')
-    .filter(Boolean)
-    .sort((a, b) => buildOf(b) - buildOf(a))[0]
-  const newerTag = newest && newest !== tag && (!tag || buildOf(newest) > buildOf(tag)) ? newest : ''
+  const newestOf = (tags) =>
+    tags
+      .split('\n')
+      .filter(Boolean)
+      .sort((a, b) => buildOf(b) - buildOf(a))[0] ?? ''
+  // The last build this branch contains: the highest-numbered tag in its history, not the nearest one (a build made
+  // from a pull request branch that later merged sits further back by commit distance than an older build on the
+  // branch itself).
+  const tag = newestOf(git(cwd, 'tag', '--list', 'staging-v*', '--merged', 'HEAD'))
+  const newest = newestOf(git(cwd, 'tag', '--list', 'staging-v*'))
+  const newerTag = newest && buildOf(newest) > (tag ? buildOf(tag) : -1) ? newest : ''
   if (!tag) return { tag: '', newerTag, appChanges: [], staleNotes: [] }
   const paths = ['app', ...bundledPackages(cwd), ...ROOT_SHIPPED]
   const appChanges = git(cwd, 'diff', '--name-only', `${tag}..HEAD`, '--', ...paths)
