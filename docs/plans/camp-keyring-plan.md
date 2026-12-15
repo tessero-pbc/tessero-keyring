@@ -152,7 +152,7 @@ By the CAMP plan's numbering in "What people will see". The ninth item there is 
 | 5 Secure collaboration | Nothing in these plans; the web space plan can copy a draft into a group room | web space plan 7.6 | P2 | The data room is `openvtc-rooms-plan.md`'s |
 | 6 Action verification | An action is approved once on its own screen: what it will do, to whom, what it sends, when | access plan 7.2, 7.3, Flow B | P0 | The hold at an outside checker is not taken; the approval is a one-use HCP grant at the VTA, pending CAMP's agreement (Overview, open decisions) |
 | 7 Application switch | A second client over the same context is listed apart, bound by the same directive and revoked on its own; a second grantee opens the same folder; a note a tool added can be reviewed | access plan 7.9, 7.13 (P1), 7.20 and 7.20a (P2); web space plan 7.5 (P1) | P1, P2 | Denying unverified agents is VTI's agent authority; showing a verification state is the proposed contract X-4 |
-| 8 Revoke access | The next request is refused, tokens stop at once, the VTA logs it within 60 seconds, the tool is told, sub-agents are swept, "incomplete" is shown while any remain; Activity shows what was read, with the log check and sub-agent lineage, and web space events | access plan 7.4 (P0), 7.8 (P1), Flows D and E; web space plan 7.4, 7.8 (P1), Flows D and H | P0, P1 | Running work is not guaranteed to stop; receipts of actions outside the VTA are the proposed contract X-2 |
+| 8 Revoke access | The next request is refused, tokens stop at once, the VTA logs it within 60 seconds, the tool is told, sub-agents are swept, "incomplete" is shown while any remain; Activity shows what was read, with the log check and sub-agent lineage, and web space events | access plan 7.4 (P0), 7.8 and 7.22 (P1), Flows D, E and L; web space plan 7.4, 7.8 (P1), Flows D and H | P0, P1 | Running work is not guaranteed to stop; receipts of actions outside the VTA are the proposed contract X-2 |
 | 9 Web space track | A folder (a Collection) is granted for a time and revoked on the same "Who can read it" screen; the host refuses the grantee and its sub-agents after revoke | web space plan 7.2, 7.3 (P0), 7.4, 7.5 (P1) | P0, P1 | Provisioning the host and its Space is the VTA's (VTI-Q59); encryption against the host is not taken |
 
 Beyond the steps, the CAMP plan's other asks of Keyring:
@@ -195,7 +195,7 @@ Status: **covered** (a step with acceptance meets it), **partly** (met with a st
 | Step 7, the draft and its attachments included (story) | access plan 7.20; web space plan 7.5 | partly: P2 for notes; the folder in P1 |
 | Step 7, unverified agents denied | access plan 7.21 (X-4 stub) | not Keyring's; extension (X-4) |
 | Step 8, running work stops | — | not Keyring's: not claimed (§3.3) |
-| Step 8, future requests blocked, including sub-agents | access plan 7.4; web space plan 7.4 | covered |
+| Step 8, future requests blocked, including sub-agents | access plan 7.4, 7.22 (a revoked agent stays refused when it connects again); web space plan 7.3 (a revoked grantee stays refused, frame A1r), 7.4 | covered |
 | Step 8, audit trail with who, which agent, when | access plan 7.8; web space plan 7.8 | partly: VTA and HCP logs; action receipts extension (X-2) |
 | Track: one Collection for a time, ending with the approval | web space plan 7.2, 7.3 | covered on the fixture host; partly against the reference host (VTI-Q64) |
 | Track: a second tool opens the same Collection | web space plan 7.5 | covered |
@@ -294,14 +294,14 @@ flowchart LR
     w2 --> s2
     linkStyle 0,4,8,9 stroke-width:4px
 ```
-Critical path (thick): the access plan's P0 and P1 (its own critical path is 7.1, 7.2, 7.3, 7.4, 7.12, 7.13), the CAMP walk, then the access plan's P2 into the walk with P2. The web space plan runs in parallel; its 7.3 waits for the access plan's 7.3 and 7.19 (the arrow from access P0), and its 7.8 for the access plan's 7.8. It joins the critical path only if its reference host run (web space plan 7.5) finishes after the access plan's P1 journey.
+Critical path (thick): the access plan's P0 and P1 (its own critical path is 7.1, 7.2, 7.3, 7.4, 7.12, 7.13), the CAMP walk, then the access plan's P2 into the walk with P2. The web space plan runs in parallel; its 7.3 waits for the access plan's 7.3, 7.4 and 7.19 (the arrow from access P0), and its 7.8 for the access plan's 7.8. It joins the critical path only if its reference host run (web space plan 7.5) finishes after the access plan's P1 journey.
 
 Each row below is one subtask plan's tier, a stack of its own PRs (its §7.0); this plan's own steps are 7.1 and 7.2.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 8 | access plan P0 | P0 | feat/delegated-agent-access | none |
-| 2 of 8 | web space plan P0 | P0 | feat/personal-web-space | none for its 7.2; PR 1 (its 7.3 and 7.19) for its 7.3 |
+| 2 of 8 | web space plan P0 | P0 | feat/personal-web-space | none for its 7.2; PR 1 (its 7.3, 7.4 and 7.19) for its 7.3 |
 | 3 of 8 | access plan P1 | P1 | feat/delegated-agent-access | PR 1 |
 | 4 of 8 | web space plan P1 | P1 | feat/personal-web-space | PR 2; PR 3 (its 7.8) for its 7.8 |
 | 5 of 8 | 7.1 | P1 | none (a run) | PR 3, PR 4 |
@@ -368,6 +368,8 @@ Recorded in each subtask plan's upstream section, each registered in [`../VTI_UP
 | Action receipts in the VTA audit log (step 8) | VTI-Q62 | access plan 7.21 (X-2 stub), P2 | Activity from the VTA and HCP logs |
 | A permission-change feed (step 8) | VTI-Q63 | access plan 7.21 (X-3 stub), P2 | polling the audit read; the revocation notice |
 | An agent's verification state (step 7) | VTI-Q65 | access plan 7.21 (X-4 stub), P2 | no verification line |
+| Lifting a revocation record from the person's Management Client (step 8: let a revoked tool back in under the same identity; VTI-Q70 from the web space plan is folded into it) | VTI-Q66 | access plan 7.22, P1; web space plan 7.3, P0 (informs) | Keyring offers no lift; the tool comes back under a new identity |
+| The scope of the revocation record for a web space capability: the web space only, or every later entry for that tool (track, step 8) | VTI-Q71 | web space plan 7.3, P0 (informs; its assumption AS-5) | the same refusal copy; the access plan's requests from that tool are refused too |
 
 Beyond the asks: the CAMP step 6 reshape needs Glenn's agreement (Overview); the reference web space host is outside our control (web space plan 7.5).
 
