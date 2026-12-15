@@ -71,18 +71,21 @@ const translation = {
     "DemoParagraph": "Tessero Keyring is a demonstration of decentralized identity and credentials, not a production service. Use it for testing only, and don't put real personal, financial or sensitive information in it. Features may change or stop working, and data may be lost.",
     // Page 1: Welcome
     "WelcomeHeading": "Welcome",
-    "WelcomeParagraph": "Take control of your digital identity. Receive credentials, build trusted connections, and decide what to share.",
+    "WelcomeParagraph": "Your identity, contacts and credentials, kept on your phone and shared only when you choose.",
     "LearnMoreLink": "Learn more about the Tessero Keyring project",
-    // Page 2: Credentials
-    "CredentialsHeading": "Digital Credentials",
-    "CredentialsParagraph": "Receive IDs, certifications, and memberships directly to your wallet. Share them securely — always under your control.",
-    // Page 3: Connections
+    // Page 2: Connections
     "ConnectionsHeading": "Create Trusted Connections",
-    "ConnectionsParagraph": "Connect directly with trusted contacts. Both parties confirm. Your contacts are kept on your device, and your messages pass through a relay that cannot read them.",
-    // Page 3b: Agent
-    "AgentHeading": "Your Own Agent",
-    "AgentParagraph": "Not that kind of agent — this one works for you online, even when your phone is off. It keeps your identities and cards, and asks you before it does anything important.",
-    // Page 4: Security
+    "ConnectionsParagraph": "Scan each other's code to connect. You both confirm, and the relay that carries your messages can't read them.",
+    // Page 3: Your AI agent
+    "AgentHeading": "Your AI Agent",
+    "AgentParagraph": "Connect an AI assistant you run on your own computer. It can chat with you and use only the memories you allow. Access lasts 4 hours, and you can cut it off any time.",
+    // Page 4: Communities and rooms
+    "CommunitiesHeading": "Communities and Rooms",
+    "CommunitiesParagraph": "Join communities and talk with members in their rooms. You choose what the member directory shows about you.",
+    // Page 5: Polls and badges
+    "PollsHeading": "Polls and Badges",
+    "PollsParagraph": "Vote in community polls and collect badges. Only you see your badges.",
+    // Page 6: Security
     "SecurityHeading": "Secure by Design",
     "SecurityParagraph": "Protected by PIN and optional biometrics. Your credentials and chats are stored on your device, not with us.",
     "GetStarted": "Get Started",

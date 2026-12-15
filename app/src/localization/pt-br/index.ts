@@ -61,18 +61,21 @@ const translation = {
     "DemoParagraph": "O Tessero Keyring é uma demonstração de identidade e credenciais descentralizadas, não um serviço de produção. Use-o apenas para testes e não coloque nele informações pessoais, financeiras ou sensíveis reais. Os recursos podem mudar ou deixar de funcionar, e os dados podem ser perdidos.",
     // Page 1: Welcome
     "WelcomeHeading": "Bem-vindo ao Tessero Keyring",
-    "WelcomeParagraph": "O Tessero Keyring dá a você controle sobre sua identidade digital. Você decide o que compartilhar e em quem confiar.\n\nCom esta carteira, você pode:\n• Receber e compartilhar credenciais de organizações\n• Criar conexões confiáveis com pessoas que você conhece\n• Construir sua própria rede de relacionamentos verificados",
+    "WelcomeParagraph": "Sua identidade, seus contatos e suas credenciais, guardados no seu telefone e compartilhados só quando você quiser.",
     "LearnMoreLink": "Saiba mais sobre o projeto Tessero Keyring",
-    // Page 2: Credentials
-    "CredentialsHeading": "Receba credenciais de organizações",
-    "CredentialsParagraph": "Credenciais são versões digitais de documentos que você já usa — como identidades, certificações e associações.\n\nOrganizações podem emitir credenciais diretamente para sua carteira. Você pode então compartilhá-las com outros que podem verificar sua autenticidade.\n\nSuas credenciais permanecem no seu dispositivo, sob seu controle.",
-    // Page 3: Connections
+    // Page 2: Connections
     "ConnectionsHeading": "Crie conexões confiáveis",
-    "ConnectionsParagraph": "Construa relacionamentos diretos e mútuos com pessoas que você conhece. Ao contrário de seguir nas redes sociais, ambas as partes confirmam a conexão.\n\nSuas conexões ficam no seu dispositivo, sob seu controle — não gerenciadas por nenhuma plataforma.",
-    // Page 3b: Agent
-    "AgentHeading": "Seu próprio agente",
-    "AgentParagraph": "Nada de agente secreto: este trabalha para você online, mesmo com o telefone desligado. Ele guarda suas identidades e seus cartões, e pergunta a você antes de fazer qualquer coisa importante.",
-    // Page 4: Security
+    "ConnectionsParagraph": "Escaneiem o código um do outro para se conectar. Vocês dois confirmam, e o servidor que leva suas mensagens não consegue lê-las.",
+    // Page 3: Your AI agent
+    "AgentHeading": "Seu agente de IA",
+    "AgentParagraph": "Conecte um assistente de IA que você roda no seu próprio computador. Ele pode conversar com você e usar só as memórias que você permitir. O acesso dura 4 horas, e você pode cortá-lo a qualquer momento.",
+    // Page 4: Communities and rooms
+    "CommunitiesHeading": "Comunidades e salas",
+    "CommunitiesParagraph": "Entre em comunidades e converse com os membros nas salas delas. Você escolhe o que o diretório de membros mostra sobre você.",
+    // Page 5: Polls and badges
+    "PollsHeading": "Enquetes e selos",
+    "PollsParagraph": "Vote nas enquetes das comunidades e colecione selos. Só você vê seus selos.",
+    // Page 6: Security
     "SecurityHeading": "Proteja sua carteira",
     "SecurityParagraph": "Sua carteira é protegida por um PIN que você cria. Para conveniência, você também pode habilitar Face ID ou Touch ID para desbloquear sua carteira rapidamente e verificar ações como criar novas conexões.\n\nSeus dados biométricos nunca saem do seu dispositivo — são usados apenas para desbloquear o acesso e confirmar suas ações. Você pode habilitar ou desabilitar a qualquer momento nas Configurações.",
     "GetStarted": "Começar",

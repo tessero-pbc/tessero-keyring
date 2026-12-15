@@ -66,18 +66,21 @@ const translation = {
     "DemoParagraph": "Tessero Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
     // Page 1: Welcome
     "WelcomeHeading": "Bienvenue sur Tessero Keyring",
-    "WelcomeParagraph": "Tessero Keyring vous donne le contrôle de votre identité numérique. Vous décidez ce que vous partagez et en qui vous avez confiance.\n\nAvec ce portefeuille, vous pouvez:\n• Recevoir et partager des identifiants d'organisations\n• Créer des connexions de confiance avec des personnes que vous connaissez\n• Construire votre propre réseau de relations vérifiées",
+    "WelcomeParagraph": "Votre identité, vos contacts et vos identifiants, gardés sur votre téléphone et partagés seulement quand vous le choisissez.",
     "LearnMoreLink": "En savoir plus sur le projet Tessero Keyring",
-    // Page 2: Credentials
-    "CredentialsHeading": "Recevoir des identifiants d'organisations",
-    "CredentialsParagraph": "Les identifiants sont des versions numériques de documents que vous utilisez déjà — comme les pièces d'identité, les certifications et les adhésions.\n\nLes organisations peuvent émettre des identifiants directement dans votre portefeuille. Vous pouvez ensuite les partager avec d'autres qui peuvent vérifier leur authenticité.\n\nVos identifiants restent sur votre appareil, sous votre contrôle.",
-    // Page 3: Connections
+    // Page 2: Connections
     "ConnectionsHeading": "Créer des connexions de confiance",
-    "ConnectionsParagraph": "Construisez des relations directes et mutuelles avec des personnes que vous connaissez. Contrairement aux abonnements sur les réseaux sociaux, les deux parties confirment la connexion.\n\nVos connexions vivent sur votre appareil, sous votre contrôle — pas gérées par une plateforme.",
-    // Page 3b: Agent
-    "AgentHeading": "Votre propre agent",
-    "AgentParagraph": "Rien d'un agent secret : celui-ci travaille pour vous en ligne, même quand votre téléphone est éteint. Il garde vos identités et vos cartes, et vous demande votre accord avant toute chose importante.",
-    // Page 4: Security
+    "ConnectionsParagraph": "Scannez le code l'un de l'autre pour vous connecter. Vous confirmez tous les deux, et le relais qui transporte vos messages ne peut pas les lire.",
+    // Page 3: Your AI agent
+    "AgentHeading": "Votre agent IA",
+    "AgentParagraph": "Connectez un assistant IA que vous faites tourner sur votre propre ordinateur. Il peut discuter avec vous et utiliser uniquement les mémoires que vous autorisez. L'accès dure 4 heures, et vous pouvez le couper à tout moment.",
+    // Page 4: Communities and rooms
+    "CommunitiesHeading": "Communautés et salons",
+    "CommunitiesParagraph": "Rejoignez des communautés et discutez avec leurs membres dans leurs salons. Vous choisissez ce que l'annuaire des membres montre de vous.",
+    // Page 5: Polls and badges
+    "PollsHeading": "Sondages et badges",
+    "PollsParagraph": "Votez aux sondages des communautés et collectionnez des badges. Vous seul voyez vos badges.",
+    // Page 6: Security
     "SecurityHeading": "Sécurisez votre portefeuille",
     "SecurityParagraph": "Votre portefeuille est protégé par un code PIN que vous créez. Pour plus de commodité, vous pouvez également activer Face ID ou Touch ID pour déverrouiller rapidement votre portefeuille et vérifier des actions comme la création de nouvelles connexions.\n\nVos données biométriques ne quittent jamais votre appareil — elles sont utilisées uniquement pour déverrouiller l'accès et confirmer vos actions. Vous pouvez les activer ou les désactiver à tout moment dans les Paramètres.",
     "GetStarted": "Commencer",
