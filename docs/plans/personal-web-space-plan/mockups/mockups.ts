@@ -1,0 +1,240 @@
+// The mockups for personal-web-space-plan.md, drawn with scripts/plans/mockup-kit. Every visible string is copied
+// from the plan's section 6 copy (6.2 to 6.7); text in angle brackets is the plan's own field marker, shown as the
+// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1). Regenerate after any
+// change here, to section 6's copy, or to the theme tokens:
+//   node --experimental-strip-types docs/plans/personal-web-space-plan/mockups/mockups.ts
+//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/personal-web-space-plan/mockups
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { HEADER_BOTTOM, TAB_TOP, type Mockup, writeMockups } from '../../../../scripts/plans/mockup-kit/kit.ts'
+
+const PLAN = 'personal-web-space-plan'
+const TOP = HEADER_BOTTOM + 24
+const BOTTOM = TAB_TOP - 64
+const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx); the tab reads "AI agents" when agent connect is on (§6).'
+const NO_PRIMARY = 'a list with no main action; a row opens its details, whose action is "Revoke" (§6.3).'
+const P2_NOTE = 'A P2 screen; not built yet (§7.6, §7.7).'
+
+type S = Parameters<Mockup['draw']>[0]
+
+const profileSection = (s: S, y: number): number => {
+  y = s.label('Your profile', y)
+  return s.layerRow('<client>', y, { muted: 'Reads your profile' })
+}
+
+const copyPicker = (s: S): number => {
+  s.header('Choose a group room')
+  s.tabBar('myAgent')
+  const y = s.layerRow('<room>', TOP)
+  return s.layerRow('<room>', y)
+}
+
+export const MOCKUPS: Mockup[] = [
+  {
+    file: '01-approve-folder-grant.svg',
+    title: `Approve a request: web space (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<grantee>' })
+      y = s.layerRow('What it can open', y, { muted: '<folder>' })
+      y = s.layerRow('What it can do', y, { muted: 'Read' })
+      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
+      s.body('Your VTA gives this access and can end it. Your web space host checks with your VTA every time.', y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The approve screen of delegated-agent-access-plan, with web space rows. "What it can do" is "Read" or "Read and change"; "For how long" is "For <n> hours" or "For <n> days".', 'Approve asks for the phone lock first.'],
+  },
+  {
+    file: '02-who-can-read-it.svg',
+    title: `Who can read it: both grant types (${PLAN} §6.3)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      let y = profileSection(s, TOP)
+      y = s.label('Your web space', y + 12)
+      y = s.layerRow('<grantee>', y, { muted: 'Opens <folder> until <time>' })
+      y = s.layerRow('<sub-agent>, through <grantee>', y, { muted: 'Opens <folder> until <time>' })
+      s.layerRow('<grantee>', y, { muted: 'Revoke incomplete' })
+    },
+    omits: { primary: NO_PRIMARY },
+    notes: [TAB_NOTE, 'The sub-agent row is indented under its parent in the app; the kit draws it flush (§6.3).', 'The last row shows a row state in place of its line; the other state is "Revoking…".', 'Section labels in the muted label style are a mockup choice.'],
+  },
+  {
+    file: '03-who-can-read-it-empty.svg',
+    title: `Who can read it: empty (${PLAN} §6.3)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      let y = s.label('Your profile', TOP)
+      y = s.body('No app or school can read your profile.', y + 4)
+      y = s.label('Your web space', y + 12)
+      s.body('No one can open your web space.', y + 4)
+    },
+    omits: { primary: NO_PRIMARY },
+    notes: [TAB_NOTE, 'The profile line is the existing string ProfileNoReaders. Each section is empty on its own; both are shown empty here.'],
+  },
+  {
+    file: '04-grant-details.svg',
+    title: `A web space grant's details (${PLAN} §6.4)`,
+    draw: (s) => {
+      s.header(undefined, { placeholder: '<grantee>' })
+      s.tabBar('myAgent')
+      let y = s.layerRow('What it can open', TOP, { muted: '<folder>' })
+      y = s.layerRow('What it can do', y, { muted: 'Read and change' })
+      y = s.layerRow('Until', y, { muted: '<time>' })
+      s.layerRow('Passed on to', y, { muted: '<sub-agent>' })
+      s.primaryButton('Revoke', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Titled with the grantee name. "Passed on to" lists each sub-agent, or is absent when there is none (§6.4).', '"Revoke" in the primary tier is a mockup choice; it opens the revoke sheet of delegated-agent-access-plan.'],
+  },
+  {
+    file: '05-host-unreachable.svg',
+    title: `Who can read it: host not answering (${PLAN} §6.5)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      let y = profileSection(s, TOP)
+      y = s.label('Your web space', y + 12)
+      y = s.errorNotice('Your web space host is not answering.', y + 4, 'No one can open your files until it is back. Your VTA still decides who may.')
+      s.layerRow('<grantee>', y + 8, { muted: 'Opens <folder> until <time>' })
+      s.primaryButton('Try again', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The rows stay below the error. "Try again" re-reads the host status from the VTA (§3.4).', '"Try again" in the primary tier is a mockup choice.'],
+  },
+  {
+    file: '06-your-web-space.svg',
+    title: `Your web space (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Your web space')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Host', TOP, { muted: '<host URL>' })
+      y = s.label('Files', y + 12)
+      y = s.layerRow('<folder>/', y)
+      y = s.layerRow('<file>', y)
+      y = s.tertiaryButton('Export', y + 16)
+      s.tertiaryButton('Import', y + 8)
+    },
+    omits: { primary: 'a screen with two equal, rarely used actions, drawn as tertiary buttons (§6.6).' },
+    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Move to a group room" (§6.6, §6.7). Empty: "Your web space is empty."'],
+  },
+  {
+    file: '07-export.svg',
+    title: `Export your web space (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Export your web space')
+      s.tabBar('myAgent')
+      s.body('Your VTA asks your host for a copy of every file. You get a link that works once, for one hour.', TOP)
+      s.primaryButton('Export', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'While the VTA works, the action is replaced by "Your VTA is making your export…" and the existing spinner.'],
+  },
+  {
+    file: '08-export-ready.svg',
+    title: `Export your web space: ready (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Export your web space')
+      s.tabBar('myAgent')
+      s.heading('Your export is ready.', TOP)
+      s.primaryButton('Open link', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."'],
+  },
+  {
+    file: '09-export-error.svg',
+    title: `Export your web space: error (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Export your web space')
+      s.tabBar('myAgent')
+      s.errorNotice('Your host could not make the export. Nothing was shared.', TOP)
+      s.primaryButton('Export', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, '"Export" starts again.'],
+  },
+  {
+    file: '10-import.svg',
+    title: `Import a web space (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Import a web space')
+      s.tabBar('myAgent')
+      const y = s.body('Your VTA copies an export into an empty space at the host you name. Grants are not copied.', TOP)
+      s.layerRow('Host address', y + 8, { muted: '<host URL>' })
+      s.primaryButton('Import', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one." and "The new host refused the import. Nothing was changed." (§6.6).'],
+  },
+  {
+    file: '11-room-picker.svg',
+    title: `Choose a group room (${PLAN} §6.7)`,
+    draw: (s) => {
+      copyPicker(s)
+    },
+    omits: { primary: 'a picker: tapping a room opens the confirm sheet (§6.7).' },
+    notes: [TAB_NOTE, P2_NOTE, 'Lists only rooms the person can write to whose host is a community VTC (§3.8).'],
+  },
+  {
+    file: '12-room-picker-empty.svg',
+    title: `Choose a group room: empty (${PLAN} §6.7)`,
+    draw: (s) => {
+      s.header('Choose a group room')
+      s.tabBar('myAgent')
+      s.body('You are not a member of a group room you can write to.', TOP)
+    },
+    omits: { primary: 'a picker with nothing to pick; back returns to the file (§6.7).' },
+    notes: [TAB_NOTE, P2_NOTE],
+  },
+  {
+    file: '13-copy-confirm.svg',
+    title: `Copy to a group room: confirm (${PLAN} §6.7)`,
+    draw: (s) => {
+      copyPicker(s)
+      s.bottomSheet((q, y) => {
+        y = q.body('A copy goes to <room>. Members of the group can read it. The file stays in your web space.', y)
+        y = q.primaryButton('Copy to room', y + 16)
+        return q.secondaryButton('Cancel', y + 12)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'This copy assumes the recommended answer to the open decision (copy, not reference; §5). While copying, the action reads "Copying…".'],
+  },
+  {
+    file: '14-copy-done.svg',
+    title: `Copy to a group room: done (${PLAN} §6.7)`,
+    draw: (s) => {
+      copyPicker(s)
+      s.bottomSheet((q, y) => {
+        y = q.body('Copied to <room>.', y)
+        return q.primaryButton('Done', y + 16)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE],
+  },
+  {
+    file: '15-copy-error.svg',
+    title: `Copy to a group room: error (${PLAN} §6.7)`,
+    draw: (s) => {
+      copyPicker(s)
+      s.bottomSheet((q, y) => {
+        y = q.errorNotice('The room did not take the copy. Nothing was posted.', y)
+        y = q.primaryButton('Try again', y + 16)
+        return q.secondaryButton('Cancel', y + 12)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'Shown too when membership or write access ended since the picker was opened.'],
+  },
+]
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  for (const f of writeMockups(path.dirname(fileURLToPath(import.meta.url)), MOCKUPS)) console.log(f)
+}

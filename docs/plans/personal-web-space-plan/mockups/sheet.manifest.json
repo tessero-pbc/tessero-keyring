@@ -1,0 +1,29 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/personal-web-space-plan/mockups",
+  "layout": 1,
+  "tokens": "d74c55633a62",
+  "columns": 3,
+  "width": 1968,
+  "height": 4344,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "a409a495af8bfef86a3840f921d7946adaf9fc0b0a14d3f50159e039b96982d5"
+  },
+  "svgs": {
+    "01-approve-folder-grant.svg": "b7a6269681ccdf70a6d925ddb5e352b1c533587d5f999fe16fcef5ac407b5eb6",
+    "02-who-can-read-it.svg": "3c8fb2a7477a061df0485db32511a311f623d3472ed1d7d14a537de20fcbfa3e",
+    "03-who-can-read-it-empty.svg": "a4508bcc41a8859e966ce863293ffbe05b3a0373dcc47c50cafbd1bca5da39ec",
+    "04-grant-details.svg": "482a2327e736c2d7aaad48c57f4bbe9eafbda24ec091f5e5b336b9c44f0da413",
+    "05-host-unreachable.svg": "3b84cad437f75e0267a4e4ae6d1170f8b0e68f58bf15e6350193ebbbc8f226ec",
+    "06-your-web-space.svg": "4a68d9d91f0eab2897074c8ec6c8ae2d9d7c02e26af914c9ee90571c41e96bb4",
+    "07-export.svg": "94bc146577dcc59ea8ad27c0451ebe158ea71b59e8c488ba9788a2069355e132",
+    "08-export-ready.svg": "30a0a25fa1d90d33bb5661d76fd93e4007675273c094c19a823b9a678b2f1cd4",
+    "09-export-error.svg": "1ddc68b34a8bdb363263cd47be5fb05c5d62b6da5ab523317c6374c572b2a543",
+    "10-import.svg": "c14289433cf628d6f3c7f10d4a5b1dfd0246b507933a660fb9f576b4e432a839",
+    "11-room-picker.svg": "a6e3a861ce8ba8a82389b115808d4c159dd0586d43830fd4f383fc992e46a925",
+    "12-room-picker-empty.svg": "c7cbc656da930de267ac6142628f5acb8ac6dd0099088d73a7fccf851c866fc0",
+    "13-copy-confirm.svg": "90eb963b456dce2e9077dab931c1c3df7dee4ae6d5ec95d08811d6f8273191ab",
+    "14-copy-done.svg": "80127191ba7d4706b427ed92edf4aa3dde4719881471f0f9c945385a2c672c2c",
+    "15-copy-error.svg": "7b8a39828e1b2d5e920fe6494631d58dc3ab12bcbc95921cf48beae63f35f648"
+  }
+}
