@@ -282,6 +282,55 @@ export const MOCKUPS: Mockup[] = [
     omits: { primary: 'no main action (§6.3).' },
     notes: [TAB_NOTE, 'Each section is empty on its own (§6.3).'],
   },
+  {
+    file: '21-approve-write.svg',
+    title: `Approve a request: read and add notes (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
+      y = s.layerRow('What it can read and add notes to', y, { muted: '<categories>' })
+      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
+      s.body('Approving lets this tool read what is listed and add notes to it, for this purpose. You can review what it adds.', y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
+  },
+  {
+    file: '22-what-tools-added.svg',
+    title: `What tools added (${PLAN} §6.10)`,
+    draw: (s) => {
+      s.header('What tools added')
+      s.tabBar('myAgent')
+      const y = s.layerRow('<note>', TOP, { muted: 'Added by <client>' })
+      s.layerRow('<note>', y, { muted: 'Added by <client>. Only you can see this.' })
+      s.bottomSheet((q, y2) => {
+        y2 = q.body('<note>', y2)
+        y2 = q.body('Added by <client>', y2 + 8)
+        const b = q.primaryButton('Confirm', y2 + 16)
+        return q.secondaryButton('Reject', b + 12)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
+  },
+  {
+    file: '23-what-tools-added-conflict.svg',
+    title: `What tools added: the note changed meanwhile (${PLAN} §6.10)`,
+    draw: (s) => {
+      s.header('What tools added')
+      s.tabBar('myAgent')
+      s.bottomSheet((q, y) => {
+        y = q.errorNotice('This note changed after you opened it. Nothing was confirmed or rejected.', y, 'Look at it again, then choose.')
+        return q.primaryButton('Look again', y + 16)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again.'],
+  },
 ]
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
