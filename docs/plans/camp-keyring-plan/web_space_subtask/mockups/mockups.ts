@@ -92,7 +92,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Revoke', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Titled with the grantee name. "Passed on to" lists each sub-agent, or is absent when there is none (§6.4).', '"Revoke" in the primary tier is a mockup choice; it opens the revoke sheet of agent_access_subtask.'],
+    notes: [TAB_NOTE, 'Titled with the grantee name. "Passed on to" lists each sub-agent, or is absent when there is none (§6.4).', '"Revoke" is the app\'s critical (destructive) button, ButtonType.Critical (§6.4); the kit has no critical style, so it is drawn in the primary tier here. It opens the revoke sheet of agent_access_subtask, which reads "Revoking…" until the sweep is confirmed, or "Already revoked" when the other linked phone revoked it first (P1).'],
   },
   {
     file: '05-host-unreachable.svg',
@@ -144,10 +144,11 @@ export const MOCKUPS: Mockup[] = [
       s.header('Export your web space')
       s.tabBar('myAgent')
       s.heading('Your export is ready.', TOP)
-      s.primaryButton('Open link', BOTTOM)
+      const b = s.primaryButton('Open link', BOTTOM - 56)
+      s.secondaryButton('Copy link', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."'],
+    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."', 'Rev 7: "Copy link" puts the link on the clipboard without using it, then reads "Link copied. It works once, for one hour." (frame F3c). No "Share": a share target may fetch the link for a preview and use it up (§3.7).'],
   },
   {
     file: '09-export-error.svg',
@@ -276,12 +277,56 @@ export const MOCKUPS: Mockup[] = [
       s.body('Your VTA copies an export into an empty space at the host you name. Grants are not copied.', TOP)
       s.bottomSheet((q, y) => {
         y = q.errorNotice('This export was not made by your VTA, so it cannot be checked.', y, 'Import it only if you know where it came from.')
-        y = q.primaryButton('Import anyway', y + 16)
-        return q.secondaryButton('Cancel', y + 12)
+        y = q.primaryButton("Don't import", y + 16)
+        return q.secondaryButton('Import anyway', y + 12)
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 4. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
+    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 4; in Rev 7 the safe answer, "Don\'t import", became the primary action and "Import anyway" the secondary. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
+  },
+  {
+    file: '19-approve-not-confirmed.svg',
+    title: `Approve a request: answer not confirmed (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<grantee>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
+      y = s.layerRow('What it can open', y, { muted: '<folder>' })
+      y = s.layerRow('What it can do', y, { muted: 'Read' })
+      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
+      s.errorNotice("We couldn't confirm your answer.", y + 8, 'Check "Who can read it" before trying again.')
+      s.primaryButton('Check again', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Added in Rev 7 (frame A1e). Shown after 30 seconds with no confirmation from the VTA: the approval may have landed with only the confirmation lost, so nothing is sent again (§3.4).', '"Check again" reads the request\'s state from the VTA first (frame A1k, the existing spinner) and then shows the approve screen, "Approved.", "Declined.", "This request has expired." or "Answered on your other phone." to match. The same copy as the delegated-access plan\'s not-confirmed state.'],
+  },
+  {
+    file: '20-import-link-used.svg',
+    title: `Import a web space: link used or expired (${PLAN} §6.6)`,
+    draw: (s) => {
+      s.header('Import a web space')
+      s.tabBar('myAgent')
+      s.errorNotice('This link was already used or has expired. Export again.', TOP)
+      s.primaryButton('Export again', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 7 (frame F5x). The export address was one of the VTA\'s own export links, already fetched once or older than an hour (§3.7). Nothing was written. "Export again" opens "Export your web space".'],
+  },
+  {
+    file: '21-answered-on-other-phone.svg',
+    title: `Approve a request: answered on the other phone (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<grantee>' })
+      y = s.layerRow('What it can open', y, { muted: '<folder>' })
+      y = s.heading('Answered on your other phone.', y + 16)
+      s.body('Nothing more to do here.', y + 4)
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Added in Rev 7 (frame A1o, P1, step 7.9). The request was answered on the person\'s other linked phone: the VTA lists it as no longer pending, answered by another device\'s DID (§3.4). "Done" sends nothing; the other phone\'s answer stands.', 'No "Approve" or "Decline". The same copy as the delegated-access plan\'s frame A3o.'],
   },
 ]
 
