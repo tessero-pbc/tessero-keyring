@@ -56,6 +56,7 @@ How the plans fit. This plan owns the two subtask plans; the sheet plan points t
 | The CAMP steps Keyring serves run in CAMP order against one VTA, three times in a row | the CAMP walk, §7.1 | Lab stack | Planned |
 | The CAMP shared-test edge cases (timeout, revoke during an action, sub-agents, lost connection; authorize, revoke, reconstruct) each have a test or a stated non-claim | mapping in §8.2 | CI, lab | Planned |
 | The P2 additions (a second model provider at our page, a note a tool added, a signed export, recovery) run in the same walk | the CAMP walk with P2, §7.2 | Lab stack, physical phones | Planned |
+| Each tier works on real phones and passes its UAT, one check per subtask story, before the next tier's UAT | tier exit demonstrations and UAT, §8.4 | Real devices, by hand | Planned |
 | Running work stops on revoke | Not covered: not claimed (§3.3) | — | Not covered |
 
 **Where it stands:** a draft over two draft subtask plans. No tier waits on an upstream answer: each ask has a same-tier fallback in its subtask plan (§10).
@@ -263,8 +264,8 @@ Each tier is a complete, working product that builds on the one before. If time 
 |---|---|
 | web space plan 7.7 signed export and import | CAMP: the deliverable "a tested way to leave" |
 | access plan 7.14 recovery after the only phone is lost | CAMP: onboarding step 5; the sheet's recovery row |
-| access plan 7.17 fixes from observed use | CAMP: the ease-of-use and understanding measures |
-| access plan 7.18 fixes from the security review | CAMP: the security measure |
+| access plan 7.17 fixes from observed use, gathered at each tier exit and UAT | CAMP: the ease-of-use and understanding measures |
+| access plan 7.18 fixes from the security review: security-boundary PRs read by a person, and a security read at the end of P1 | CAMP: the security measure |
 | access plan 7.16 second model provider at our page | CAMP: the choice measure, shown on our page (step 4 is not Keyring's) |
 | access plan 7.20, 7.20a notes a tool adds | CAMP: step 7's draft carried to the next tool |
 | access plan 7.15 closed-app alert | the sheet's notifications row |
@@ -309,6 +310,8 @@ Each row below is one subtask plan's tier, a stack of its own PRs (its §7.0); t
 | 7 of 8 | web space plan P2 | P2 | feat/personal-web-space | PR 4 |
 | 8 of 8 | 7.2 | P2 | none (a run) | PR 5, PR 6, PR 7 |
 
+**UAT, freeze and release candidate.** Each tier ends with its exit demonstration on real devices and a UAT run that overlaps the next tier's build; development ends with a freeze, after which only fixes land; the last stretch is the release candidate and the demonstration on it. No tier waits on the UAT of the tier before it. Details in §8.4.
+
 **Could, off every tier.** The CAMP walk in a shared test environment run by the CAMP plan, when one exists; and step 7 with a coding-tool HCP client from the agent-connect work in place of the second demo page (§5 item 3). Each is recorded in a dated companion when run.
 
 ### 7.1 The CAMP walk on our stack (P1)
@@ -329,7 +332,7 @@ Builds nothing. The walk of 7.1 on physical phones, with: the demo page re-runni
 
 ### 8.1 What proves the deliverable
 
-The subtask plans' §8 prove each step. This plan adds the two walks (7.1, 7.2), run by hand on the lab stack (and for 7.2 on physical phones), each recorded in a dated companion of this plan. No CI gate runs them.
+The subtask plans' §8 prove each step. This plan adds the two walks (7.1, 7.2), run by hand on the lab stack (and for 7.2 on physical phones), each recorded in a dated companion of this plan. No CI gate runs them. Where people review and test, and the UAT per tier, are in §8.4.
 
 ### 8.2 The CAMP shared-test edge cases
 
@@ -346,6 +349,32 @@ The CAMP plan's shared tests name edge cases, and its measures ask for authorize
 ### 8.3 Requested testing requirements
 
 The CAMP plan's requirements are the edge cases above and the measure "all eight steps completed live, three times in a row", met for Keyring's steps by 7.1. No other testing requirement was specified.
+
+### 8.4 Human checkpoints and UAT
+
+Where people review and test the deliverable, under the regime in [`../TESTING.md`](../TESTING.md), "The regime, and where people review and test". Agents review every PR; each subtask plan names the points a person adds, and this plan puts them in order.
+
+**Plan sign-off.** Before either subtask plan's first step is built, this plan and both subtask plans (their stories, flows and mockups) are read by both maintainers and, where possible, one reader from outside the team; Glenn is asked to read §3 against the CAMP plan.
+
+**Security-boundary PRs, read by a person.** The access plan's 7.1, 7.2, 7.3, 7.19, 7.4, 7.6, 7.7, 7.8, 7.22, 7.11, 7.14 and 7.20 (agent_access_subtask §8.6), and the web space plan's 7.2, 7.3, 7.4, 7.7 and 7.6 (web_space_subtask §8.5). The security read of the whole P1 product is the access plan's 7.18, at the end of P1; it covers the web space grants too.
+
+**Tier exit demonstrations, on real devices.** Each tier ends with its subtask plans' exit demonstrations on one iOS and one Android phone (agent_access_subtask §8.6, web_space_subtask §8.5), shown together in CAMP order:
+
+- **P0:** approve a context request with a purpose and a time, approve a one-use action, grant a folder on the same "Who can read it" screen, and revoke both, each next request refused (CAMP steps 2, 3, 6 and 8, and the track).
+- **P1:** the CAMP walk (7.1), run once by a person on the phones in addition to its three recorded passes on the lab stack.
+- **P2:** the CAMP walk with the P2 additions (7.2), which already runs on physical phones.
+
+**UAT per tier.** This plan has no stories of its own (§1.1). Its UAT for a tier is the two subtask plans' UAT rows for that tier, run together, followed by the CAMP walk of that tier as a person would see it:
+
+| Tier | Access plan UAT rows (agent_access_subtask §8.6) | Web space plan UAT rows (web_space_subtask §8.5) | Then |
+|---|---|---|---|
+| P0 | US-1 to US-12 | US-1 to US-9, US-11, US-12, US-13, US-27 | the P0 exit demonstration above |
+| P1 | US-13 to US-23 | US-10, US-14 to US-19 | the CAMP walk (7.1) |
+| P2 | US-24 to US-34 (US-27 not run: not claimed) | US-20 to US-26 | the CAMP walk with P2 (7.2) |
+
+**How the deliverable ends.** Each tier's UAT runs while the next tier is built, and its fixes land through the access plan's 7.17 and 7.18 without holding back the tier they came from. Development ends with a freeze, after which only fixes land in the two feature branches. The last stretch is kept for the release candidate and the demonstration: one build of the frozen branches, on which P2's UAT, the CAMP walk with P2 (7.2) and the release gate run ([`../TESTING.md`](../TESTING.md), "How a plan ends"). The CAMP plan's own stages and their timing remain its owners' (this plan's §1.2).
+
+**Joint runs.** The web space against the reference host (web space plan 7.5). The CAMP walk with other implementers, in a shared test environment run by the CAMP plan when one exists (§7.0, "Could"): this plan's part is the walk of 7.1, run against their stack and recorded in a dated companion of this plan naming their commits.
 
 ## 9. Security, privacy, migration and rollout
 
@@ -383,5 +412,7 @@ Beyond the asks: the CAMP step 6 reshape needs Glenn's agreement (Overview); the
 | Rev | Companion |
 |---|---|
 | 1 | none yet: this file as first written; the first review adds a dated companion to `camp-keyring-plan/` |
+
+The human checkpoints and UAT of this plan's §8.4 were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's first review records them in its own companion.
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.

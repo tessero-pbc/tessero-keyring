@@ -53,6 +53,7 @@ Not drawn: no mockups yet; the screens extend existing ones (the contacts list, 
 | A note on a contact is saved on the phone only, shown with its notice, and removed with the contact | jest, `ContactDetails` notes test (7.2) | CI | Planned |
 | Adding, replacing, searching and deleting web space files, and deleting the space, go through the VTA only | jest with a fake port; lab run with the fixture VTA handler and fixture host (7.3) | CI, lab | Planned |
 | Each sheet row's status in §3.2 is true at the baseline | the row table, re-walked at each review against the code paths it cites | By hand | Planned |
+| Each tier works on real phones and passes a UAT script with one check per story | tier exit demonstrations and UAT (§8, "Human checkpoints and UAT") | Real devices, by hand | Planned |
 | Rows no plan meets are met | Not covered: listed in §3.3, not claimed | — | Not covered |
 
 **Where it stands:** a draft. Two of the three steps need nothing outside Keyring; the third waits on the web space plan's P2 listing and has a same-tier fallback for its upstream ask (§7.3, §10).
@@ -351,6 +352,30 @@ Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFi
 - **The row table:** re-walked by hand at each review against the cited paths.
 - **Requested testing requirements:** the sheet specifies none (its acceptance column is empty).
 
+**Human checkpoints and UAT.** Where people review and test this plan, under the regime in [`../TESTING.md`](../TESTING.md), "The regime, and where people review and test". Agents review every PR; these are the points a person adds.
+
+- **Plan sign-off:** before 7.1 is built, the stories of this plan's §1.1, the flows of its §6.1 and the row table are read by both maintainers and, where possible, one reader from the First Person Cooperative.
+- **Security-boundary PRs, read by a person:** 7.3 (file changes through the VTA, and deleting the space revoking every web space grant). 7.1 and 7.2 cross no boundary; 7.2 is still checked for its no-network claim by its tests. The rows traced to the CAMP subtask plans take those plans' reads (agent_access_subtask §8.6, web_space_subtask §8.5).
+- **Tier exit demonstrations, on real devices** (one iOS and one Android phone), recorded in a dated companion. P0: search a long contact list, get no match and clear it, and see the unchanged empty list on a fresh install (Flow A; US-1 to US-3), with the CAMP subtask plans' P0 rows of §3.2 re-walked. P1: add, edit and keep a private note on a contact, and see the save error keep the text (Flow B, B2e; US-4, US-5). P2: add, replace, find and delete files of the web space from the phone in the lab, a grantee seeing each change, and delete the space with its warning (Flow C, C2e, C3, C5; US-6 to US-8).
+- **UAT per tier:** after each tier's exit demonstration, testers run that tier's rows; it overlaps the next tier's build. One row per story of this plan's §1.1, from its Acceptance cell. No story involves hardware attestation, push or the closed-app alert.
+
+| Story id | Check | Device(s) |
+|---|---|---|
+| **P0** | | |
+| US-1 | Typing in "Search contacts" shows only contacts whose name contains the text, ignoring case | Any device |
+| US-2 | With no match: "No contacts match" and "Clear", which empties the field | Any device |
+| US-3 | With no contacts, no search field shows and the existing empty state does | Any device |
+| **P1** | | |
+| US-4 | A note saved on a contact shows under "Notes" with "Only you can see this note." | Any device |
+| US-5 | On a save error the editor stays open with the text and shows "The note was not saved. Try again." | Any device |
+| **P2** | | |
+| US-6 | Adding, replacing, finding and deleting a file each go through the VTA, and the list shows the result | Any device, lab |
+| US-7 | Deleting a file or the whole space first names what ends; "Cancel" sends nothing | Any device, lab |
+| US-8 | With the host not answering, the action shows its error with "Try again" and the list is unchanged | Any device, lab |
+
+- **UAT, freeze and release candidate:** as in camp-keyring-plan §8.4: each tier's UAT overlaps the next tier's build; development ends with a freeze, after which only fixes land; the last stretch is the release candidate and the demonstration on it ([`../TESTING.md`](../TESTING.md), "How a plan ends").
+- **Joint runs:** none of this plan's own. The web space rows take the reference host run of web_space_subtask 7.5.
+
 ## 9. Security, privacy, migration and rollout
 
 - **Exposure:** a contact's note stays on the phone and is never logged. File names appear on the phone as the VTA returns them; file contents pass from the phone to the VTA on add or replace and are never logged.
@@ -378,5 +403,7 @@ Beyond the ask: 7.3 waits for the web space plan's 7.7.
 | Rev | Companion |
 |---|---|
 | 1 | none yet: this file as first written; the first review creates `fpc-keyring-plan/` |
+
+The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's first review records them in its own companion.
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.

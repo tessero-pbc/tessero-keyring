@@ -104,6 +104,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 | Approvals, sub-agents and revokes show in Activity; file opens are not listed | jest with a fixture VTA audit log (7.8) | CI | Planned |
 | Two grantees on one folder: revoking one leaves the other working | P1 journey (7.5) | Lab stack, by hand | Not run |
 | The journey works with the PWS draft's reference host | lab run against the reference host, and the draft's conformance suite (7.5) | Lab stack, by hand | Not run |
+| Each tier works on real phones, and passes a UAT script with one check per story | tier exit demonstration and UAT (§8.5) | Real devices, by hand | Planned |
 | A signed export is checked on import, a changed one is refused, and an unsigned one is imported only after the person is warned | fixture host to fixture host (7.7) | Lab stack | Planned (P2) |
 | The host cannot read the files | Not covered: not claimed (§1.2) | — | Not covered |
 
@@ -758,6 +759,59 @@ The CAMP plan's shared tests name edge cases. Each maps to a test here, to the d
 | Lost connection | frames A1e, D2e and E1; `revoke.test.ts` (offline, restart resumes) |
 | Authorize, revoke and reconstruct | the P1 journey (§7.0); reconstruct is the Activity view from the VTA audit log (7.8, Flow H) |
 
+### 8.5 Human checkpoints and UAT
+
+Where people review and test this plan, under the regime in [`docs/TESTING.md`](../../TESTING.md), "The regime, and where people review and test". Agents review every PR; these are the points a person adds.
+
+**Plan sign-off.** Before 7.2 is built, the stories of §1.1, the flows of §6.1 and the mockups are read by both maintainers and, where possible, one reader from outside the team, recorded in a dated companion.
+
+**Security-boundary PRs, read by a person.** 7.2 (the capability calls, the fixture VTA handler's issue and revoke, and revocation records), 7.3 (what approve, decline and revoke send, and the phone lock), 7.4 (a sub-agent never wider than its parent, and the sweep), 7.7 (the export's signature and the import's check) and 7.6 (the one-use capability behind a copy, and the room write). The grant layer these build on is read under agent_access_subtask §8.6. Findings go to agent_access_subtask 7.18.
+
+**Tier exit demonstrations, on real devices.** Nothing in this plan needs hardware (§8.3), but each tier's exit journey (§7.0) is still shown by a maintainer on one iOS and one Android phone, and recorded in a dated companion:
+
+- **P0:** a fixture grantee asks for a folder; the person reads the five rows and approves after the phone lock (Flow A, A1, A1p; US-1, US-2); "Who can read it" shows both sections (Flow B, B1; US-5); a second grantee is approved on the same folder, the first is revoked, its next request is refused at the host and the second still opens the folder (Flow D, D1 to D3; US-8, US-13); the revoked grantee asks again and is refused (A1r; US-12); the host is stopped and the screen says so (Flow E, E1; US-11).
+- **P1:** against the reference host (7.5): a grantee passes a narrower share to a sub-agent, shown under it (Flow C, C2, C3; US-14); revoking the parent sweeps the sub-agent (D4; US-15) and the outcome reads "… refused within a minute." (D3m; US-19); Activity shows the approvals and revokes (Flow H, H2; US-17).
+- **P2:** the space is exported and imported into a fresh fixture host with the check passing (Flow F, F1 to F6; US-20, US-21); a draft is copied into a lab group room and read there by a second member on another phone (Flow G, G1 to G3; US-24, US-25).
+
+**UAT per tier.** After each tier's exit demonstration, testers run that tier's rows below; it overlaps the next tier's build, and its findings go to agent_access_subtask 7.17 (use) or 7.18 (security). One row per story of this plan's §1.1, from its Acceptance cell. No story involves hardware attestation, push or the closed-app alert, so every row runs on any device.
+
+| Story id | Check | Device(s) |
+|---|---|---|
+| **P0** | | |
+| US-1 | The approve screen shows "Who is asking", "What for", "What it can open", "What it can do" and "For how long", with "Approve" and "Decline" | Any device |
+| US-2 | Cancelling the phone lock sends nothing and leaves the request on screen | Any device with a phone lock set |
+| US-3 | Declining, or letting the request expire, shows "Declined." or "This request has expired." with "Nothing was shared." | Any device |
+| US-4 | With the connection cut during approve: "Your VTA did not get your answer." with "Try again" | Any device |
+| US-5 | "Who can read it" shows a "Your context" section and a "Your web space" section with a row per grantee | Any device |
+| US-6 | On first open: "No tool can read your context." and "No one can open your web space." | Any device |
+| US-7 | With no web space: "You have no web space yet." and no host error | Any device |
+| US-8 | After revoke: "Revoked. Its next request will be refused." and "Work it already started is not guaranteed to stop." | Any device |
+| US-9 | A grantee reading a folder file by file is refused at its next file after the revoke; a file already served stays served | Any device, lab |
+| US-11 | With the host stopped: "Your web space host is not answering." above the rows, with "Try again" | Any device |
+| US-12 | A revoked grantee asking again shows "You revoked <grantee> earlier, so your VTA will not give it access again." with only "Done" | Any device |
+| US-13 | Two rows for one folder; after revoking one, the other's row stays and it still opens the folder | Any device |
+| US-27 | A grant of a type the app does not know is skipped and the other rows show (fixture) | Any device |
+| **P1** | | |
+| US-10 | A revoke made offline reads "Revoking…" and completes after the app restarts online | Any device |
+| US-14 | A sub-agent shows as "<sub-agent>, through <grantee>" under its parent, and in "Passed on to" | Any device |
+| US-15 | Revoking a parent with a sub-agent left shows "Revoke incomplete" naming it, never "Revoked." | Any device |
+| US-16 | The VTA issues a narrower share to a sub-agent and refuses one wider in path, action or expiry | Any device, lab |
+| US-17 | Activity shows "You let <grantee> open <folder>" with "For: <purpose>", "You revoked <grantee>", and "File opens are not listed." | Any device |
+| US-18 | An empty Activity reads "Nothing has been read yet."; an unloadable one "Activity could not be loaded." with "Try again" | Any device |
+| US-19 | Against the reference host the revoked grantee is refused, and the outcome reads "… refused within a minute." | Any device, reference host |
+| **P2** | | |
+| US-20 | "Your export is ready." with "Open link"; the link used once, or an hour later, answers "This link has expired." | Any device |
+| US-21 | An import into a fresh host gives the same files; a changed export shows "The export could not be checked. Nothing was changed." | Any device |
+| US-22 | An unsigned archive shows "This export was not made by your VTA, so it cannot be checked."; nothing is written before "Import anyway" | Any device |
+| US-23 | An empty space reads "Your web space is empty." with "Import" | Any device |
+| US-24 | "Copy to a group room", a room, "A copy goes to <room>…", then "Copied to <room>." | Any device |
+| US-25 | A second member reads the copy in the room, with no web space access of their own | Any two devices |
+| US-26 | With no room to write to, or a refused copy, the matching line shows; "Cancel" sends nothing | Any device |
+
+**Joint runs.** The web space against the reference host (7.5): the PWS draft's reference host and its conformance suite, at the commits of §1.3, with the draft's editors invited to repeat the run; recorded in a dated companion naming both commits. The CAMP walk with other implementers is outside these tiers (§7.0) and recorded in `camp-keyring-plan.md`'s companion.
+
+**Upstream check.** Weekly while this plan is built, a maintainer reads upstream `main` of the PWS draft, the reference host, the conformance suite and the VTA for changes touching §3.6 or the asks of §10, and records any in a dated companion with the commit and the date read.
+
 ## 9. Security, privacy, migration and rollout
 
 - **Exposure:** the host sees the files and who opened them; the VTA sees grants, paths and status checks; Keyring sees grants, paths and host status, never file contents. No file content is logged anywhere in Keyring.
@@ -792,5 +846,6 @@ The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothi
 | 2 | [`2026-12-15-bam-2.md`](./web_space_subtask/2026-12-15-bam-2.md) |
 | 3 | [`2026-12-15-bam-3.md`](./web_space_subtask/2026-12-15-bam-3.md) |
 | 4 | [`2026-12-15-bam-4.md`](./web_space_subtask/2026-12-15-bam-4.md) |
+| 5 | [`2026-12-15-bam-5.md`](./web_space_subtask/2026-12-15-bam-5.md) |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.
