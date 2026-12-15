@@ -15,6 +15,7 @@ const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are; the tab reads "AI agents" when agent connect is on (§6).'
 const NO_ACTION = 'a read-only timeline with no action (§6.6).'
+const P3_NOTE = 'P3 (stretch): not built yet; drawn so the design is ready if a stakeholder moves it up (§7.0).'
 const SELECTED = tok('color.primary') as string
 
 type S = Parameters<Mockup['draw']>[0]
@@ -36,7 +37,7 @@ const activityRows = (s: S, y: number): number => {
 const settingsRows = (s: S): number => {
   let y = s.label('Your VTA enforces these', TOP)
   y = s.layerRow('Never give my context to', y, { muted: 'None' })
-  y = s.layerRow('Ask me before my VTA', y, { muted: 'None' })
+  y = s.layerRow('Ask me before my VTA runs', y, { muted: 'None' })
   y = s.label('Connected tools are asked to follow these', y + 10)
   y = s.layerRow('Share', y, { muted: 'On its own' })
   y = s.layerRow('Sign', y, { muted: 'Needs my approval' })
@@ -66,11 +67,9 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('myAgent')
       const y = approveRows(s, TOP)
       s.body('Sending your answer to your VTA…', y + 8)
-      const b = s.primaryButton('Approve', BOTTOM - 56)
-      s.secondaryButton('Decline', b + 12)
     },
-    omits: {},
-    notes: [TAB_NOTE, 'Waiting: both buttons are disabled while the answer is on its way, with the existing spinner beside the line (§6.2).', 'After 30 seconds with no reply from the VTA, the not-sent error replaces this (screen 6).'],
+    omits: { primary: 'while the answer is on its way, "Approve" and "Decline" are shown disabled (greyed, not tappable) with the existing spinner beside the line; the kit has no disabled button, so they are left out here (§6.2).' },
+    notes: [TAB_NOTE, 'After 30 seconds with no confirmation from the VTA, the not-confirmed state replaces this (screen 6).'],
   },
   {
     file: '03-approve-approved.svg',
@@ -112,16 +111,16 @@ export const MOCKUPS: Mockup[] = [
   },
   {
     file: '06-approve-not-sent.svg',
-    title: `Approve a request: the answer was not sent (${PLAN} §6.2)`,
+    title: `Approve a request: the answer could not be confirmed (${PLAN} §6.2)`,
     draw: (s) => {
       s.header('Approve a request')
       s.tabBar('myAgent')
-      const y = s.errorNotice('Your VTA did not get your answer.', TOP, 'Nothing was shared.')
+      const y = s.errorNotice("We couldn't confirm your answer.", TOP, 'Check "Who can read it" before trying again.')
       approveRows(s, y + 12)
-      s.primaryButton('Try again', BOTTOM)
+      s.primaryButton('Check again', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'The request stays below the error. "Try again" sends the same answer again, with the phone lock, until the request expires (§3.2).'],
+    notes: [TAB_NOTE, 'The answer may have reached the VTA with only its confirmation lost, so nothing is re-sent from here. "Check again" first reads the request from the VTA: still waiting opens screen 1 again; approved shows screen 3; declined screen 4; expired screen 5 (§6.2). While it reads, the button reads "Checking…".'],
   },
   {
     file: '07-safety-settings.svg',
@@ -134,7 +133,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Save', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Share, Sign and Transact each read "On its own", "Needs my approval" or "Never"; the values shown are examples. "None" is the empty state of the first two rows.', 'Section labels in the muted label style are a mockup choice. While saving, the action reads "Saving…".'],
+    notes: [TAB_NOTE, 'Share, Sign and Transact each read "On its own", "Needs my approval" or "Never"; the values shown are examples. "None" is the empty state of the first two rows.', 'Section labels in the muted label style are a mockup choice. Each row opens a picker for its value. While saving, the action reads "Saving…".'],
   },
   {
     file: '08-safety-settings-error.svg',
@@ -158,12 +157,12 @@ export const MOCKUPS: Mockup[] = [
       s.bottomSheet((q, y) => {
         y = q.body('Revoked. Its next request will be refused.', y)
         y = q.body('Work it already started is not guaranteed to stop.', y + 8)
-        y = q.body('Revoked. "<client>" was told at <time>.', y + 8)
+        y = q.body('"<client>" was told at <time>.', y + 8)
         return q.primaryButton('Done', y + 16)
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'In the existing revoke sheet over the grant details, which are titled with the client name. The third line is the existing told line (hcp/copy.ts); the not-told line replaces it when the notice was not delivered (§6.5).'],
+    notes: [TAB_NOTE, 'In the existing revoke sheet over the grant details, which are titled with the client name. The third line is the told line (hcp/copy.ts, without its old leading "Revoked."); the not-told line replaces it when the notice was not delivered (§6.5). Shown only after a full listing confirms; until then the sheet reads "Revoking "<client>"…".'],
   },
   {
     file: '10-revoke-incomplete.svg',
@@ -176,11 +175,12 @@ export const MOCKUPS: Mockup[] = [
         y = q.body('These still have access:', y + 8)
         y = q.placeholder(y + 12, [CONTENT_W * 0.6, CONTENT_W * 0.5])
         y = q.body('Work it already started is not guaranteed to stop.', y + 12)
-        return q.primaryButton('Try again', y + 16)
+        const b = q.primaryButton('Try again', y + 16)
+        return q.secondaryButton('Close', b + 12)
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'The grey bars stand for one row per remaining entry, by its name (§3.5). The grant row reads "Revoke incomplete" in Who can read it until a sweep completes.'],
+    notes: [TAB_NOTE, 'The grey bars stand for one row per remaining entry, by its name (§3.5). The grant row reads "Revoke incomplete" in Who can read it until a sweep completes; "Close" leaves it so (§6.5).'],
   },
   {
     file: '11-activity.svg',
@@ -239,7 +239,7 @@ export const MOCKUPS: Mockup[] = [
       s.layerRow('<key>', y, { muted: 'Used by: <name>' })
     },
     omits: { primary: 'read-only, with no action (§6.8).' },
-    notes: [TAB_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
+    notes: [TAB_NOTE, P3_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
   },
   {
     file: '16-approve-action.svg',
@@ -330,7 +330,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
+    notes: [TAB_NOTE, P3_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
   },
   {
     file: '22-what-tools-added.svg',
@@ -348,7 +348,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
+    notes: [TAB_NOTE, P3_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
   },
   {
     file: '23-what-tools-added-conflict.svg',
@@ -358,11 +358,12 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('myAgent')
       s.bottomSheet((q, y) => {
         y = q.errorNotice('This note changed after you opened it. Nothing was confirmed or rejected.', y, 'Look at it again, then choose.')
-        return q.primaryButton('Look again', y + 16)
+        const b = q.primaryButton('Look again', y + 16)
+        return q.secondaryButton('Close', b + 12)
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again.'],
+    notes: [TAB_NOTE, P3_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again; "Close" returns to the list.'],
   },
   {
     file: '24-reconnect-refused.svg',
@@ -387,7 +388,49 @@ export const MOCKUPS: Mockup[] = [
       s.layerRow('<note>', y, { muted: 'Added by <client>' })
     },
     omits: { primary: 'no main action; a row opens its sheet (§6.10).' },
-    notes: [TAB_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
+    notes: [TAB_NOTE, P3_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
+  },
+  {
+    file: '26-answered-elsewhere.svg',
+    title: `Approve a request: answered on the other phone (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = s.heading('Answered on your other phone.', TOP)
+      s.body('Nothing more to do here.', y + 8)
+      s.primaryButton('Done', BOTTOM)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'A second linked phone opening a request the first already answered: no "Approve" or "Decline" is shown (§6.2, frame A3o). Keyring reads the request from the VTA before it shows the approve controls.'],
+  },
+  {
+    file: '27-already-revoked.svg',
+    title: `Revoke: already revoked (${PLAN} §6.5)`,
+    draw: (s) => {
+      s.header(undefined, { placeholder: '<client>' })
+      s.tabBar('myAgent')
+      s.bottomSheet((q, y) => {
+        y = q.heading('Already revoked', y)
+        y = q.body('Access for "<client>" was already revoked, for example from your other phone. Nothing more to do.', y + 8)
+        return q.primaryButton('Done', y + 16)
+      })
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'In the revoke sheet over the grant details, when the VTA lists the grant as revoked before this phone revokes it (§6.5, frame D2o). Nothing is sent; the row leaves Who can read it.'],
+  },
+  {
+    file: '28-who-can-read-it-revoke.svg',
+    title: `Who can read it: revoke from the list (${PLAN} §6.3)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      let y = s.label('Your context', TOP)
+      y = s.layerRow('<client>', y, { muted: 'Reads <categories> until <time>' })
+      y = s.tertiaryButton('Revoke', y)
+      y = s.layerRow('<client>', y + 8, { muted: 'Revoking…' })
+    },
+    omits: { primary: 'no main action; each active row carries its own "Revoke" (§6.3).' },
+    notes: [TAB_NOTE, 'One tap on a row\'s "Revoke" opens the same revoke sheet as the details (frame D1), which asks once more because a revoke cannot be undone (§6.3, frame D0r). A row that is revoking shows no "Revoke"; screen readers also offer "Revoke" as the row\'s action.'],
   },
 ]
 
