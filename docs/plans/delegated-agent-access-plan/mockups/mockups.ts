@@ -8,12 +8,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { CONTENT_W, HEADER_BOTTOM, TAB_TOP, type Mockup, writeMockups } from '../../../../scripts/plans/mockup-kit/kit.ts'
+import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
 
 const PLAN = 'delegated-agent-access-plan'
 const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are; the tab reads "AI agents" when agent connect is on (§6).'
 const NO_ACTION = 'a read-only timeline with no action (§6.6).'
+const SELECTED = tok('color.primary') as string
 
 type S = Parameters<Mockup['draw']>[0]
 
@@ -26,6 +28,7 @@ const approveRows = (s: S, y: number): number => {
 
 const activityRows = (s: S, y: number): number => {
   y = s.layerRow('<client> read <category>', y, { muted: 'For: <purpose>' })
+  y = s.layerRow('<sub-agent>, through <client>, read <category>', y, { muted: 'For: <purpose>' })
   y = s.layerRow('You approved <client>', y)
   return s.layerRow('<client> was told access ended', y)
 }
@@ -255,6 +258,36 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: {},
     notes: [TAB_NOTE, 'The action variant (§3.2, §6.2). "Sent to" is split from a trailing "Sent to:" line of the purpose; with none it reads "Not stated by the tool".', 'Approve asks for the phone lock first. Sending, declined, expired and not-sent are screens 2 to 6 with these rows.'],
+  },
+  {
+    file: '17-approved-set-limits.svg',
+    title: `Approve a request: approved, a client's first approval (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      const y = s.heading('Approved.', TOP)
+      s.body('<client> can read what is listed until <time>.', y + 8)
+      const b = s.primaryButton('Done', BOTTOM - 56)
+      s.secondaryButton('Set what tools may do', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Screen 3 with a second action, shown only on the first approval of a client the person has not approved before (§6.2). It opens screen 18.'],
+  },
+  {
+    file: '18-choose-limits.svg',
+    title: `Choose simple limits (${PLAN} §6.4)`,
+    draw: (s) => {
+      s.header('Choose simple limits')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Ask me first', TOP, { muted: 'Share, sign and transact need my approval', outline: SELECTED })
+      y = s.layerRow('Read-only helpers', y + 8, { muted: 'Share needs my approval. Sign and transact: never' })
+      y = s.layerRow('Trusted helpers', y + 8, { muted: 'Share on their own. Sign and transact need my approval' })
+      s.body('Tools are asked to follow these, not forced. You can change each one in Safety settings.', y + 12)
+      const b = s.primaryButton('Use these', BOTTOM - 56)
+      s.secondaryButton('Not now', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The outlined example is selected; "Ask me first" is the default (§6.4). Reached from Safety settings, from screen 17 and from the guided start.', '"Use these" writes the three directives and reads "Saving…"; errors as screen 8.'],
   },
   {
     file: '19-who-can-read-it.svg',

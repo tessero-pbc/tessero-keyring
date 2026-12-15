@@ -31,8 +31,10 @@
     <text font-size="14" fill="#666666"><tspan x="36" y="158">Log checked: unchanged</tspan></text>
     <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="196">&lt;client&gt; read &lt;category&gt;</tspan></text>
     <text font-size="18" fill="#666666"><tspan x="36" y="222">For: &lt;purpose&gt;</tspan></text>
-    <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="262">You approved &lt;client&gt;</tspan></text>
-    <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="306">&lt;client&gt; was told access ended</tspan></text>
+    <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="262">&lt;sub-agent&gt;, through &lt;client&gt;, read</tspan><tspan x="36" dy="24">&lt;category&gt;</tspan></text>
+    <text font-size="18" fill="#666666"><tspan x="36" y="312">For: &lt;purpose&gt;</tspan></text>
+    <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="352">You approved &lt;client&gt;</tspan></text>
+    <text font-size="18" font-weight="700" fill="#4A4A4A"><tspan x="36" y="396">&lt;client&gt; was told access ended</tspan></text>
     <rect x="140" y="788" width="120" height="5" rx="2.5" fill="#FFFFFF" opacity="0.6"/>
   </g>
   <rect x="20" y="20" width="360" height="780" rx="36" fill="none" stroke="#9A9A9A" stroke-width="2"/>

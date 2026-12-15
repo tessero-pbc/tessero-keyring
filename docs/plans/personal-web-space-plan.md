@@ -547,6 +547,8 @@ flowchart LR
 ```
 Critical path (thick): 7.2, 7.3, 7.5, because the reference host is outside our control and its fit to §3.6 is assumed (§3.6). The grant layer of the delegated-access plan (its 7.19, and its 7.3 for the approve sheet) runs beside 7.2 and must merge before 7.3; it is that plan's P0 and off this plan's path unless it finishes after 7.2. 7.4, 7.8, 7.6 and 7.7 run in parallel after it. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
 
+**Tiers and the CAMP plan's steps.** This plan serves the CAMP plan's personal storage: P0 shows a person approving and revoking another party's access to a folder of their own web space on our stack; P1 adds sub-agents, a second grantee and Activity, against the reference host. Neither tier claims the CAMP plan's data room (step 5, the rooms plan's) or encryption against the host (this plan's §1.2.1). A run with real partners is joint, and its timing is set by its owners. `delegated-agent-access-plan` §7.0 maps the other steps.
+
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 8 | 7.1 | P0 | none (moved to delegated-agent-access-plan step 7.19) | none |

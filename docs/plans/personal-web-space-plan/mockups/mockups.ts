@@ -247,7 +247,7 @@ export const MOCKUPS: Mockup[] = [
       y = s.layerRow('<client> read <category>', y, { muted: 'For: <purpose>' })
       s.body('File opens are not listed.', y + 8)
     },
-    omits: { primary: 'a list with no main action (delegated-agent-access-plan §6.6).' },
+    omits: { primary: 'a list with no main action (the delegated-access plan, §6.6).' },
     notes: [TAB_NOTE, 'The Activity view of delegated-agent-access-plan, with this plan\'s rows beside its context rows (§6.8). Each row also shows its time.', 'The sub-agent row sits under its parent in the app; the kit draws it flush. No path below the granted folder and no file content is shown.'],
   },
 ]

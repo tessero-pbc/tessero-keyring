@@ -7,7 +7,7 @@
   "height": 5208,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "aeb84c31ffbbf71fac07df3f02e28bd89ac8bc538fcae357a98e5f7a898e3ae4"
+    "sha256": "acd5a3532f3375c9cc1b46e8b5c197aaba0671a2efdc002544023d67ee4bfb49"
   },
   "svgs": {
     "01-approve-folder-grant.svg": "ca990422e7583b2859ae2ac6e351c2c59b6a3326fa2029eb89a353e555d286e3",
@@ -25,6 +25,6 @@
     "13-copy-confirm.svg": "90eb963b456dce2e9077dab931c1c3df7dee4ae6d5ec95d08811d6f8273191ab",
     "14-copy-done.svg": "80127191ba7d4706b427ed92edf4aa3dde4719881471f0f9c945385a2c672c2c",
     "15-copy-error.svg": "7b8a39828e1b2d5e920fe6494631d58dc3ab12bcbc95921cf48beae63f35f648",
-    "16-activity-web-space.svg": "9fdfa63df1443d05b2699730b39c164c4940cbe707c917a187c934e4dc5d6298"
+    "16-activity-web-space.svg": "e4f0f443664f4305441d3dcfb4a987887170f108c9944052b9a47e46bb853b12"
   }
 }
