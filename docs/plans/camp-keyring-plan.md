@@ -237,7 +237,7 @@ Status: **covered** (a step with acceptance meets it), **partly** (met with a st
 | Measure: ease of use, understanding | access plan 7.17 | partly: Keyring fixes from sessions it does not run |
 | Measure: security | access plan 7.18 | covered for Keyring's findings |
 | Measure: a second team repeats the setup from the published guide | this plan's 7.3 | partly: Keyring's part of the guide, proved by a cold read; the second team's run is CAMP's |
-| Deliverable: a validated onboarding toolkit (quick-start guide, short video, a guide for host organisations' staff (paraphrased), support process, privacy information) | access plan 7.10 (in-app); this plan's 7.3 (Keyring's quick-start, video and privacy information) | partly: the host organisations' own guide and the support process are theirs |
+| Deliverable: a validated onboarding toolkit (quick-start guide, short video, a guide for host organisations (paraphrased), support process, privacy information) | access plan 7.10 (in-app); this plan's 7.3 (Keyring's quick-start, video and privacy information) | partly: the host organisations' own guide and the support process are theirs |
 | Encryption when the person chooses it | — | extension (a host on the PWS draft's encrypted profile, web space plan extension point 3.9.1) |
 | To agree: how Keyring shows access to a folder as a separate choice from an HCP grant | web space plan 7.3 (its own row on "Who can read it", approved on its own) | covered (P0) |
 | Measure: community demand | — | not Keyring's: the community's and the CAMP plan's |
