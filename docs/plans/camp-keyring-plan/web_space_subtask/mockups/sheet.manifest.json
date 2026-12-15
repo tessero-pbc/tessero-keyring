@@ -1,0 +1,32 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/web_space_subtask/mockups",
+  "layout": 1,
+  "tokens": "d74c55633a62",
+  "columns": 3,
+  "width": 1968,
+  "height": 5208,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "eaf35b2fc1e394cd76be7ea19c20a160d5d44db471d6eca41702e680f5b9f5ba"
+  },
+  "svgs": {
+    "01-approve-folder-grant.svg": "e5464ebfbc4444fbc935ed282a03a9abbc4e4ed9bf30c5ea55f09142d513c897",
+    "02-who-can-read-it.svg": "c30afb89d90c8abff497876b812d498b222001768787a8389d2f94019181fa4e",
+    "03-who-can-read-it-empty.svg": "6b05e26f43ef2baef6454d512efb3ed17d804491fbe423bb89625b4b80d1bb56",
+    "04-grant-details.svg": "9a356fa3be6615129d49a97c0c692d5b18fecc1087d20130553006f1c95b6f18",
+    "05-host-unreachable.svg": "ed8dd6d19eb71213f6967ce1ca1d34e6a7820bb2bee6a31872f75f199c1fbe7c",
+    "06-your-web-space.svg": "01d77b84810bf0815b4654e4a0d04b777269f0b19f97e0c02e7a5bb735db5de9",
+    "07-export.svg": "81fd8af3537662a92b6c092bd34d6fd884374967d2e722740f3c92f15169eff7",
+    "08-export-ready.svg": "3ca174d487c2ad6c2981f12d1367d96d5599533924956ab04a8a8ca97945db32",
+    "09-export-error.svg": "e3884e967772179ba4a560c6cb5c48256386cadddb80670aa25acb306bcb276f",
+    "10-import.svg": "ee9ef87f8433bb40df08eb56514f5ff17fdcbf1013d503c1a07c79eb245b214d",
+    "11-room-picker.svg": "21c549651134e4c03a1895eb49e14c27d78c260dd8a151c588893033bea7d288",
+    "12-room-picker-empty.svg": "f51aa24203e8dc1853660c4a24502fd0b9ee1d42d33b9ef12bcdd55b5f5df40f",
+    "13-copy-confirm.svg": "71c30ebc37b075b1b45a56168b92c4f00e3cda0b7ada6d3edf8cd13501c7e4e8",
+    "14-copy-done.svg": "0d886b9d0e4b3d28e1caaaac8b499ce63d4e4d397aeb9091f48c17657ccdf3d3",
+    "15-copy-error.svg": "e7c7e5dad51998d0435c7576557c0dc952a5d207d5210c92f9da0db964fdd8d5",
+    "16-activity-web-space.svg": "5c1f721c989937cb6dd253d9281246fe5139abf3f7c0bcf4566bf4d154310619",
+    "17-approve-revoked-earlier.svg": "5203273f4a5e33b42825993f96c9727fe2ee35312b32277a548e27e88c06bcda",
+    "18-import-unsigned.svg": "050840d3d915afb99f7e15abc27a6d8ab26fc5ee6e70f83a7e3b72ba41638cbf"
+  }
+}

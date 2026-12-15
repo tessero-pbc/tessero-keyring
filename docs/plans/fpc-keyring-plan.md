@@ -6,7 +6,7 @@
 **Roadmap epic:** none yet.
 **Scope:** Every row of the First Person Cooperative's capabilities sheet that the sheet gives to the app, with its status in Keyring today, the plan and step that meets it, and three steps for what no other plan meets and Keyring can meet with what it already has.
 **Companions:** none yet; the first review creates `fpc-keyring-plan/` (§12).
-**Parent / related:** sibling [`camp-keyring-plan.md`](./camp-keyring-plan.md) (the CAMP deliverable, which owns the subtask plans); subtask plans [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md) and [`personal-web-space-plan.md`](./personal-web-space-plan.md) (this plan points to them and adds only what the sheet needs beyond CAMP); [`agent-connect-plan.md`](./agent-connect-plan.md), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md), [`rooms-chat-plan.md`](./rooms-chat-plan.md), [`community-polls-plan.md`](./community-polls-plan.md), [`push-notifications-plan.md`](./push-notifications-plan.md), [`rich-messaging-plan.md`](./rich-messaging-plan.md), [`editable-multi-profile-plan.md`](./editable-multi-profile-plan.md).
+**Parent / related:** sibling [`camp-keyring-plan.md`](./camp-keyring-plan.md) (the CAMP deliverable, which owns the subtask plans); subtask plans [`agent_access_subtask.md`](./camp-keyring-plan/agent_access_subtask.md) and [`web_space_subtask.md`](./camp-keyring-plan/web_space_subtask.md) (this plan points to them and adds only what the sheet needs beyond CAMP); [`agent-connect-plan.md`](./agent-connect-plan.md), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md), [`rooms-chat-plan.md`](./rooms-chat-plan.md), [`community-polls-plan.md`](./community-polls-plan.md), [`push-notifications-plan.md`](./push-notifications-plan.md), [`rich-messaging-plan.md`](./rich-messaging-plan.md), [`editable-multi-profile-plan.md`](./editable-multi-profile-plan.md).
 
 ## Overview
 <!-- plan-part: human -->
@@ -106,7 +106,7 @@ Access revoked during an action, a lost connection and a second device apply to 
 
 ### 1.2 Non-goals and non-claims
 
-- Keyring does not open, preview or edit a file's contents (personal-web-space-plan §1.2); row 77 ("edit contents") is met as replacing or deleting files (this plan's §5 item 1).
+- Keyring does not open, preview or edit a file's contents (web_space_subtask §1.2); row 77 ("edit contents") is met as replacing or deleting files (this plan's §5 item 1).
 - No personal groups, group pages, private introductions or payments are designed here (§3.3).
 - A contact's note is not shared, synced or backed up; it goes with the phone's wallet.
 - No status here is a claim about the sheet's acceptance criteria: the sheet's acceptance, priority and release columns are empty, so each row is traced by its title.
@@ -119,12 +119,12 @@ The plans branch at `3d50b1324`; code paths in §3.2 verified in that tree (`pac
 ### 1.4 Words
 
 - **Group**: the sheet's personal and community "groups" (it sometimes uses another word for the same thing); this plan says group throughout.
-- **Personal data room**: the sheet's name for one person's storage; in Keyring, the person's web space (personal-web-space-plan §1.4).
-- **VTC**, **VTA**: as in delegated-agent-access-plan §1.4. **VTN**: a network of communities, in the sheet's sense; no Keyring plan uses it.
+- **Personal data room**: the sheet's name for one person's storage; in Keyring, the person's web space (web_space_subtask §1.4).
+- **VTC**, **VTA**: as in agent_access_subtask §1.4. **VTN**: a network of communities, in the sheet's sense; no Keyring plan uses it.
 
 ## 2. Current state
 
-At the baseline: contacts are listed by `packages/core/src/modules/vrc/screens/ListContacts.tsx`, sorted by name, with no search; a contact's details are `ContactDetails.tsx` there, with no notes; contacts are deleted with `modules/vrc/hooks/useDeleteContact.ts`. Room files can be picked from the phone (`modules/rooms/pickRoomFile.ts`). The web space does not exist yet; its plan lists the space's names in P2 ("Your web space", personal-web-space-plan §6.6, step 7.7).
+At the baseline: contacts are listed by `packages/core/src/modules/vrc/screens/ListContacts.tsx`, sorted by name, with no search; a contact's details are `ContactDetails.tsx` there, with no notes; contacts are deleted with `modules/vrc/hooks/useDeleteContact.ts`. Room files can be picked from the phone (`modules/rooms/pickRoomFile.ts`). The web space does not exist yet; its plan lists the space's names in P2 ("Your web space", web_space_subtask §6.6, step 7.7).
 
 ## 3. Design
 
@@ -140,7 +140,7 @@ At the baseline: contacts are listed by `packages/core/src/modules/vrc/screens/L
 
 ### 3.2 The rows
 
-Status: **met** (Keyring does it at the baseline), **planned** (a step in a named plan), **partly** (met with a stated limit), **FPC step** (this plan's §7), **not Keyring's** (another party does it), **not planned** (no plan; this plan's §3.3). "Access plan" is `delegated-agent-access-plan.md`, "web space plan" `personal-web-space-plan.md`.
+Status: **met** (Keyring does it at the baseline), **planned** (a step in a named plan), **partly** (met with a stated limit), **FPC step** (this plan's §7), **not Keyring's** (another party does it), **not planned** (no plan; this plan's §3.3). "Access plan" is `agent_access_subtask.md`, "web space plan" `web_space_subtask.md`.
 
 | Rows | Requirement (paraphrased) | Covered by | Status | Tier |
 |---|---|---|---|---|
@@ -194,7 +194,7 @@ Status: **met** (Keyring does it at the baseline), **planned** (a step in a name
 | 168 to 198 | First Person groups, their verification, memberships and cards; First Person community and network memberships | — | not planned | — |
 | 200, 201 | Crowdfunding | the sheet has no rows yet ("TODO") | nothing to trace | — |
 
-Rows 4 and 5 (host a VTA, host a data room) are backend rows the app depends on: the VTA is Glenn's; the web space host is the web space plan's contract (personal-web-space-plan §3.6).
+Rows 4 and 5 (host a VTA, host a data room) are backend rows the app depends on: the VTA is Glenn's; the web space host is the web space plan's contract (web_space_subtask §3.6).
 
 **Assumption:** row 27's "personal information blocks" are the fields a person fills in on an r-card; no separate reusable block was found in the code. Fallback, same tier: if the sheet means reusable blocks, row 27 becomes not planned and is added to §3.3.
 
@@ -208,7 +208,7 @@ A note is plain text, at most 2,000 characters, one per contact, stored on the p
 
 ### 3.5 Web space files from the phone (7.3)
 
-Built on the "Your web space" screen of personal-web-space-plan §6.6 (its step 7.7), and only through the VTA, like every other web space call (personal-web-space-plan §1.5):
+Built on the "Your web space" screen of web_space_subtask §6.6 (its step 7.7), and only through the VTA, like every other web space call (web_space_subtask §1.5):
 
 | Action | Trust Task to the VTA (draft name) | VTA to host | Effect on grants |
 |---|---|---|---|
@@ -222,7 +222,7 @@ Built on the "Your web space" screen of personal-web-space-plan §6.6 (its step 
 
 ## 4. Constraints (cited)
 
-The capabilities sheet, "Capabilities List" tab, by row number, as read for Rev 1. The web space's constraints are personal-web-space-plan §4; this plan adds none.
+The capabilities sheet, "Capabilities List" tab, by row number, as read for Rev 1. The web space's constraints are web_space_subtask §4; this plan adds none.
 
 ## 5. Decisions and rejected alternatives
 
@@ -273,7 +273,7 @@ No mockups yet; each screen extends an existing one, and the copy below is exact
 #### Flow C: Manage your web space (P2)
 
 **Who:** Member
-**Entry:** "Your web space" in the My Agent tab (personal-web-space-plan §6.6)
+**Entry:** "Your web space" in the My Agent tab (web_space_subtask §6.6)
 **Preconditions:** a web space with its host; the web space plan's 7.7 and this plan's 7.3 shipped
 **Stories:** US-6, US-7, US-8
 
@@ -286,7 +286,7 @@ No mockups yet; each screen extends an existing one, and the copy below is exact
 | C4 | Your web space, searching | the names that contain the typed text; with none, "No files match" | types | filters the listed names locally | C1 | 7.3, `personalSpaceFiles.test.ts` |
 | C5 | Delete your web space | "Delete your web space?", "Every file and every grant to it ends. Export it first if you want a copy.", "Export first", "Delete", "Cancel" | taps "Delete" | sends `pws/space/delete` (§3.5 fallback when the host cannot) | C1 empty or C2e | 7.3, `personalSpaceFiles.test.ts` |
 
-**Alternate states:** empty C1 shows "Your web space is empty." with "Add a file" · error C2e, and the host-not-answering state of personal-web-space-plan §6.5 · waiting C2 · expired none, because nothing here expires · cancel "Cancel" in C3 and C5 sends nothing · permission denied the file picker's own denial returns to C1 with nothing sent
+**Alternate states:** empty C1 shows "Your web space is empty." with "Add a file" · error C2e, and the host-not-answering state of web_space_subtask §6.5 · waiting C2 · expired none, because nothing here expires · cancel "Cancel" in C3 and C5 sends nothing · permission denied the file picker's own denial returns to C1 with nothing sent
 
 Accessibility: each new field and button has a label naming its target ("Search contacts", "Delete <file name>"); the notice lines are read after the note or the question.
 
@@ -321,7 +321,7 @@ Critical path (thick): the web space plan's 7.7, then 7.3. Steps 7.1 and 7.2 sta
 |---|---|---|---|---|
 | 1 of 3 | 7.1 | P0 | feat/fpc-keyring | none |
 | 2 of 3 | 7.2 | P1 | feat/fpc-keyring | none |
-| 3 of 3 | 7.3 | P2 | feat/fpc-keyring | none in this plan; personal-web-space-plan step 7.7 merged |
+| 3 of 3 | 7.3 | P2 | feat/fpc-keyring | none in this plan; web_space_subtask step 7.7 merged |
 
 ### 7.1 Contact search (P0)
 
@@ -346,7 +346,7 @@ Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFi
 ## 8. Testing
 
 - **Unit (jest, `packages/core`):** 7.1 and 7.2 in `modules/vrc/screens/__tests__/`; 7.3 in `modules/personal-space/__tests__/`. Negative cases: no match, store error, refused write, host not answering, cancel. CI: Code Quality.
-- **Lab:** 7.3 against the fixture VTA handler and fixture host of personal-web-space-plan §8.2, by hand, recorded in a dated companion.
+- **Lab:** 7.3 against the fixture VTA handler and fixture host of web_space_subtask §8.2, by hand, recorded in a dated companion.
 - **Real devices:** nothing here needs hardware; the file picker is checked once on a simulator and an emulator.
 - **The row table:** re-walked by hand at each review against the cited paths.
 - **Requested testing requirements:** the sheet specifies none (its acceptance column is empty).
@@ -354,7 +354,7 @@ Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFi
 ## 9. Security, privacy, migration and rollout
 
 - **Exposure:** a contact's note stays on the phone and is never logged. File names appear on the phone as the VTA returns them; file contents pass from the phone to the VTA on add or replace and are never logged.
-- **Threats:** deleting a file someone else is reading (the confirmation names it; the VTA revokes the file's grants); a host that keeps a deleted file (not prevented; the host is trusted with the files, personal-web-space-plan §1.2).
+- **Threats:** deleting a file someone else is reading (the confirmation names it; the VTA revokes the file's grants); a host that keeps a deleted file (not prevented; the host is trusted with the files, web_space_subtask §1.2).
 - **Migration:** none; notes are a new local record.
 - **Rollout:** over the air; 7.3 behind the web space plan's remote setting.
 
