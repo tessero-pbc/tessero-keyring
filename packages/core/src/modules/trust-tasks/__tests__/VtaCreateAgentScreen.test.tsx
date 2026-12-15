@@ -295,15 +295,16 @@ describe('create my agent: the address can be scanned', () => {
     }
   })
 
-  // The host's page shows a code to scan (its connection QR) as well as the
-  // address: a person holding only the code met "It starts with did:webvh:".
-  test('the step says the hosting service shows a code or the address, naming no provider', () => {
-    for (const [words, code] of [
-      [enCopy, /\bcode\b/i],
-      [frCopy, /\bcode\b/i],
-      [ptBrCopy, /código/i],
+  // The host shows the agent's address, usually with a QR of it (the scanner
+  // takes only an address).
+  test('the step names the address and that it can be scanned, naming no provider', () => {
+    for (const [words, code, address] of [
+      [enCopy, /\bcode\b/i, /address/i],
+      [frCopy, /\bcode\b/i, /adresse/i],
+      [ptBrCopy, /código/i, /endereço/i],
     ] as const) {
       expect(words.CreateAgent.AddressBody).toMatch(code)
+      expect(words.CreateAgent.AddressBody).toMatch(address)
       expect(words.CreateAgent.AddressBody).toContain('did:webvh:')
       expect(words.CreateAgent.AddressBody).not.toMatch(/farm/i)
     }

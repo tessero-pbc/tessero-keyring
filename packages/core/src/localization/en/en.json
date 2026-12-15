@@ -2724,7 +2724,7 @@
     "IntroStep3": "3. Add this phone's owner code to your agent",
     "Step": "Step {{n}} of {{of}}",
     "AddressTitle": "Your agent's address",
-    "AddressBody": "Your agent's hosting service shows a code to scan, or your agent's address (it starts with did:webvh:). Scan the code, or copy the address and paste it here.",
+    "AddressBody": "Your agent's hosting service shows your agent's address (it starts with did:webvh:), usually with a code you can scan. Scan the code, or copy the address and paste it here.",
     "Paste": "Paste",
     "ScanAddress": "Scan",
     "NotAnAddress": "That isn't an agent's address. It starts with did:webvh: — copy the whole line your agent's host shows.",

@@ -2267,7 +2267,6 @@
     "VtaClaimResultMessage": ["src/modules/trust-tasks/screens/VtaClaim.ids.ts"],
     "VtaClaimUnverified": ["src/modules/trust-tasks/screens/VtaClaim.ids.ts"],
     "VtaLinkAdding": ["src/modules/trust-tasks/screens/VtaLink.tsx"],
-    "VtaLinkAgentAddress": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkAwaitingApproval": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
     "VtaLinkBackToVta": ["src/modules/trust-tasks/screens/VtaLink.tsx"],
     "VtaLinkButton": ["src/modules/trust-tasks/screens/VtaLink.ids.ts"],
