@@ -88,9 +88,9 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 |---|---|---|---|
 | CAMP and the First Person Cooperative's sheet each get a top-level plan; CAMP's plan owns the two subtask plans, and the sheet's plan points to them and adds only its own rows | Keyring maintainers | Rev 1 (§12) | A reader can tell which work is a CAMP commitment and which serves the sheet (§1.2) |
 | P2 is part of the CAMP deliverable; each P2 step is marked by what it serves (a CAMP deliverable or measure, the sheet, or ours) | Keyring maintainers | Rev 1 (§12) | Several CAMP deliverables and measures are met only in P2 (§7.0) |
-| P0 to P2 hold everything the CAMP plan requests; what is valuable but not requested is P3, stretch, and items can move between tiers on stakeholder feedback | Keyring maintainers | Rev 2, narrowed to the CAMP plan in Rev 4 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
-| The capabilities sheet's timing is agreed separately with its owners; the CAMP demonstration comes first; sheet items can be pulled earlier by agreement, in the sheet plan's order; no CAMP tier depends on a sheet plan step | Keyring maintainers | Rev 4 (this plan's §12) | The CAMP demonstration is the first priority, and the sheet plan builds on CAMP's steps, never the reverse (`fpc-keyring-plan.md`) |
-| The two CAMP asks that sat off every tier join the requested tiers: Keyring's tests in the combined regression suite (this plan's 7.4, P2) and a one-tap revoke from the list row (access plan 7.24, P1); the coding-tool client at step 7 is a P3 swap candidate | Keyring maintainers | Rev 4 (§12) | Everything the CAMP plan requests is in P0 to P2 (§7.0) |
+| P0 to P2 hold everything the CAMP plan requests; what is valuable but not requested is P3, stretch, and items can move between tiers on stakeholder feedback | Keyring maintainers | Rev 1 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
+| The capabilities sheet's timing is agreed separately with its owners; the CAMP demonstration comes first; sheet items can be pulled earlier by agreement, in the sheet plan's order; no CAMP tier depends on a sheet plan step | Keyring maintainers | Rev 1 (this plan's §12) | The CAMP demonstration is the first priority, and the sheet plan builds on CAMP's steps, never the reverse (`fpc-keyring-plan.md`) |
+| The two CAMP asks that sat off every tier join the requested tiers: Keyring's tests in the combined regression suite (this plan's 7.4, P2) and a one-tap revoke from the list row (access plan 7.24, P1); the coding-tool client at step 7 is a P3 swap candidate | Keyring maintainers | Rev 1 (§12) | Everything the CAMP plan requests is in P0 to P2 (§7.0) |
 | Group rooms (CAMP step 5) stay with the rooms plan and are not a subtask of this plan | Keyring maintainers | Rev 1 (§12) | The rooms plan already owns them; this plan names the dependency (§3.2) |
 
 **Not doing:** a hard stop of running work, checks on agent actions outside the VTA, model selection, data rooms, deciding which agents may connect, encryption against the web space host, and any change to the VTI stack (§1.2, §3.3).
@@ -105,7 +105,7 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 
 ## 1. Scope, non-goals and baseline
 
-**Scope.** This plan is the Keyring deliverable for the CAMP plan: Glenn's "CAMP in 90 days: integration and demonstration plan" (draft for discussion, read live for Rev 1), which names Tessero Keyring's workstream as "Clear screens for connecting, approving, reviewing and revoking", together with the safety settings screen, the action approval screen, and the one screen showing a web space grant beside context grants. It owns two subtask plans and maps every CAMP requirement Keyring meets to a step in them. It adds four steps of its own: two journey runs (§7.1, §7.2), Keyring's part of the replication guide and onboarding kit (§7.3) and Keyring's tests in the CAMP combined regression suite (§7.4); it adds no screen, no product code and no upstream ask.
+**Scope.** This plan is the Keyring deliverable for the CAMP plan: Glenn's "CAMP in 90 days: integration and demonstration plan" (draft for discussion, read live for this plan's review, §12), which names Tessero Keyring's workstream as "Clear screens for connecting, approving, reviewing and revoking", together with the safety settings screen, the action approval screen, and the one screen showing a web space grant beside context grants. It owns two subtask plans and maps every CAMP requirement Keyring meets to a step in them. It adds four steps of its own: two journey runs (§7.1, §7.2), Keyring's part of the replication guide and onboarding kit (§7.3) and Keyring's tests in the CAMP combined regression suite (§7.4); it adds no screen, no product code and no upstream ask.
 
 The subtask plans, called **access plan** and **web space plan** in tables:
 
@@ -127,9 +127,9 @@ User stories: not applicable, because this plan adds no user-facing flow; the st
 
 ### 1.3 Baseline
 
-This plan was written on the plans branch at `3d50b1324`. The subtask plans measured Keyring at `origin/release/tessero` `2ef03218b` (agent_access_subtask §1.3, web_space_subtask §1.3). The CAMP plan was read live from its shared document for Rev 1; it is a draft for discussion, and a later draft is re-read against §3 here.
+This plan was written on the plans branch at `3d50b1324`. The subtask plans measured Keyring at `origin/release/tessero` `2ef03218b` (agent_access_subtask §1.3, web_space_subtask §1.3). The CAMP plan was read live from its shared document for the review in this plan's §12; it is a draft for discussion, and a later draft is re-read against §3 here.
 
-The step ids, tiers, flows and upstream asks this plan cites were checked against the subtask plans as revised in this plan's Rev 4 (each subtask plan's Rev 7), not only as at `3d50b1324`; their step ids are stable (each plan's §7.0), so a later revision appends steps rather than renumbering them.
+The step ids, tiers, flows and upstream asks this plan cites were checked against the subtask plans as reviewed in their companions (listed in each subtask plan's own reviews section), not only as at `3d50b1324`; their step ids are stable (each plan's §7.0), so a later revision appends steps rather than renumbering them.
 
 ### 1.4 Words
 
@@ -378,7 +378,7 @@ Builds nothing. The walk of 7.1 on physical phones, with: the demo page re-runni
 
 **Owner:** Keyring maintainers
 
-**Source:** CAMP, requested, so P2: the deliverables "An open-source integration codebase (the connectors between the components) and replication guide for independent technical teams" and "A validated onboarding toolkit for individual users and host organizations", whose kit "will include a quick-start guide, a short video, …, a support process and plain-language privacy information"; and the measure "Repeatable": "A second team completes the setup using only the published guide". Quoted from the CAMP plan as read live for this revision (Rev 3, §12).
+**Source:** CAMP, requested, so P2: the deliverables "An open-source integration codebase (the connectors between the components) and replication guide for independent technical teams" and "A validated onboarding toolkit for individual users and host organizations", whose kit "will include a quick-start guide, a short video, …, a support process and plain-language privacy information"; and the measure "Repeatable": "A second team completes the setup using only the published guide". Quoted from the CAMP plan as read live for this plan's review (§12).
 
 Writes Keyring's part of both, from the walk records of 7.1 and 7.2, in three pieces:
 
@@ -499,7 +499,7 @@ The one place that says what Keyring's plans (this plan, its two subtask plans a
 - **A fixture is not a backend change.** Where a row's fallback is "the fixture VTA handler", that is a test fixture of ours that stands in for the VTA in the lab (web_space_subtask §3.6); the real VTA is unchanged.
 - **Exists today?** is stated against the **lab pin** (openvti-starter `pins.json` at its main `e44e37423`: VTA 0.100.0 and VTC 0.47.0, both at `OpenVTC/verifiable-trust-infrastructure` `0faeda7d9`; the starter's images are built with the VTA's `hcp` feature, without which no `hcp/*` task is served) and against **upstream main** (`61e6a2707` of the same repository, 145 commits later). Other sources, at their main: `trustoverip/dtgwg-vti-spec` `1719ed49e`, `loyalagents/hcp-spec` `269a4eec7` (Draft 3 tagged; Draft 4 on main, untagged), `OpenVTC/vta-agent-memory` `c51ae4e69` (release v0.8.4), `trustoverip/dtgwg-trust-tasks-tf` `72b57266c`, `w3c-ccg/portable-web-spaces-spec` `f5239966c`, the reference host `interop-alliance/web-spaces-server` `bdf48c80e` and its conformance suite at `e1c3972c1` (v0.40.1). "Lab pin" in a cell means present at both unless it says otherwise.
 - **Needed by** is the first step, and its tier, that cannot ship as specified without the row. "Access plan" is agent_access_subtask, "web space plan" web_space_subtask, "sheet plan" fpc-keyring-plan.
-- Every row that a backend owner must deliver and that is not served today cites its registered ask (`VTI-Qn` in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md)); the rows found without one by Rev 3's audit are registered as VTI-Q67 to VTI-Q69 and VTI-Q72 to VTI-Q74.
+- Every row that a backend owner must deliver and that is not served today cites its registered ask (`VTI-Qn` in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md)); the rows found without one by the audit in this plan's review (this plan's §12) are registered as VTI-Q67 to VTI-Q69 and VTI-Q72 to VTI-Q74.
 
 #### The VTA
 
@@ -545,7 +545,7 @@ Owner of every row: the harness maintainers; for `vta-hcp-client`, the VTI team.
 
 | Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
 |---|---|---|---|---|
-| An HCP client that asks with a purpose and a time and reads under the grant (`hcp connect`) | not in the upstream harness (`c51ae4e69`, v0.8.4); in a fork's prerelease tags of the harness (v0.8.4-fork.14, which openvti-starter's `hcp-schools` pins), and as the crate `vta-hcp-client` in the VTI repository (0.2.0 at the lab pin, 0.6.0 at main) | access plan 7.5, P0 | **Decided (Rev 4):** the demo page pins the same prerelease `hcp-schools` pins, as the starter's own example does, so P0 does not wait; the ask to land `hcp connect` in the upstream harness is VTI-Q69. Same-tier fallback if the pin cannot be used: a small command-line wrapper over `vta-hcp-client`, which is a Rust library with no binary today | a pull request rewiring the harness's HCP client on `vta-hcp-client` |
+| An HCP client that asks with a purpose and a time and reads under the grant (`hcp connect`) | not in the upstream harness (`c51ae4e69`, v0.8.4); in a fork's prerelease tags of the harness (v0.8.4-fork.14, which openvti-starter's `hcp-schools` pins), and as the crate `vta-hcp-client` in the VTI repository (0.2.0 at the lab pin, 0.6.0 at main) | access plan 7.5, P0 | **Decided (Rev 1, §12):** the demo page pins the same prerelease `hcp-schools` pins, as the starter's own example does, so P0 does not wait; the ask to land `hcp connect` in the upstream harness is VTI-Q69. Same-tier fallback if the pin cannot be used: a small command-line wrapper over `vta-hcp-client`, which is a Rust library with no binary today | a pull request rewiring the harness's HCP client on `vta-hcp-client` |
 | The client is told of a revoke: `hcp/grants/revoked` verified, acknowledged and reported | in the prerelease and the crate | access plan 7.5, P0 | the refusal of the next request is itself the notice | none |
 | The client follows directives and refuses a use a `deny` covers, declaring `directives/2.0` | the prerelease withholds what `deny` and `ask-first` cover; the crate only reports directives; neither declares `directives/2.0` | access plan 7.9, P1 | the demo page applies the directives the crate reports, without the declaration; the settings row stays "asked, not enforced" (VTI-Q72) | a pull request adding the declaration to the crate |
 | Two clients under different names over one context | yes: a per-visit identity store, and `pair --name` | access plan 7.13, P1 | nothing: it exists | none |
@@ -585,17 +585,14 @@ Owner: the PWS draft's editors; the reference host's maintainers.
 ## 11. Open questions
 
 1. The three open decisions in the Overview.
-2. Closed in Rev 3: Keyring's part of the published setup guide and the onboarding kit is this plan's step 7.3 (P2), not a step of the access plan, because it is written from this plan's walks.
+2. Closed (Rev 1, §12): Keyring's part of the published setup guide and the onboarding kit is this plan's step 7.3 (P2), not a step of the access plan, because it is written from this plan's walks.
 
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
-| 1 | none: this file as first written |
-| 2 | [`2026-12-15-bam.md`](./camp-keyring-plan/2026-12-15-bam.md): steps not requested by the CAMP plan or the capabilities sheet move to P3; each tier gets its one-line narrative and the note on moving items between tiers |
-| 3 | [`2026-12-15-bam-2.md`](./camp-keyring-plan/2026-12-15-bam-2.md): step 7.3, Keyring's part of the replication guide and onboarding kit (P2); the backend dependency tables (this plan's §10.1, §10.2) and the audit of every step for backend work not recorded as an ask |
-| 4 | [`2026-12-15-bam-3.md`](./camp-keyring-plan/2026-12-15-bam-3.md): P0 to P2 hold what the CAMP plan requests and the sheet plan is timed separately; the two CAMP asks off every tier join P1 and P2 (7.4 and the access plan's one-tap revoke); the open decision on how the draft reaches the web space; every backend row cites its ask (VTI-Q67 to VTI-Q69, VTI-Q72 to VTI-Q74) and the P0 demo client pins the harness prerelease; smaller corrections |
+| 1 | [`2026-12-15-bam.md`](./camp-keyring-plan/2026-12-15-bam.md): P0 to P2 hold what the CAMP plan requests and the sheet plan is timed separately; what is not requested is P3; each tier's one-line narrative and the note on moving items between tiers; step 7.3, Keyring's part of the replication guide and onboarding kit (P2); the two CAMP asks off every tier join P1 and P2 (7.4 and the access plan's one-tap revoke); the open decision on how the draft reaches the web space; the backend dependency tables of this plan's §10 and the audit of every step for backend work, each row citing its ask (VTI-Q67 to VTI-Q69, VTI-Q72 to VTI-Q74); the P0 demo client's harness pin |
 
-The human checkpoints and UAT of this plan's §8.4 were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's Rev 2 companion records the retier that followed.
+The human checkpoints and UAT of this plan's §8.4 follow the subtask plans' own, recorded in agent_access_subtask's companion [`2026-12-15-bam.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam.md); this plan's companion records the retier that followed.
 
-The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.
+The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.

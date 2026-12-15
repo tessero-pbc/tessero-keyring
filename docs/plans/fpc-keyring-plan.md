@@ -81,9 +81,9 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 |---|---|---|---|
 | The sheet's plan points to the CAMP subtask plans and adds only what the sheet needs beyond them | Keyring maintainers | Rev 1 (§12) | One owner per screen, and CAMP's deliverable stays whole (§1) |
 | A contact's note stays on the phone and is never sent | Keyring maintainers | Rev 1 (§12) | The row asks for the person's own notes; nothing needs to share them (§3.4) |
-| This plan is not scheduled: its tiers order the work, its timing is agreed separately with the First Person Cooperative, the CAMP demonstration comes first, and items can be pulled earlier by agreement in this plan's order | Keyring maintainers | Rev 3 (§12) | The CAMP demonstration is the first priority; the sheet's owners may want some items sooner (§7.0) |
-| P0 to P2 cover the sheet rows this plan schedules; the rows no step schedules are listed in §3.3 as unscheduled and are not planned in this deliverable. Recommendation: agree the proposed order with the First Person Cooperative when this plan's timing is set: personal groups first, because thirteen other rows depend on them | Keyring maintainers, with the First Person Cooperative | Rev 3 (§12) | Giving about a hundred rows a tier with placeholder steps would be a commitment no one could size, since the sheet has no acceptance criteria (§5 item 2) |
-| No mockups: each screen of this plan extends an existing one (the contacts list, a contact's details, "Your web space"), and §6 gives the exact copy | Keyring maintainers | Rev 3 (§12) | The screens add a field, a section and actions to drawn screens; a mockup would repeat them (§6) |
+| This plan is not scheduled: its tiers order the work, its timing is agreed separately with the First Person Cooperative, the CAMP demonstration comes first, and items can be pulled earlier by agreement in this plan's order | Keyring maintainers | Rev 1 (§12) | The CAMP demonstration is the first priority; the sheet's owners may want some items sooner (§7.0) |
+| P0 to P2 cover the sheet rows this plan schedules; the rows no step schedules are listed in §3.3 as unscheduled and are not planned in this deliverable. Recommendation: agree the proposed order with the First Person Cooperative when this plan's timing is set: personal groups first, because thirteen other rows depend on them | Keyring maintainers, with the First Person Cooperative | Rev 1 (§12) | Giving about a hundred rows a tier with placeholder steps would be a commitment no one could size, since the sheet has no acceptance criteria (§5 item 2) |
+| No mockups: each screen of this plan extends an existing one (the contacts list, a contact's details, "Your web space"), and §6 gives the exact copy | Keyring maintainers | Rev 1 (§12) | The screens add a field, a section and actions to drawn screens; a mockup would repeat them (§6) |
 
 **Not doing:** opening or editing a file's contents, personal groups, private introductions, payments, creating a community or a network, network rows and First Person membership rows (§1.2, §3.3).
 
@@ -97,11 +97,11 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 
 ## 1. Scope, non-goals and baseline
 
-**Scope.** The First Person Cooperative's capabilities sheet ("Capabilities List" tab, read live for Rev 1) lists capabilities by row, in sections. This plan covers the rows of the three sections the sheet assigns to the app (the client): generic personal capabilities (rows 22 to 89), generic community capabilities (rows 91 to 127) and generic network capabilities (rows 129 to 165), the First Person specific capabilities (rows 167 to 199) and the crowdfunding section (rows 201 to 202), plus the backend rows that need work in the app (rows 13 to 15). For each row it gives the status in Keyring at the baseline and the plan and step that meets it, and it adds three steps for rows no other plan meets (this plan's §7). The CAMP subtask plans are owned by [`camp-keyring-plan.md`](./camp-keyring-plan.md); this plan points to them by step id.
+**Scope.** The First Person Cooperative's capabilities sheet ("Capabilities List" tab, read live for the review in this plan's §12) lists capabilities by row, in sections. This plan covers the rows of the three sections the sheet assigns to the app (the client): generic personal capabilities (rows 22 to 89), generic community capabilities (rows 91 to 127) and generic network capabilities (rows 129 to 165), the First Person specific capabilities (rows 167 to 199) and the crowdfunding section (rows 201 to 202), plus the backend rows that need work in the app (rows 13 to 15). For each row it gives the status in Keyring at the baseline and the plan and step that meets it, and it adds three steps for rows no other plan meets (this plan's §7). The CAMP subtask plans are owned by [`camp-keyring-plan.md`](./camp-keyring-plan.md); this plan points to them by step id.
 
 **Assumption:** "Keyring rows" are the rows in the sections the sheet assigns to the client, plus backend rows 13 to 15, which need app screens. The sheet gives no other section to the client. Fallback, same tier: a row the First Person Cooperative adds to the Keyring set is traced at the next review.
 
-**Assumption:** the First Person and crowdfunding sections are the app's, because their headers name it ("VTI App (Frontend) - FP specific capabilities", "VTI App (Frontend) - Crowdfunding"), though the sheet's Contract column names the client only on rows 22, 91 and 129. Re-read live for Rev 3: the First Person section runs from its header at row 167 to row 199, row 200 is blank, and crowdfunding is its header at row 201 and "TODO" at row 202. Fallback, same tier: if the Cooperative assigns either section elsewhere, its rows leave the table at the next review.
+**Assumption:** the First Person and crowdfunding sections are the app's, because their headers name it ("VTI App (Frontend) - FP specific capabilities", "VTI App (Frontend) - Crowdfunding"), though the sheet's Contract column names the client only on rows 22, 91 and 129. Read live for this plan's review (§12): the First Person section runs from its header at row 167 to row 199, row 200 is blank, and crowdfunding is its header at row 201 and "TODO" at row 202. Fallback, same tier: if the Cooperative assigns either section elsewhere, its rows leave the table at the next review.
 
 **Assumption:** where the sheet lists a row under the app but the work is done by another party (rows 70, 71, 93, 94, 97, 98, 103: the community's console, the operator or the VTC), the row is traced to that party and Keyring's part is stated. Fallback, same tier: the First Person Cooperative confirms each at the next review, and a row it wants in the app gets a step.
 
@@ -132,7 +132,7 @@ Access revoked during an action and a lost connection apply to the web space thr
 
 ### 1.3 Baseline
 
-The plans branch at `3d50b1324`; code paths in §3.2 verified in that tree (`packages/core/src/…`, `app/src/…`). The CAMP subtask plans measured Keyring at `origin/release/tessero` `2ef03218b`. The sheet was read live for Rev 1; its row numbers are the sheet's own.
+The plans branch at `3d50b1324`; code paths in §3.2 verified in that tree (`packages/core/src/…`, `app/src/…`). The CAMP subtask plans measured Keyring at `origin/release/tessero` `2ef03218b`. The sheet was read live for this plan's review (§12); its row numbers are the sheet's own.
 
 ### 1.4 Words
 
@@ -240,7 +240,7 @@ Built on the "Your web space" screen of web_space_subtask §6.6 (its step 7.7), 
 
 ## 4. Constraints (cited)
 
-The capabilities sheet, "Capabilities List" tab, by row number, as read for Rev 1. The web space's constraints are web_space_subtask §4; this plan adds none.
+The capabilities sheet, "Capabilities List" tab, by row number, as read for the review in this plan's §12. The web space's constraints are web_space_subtask §4; this plan adds none.
 
 ## 5. Decisions and rejected alternatives
 
@@ -249,7 +249,7 @@ The capabilities sheet, "Capabilities List" tab, by row number, as read for Rev 
    - **Option B: the host's own tools and grantees do it** (the web space plan as written). Pros: no work. Cons: the four rows stay unmet in the app the sheet assigns them to. This is the same-tier fallback of 7.3.
    - **Option C: a file manager and editor in Keyring.** Pros: meets "edit contents" literally. Cons: large, contrary to the web space plan's non-goal (Keyring does not open or edit files), and on no stakeholder's path. Rejected.
    - **Tier.** Rows 76 to 79 are in the section the sheet assigns to the app, so they are requested and 7.3 stays in P2 whichever option is taken; option B is its same-tier fallback, not a move to P3.
-2. **The rows no step schedules (decided, Rev 3).** P0 to P2 cover the sheet rows this plan schedules; the rest are listed in §3.3 as unscheduled and are not planned in this deliverable. Rejected: giving each a tier with a placeholder step, which would be a commitment no one could size and would break "each tier ships and works". Proposed order, for agreement with the First Person Cooperative:
+2. **The rows no step schedules (decided, Rev 1, §12).** P0 to P2 cover the sheet rows this plan schedules; the rest are listed in §3.3 as unscheduled and are not planned in this deliverable. Rejected: giving each a tier with a placeholder step, which would be a commitment no one could size and would break "each tier ships and works". Proposed order, for agreement with the First Person Cooperative:
    - **Personal groups first (recommended).** Pros: thirteen other rows depend on them (31, 35, 54 to 60, 80, 81, 86, 87); community rooms already give a model to copy. Cons: a large new plan.
    - **The First Person rows next.** Pros: they are the Cooperative's own. Cons: no acceptance criteria to size against yet; several need payments.
    - **The network rows last.** Pros: they mirror the community rows Keyring has. Cons: they wait on network services Keyring does not reach today.
@@ -427,17 +427,15 @@ Beyond the ask: 7.3 waits for the web space plan's 7.7. What this plan's rows re
 
 ## 11. Open questions
 
-1. The open decision in the Overview. Owner: Keyring maintainers, with the First Person Cooperative. The order of the unscheduled rows was decided in Rev 3 (§5 item 2); when each tier is done is agreed separately.
+1. The open decision in the Overview. Owner: Keyring maintainers, with the First Person Cooperative. The order of the unscheduled rows is decided (§5 item 2); when each tier is done is agreed separately.
 2. Should VTI-Q59 be widened in the findings file to name the write and delete calls, or registered as a new ask? Recommendation: widen it at the web space plan's next revision. Owner: Keyring maintainers.
 
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
-| 1 | none: this file as first written |
-| 3 | [`2026-12-15-bam-2.md`](./fpc-keyring-plan/2026-12-15-bam-2.md): not scheduled, timing agreed separately with the CAMP demonstration first; P0 to P2 cover the rows this plan schedules, the rest unscheduled with a proposed order; sheet ranges re-read; rows done by other parties marked as an assumption; no mockups recorded as a decision; the second-device story referenced |
-| 2 | [`2026-12-15-bam.md`](./fpc-keyring-plan/2026-12-15-bam.md): the tiers checked against the sheet (every step stays where it is), each tier's one-line narrative, and the note on moving items between tiers |
+| 1 | [`2026-12-15-bam.md`](./fpc-keyring-plan/2026-12-15-bam.md): not scheduled, timing agreed separately with the CAMP demonstration first; P0 to P2 cover the rows this plan schedules, the rest unscheduled with a proposed order; each tier's one-line narrative and the note on moving items between tiers; sheet ranges re-read; rows done by other parties marked as an assumption; no mockups recorded as a decision; the second-device story referenced |
 
-The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's Rev 2 companion records the tier check that followed.
+The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" follow the subtask plans' own, recorded in agent_access_subtask's companion [`2026-12-15-bam.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam.md); this plan's companion records the tier check that followed.
 
-The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.
+The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.

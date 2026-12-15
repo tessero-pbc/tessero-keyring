@@ -148,7 +148,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Copy link', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."', 'Rev 7: "Copy link" puts the link on the clipboard without using it, then reads "Link copied. It works once, for one hour." (frame F3c). No "Share": a share target may fetch the link for a preview and use it up (§3.7).'],
+    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."', '"Copy link" puts the link on the clipboard without using it, then reads "Link copied. It works once, for one hour." (frame F3c). No "Share": a share target may fetch the link for a preview and use it up (§3.7).'],
   },
   {
     file: '09-export-error.svg',
@@ -174,7 +174,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and "The export could not be checked. Nothing was changed." (§6.6). Rev 4 adds the "Export address" field.'],
+    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and "The export could not be checked. Nothing was changed." (§6.6). It has an "Export address" field.'],
   },
   {
     file: '11-room-picker.svg',
@@ -266,7 +266,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Done', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Added in Rev 4. Shown when the VTA marks the request subjectRevoked, or answers an approve with it (§3.3, "Revocation records"). No "Approve" and no phone lock; "Done" clears the request.', 'Keyring does not lift the block (§5 item 9).'],
+    notes: [TAB_NOTE, 'Shown when the VTA marks the request subjectRevoked, or answers an approve with it (§3.3, "Revocation records"). No "Approve" and no phone lock; "Done" clears the request.', 'Keyring does not lift the block (§5 item 9).'],
   },
   {
     file: '18-import-unsigned.svg',
@@ -282,7 +282,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 4; in Rev 7 the safe answer, "Don\'t import", became the primary action and "Import anyway" the secondary. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
+    notes: [TAB_NOTE, P2_NOTE, 'The safe answer, "Don\'t import", is the primary action and "Import anyway" the secondary. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
   },
   {
     file: '19-approve-not-confirmed.svg',
@@ -299,7 +299,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Check again', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Added in Rev 7 (frame A1e). Shown after 30 seconds with no confirmation from the VTA: the approval may have landed with only the confirmation lost, so nothing is sent again (§3.4).', '"Check again" reads the request\'s state from the VTA first (frame A1k, the existing spinner) and then shows the approve screen, "Approved.", "Declined.", "This request has expired." or "Answered on your other phone." to match. The same copy as the delegated-access plan\'s not-confirmed state.'],
+    notes: [TAB_NOTE, 'Frame A1e. Shown after 30 seconds with no confirmation from the VTA: the approval may have landed with only the confirmation lost, so nothing is sent again (§3.4).', '"Check again" reads the request\'s state from the VTA first (frame A1k, the existing spinner) and then shows the approve screen, "Approved.", "Declined.", "This request has expired." or "Answered on your other phone." to match. The same copy as the delegated-access plan\'s not-confirmed state.'],
   },
   {
     file: '20-import-link-used.svg',
@@ -311,7 +311,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Export again', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Added in Rev 7 (frame F5x). The export address was one of the VTA\'s own export links, already fetched once or older than an hour (§3.7). Nothing was written. "Export again" opens "Export your web space".'],
+    notes: [TAB_NOTE, P2_NOTE, 'Frame F5x. The export address was one of the VTA\'s own export links, already fetched once or older than an hour (§3.7). Nothing was written. "Export again" opens "Export your web space".'],
   },
   {
     file: '21-answered-on-other-phone.svg',
@@ -326,7 +326,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Done', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Added in Rev 7 (frame A1o, P1, step 7.9). The request was answered on the person\'s other linked phone: the VTA lists it as no longer pending, answered by another device\'s DID (§3.4). "Done" sends nothing; the other phone\'s answer stands.', 'No "Approve" or "Decline". The same copy as the delegated-access plan\'s frame A3o.'],
+    notes: [TAB_NOTE, 'Frame A1o, P1, step 7.9. The request was answered on the person\'s other linked phone: the VTA lists it as no longer pending, answered by another device\'s DID (§3.4). "Done" sends nothing; the other phone\'s answer stands.', 'No "Approve" or "Decline". The same copy as the delegated-access plan\'s frame A3o.'],
   },
 ]
 

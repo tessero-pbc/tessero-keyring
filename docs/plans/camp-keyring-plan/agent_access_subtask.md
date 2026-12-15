@@ -1,6 +1,6 @@
 # Delegated agent access — approvals, the grant screen, safety settings, activity and revocation over HCP
 
-**Status:** Draft. Not yet reviewed; the precision check is recorded in [`agent_access_subtask/2026-12-15-bam.md`](./agent_access_subtask/2026-12-15-bam.md), and the flow walkthroughs in [`2026-12-15-bam-2.md`](./agent_access_subtask/2026-12-15-bam-2.md).
+**Status:** Draft. Not yet reviewed; the precision check and the flow walkthroughs are recorded in its one dated companion, [`agent_access_subtask/2026-12-15-bam.md`](./agent_access_subtask/2026-12-15-bam.md).
 <!-- plan-format: tiers -->
 **Roadmap epic:** none yet.
 **Scope:** A person approves, limits, watches and revokes what an AI agent may read, add and ask for through their own VTA, using Tessero Keyring as the VTA's management interface, with every rule enforced by the VTA over HCP, proven end to end with our own demo client. This plan also owns the grant layer every grant type shares: the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes.
@@ -132,7 +132,7 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
-| None open. The closed-app alert, open until Rev 6, is decided (below) | — | — | — |
+| None open. The closed-app alert is decided (below) | — | — | — |
 
 **Decisions made**
 
@@ -142,18 +142,18 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 | Revocation refuses the next request and sends a best-effort notice; no promise that running work stops | Keyring maintainers | Rev 1 (§12) | It is what the VTA and HCP can enforce (§3.5) |
 | Every rule Keyring shows is enforced by the VTA over HCP, or is labelled as asked of the tool | Keyring maintainers | Rev 1 (§12) | A screen must not promise what nothing enforces (§3.4) |
 | HCP grants and personal-space grants share one grant screen with two grant types | Keyring maintainers | Rev 1 (§12) | One mental model for "who can read it" (§3.3) |
-| This plan owns the grant layer (record, the one "Who can read it" screen in the My Agent tab, approve sheet, revoke outcomes); the web space plan depends on it, never the reverse | Keyring maintainers | Rev 3 (§12) | One owner per shared screen, and a dependency in one direction only (§3.3) |
-| An action is approved on its own screen variant (what, to whom, what it sends, when) of the VTA's consent request for an HCP grant | Keyring maintainers | Rev 3, restated in Rev 4 (§12) | A read notice must not describe an action; every HCP grant is approved through the VTA's consent request (§3.2, §6.2) |
-| A revoked agent stays out until the person lets it back in as a new agent | Keyring maintainers | Rev 4 (§12) | Newer VTAs keep a revocation record and refuse to enrol the same agent again (§3.5) |
-| Fixes from observed use and from the security review (7.17, 7.18) are gathered at each tier exit, from security-boundary PRs read by a person and from a security read at the end of P1, not in one block at the end | Keyring maintainers | Rev 5 (§12) | Findings reach the next tier while it is built, and the tier they came from is never held back (this plan's §8.6) |
-| Notes a tool adds are built on the HCP tasks the VTA already serves; inferences stay withheld until the person adopts them | Keyring maintainers | Rev 3 (§12) | No new VTA work on the tier's path, and no inference disclosed unreviewed (§3.10) |
-| P0 to P2 hold everything the CAMP plan and the capabilities sheet request; what is valuable but not requested (7.11, 7.20, 7.20a, 7.21) is P3, stretch, and can move up on stakeholder feedback | Keyring maintainers | Rev 6 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
-| Extension contracts X-1 to X-4 are proposals with stub tests, not promises | Keyring maintainers | Rev 3 (§12) | Outside parties get something concrete to build against, and no tier waits on them (§3.9) |
+| This plan owns the grant layer (record, the one "Who can read it" screen in the My Agent tab, approve sheet, revoke outcomes); the web space plan depends on it, never the reverse | Keyring maintainers | Rev 1 (§12) | One owner per shared screen, and a dependency in one direction only (§3.3) |
+| An action is approved on its own screen variant (what, to whom, what it sends, when) of the VTA's consent request for an HCP grant | Keyring maintainers | Rev 1 (§12) | A read notice must not describe an action; every HCP grant is approved through the VTA's consent request (§3.2, §6.2) |
+| A revoked agent stays out until the person lets it back in as a new agent | Keyring maintainers | Rev 1 (§12) | Newer VTAs keep a revocation record and refuse to enrol the same agent again (§3.5) |
+| Fixes from observed use and from the security review (7.17, 7.18) are gathered at each tier exit, from security-boundary PRs read by a person and from a security read at the end of P1, not in one block at the end | Keyring maintainers | Rev 1 (§12) | Findings reach the next tier while it is built, and the tier they came from is never held back (this plan's §8.6) |
+| Notes a tool adds are built on the HCP tasks the VTA already serves; inferences stay withheld until the person adopts them | Keyring maintainers | Rev 1 (§12) | No new VTA work on the tier's path, and no inference disclosed unreviewed (§3.10) |
+| P0 to P2 hold everything the CAMP plan and the capabilities sheet request; what is valuable but not requested (7.11, 7.20, 7.20a, 7.21) is P3, stretch, and can move up on stakeholder feedback | Keyring maintainers | Rev 1 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
+| Extension contracts X-1 to X-4 are proposals with stub tests, not promises | Keyring maintainers | Rev 1 (§12) | Outside parties get something concrete to build against, and no tier waits on them (§3.9) |
 | We run our own demo client; any other agent host is an optional extension | Keyring maintainers | Rev 1 (§12) | The demo client is ours, so every tier can be shown on our own stack (§3.8, §3.9) |
-| The closed-app alert ships in P2, in a store build; while the VTA's wake for a pending request is unproven (VTI-Q68), the request shows at the next open | Keyring maintainers | Rev 7 (§12) | It is requested (the capabilities sheet's notifications row), and the push gateway already exists (§5 item 6, 7.15) |
-| The demo page pins the harness prerelease that `hcp-schools` pins for `hcp connect` in P0, with VTI-Q69 asking for it upstream | Keyring maintainers | Rev 7 (§12) | It is our own demo page and swappable; the fallback is a small wrapper over `vta-hcp-client` (§2, 7.5) |
-| An answer whose confirmation is lost is checked at the VTA before anything is sent again | Keyring maintainers | Rev 7 (§12) | The approval may already have arrived; saying "Nothing was shared." would be false (§3.2, §5 item 11) |
-| A second linked phone (7.23) and revoke from a list row (7.24) are P1 | Keyring maintainers | Rev 7 (§12) | Both build only on P0 screens; the one-tap revoke is a CAMP story, and the second phone is a bad day the stories must cover (§1.6) |
+| The closed-app alert ships in P2, in a store build; while the VTA's wake for a pending request is unproven (VTI-Q68), the request shows at the next open | Keyring maintainers | Rev 1 (§12) | It is requested (the capabilities sheet's notifications row), and the push gateway already exists (§5 item 6, 7.15) |
+| The demo page pins the harness prerelease that `hcp-schools` pins for `hcp connect` in P0, with VTI-Q69 asking for it upstream | Keyring maintainers | Rev 1 (§12) | It is our own demo page and swappable; the fallback is a small wrapper over `vta-hcp-client` (§2, 7.5) |
+| An answer whose confirmation is lost is checked at the VTA before anything is sent again | Keyring maintainers | Rev 1 (§12) | The approval may already have arrived; saying "Nothing was shared." would be false (§3.2, §5 item 11) |
+| A second linked phone (7.23) and revoke from a list row (7.24) are P1 | Keyring maintainers | Rev 1 (§12) | Both build only on P0 screens; the one-tap revoke is a CAMP story, and the second phone is a bad day the stories must cover (§1.6) |
 | Every integration and extension point connects to a VTA or a VTC; nothing connects to Keyring, and no third party gets a private channel into the app | Keyring maintainers | Rev 1 (§12) | The VTA and the VTC are where access is decided and recorded (§1.5) |
 | Standard control is ours and complete; extended control is an optional extension on the VTA's contracts, and we claim nothing about what it blocks | Keyring maintainers | Rev 1 (§12) | No screen may promise what we do not enforce (§1.5) |
 
@@ -310,7 +310,7 @@ Keyring is the HCP Management Client and approver for the person's VTA; it holds
 
 ### 3.3 The grant layer: one grant record, one "Who can read it" screen
 
-This plan owns the grant layer every grant type uses. `web_space_subtask.md` registers its `pws` type on it and depends on this plan only; nothing here depends on that plan, and with its adapter absent only `hcp` rows show. Built by step 7.19, moved here in Rev 3 from web_space_subtask step 7.1 (this plan's §12).
+This plan owns the grant layer every grant type uses. `web_space_subtask.md` registers its `pws` type on it and depends on this plan only; nothing here depends on that plan, and with its adapter absent only `hcp` rows show. Built by step 7.19; web_space_subtask step 7.1 keeps its id as a stub pointing here.
 
 `packages/core/src/modules/grants/grantRecord.ts` (new):
 
@@ -648,7 +648,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Keys on your VTA" (§6.8).
-**Preconditions:** 7.11 shipped (P3 since Rev 6; P2 in Revs 3 to 5); the VTA reachable.
+**Preconditions:** 7.11 shipped (P3); the VTA reachable.
 **Stories:** US-24
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
@@ -678,7 +678,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 
 **Who:** the person.
 **Entry:** a write request on the phone (K0), then later the My Agent tab, row "What tools added" (§6.10), or "What it added" in a write grant's details.
-**Preconditions:** 7.20 shipped (P3 since Rev 6); the demo page (7.20a) holds a write grant, or an agent with a VTA ACL entry wrote through its memory (§3.10); the VTA reachable.
+**Preconditions:** 7.20 shipped (P3); the demo page (7.20a) holds a write grant, or an agent with a VTA ACL entry wrote through its memory (§3.10); the VTA reachable.
 **Stories:** US-29, US-30, US-31, US-32, US-33
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
@@ -864,7 +864,7 @@ flowchart LR
     s4 --> s24
     linkStyle 0,1,2,3,4,5,6,24 stroke-width:4px
 ```
-Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) is on the P0 path, and 7.2 and 7.3 run beside it and also join at 7.4. P1: 7.1, 7.2, 7.3, 7.7, 7.10, 7.13; 7.10 waits for 7.7 because the guided start's limits page is the settings presets (§6.7). P2 tail: 7.13, 7.14, with 7.15 and 7.16 beside it. P3 (stretch) follows 7.13 and holds up no requested tier: 7.20a then 7.20, with 7.11 and 7.21 on no path. The demo client lane (7.5, 7.9), 7.6, 7.8 and 7.12 run beside the P1 path. 7.22 (Rev 4) follows 7.4 and is on no path; so do 7.23 (a second linked phone) and 7.24 (revoke from the list row), both Rev 7, which follow 7.4 (7.24 also 7.19); the P1 exit shows them in their own checks after the journey, so the journey does not wait for them. 7.11 moved to P2 in Rev 3 and to P3 in Rev 6, so the P1 exit is the CAMP path only. 7.21 starts after 7.13. 7.17 starts after the P0 exit (7.4 and 7.5) and 7.18 after 7.1: both run across the tier exits, so their fixes land while later tiers are built (§8.6), and neither is on a path.
+Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) is on the P0 path, and 7.2 and 7.3 run beside it and also join at 7.4. P1: 7.1, 7.2, 7.3, 7.7, 7.10, 7.13; 7.10 waits for 7.7 because the guided start's limits page is the settings presets (§6.7). P2 tail: 7.13, 7.14, with 7.15 and 7.16 beside it. P3 (stretch) follows 7.13 and holds up no requested tier: 7.20a then 7.20, with 7.11 and 7.21 on no path. The demo client lane (7.5, 7.9), 7.6, 7.8 and 7.12 run beside the P1 path. 7.22 follows 7.4 and is on no path; so do 7.23 (a second linked phone) and 7.24 (revoke from the list row), which follow 7.4 (7.24 also 7.19); the P1 exit shows them in their own checks after the journey, so the journey does not wait for them. 7.11 is P3, so the P1 exit is the CAMP path only. 7.21 starts after 7.13. 7.17 starts after the P0 exit (7.4 and 7.5) and 7.18 after 7.1: both run across the tier exits, so their fixes land while later tiers are built (§8.6), and neither is on a path.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
@@ -896,7 +896,7 @@ Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) i
 
 **Tiers and the CAMP plan's steps.** P0 gives step 2 (a request with a purpose and a time) and step 3 (the approval), step 6 as an action approval (shown as one use under an assumption, this plan's §3.2), and step 8's refusal of the next request with the audit event, on our own stack. P1 adds step 1 (sign-in, through the lab community), safety settings for step 3, activity for step 8, and step 7 only as a second instance of our demo page bound by the same settings. The P1 journey omits step 4 (a second model provider, P2, 7.16), step 5 (the rooms plan's) and step 7's verification of agents (X-4, proposed). A joint run with other implementers is outside these tiers, and its timing is set by its owners. `web_space_subtask` §7.0 maps its own tiers.
 
-**Could, off every tier.** A run of the P1 journey in a shared test environment run by the CAMP plan, when one exists, recorded in a dated companion. (The one-tap revoke from a "Who can read it" row, a Could item until Rev 6, is requested by a CAMP story and is step 7.24, P1, since Rev 7.)
+**Could, off every tier.** A run of the P1 journey in a shared test environment run by the CAMP plan, when one exists, recorded in a dated companion. (The one-tap revoke from a "Who can read it" row is requested by a CAMP story and is step 7.24, P1.)
 
 Steps 7.5, 7.9, 7.16 and 7.20a are PRs in openvti-starter, stacked on its `feat/delegated-agent-access-demo` branch; their numbers here keep one order across both repositories. Every other step is a PR in this repository on `feat/delegated-agent-access`. PR 5 and PR 7 wait for PR 6 to merge there, and PR 23 for PR 22. PR 14 (7.22), PR 15 (7.23) and PR 16 (7.24) can merge any time after PR 5. The P3 rows (PR 22 to PR 25) come last: no requested step waits on them.
 
@@ -980,7 +980,7 @@ The demo client declares `directives/2.0` and refuses a use a `deny` covers. Acc
 
 **Owner:** Keyring app team
 
-**Source:** ours: neither the CAMP plan nor the capabilities sheet asks for a key screen (the CAMP plan states that Keyring holds the device's keys, which the decision register records). P3, stretch, since Rev 6.
+**Source:** ours: neither the CAMP plan nor the capabilities sheet asks for a key screen (the CAMP plan states that Keyring holds the device's keys, which the decision register records). P3, stretch.
 
 §6.8, Flow I of §6.1. Acceptance: lists the VTA's managed keys with their users from a fixture; read-only; empty state "No other keys yet."; a failed load shows the not-loaded notice and "Try again".
 
@@ -1036,13 +1036,13 @@ The security review runs in two parts, not as one block at the end: a person's r
 
 **Owner:** Keyring app team
 
-Moved here in Rev 3 from web_space_subtask step 7.1, which keeps its id as a stub pointing here. this plan's §3.3 and §6.3, frames D0 to D0u of this plan's §6.1: `GrantRecord`, the `hcp` adapter, `useGrants()`, `GrantRow`, and the one "Who can read it" screen in the My Agent tab with the "Your context" section. Acceptance: jest maps every `HcpConnection` fixture to a `GrantRecord` with `grantType: 'hcp'` and back with no field lost; the Your profile screen's tests pass unchanged; a fake second adapter's records appear in `useGrants()` and in a section of their own; a record with an unknown `grantType` is skipped and the log line carries no record contents; the screen shows its empty line, the not-loaded notice with "Try again", the row states "Revoking…" and "Revoke incomplete", and a sub-agent row under its parent; a row opens the grant's details and its "Revoke" opens Flow D's sheet; the three locale files carry every key.
+web_space_subtask step 7.1 keeps its id as a stub pointing here. this plan's §3.3 and §6.3, frames D0 to D0u of this plan's §6.1: `GrantRecord`, the `hcp` adapter, `useGrants()`, `GrantRow`, and the one "Who can read it" screen in the My Agent tab with the "Your context" section. Acceptance: jest maps every `HcpConnection` fixture to a `GrantRecord` with `grantType: 'hcp'` and back with no field lost; the Your profile screen's tests pass unchanged; a fake second adapter's records appear in `useGrants()` and in a section of their own; a record with an unknown `grantType` is skipped and the log line carries no record contents; the screen shows its empty line, the not-loaded notice with "Try again", the row states "Revoking…" and "Revoke incomplete", and a sub-agent row under its parent; a row opens the grant's details and its "Revoke" opens Flow D's sheet; the three locale files carry every key.
 
 ### 7.20 Notes a tool adds: write grants and review (P3)
 
 **Owner:** Keyring app team
 
-**Source:** ours. CAMP step 7 carries "the draft and its attachments" to the next tool as files of the web space (web_space_subtask step 7.5, P1); a tool writing notes the person confirms or rejects is not asked for by the CAMP plan or the sheet. P3, stretch, since Rev 6.
+**Source:** ours. CAMP step 7 carries "the draft and its attachments" to the next tool as files of the web space (web_space_subtask step 7.5, P1); a tool writing notes the person confirms or rejects is not asked for by the CAMP plan or the sheet. P3, stretch.
 
 §3.10, §6.2 (write variant), §6.10, Flow K of §6.1 (frames K0 to K4e). Built on tasks the VTA serves today: the approve sheet's write variant, the "Reads and adds notes to" row of "Who can read it", the "What tools added" screen calling the existing `managementPort.ts` `confirmEntry` (`hcp/entries/confirm` 0.1), adoption through the existing "Add to my profile?" sheet, the Activity rows for `context.created` and `context.confirmed`, and `hcp/entries/create` 0.2 added newest-first to Keyring's create ladder with the management purpose (revise 0.3 and withdraw 0.3 are already sent at the baseline). Acceptance: the write variant shows its rows and notice and never the read notice; a `GrantRecord` for a write grant has `actions: ['read', 'write']` and its row reads "Reads and adds notes to <categories> until <time>"; with a fake VTA, the list shows only entries written by someone other than the person with no confirmation on their current version, each with "Added by <client>" from `submittedByClient`, and an entry marked `hiddenFromContextClients: "model-inferred"` reads "Only you can see this." and offers "Add to my profile" instead of "Confirm"; "Confirm" and "Reject" send `confirmEntry` once with the version shown; `hcp:versionConflict` shows the conflict state and lists again; an entry gone meanwhile shows "This note is no longer there."; a fixture audit log with a refused create from a tool at its entry limit shows the limit notice (frame K2c) above that tool's notes, and none without one; adoption writes the copy, lists it back, and only then withdraws the original, and a failed copy withdraws nothing; when the VTA lists `hcp/entries/create` 0.2 Keyring sends it with the management purpose, otherwise 0.1; the empty, loading, not-loaded and not-sent states; the three locale files carry every key; lab: the demo page (7.20a) writes a note under its write grant, the person confirms one and rejects another, and Activity shows both. Depends on VTI-Q60 only for a tool's `model-inferred` writes under a grant, which the fallback covers.
 
@@ -1052,7 +1052,7 @@ Moved here in Rev 3 from web_space_subtask step 7.1, which keeps its id as a stu
 
 **Owner:** Demo client team (openvti-starter)
 
-**Source:** ours, with 7.20. P3, stretch, since Rev 6.
+**Source:** ours, with 7.20. P3, stretch.
 
 The demo page (7.5) can ask for `read` and `write` on one category with a purpose, and after approval writes one `person-declared` note the person typed on the page, with `hcp/entries/create` 0.2 and the grant's purpose (0.1 when 0.2 is not listed). Acceptance: against the lab stack the write request reaches the phone as frame K0, the note is written under the grant, its provenance names the page as `submittedByClient`, and after revoke a further write is refused.
 
@@ -1060,7 +1060,7 @@ The demo page (7.5) can ask for `read` and `write` on one category with a purpos
 
 **Owner:** Test lane
 
-**Source:** ours: the CAMP plan's action checks and receipts belong to a third-party product (camp-keyring-plan §1.2), and no stakeholder asks Keyring for the stubs. P3, stretch, since Rev 6.
+**Source:** ours: the CAMP plan's action checks and receipts belong to a third-party product (camp-keyring-plan §1.2), and no stakeholder asks Keyring for the stubs. P3, stretch.
 
 One stub test per extension contract of §3.9 (X-1 to X-4), each against a fake VTA or fixture, as each contract's "Stub test" states: a fake enforcer applying a `deny` it read (X-1), a receipt row in Activity marked as reported (X-2), a fake subscriber recording the approve and revoke events (X-3), and the verification line shown only when a state exists (X-4). Acceptance: the four tests pass in CI; none changes a screen when nothing is connected; each contract's text names its upstream ask (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65) and its fallback; the plan still calls each contract a proposal.
 
@@ -1088,7 +1088,7 @@ One stub test per extension contract of §3.9 (X-1 to X-4), each against a fake 
 
 **Owner:** Keyring app team
 
-**Source:** a CAMP story asks for a one-tap revoke (an "off every tier" Could item until Rev 6). P1: it builds on the P0 grant screen (7.19) and revoke (7.4), and the P0 path through the details stays.
+**Source:** a CAMP story asks for a one-tap revoke. P1: it builds on the P0 grant screen (7.19) and revoke (7.4), and the P0 path through the details stays.
 
 §6.3 row action, frame D0r of §6.1 (US-37), mockup 28. Each active row carries "Revoke", which opens the revoke sheet (frame D1) for that grant, the same sheet as from the details; the sheet's confirmation stays (§5 item 10). Acceptance: tapping an active row's "Revoke" opens D1 for that grant, and confirming runs Flow D from D2w; a row reading "Revoking…" shows no "Revoke"; a row reading "Revoke incomplete" shows "Revoke", which re-runs the sweep (D2w); screen readers offer "Revoke" as the row's accessibility action; the Your profile section's rows are unchanged; the three locale files carry every key. No upstream dependency.
 
@@ -1233,12 +1233,6 @@ Not blocked on anyone else. The demo client lane is ours. Every backend function
 
 | Rev | Companion |
 |---|---|
-| 1 | [`2026-12-15-bam.md`](./agent_access_subtask/2026-12-15-bam.md) |
-| 2 | [`2026-12-15-bam-2.md`](./agent_access_subtask/2026-12-15-bam-2.md) |
-| 3 | [`2026-12-15-bam-3.md`](./agent_access_subtask/2026-12-15-bam-3.md) |
-| 4 | [`2026-12-15-bam-4.md`](./agent_access_subtask/2026-12-15-bam-4.md) |
-| 5 | [`2026-12-15-bam-5.md`](./agent_access_subtask/2026-12-15-bam-5.md) |
-| 6 | [`2026-12-15-bam-6.md`](./agent_access_subtask/2026-12-15-bam-6.md): steps not requested by the CAMP plan or the capabilities sheet move to P3 (7.11, 7.20, 7.20a, 7.21) |
-| 7 | [`2026-12-15-bam-7.md`](./agent_access_subtask/2026-12-15-bam-7.md): an unconfirmed answer is checked at the VTA before any resend; "Revoked." only after the full listing; a second linked phone (7.23) and revoke from the list row (7.24) in P1; the closed-app alert decided; `audit/verify/0.1`; the demo page's harness pin and the new upstream asks |
+| 1 | [`2026-12-15-bam.md`](./agent_access_subtask/2026-12-15-bam.md): the precision check (with the VTA and VTC mediation check and the upstream reads) and the flow walkthroughs; the grant layer owned here; actions approved on their own screen; extension contracts X-1 to X-4 as proposals with stub tests; revoked agents stay out; fix and security passes gathered at each tier exit; the human checkpoints and UAT; steps not requested by the CAMP plan or the capabilities sheet in P3 (7.11, 7.20, 7.20a, 7.21); an unconfirmed answer checked at the VTA before any resend; a second linked phone (7.23) and revoke from the list row (7.24) in P1; the closed-app alert decided; `audit/verify/0.1`; the demo page's harness pin and the upstream asks |
 
-The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.
+The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.
