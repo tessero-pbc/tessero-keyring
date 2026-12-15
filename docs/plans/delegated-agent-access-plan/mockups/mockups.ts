@@ -239,6 +239,24 @@ export const MOCKUPS: Mockup[] = [
     notes: [TAB_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
   },
   {
+    file: '16-approve-action.svg',
+    title: `Approve a request: an action (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
+      y = s.layerRow('What it will do', y, { muted: '<action>' })
+      y = s.layerRow('Sent to', y, { muted: '<recipient>' })
+      y = s.layerRow('What it sends', y, { muted: '<items>' })
+      y = s.layerRow('When', y, { muted: 'Once, within 10 minutes' })
+      s.body('Approving lets this tool do this once.', y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The action variant (§3.2, §6.2). "Sent to" is split from a trailing "Sent to:" line of the purpose; with none it reads "Not stated by the tool".', 'Approve asks for the phone lock first. Sending, declined, expired and not-sent are screens 2 to 6 with these rows.'],
+  },
+  {
     file: '19-who-can-read-it.svg',
     title: `Who can read it (${PLAN} §6.3)`,
     draw: (s) => {

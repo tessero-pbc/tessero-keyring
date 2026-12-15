@@ -32,7 +32,7 @@ flowchart LR
 ```
 The person's path, in the plan's copy: a request, the decision, what the tool then does, and the two revoke outcomes. (§3.2, §3.5, §6)
 
-![Screens 1–15, 19 and 20: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA; 19. Who can read it, the one grant screen, with a sub-agent and an incomplete revoke; 20. Who can read it with nothing shared](./delegated-agent-access-plan/mockups/sheet.png)
+![Screens 1–16, 19 and 20: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA; 16. Approve an action, with what it will do, to whom, what it sends and when; 19. Who can read it, the one grant screen, with a sub-agent and an incomplete revoke; 20. Who can read it with nothing shared](./delegated-agent-access-plan/mockups/sheet.png)
 
 The screens in flow order: approving and its outcomes (waiting, approved, declined, expired, not sent), safety settings and their save error, the two revoke outcomes, the activity view empty and with a failed check, the guided start and the key view. (§6)
 Sources (SVG, generated from [`mockups.ts`](./delegated-agent-access-plan/mockups/mockups.ts)):
@@ -51,6 +51,7 @@ Sources (SVG, generated from [`mockups.ts`](./delegated-agent-access-plan/mockup
 [13 check failed](./delegated-agent-access-plan/mockups/13-activity-check-failed.svg) ·
 [14 guided start](./delegated-agent-access-plan/mockups/14-guided-start.svg) ·
 [15 key view](./delegated-agent-access-plan/mockups/15-key-view.svg) ·
+[16 approve an action](./delegated-agent-access-plan/mockups/16-approve-action.svg) ·
 [19 who can read it](./delegated-agent-access-plan/mockups/19-who-can-read-it.svg) ·
 [20 who can read it, empty](./delegated-agent-access-plan/mockups/20-who-can-read-it-empty.svg)
 
@@ -58,7 +59,7 @@ Not drawn: screens that exist today and do not change (the scanner, "Which VTA?"
 
 **Walk through it.** Ten flows, frame by frame in §6.1.
 - *Connect and approve (Flow A):* 1. The person scans the code on the demo page and lets it send a request (the existing "Which VTA?" screen); 2. Keyring shows "Approve a request" (screen 1); 3. they tap "Approve" and unlock, and see "Sending your answer to your VTA…" (screen 2); 4. "Approved." (screen 3). If the answer does not arrive, screen 6 offers "Try again".
-- *Expired or declined (Flow B):* left unanswered, the request expires (screen 5); declined, it shows "Declined." (screen 4). In both, nothing was shared.
+- *Expired, declined, or an action (Flow B):* a request for an action shows what the tool will do, who it sends to, what it sends and "Once, within 10 minutes", with "Approving lets this tool do this once." (screen 16). Left unanswered, the request expires (screen 5); declined, it shows "Declined." (screen 4). In both, nothing was shared.
 - *Safety settings (Flow C):* they set the rows and tap "Save" (screen 7); if the VTA does not save, screen 8 shows the old values.
 - *Revoke (Flow D):* from "Who can read it", a grant, "Revoke"; then "Revoked. Its next request will be refused." and "Work it already started is not guaranteed to stop." (screen 9); if a sub-agent still has access, "Revoke incomplete" with "Try again" (screen 10). If the VTA cannot be reached, the revoke waits and retries.
 - *Activity (Flow E):* screen 11, or screen 12 when nothing was read, or screen 13 when the log check fails, with the entries still shown.
@@ -88,7 +89,7 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
-| An approval names who, what for, what and how long, and fails closed on expiry | jest, `approveFlow` and screen tests (§8.1) | CI | Planned |
+| An approval names who, what for, what and how long (for an action: what it will do, to whom, what it sends, when), and fails closed on expiry | jest, `approveFlow` and screen tests (§8.1) | CI | Planned |
 | A revoked tool's next request is refused and its tokens no longer work | lab run, demo client against the VTA (§8.2) | Lab stack | Planned |
 | Revoke reports "incomplete" while any sub-agent entry remains | jest with a fake VTA listing; lab sweep (§8.1, §8.2) | CI, lab | Planned |
 | Settings the VTA enforces are refused at the VTA | lab run: a standing rule blocks a new grant (§8.2) | Lab stack | Planned |
@@ -135,7 +136,7 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 
 **Context.** Together with `personal-web-space-plan.md`, this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. This plan owns the shared grant layer (item 2); `personal-web-space-plan.md` depends on this plan only and adds what is specific to a web space. The scope below stands on its own. Other extensions, for example other agent hosts, enforcement extensions or other collaborators, can be added later through the extension points and extension contracts of this plan's §3.9; none is on any tier's path.
 
-1. **Approvals.** A context request from any HCP client (`hcp/grants/request`, `HCP 2.0-draft-3` §6.1.5.2, §6.1.7), including one framed as an action (a one-use grant with a purpose and a short use-until), is shown on the phone with who asks, what for, what it can read and for how long; approve, decline, or expire fail-closed.
+1. **Approvals.** A context request from any HCP client (`hcp/grants/request`, `HCP 2.0-draft-3` §6.1.5.2, §6.1.7), including one framed as an action (a one-use grant with a purpose and a short use-until; VTI-Q57, fallback 7.2), is shown on the phone with who asks, what for, what it can read and for how long, or for an action what it will do, to whom, what it sends and when; approve, decline, or expire fail-closed.
 2. **The grant layer** (this plan's §3.3, step 7.19): the generic grant record, the one "Who can read it" screen in the My Agent tab, the approve sheet (this plan's §6.2) and the revoke outcomes (this plan's §6.5), shared by every grant type. HCP grants are its first type; `personal-web-space-plan.md` registers the second (`pws`) through the same record, rows and outcomes.
 3. **Safety settings.** One screen that writes the person's choices to their VTA as HCP standing rules (`HCP 2.0-draft-3` §6.3), HCP directives (`HCP 2.0-draft-3` §6.4) and VTA approval rules, labelled by who enforces each.
 4. **Activity.** A per-tool, per-grant timeline from the HCP audit log and the VTA audit log, with the log's tamper-evidence checked on the phone.
@@ -200,7 +201,9 @@ Keyring is the HCP Management Client and approver for the person's VTA; it holds
 
 - A request arrives as a pending HCP grant request at the VTA (one-scan start: the client shows a code, Keyring tells the client which VTA to ask, the VTA fetches the request) or as a `task-consent/request/0.1`.
 - **The one-scan start's hand-off** is today's "Which VTA?" flow (`trust-tasks/module/vtaAskFlow.ts`, `vtaAskSend.ts`): after the person's Yes, Keyring makes a fresh `did:peer` on the client's own mediator, sends the one message carrying the VTA's DID, and closes the session; nothing about the person but the VTA's address is sent, and nothing can reply. Every later message from the client goes to the VTA. **Assumption:** this outbound, reply-less address hand-off is a bootstrap disclosure, not an integration point, so it meets §1.5 principle 1. Fallback, same tier: the client is given the VTA's DID by the person (pasted or typed, as agent pairing's `--vta-did`), and Keyring sends nothing to the client.
-- **Action framing.** An action is shown as a grant whose purpose text names the action and whose term is one use within a short use-until (default 10 minutes, maximum 60). Keyring adds nothing on the wire: it renders `purpose`, `requester` (client and operator), `items` (categories) and `term`. A request whose term is not `temporary`, or whose expiry exceeds 24 h, is refused as today.
+- **Action framing.** An action (for example, submitting an application to a funder's site) is shown as a grant whose purpose text names the action and whose term is one use within a short use-until (default 10 minutes, maximum 60). Keyring adds nothing on the wire: it renders `purpose`, `requester` (client and operator), `items` (categories) and `term`. A request whose term is not `temporary`, or whose expiry exceeds 24 h, is refused as today. A request is an action request when its purpose names a recipient as below; every other request is a read request.
+- **The action variant of the approve screen** (§6.2, mockup 16) replaces the read rows with "What it will do" (the action named by the purpose), "Sent to" (the recipient), "What it sends" (the item names, from `items`) and "When" ("Once, within 10 minutes"), and its notice reads "Approving lets this tool do this once." The read wording ("lets this tool read what is listed") is not used for an action.
+- **How the recipient is carried.** **Assumption:** the recipient travels in the purpose's description, as a trailing "Sent to: <recipient>" line that the client writes and Keyring splits off for the "Sent to" row; HCP's purpose is a code with a description the person reads (`HCP 2.0-draft-3` §6.1.5.2), and neither HCP nor the VTA's `hcp/grants/request` 0.1 to 0.3 has a recipient field (read at upstream `OpenVTC/verifiable-trust-infrastructure` main `7dc6564ff`). VTI-Q57 is extended to ask for a structured recipient field. Fallback, same tier: with no "Sent to:" line the screen shows "Sent to" / "Not stated by the tool" and the person decides on the purpose text alone; the request is still a one-use grant.
 - **Fail-closed.** No answer by the request's expiry means declined; Keyring shows the expired state and sends nothing.
 - **Approval records** pending for a grant that is revoked meanwhile are removed (`hcp/reconcile.ts`) and never answered.
 
@@ -344,11 +347,14 @@ Ten flows. A, B, D and H are P0 or built on P0 screens; C, E and F are P1; G, I 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
 | B1 | [01 approve](./delegated-agent-access-plan/mockups/01-approve-request.svg), one-use | as A3, with "For how long" / "Once, within 10 minutes" | leaves it open, goes back, or taps "Decline" | nothing is sent while the request is open; it stays pending at the VTA until its expiry | B2 or B3 | 7.2; `approveFlow.test.ts` (new: one-use, multi-use, over-limit) |
+| B1a | [16 approve an action](./delegated-agent-access-plan/mockups/16-approve-action.svg) | "Approve a request"; "Who is asking" / "<client>, run by <operator>"; "What it will do" / "<action>"; "Sent to" / "<recipient>"; "What it sends" / "<items>"; "When" / "Once, within 10 minutes"; "Approving lets this tool do this once."; "Approve"; "Decline" | taps "Approve" (phone lock, as A3p), "Decline", or leaves it open | as A3w on "Approve"; as B1 otherwise | B1s, B2 or B3 | 7.2, 7.3; `connected-agents/hcp/__tests__/approveView.test.ts` (new: action rows, "Sent to" split from the purpose, no read wording) |
+| B1n | [16 approve an action](./delegated-agent-access-plan/mockups/16-approve-action.svg), no recipient | as B1a, with "Sent to" / "Not stated by the tool" | as B1a | the purpose carried no "Sent to:" line (§3.2 fallback) | B1s, B2 or B3 | 7.2; `approveView.test.ts` (new: missing recipient) |
+| B1s | [03 approved](./delegated-agent-access-plan/mockups/03-approve-approved.svg), action | "Approved.", "<client> can do this once, until <time>.", "Done" | taps "Done" | the tool acts once under the grant; the VTA logs `grant.issued` and the read it makes | end | 7.2, 7.3; `approveFlow.test.ts` (new: action approved copy); lab "P0 journey" action leg (§8.2) |
 | B2 | [05 expired](./delegated-agent-access-plan/mockups/05-approve-expired.svg) | "This request has expired.", "Nothing was shared.", "Done" | taps "Done" | sends nothing and drops the local record; the VTA counts the request as declined (§3.2) | end | 7.2, 7.3; `approveFlow.test.ts` (new: expired sends nothing, spy on the VTA port) |
 | B3 | [04 declined](./delegated-agent-access-plan/mockups/04-approve-declined.svg) | "Declined.", "Nothing was shared.", "Done" | taps "Done" | sends the decline to the VTA | end | 7.3; `approveFlow.test.ts` (new: decline) |
 | B3e | [04 declined](./delegated-agent-access-plan/mockups/04-approve-declined.svg), decline not delivered | as B3 | taps "Done" | keeps the decline and retries it at app start; if it is still undelivered at the request's expiry, the VTA counts the request as declined anyway (fail closed) | end | 7.12; `approveFlow.test.ts` (new: lost connection during decline) |
 
-**Alternate states:** empty none, because the flow is about one request · error B3e · waiting B1 (pending until its expiry) · expired B2 · cancel back on B1, which leads to B2 at expiry · permission denied none, because declining asks for no phone lock and no OS permission
+**Alternate states:** empty B1n (no recipient stated) · error B3e, and A3e after "Approve" on B1a · waiting B1 and B1a (pending until expiry), A3w · expired B2 · cancel back on B1 or B1a, which leads to B2 at expiry · permission denied A3p after "Approve" on B1a; declining asks for no phone lock and no OS permission
 
 #### Flow C: Set the safety settings
 
@@ -503,6 +509,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 - Expired: error "This request has expired." with body "Nothing was shared."; action "Done".
 - Not sent: error "Your VTA did not get your answer." with body "Nothing was shared.", the rows below it; action "Try again".
 - A dismissed or failed phone lock leaves the screen as it was and sends nothing.
+- **Action variant** (an action request, §3.2; mockup 16). Title "Approve a request". Rows: "Who is asking" / "<client>, run by <operator>"; "What it will do" / "<action>"; "Sent to" / "<recipient>", or "Not stated by the tool" under the §3.2 fallback; "What it sends" / "<items>"; "When" / "Once, within 10 minutes" (or "Within <n> minutes" under 7.2's fallback). Notice: "Approving lets this tool do this once." Actions as above. Approved: heading "Approved." with body "<client> can do this once, until <time>."; action "Done". Sending, declined, expired and not-sent states are the read variant's, with these rows under the not-sent error.
 
 ### 6.3 Who can read it (the one grant screen, §3.3)
 
@@ -634,9 +641,9 @@ Release builds may turn on `hcpEnabled` and agent connect through a remote setti
 
 **Owner:** Keyring app team
 
-Render a one-use term and a short use-until (§3.2); refuse a use-until over 60 minutes for a one-use term; expiry fails closed. Acceptance: jest cases for one-use, multi-use, over-limit and expired; an expired request sends nothing (spy on the VTA port). Depends on VTI-Q57.
+Render a one-use term and a short use-until (§3.2); refuse a use-until over 60 minutes for a one-use term; expiry fails closed. Render the action variant (§6.2, frames B1a, B1n and B1s): split a trailing "Sent to: <recipient>" line from the purpose's description into the "Sent to" row. Acceptance: jest cases for one-use, multi-use, over-limit and expired; an expired request sends nothing (spy on the VTA port); an action request shows the four action rows and "Approving lets this tool do this once." and never the read notice; a purpose with no "Sent to:" line shows "Not stated by the tool"; a read request never shows the action rows; the approved action reads "<client> can do this once, until <time>."; the lab P0 journey runs one action request from the demo page (7.5) to approval. Depends on VTI-Q57 (a one-use term, and a structured recipient field).
 
-**Fallback:** if the VTA cannot carry a one-use term, the request is a `temporary` grant with the shortest term the VTA accepts, and the screen shows "For <n> minutes" instead of "Once".
+**Fallback:** if the VTA cannot carry a one-use term, the request is a `temporary` grant with the shortest term the VTA accepts, and the screen shows "For <n> minutes" (read) or "Within <n> minutes" (action) instead of "Once". Until a structured recipient field exists the recipient is read from the purpose text (§3.2 Assumption).
 
 ### 7.3 Approve rows, timeout copy, three locales (P0)
 
@@ -656,7 +663,7 @@ The §6.2 copy and states, frames A3 to A4, B2, B3 and B3e of §6.1. Acceptance:
 
 **Owner:** Demo client team (openvti-starter)
 
-A third page beside `hcp-schools` (§3.8), reached from Keyring through the existing one-scan start (frames A1 to A2s of §6.1, unchanged screens): asks for context with a purpose and a time frame, answers with a model over what it read, and logs the revocation notice. Acceptance: against the lab stack it completes request, approval on the phone, a read, and after revoke shows the refusal; its README states it is a demo.
+A third page beside `hcp-schools` (§3.8), reached from Keyring through the existing one-scan start (frames A1 to A2s of §6.1, unchanged screens): asks for context with a purpose and a time frame, answers with a model over what it read, and logs the revocation notice; it can also send one action request (a one-use term, a purpose naming the action with a trailing "Sent to: <recipient>" line, §3.2). Acceptance: against the lab stack it completes request, approval on the phone, a read, and after revoke shows the refusal; its action request reaches the phone as the action variant (frame B1a); its README states it is a demo.
 
 ### 7.6 Sign in with Keyring at a client, through a VTC (P1)
 
@@ -787,7 +794,7 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDING
 |---|---|---|---|
 | Does revoking an agent's entry remove the entries it re-delegated, or must the caller sweep by `subtree`; is the default direction still `acting-in`? | VTI-Q55 | 7.4, P0 | caller's `subtree` sweep and the "incomplete" outcome |
 | Is there a VTA recovery design for an only-phone-lost owner? | VTI-Q56 | 7.14, P2 | remove-then-rotate from a second device |
-| Does `hcp/grants/request` accept a one-use term with a purpose and a short `useUntil`? | VTI-Q57 | 7.2, P0 | shortest `temporary` term |
+| Does `hcp/grants/request` accept a one-use term with a purpose and a short `useUntil`, and could it carry a structured recipient for an action? | VTI-Q57 | 7.2, P0 | shortest `temporary` term; the recipient read from the purpose text (§3.2) |
 | Does the deployed VTA serve `hcp/directives/*`, `hcp/rules/*` and `audit/verify`? | VTI-Q58 | 7.7, 7.8, P1 | approval rules only; unchecked activity |
 
 Not blocked on anyone else. The demo client lane is ours.

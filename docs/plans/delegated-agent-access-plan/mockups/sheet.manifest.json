@@ -7,7 +7,7 @@
   "height": 5208,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "a1cfbba51565158f3066891def6e2ba14bcd439be18cb118e273836431f9eeda"
+    "sha256": "0378ed8f38d608aa67f723f844f34cd1b9de9c110d332be50f151d58d8310e37"
   },
   "svgs": {
     "01-approve-request.svg": "6767658580055ea69aada0ad3ef5cc64fd2ea14b37457e946f2641c3766e8475",
@@ -25,6 +25,7 @@
     "13-activity-check-failed.svg": "e070f0ae8fef84c16ffc7c8473d4990248bf404cf4baf61983fee78ed76e9d33",
     "14-guided-start.svg": "447e8c0822b2c158fbb393528f2671819e9431ee46d56b35b18133ca160492c4",
     "15-key-view.svg": "9c587e43645229136bef0a397082047ce45dfbf17d2dbbbbda2e12e334f4af2b",
+    "16-approve-action.svg": "33cd5a2b4be98e14464f70b04faabfb50575ccf6ce9651da1dbd6064b0f4d428",
     "19-who-can-read-it.svg": "d46843d9f3d440acae53ee3c8a736ff59c88c3c88cbff0164614380a9508cffe",
     "20-who-can-read-it-empty.svg": "720a1a1532853956e3f611f4adca4673f944092cae124a4ab5ffb37bc4193415"
   }
