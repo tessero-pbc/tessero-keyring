@@ -18,8 +18,9 @@ const Slides: React.FC = () => {
 
 describe('the first-run slides', () => {
   // Alberto (10-05): one about agents, as simple as the others, with its icon,
-  // after "Create Trusted Connections".
-  test('a slide about agents comes right after trusted connections', () => {
+  // after "Create Trusted Connections". Alberto (12-15): that one is now the AI agent, followed by
+  // communities and rooms, then polls and badges; the credentials slide folds into the welcome.
+  test('the AI agent, communities and polls slides come right after trusted connections', () => {
     const tree = render(
       <BasicAppContext>
         <Slides />
@@ -28,14 +29,17 @@ describe('the first-run slides', () => {
     const headings = [
       'Onboarding.DemoHeading',
       'Onboarding.WelcomeHeading',
-      'Onboarding.CredentialsHeading',
       'Onboarding.ConnectionsHeading',
       'Onboarding.AgentHeading',
+      'Onboarding.CommunitiesHeading',
+      'Onboarding.PollsHeading',
       'Onboarding.SecurityHeading',
     ]
     const at = headings.map((h) => tree.getByText(h))
-    expect(at).toHaveLength(6)
+    expect(at).toHaveLength(7)
     expect(tree.getByText('Onboarding.AgentParagraph')).toBeTruthy()
+    expect(tree.getByText('Onboarding.CommunitiesParagraph')).toBeTruthy()
+    expect(tree.getByText('Onboarding.PollsParagraph')).toBeTruthy()
     // In order, as the carousel shows them (the query returns tree order).
     const order = tree.getAllByText(/^Onboarding\.[A-Za-z]+Heading$/).map((n) => n.props.children)
     expect(order).toEqual(headings)
@@ -55,22 +59,43 @@ describe('the first-run slides', () => {
     expect(tree.UNSAFE_getAllByProps({ name: 'information-outline', size: 88 })).toHaveLength(1)
   })
 
-  // Alberto (10-07): the agent slide opens with a wink, "Not that kind of
-  // agent", in each language's own words, not a literal translation.
-  test('the agent slide says it is not that kind of agent, in every language', () => {
-    expect(enCopy.Onboarding.AgentParagraph).toMatch(/^Not that kind of agent — /)
-    expect(frCopy.Onboarding.AgentParagraph).toMatch(/^Rien d'un agent secret/)
-    expect(ptBrCopy.Onboarding.AgentParagraph).toMatch(/^Nada de agente secreto/)
+  // Alberto (12-15): the agent slide is about the AI agent the person connects, not the personal
+  // agent host (the VTA), which it no longer names. Every new slide has its text in every language.
+  test('the agent slide is about an AI agent and never names the VTA, in every language', () => {
+    expect(enCopy.Onboarding.AgentHeading).toBe('Your AI Agent')
+    expect(enCopy.Onboarding.AgentParagraph).toMatch(/^Connect an AI assistant/)
+    expect(frCopy.Onboarding.AgentParagraph).toMatch(/^Connectez un assistant IA/)
+    expect(ptBrCopy.Onboarding.AgentParagraph).toMatch(/^Conecte um assistente de IA/)
+    for (const copy of [enCopy, frCopy, ptBrCopy]) {
+      const o = copy.Onboarding as Record<string, string>
+      for (const key of [
+        'AgentHeading',
+        'AgentParagraph',
+        'CommunitiesHeading',
+        'CommunitiesParagraph',
+        'PollsHeading',
+        'PollsParagraph',
+      ]) {
+        expect(o[key]).toBeTruthy()
+        expect(o[key]).not.toMatch(/VTA|Not that kind of agent|agent secret|agente secreto/)
+        // Review of #31: access does not end after 4 hours on its own ("Keep it connected"), and whether others
+        // see a member's badges is each community's setting, so the tour promises neither.
+        expect(o[key]).not.toMatch(/4 h|4 heures|4 horas|only you see|vous seul|só você/i)
+      }
+      expect(o.CredentialsHeading).toBeUndefined()
+    }
   })
 
-  // Alberto (10-07): the agent slide's shield a little larger, the circle the same.
+  // Alberto (10-07): the agent slide's glyph a little larger, the circle the same. 12-15: a robot now.
   test("the agent slide's glyph is larger than the others, in the same circle", () => {
     const tree = render(
       <BasicAppContext>
         <Slides />
       </BasicAppContext>
     )
-    expect(tree.UNSAFE_getAllByProps({ name: 'shield-account-outline', size: 104 })).toHaveLength(1)
+    expect(tree.UNSAFE_getAllByProps({ name: 'robot-outline', size: 104 })).toHaveLength(1)
+    expect(tree.UNSAFE_getAllByProps({ name: 'account-group-outline', size: 88 })).toHaveLength(1)
+    expect(tree.UNSAFE_getAllByProps({ name: 'vote-outline', size: 88 })).toHaveLength(1)
     expect(tree.UNSAFE_getAllByProps({ width: 88, height: 88 }).length).toBeGreaterThan(0)
   })
 
