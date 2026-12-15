@@ -1,0 +1,385 @@
+# CAMP deliverable — what Tessero Keyring delivers for the CAMP demonstration, across two subtask plans
+
+**Status:** Draft. Not yet reviewed. A parent plan: it builds nothing on its own beyond two journey runs (§7.1, §7.2); every screen and code step is in its two subtask plans.
+<!-- plan-format: tiers -->
+**Roadmap epic:** none yet.
+**Scope:** The Keyring part of the CAMP plan, stated as one deliverable: who it is for, which CAMP step each subtask step serves, what each tier lets a reviewer do, and what Keyring does not do.
+**Companions:** none yet; the first review creates `camp-keyring-plan/` (§12).
+**Parent / related:** subtask plans [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md) (the grant layer, agent access, write-back and the extension contracts X-1 to X-4) and [`personal-web-space-plan.md`](./personal-web-space-plan.md) (a person's web space); sibling [`fpc-keyring-plan.md`](./fpc-keyring-plan.md) (the First Person Cooperative's capabilities sheet, which points to the same subtask plans); related [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (group rooms, CAMP step 5) and [`agent-connect-plan.md`](./agent-connect-plan.md) (pairing an agent).
+
+## Overview
+<!-- plan-part: human -->
+
+> **Human part: for people deciding and reviewing.** What this is, what a person
+> sees, how we'll know it works, and what is needed from whom. It adds nothing: the
+> numbered precision part below is authoritative, and if the two disagree, the
+> precision part wins and this part is the bug.
+
+CAMP (Context, Agents, Models, Protections) is Glenn's plan for a 90-day demonstration, related to the Pro-Human AI effort, in which a person uses AI tools through a community service while keeping control of their context and of the agents that act for them. Keyring is the phone where that person approves a request, sets limits, sees what was read and revokes access. This file is the deliverable for that part: it maps each CAMP step to the work in two subtask plans, says what each tier lets a reviewer do, and says plainly what Keyring does not do (§1, §3, §7.0).
+
+**Who this is for** (§1.1, §3.1)
+
+- Glenn, who maintains the VTA and the VTC that Keyring manages, and who wrote the CAMP plan.
+- The Pro-Human AI effort, for which the demonstration is made.
+- A person using Keyring: the person in the CAMP story, who approves, limits, watches and revokes.
+- An agent host or tool author, and a web space host implementer: they build against the contracts.
+- Enforcement and extension collaborators: optional, through the extension points.
+- The reviewers of the demonstration: user sessions, the security review, a second team repeating the setup.
+- No user-facing flow of its own: the stories and screens are in the subtask plans (§1.1).
+
+```mermaid
+flowchart LR
+    camp["CAMP plan (Glenn): eight steps and a web space track"] --> deliv["This plan: the Keyring deliverable"]
+    deliv --> access["Subtask: delegated agent access (grant layer, approvals, settings, activity, revoke, contracts X-1 to X-4)"]
+    deliv --> pws["Subtask: personal web space (folder grants, host contract, export)"]
+    fpc["First Person Cooperative sheet plan"] -.->|"points to, adds only its own rows"| access
+    fpc -.-> pws
+    rooms["Rooms plan: CAMP step 5"] -.->|"related, not owned here"| deliv
+```
+How the plans fit. This plan owns the two subtask plans; the sheet plan points to them and adds only what the sheet needs beyond CAMP; group rooms stay with the rooms plan. (§1, §3.2)
+
+**Walk through it.** No user-facing flow of its own (§6). The person's path in CAMP order, with where each part is built (§3.2):
+- *Sign in (CAMP step 1):* through a community's VTC, as Keyring already signs members in (access plan, Flow F, P1).
+- *Request and approve (steps 2 and 3):* "Approve a request" shows who, what for, what and how long; on a tool's first approval, "Set what tools may do" offers simple limits from three examples (access plan, Flows A and C, P0 and P1).
+- *An action (step 6):* the same sheet's action variant shows what the tool will do, to whom, what it sends and when, approved once (access plan, Flow B, P0).
+- *A second tool (step 7):* a second client over the same context is listed apart, bound by the same settings and revoked on its own (access plan, P1); a second grantee opens the same folder (web space plan, P1).
+- *Revoke (step 8):* the next request is refused, sub-agents are swept, the tool is told, and Activity shows what was read (access plan, Flows D and E; web space plan, Flows D and H).
+- *Web space track:* a folder of the person's web space is granted and revoked on the same "Who can read it" screen (web space plan, Flows A to D, P0 and P1).
+
+**What it claims, and what it does not.** Keyring shows, approves and revokes; the person's VTA enforces. Revoke refuses the next request and tells the tool; **work already running is not guaranteed to stop**, and the screens say so. CAMP's model selection (step 4), the data room (step 5), checking which agents may connect (step 7), and the checks a third-party product makes on agent actions (steps 3, 6, 7) are not Keyring's; each is named in this plan's §3 with its owner or the extension point it would use. Where the subtask plans differ from the CAMP plan is listed in delegated-agent-access-plan §1.2.1 and personal-web-space-plan §1.2.1, and summarised in this plan's §3.3.
+
+**How we'll know it works**
+
+| Claim | Proved by | Runs where | Status |
+|---|---|---|---|
+| Each subtask tier ships and works on its own | the subtask journeys named in this plan's §7.0 | Lab stack, emulator and simulator | Planned |
+| The CAMP steps Keyring serves run in CAMP order against one VTA, three times in a row | the CAMP walk, §7.1 | Lab stack | Planned |
+| The CAMP shared-test edge cases (timeout, revoke during an action, sub-agents, lost connection; authorize, revoke, reconstruct) each have a test or a stated non-claim | mapping in §8.2 | CI, lab | Planned |
+| The P2 additions (a second model provider at our page, a note a tool added, a signed export, recovery) run in the same walk | the CAMP walk with P2, §7.2 | Lab stack, physical phones | Planned |
+| Running work stops on revoke | Not covered: not claimed (§3.3) | — | Not covered |
+
+**Where it stands:** a draft over two draft subtask plans. No tier waits on an upstream answer: each ask has a same-tier fallback in its subtask plan (§10).
+
+**Open decisions**
+
+| Question | Recommendation | Who decides | By when, or what it blocks |
+|---|---|---|---|
+| Does CAMP accept an action approval framed as a one-use HCP grant, instead of an "approve an outside action" Trust Task? | Yes: it reaches any HCP client with no new message, and the screen shows everything CAMP asks for (what, to whom, what it sends, why); the Trust Task can be added later at the same screen (§5) | Glenn | The claim for CAMP step 6; access plan step 7.2 is built either way |
+| Show CAMP step 7 with a second demo page, or with a real coding-tool client from the agent-connect work? | The second demo page on the tier path (it is ours and already planned); the coding-tool client as an optional run off every tier (§5) | Keyring maintainers | Nothing on a tier; the optional run in §7.0 |
+
+**Decisions made**
+
+| Decision | Who | When | Why |
+|---|---|---|---|
+| CAMP and the First Person Cooperative's sheet each get a top-level plan; CAMP's plan owns the two subtask plans, and the sheet's plan points to them and adds only its own rows | Keyring maintainers | Rev 1 (§12) | A reader can tell which work is a CAMP commitment and which serves the sheet (§1.2) |
+| P2 is part of the CAMP deliverable; each P2 step is marked by what it serves (a CAMP deliverable or measure, the sheet, or ours) | Keyring maintainers | Rev 1 (§12) | Several CAMP deliverables and measures are met only in P2 (§7.0) |
+| Group rooms (CAMP step 5) stay with the rooms plan and are not a subtask of this plan | Keyring maintainers | Rev 1 (§12) | The rooms plan already owns them; this plan names the dependency (§3.2) |
+
+**Not doing:** a hard stop of running work, checks on agent actions outside the VTA, model selection, data rooms, deciding which agents may connect, encryption against the web space host, and any change to the VTI stack (§1.2, §3.3).
+
+---
+
+<!-- plan-part: precision -->
+
+> **Precision part: for implementers and agents.** Complete, exact and normative:
+> implement from this part. Sections are numbered, and a bare `§n` means this
+> plan's section n.
+
+## 1. Scope, non-goals and baseline
+
+**Scope.** This plan is the Keyring deliverable for the CAMP plan: Glenn's "CAMP in 90 days: integration and demonstration plan" (draft for discussion, read live for Rev 1), which names Tessero Keyring's workstream as "Clear screens for connecting, approving, reviewing and revoking", together with the safety settings screen, the action approval screen, and the one screen showing a web space grant beside context grants. It owns two subtask plans and maps every CAMP requirement Keyring meets to a step in them. It adds two steps of its own, both journey runs (§7.1, §7.2); it adds no screen, no code and no upstream ask.
+
+The subtask plans, called **access plan** and **web space plan** in tables:
+
+1. [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md): approvals (including an action as a one-use grant), the grant layer every grant type shares (the grant record, the one "Who can read it" screen, the approve sheet, the revoke outcomes), safety settings, activity, revoke, guided start, key view, recovery, notes a tool adds, the extension points and the extension contracts X-1 to X-4.
+2. [`personal-web-space-plan.md`](./personal-web-space-plan.md): the person's web space: folder and file grants issued and revoked by the VTA, the host contract, sub-agents, export and import, copying a draft into a group room.
+
+Step ids in this plan are the subtask plans' own and are stable (delegated-agent-access-plan §7.0, "Step ids are stable").
+
+### 1.1 User stories
+
+User stories: not applicable, because this plan adds no user-facing flow; the stories are in the subtask plans' §1.1 and each CAMP step is traced to their flows and steps in §3 here.
+
+### 1.2 Non-goals and non-claims
+
+- **Not Keyring's in the CAMP plan:** model selection and the comparison run (CAMP step 4: the community's AI service); the data room (step 5: `openvtc-rooms-plan.md`); credentials that show whom an agent acts for and refusing an agent without one (step 7, CAMP's "Agent authority" row: the VTI team's); checks on each agent action and their receipts by a third-party product (steps 3, 6 and 7, CAMP's action-limits measure); the community's own security controls; the shared test environment; the Python library for Trust Tasks; user research and community surveys.
+- **Not claimed:** that running work stops on revoke; that a tool honours a setting it is only asked to follow; that a downloaded file or a disclosed copy is recalled; that the web space host cannot read the files.
+- **No dates, gates or sizes.** The CAMP plan's stages and their timing are its owners'. This plan orders work by tier only, and the subtask plans order P2 by value in their §7.0.
+- The sheet's rows are traced in [`fpc-keyring-plan.md`](./fpc-keyring-plan.md), not here.
+
+### 1.3 Baseline
+
+This plan was written on the plans branch at `3d50b1324`. The subtask plans measured Keyring at `origin/release/tessero` `2ef03218b` (delegated-agent-access-plan §1.3, personal-web-space-plan §1.3). The CAMP plan was read live from its shared document for Rev 1; it is a draft for discussion, and a later draft is re-read against §3 here.
+
+**Assumption:** the subtask plans' step ids and tiers are as at `3d50b1324`. Two revisions of them are in progress in parallel; fallback, same tier: the first review of this plan re-reads their §7.0 and corrects §3 and §7.0 here.
+
+### 1.4 Words
+
+- **VTA**, **VTC**, **HCP client**, **agent host**, **group**, **enforcement extension**: as in delegated-agent-access-plan §1.4.
+- **Web space**, **host**, **folder**, **grantee**: as in personal-web-space-plan §1.4.
+- **The community's AI service**: the front end through which the person in the CAMP story uses AI. CAMP names a specific product; this plan does not, and our demo page stands in for it (delegated-agent-access-plan §3.8).
+- **A third-party action checker**: the product CAMP names for checking agent actions against the person's limits. This plan does not name it; it may connect only at the extension points (delegated-agent-access-plan §3.9).
+
+## 2. Current state
+
+What exists at the baseline, from the subtask plans' §2: the HCP approve screen, revoke and the audit read, behind developer switches that are off by default; agent pairing (agent-connect); community sign-in through a VTC; the "Who can read it" section of the profile; device linking and "Lost a phone?". Nothing exists for a web space. Neither subtask plan has started building.
+
+## 3. Design
+
+### 3.1 Stakeholders
+
+| Stakeholder | What they need | Deliverable | Subtask plan and steps | Tier | How we know it works |
+|---|---|---|---|---|---|
+| Glenn, maintainer of the VTA and the VTC, and author of the CAMP plan | Keyring screens for connecting, approving, reviewing and revoking, all enforced by his VTA; the action approval screen; one screen with a web space grant beside context grants; every gap recorded as an ask with a fallback, and no change to the VTI stack | The Keyring workstream of the CAMP plan; the asks of §10 | access plan 7.1 to 7.5, 7.19; web space plan 7.2, 7.3; asks in each plan's §10 | P0 | the access plan's "P0 journey" and the web space plan's "PWS P0 journey" against the lab VTA at its pin |
+| The Pro-Human AI effort | The CAMP pillars shown with the person in control, and claims no screen overstates | The CAMP walk (§7.1), the differences summary (§3.3) | all P0 and P1 steps of both plans; this plan's 7.1 | P1 | the CAMP walk, three passes in a row |
+| A person using Keyring | Approve with a purpose and a time, set simple limits from examples, see what was read, revoke and be told what that does and does not stop; grant a folder of their web space; a guided start; keep control after losing a phone | The screens of both subtask plans | access plan 7.3, 7.4, 7.7, 7.8, 7.10, 7.19; web space plan 7.3, 7.4, 7.8; recovery access plan 7.14 | P0, P1; recovery P2 | the subtask journeys; the user-session fixes (access plan 7.17, P2) |
+| An agent host or tool author | A contract to build against: the HCP client requests, the one-scan start, the revocation notice, directives; the web space host contract | The extension points; our demo client as the reference client | access plan 7.5, 7.9, extension point 3.9.1 (delegated-agent-access-plan §3.9); web space plan 7.2 (personal-web-space-plan §3.6) | P0, P1 | the demo client and the fixture host's suites; the second client in the P1 journey |
+| A web space host implementer, and the PWS draft's editors | The host contract and the mapping onto the W3C CCG Portable Web Spaces draft | personal-web-space-plan §3.6 | web space plan 7.2, 7.5 | P0, P1 | the journey against the reference host (web space plan 7.5) |
+| A community running a VTC | Members sign in at the demo page through the community, as today | Sign-in through a VTC | access plan 7.6 | P1 | `e2e/run-signin-member.mjs` and the P1 journey |
+| Enforcement and extension collaborators | Somewhere concrete to connect, ending at the VTA or a VTC, with nothing on a tier's path | Extension points and contracts X-1 to X-4 (delegated-agent-access-plan §3.9) | access plan 7.21 | P2 | one stub test per contract |
+| The reviewers of the demonstration: user sessions, the security review, the HCP review, a second team repeating the setup | Reproducible runs, the CAMP edge-case tests, fixes from sessions and from the review, a signed export another host can import | The CAMP walk records; §8 mapping; the fixes | access plan 7.12, 7.13, 7.17, 7.18; web space plan 7.5, 7.7; this plan's 7.1, 7.2 | P1, P2 | runs recorded in dated companions; the edge-case tests of §8.2 |
+
+### 3.2 The CAMP steps
+
+By the CAMP plan's numbering in "What people will see". The ninth item there is the web space track that runs beside the eight steps, which run without it.
+
+| CAMP step | What Keyring does | Subtask steps, flows | Tier | What Keyring does not do, and why |
+|---|---|---|---|---|
+| 1 Sign in | The person signs in at the client through a community's VTC, as Keyring signs members in to a community website today | access plan 7.6, Flow F; extension point 3.9.7 | P1 | Signing in at the community's AI service itself is that service's work; we show it with our demo page and the lab VTC |
+| 2 Request context | A request with a declared purpose and time is shown: who, what for, what, how long | access plan 7.5, 7.3, Flow A | P0 | — |
+| 3 Approve access, and set safety preferences | Approve or decline; the VTA releases only what is granted; on a tool's first approval, "Set what tools may do" leads to simple limits from three examples, each labelled by who enforces it | access plan 7.3 (P0), 7.7 and 7.10 (P1), Flows A and C | P0, P1 | Enforcement of preferences by a third-party action checker is not taken: settings a tool is only asked to follow say "asked, not enforced" |
+| 4 Model selection | Nothing on the phone; our demo page can re-run on a second provider | access plan 7.16 | P2 | The community's AI service's step |
+| 5 Secure collaboration | Nothing in these plans; the web space plan can copy a draft into a group room | web space plan 7.6 | P2 | The data room is `openvtc-rooms-plan.md`'s |
+| 6 Action verification | An action is approved once on its own screen: what it will do, to whom, what it sends, when | access plan 7.2, 7.3, Flow B | P0 | The hold at an outside checker is not taken; the approval is a one-use HCP grant at the VTA, pending CAMP's agreement (Overview, open decisions) |
+| 7 Application switch | A second client over the same context is listed apart, bound by the same directive and revoked on its own; a second grantee opens the same folder; a note a tool added can be reviewed | access plan 7.9, 7.13 (P1), 7.20 and 7.20a (P2); web space plan 7.5 (P1) | P1, P2 | Denying unverified agents is VTI's agent authority; showing a verification state is the proposed contract X-4 |
+| 8 Revoke access | The next request is refused, tokens stop at once, the VTA logs it within 60 seconds, the tool is told, sub-agents are swept, "incomplete" is shown while any remain; Activity shows what was read, with the log check and sub-agent lineage, and web space events | access plan 7.4 (P0), 7.8 (P1), Flows D and E; web space plan 7.4, 7.8 (P1), Flows D and H | P0, P1 | Running work is not guaranteed to stop; receipts of actions outside the VTA are the proposed contract X-2 |
+| 9 Web space track | A folder (a Collection) is granted for a time and revoked on the same "Who can read it" screen; the host refuses the grantee and its sub-agents after revoke | web space plan 7.2, 7.3 (P0), 7.4, 7.5 (P1) | P0, P1 | Provisioning the host and its Space is the VTA's (VTI-Q59); encryption against the host is not taken |
+
+Beyond the steps, the CAMP plan's other asks of Keyring:
+
+| CAMP item | Where it is met | Tier |
+|---|---|---|
+| Deliverable "a tested way to leave": a second team exports the Space as a signed archive and imports it on its own host | web space plan 7.7 (the VTA signs; an archive made with the host's own tooling imports as unsigned) | P2 |
+| Onboarding for a person 1 (install, create or join a VTA) | existing screens, no change | — |
+| Onboarding 2 to 4 (what it protects; a first low-risk request; simple limits from examples) | access plan 7.10, Flow H | P1 |
+| Onboarding 5 (practise revoking and recovering a lost phone) | practising revoke: access plan 7.10; recovery with no second device: access plan 7.14 | P1, P2 |
+| "Keyring holds the keys for the person's device" | a recorded decision of the access plan; the key view, access plan 7.11 | P2 |
+| Ease of use and understanding (sessions) | fixes from observed use, access plan 7.17 | P2 |
+| Security: no unresolved critical or high findings | fixes from the security review, access plan 7.18 | P2 |
+
+### 3.3 Where this differs from CAMP
+
+Summary only; the authoritative lists, with how each difference could be addressed, are delegated-agent-access-plan §1.2.1 and personal-web-space-plan §1.2.1.
+
+- **No hard stop:** revoke refuses the next request and tells the tool; running work is not guaranteed to stop (both plans).
+- **An action is a one-use HCP grant**, not an "approve an outside action" Trust Task (access plan).
+- **Steps that need a third-party product are not taken**; the extension contracts X-1 to X-4 are where such a product would connect (both plans).
+- **Revoke is three or four taps**, not one; a one-tap revoke is a Could item off every tier (both plans).
+- **The guided start practises revoking, not recovering a lost phone** (access plan).
+- **No encryption against the web space host**, and **the capability format and the host's status check are ours** (web space plan).
+
+### 3.4 Traceability
+
+Status: **covered** (a step with acceptance meets it), **partly** (met with a stated limit), **not Keyring's** (owner named), **extension** (only through an extension point or contract).
+
+| CAMP requirement (section) | Subtask step | Status |
+|---|---|---|
+| Step 1, sign in with Keyring ("What people will see") | access plan 7.6 | partly: through our demo page and the lab VTC |
+| Step 2, request with purpose and time | access plan 7.3, 7.5 | covered |
+| Step 3, approve; only the requested records released | access plan 7.3 | covered |
+| Step 3, safety preferences enforced by a third-party checker | access plan 7.7 | partly: VTA-enforced settings covered; the rest extension (X-1) |
+| Step 4, model selection | access plan 7.16 (our page only) | not Keyring's |
+| Step 5, data room | `openvtc-rooms-plan.md` | not Keyring's (in these plans) |
+| Step 6, action held for the person's confirmation; "what will be sent, to whom, and why" (story) | access plan 7.2, 7.3 | partly: shown and approved at the VTA; the outside hold is not taken |
+| Step 7, a different tool resumes with the same context and limits | access plan 7.9, 7.13 | covered on our stack |
+| Step 7, the draft and its attachments included (story) | access plan 7.20; web space plan 7.5 | partly: P2 for notes; the folder in P1 |
+| Step 7, unverified agents denied | access plan 7.21 (X-4 stub) | not Keyring's; extension (X-4) |
+| Step 8, running work stops | — | not Keyring's: not claimed (§3.3) |
+| Step 8, future requests blocked, including sub-agents | access plan 7.4; web space plan 7.4 | covered |
+| Step 8, audit trail with who, which agent, when | access plan 7.8; web space plan 7.8 | partly: VTA and HCP logs; action receipts extension (X-2) |
+| Track: one Collection for a time, ending with the approval | web space plan 7.2, 7.3 | covered on the fixture host; partly against the reference host (VTI-Q64) |
+| Track: a second tool opens the same Collection | web space plan 7.5 | covered |
+| Track: host refuses the grantee and its sub-agents after revoke | web space plan 7.4, 7.5 | covered |
+| Deliverable: signed export and import on another host | web space plan 7.7 | covered (P2) |
+| Design rule: fail closed, including an approval that times out | access plan 7.3, 7.12; web space plan 7.2 | covered |
+| Design rule: verifiable receipts of significant agent operations | access plan 7.8 (log check) | partly; extension (X-2) |
+| Design rule: context in the person's VTA and the storage it provisions | both plans (delegated-agent-access-plan §1.5) | covered |
+| Design rule: modular, any front end or storage interchangeable | extension points (delegated-agent-access-plan §3.9, personal-web-space-plan §3.9) | covered as contracts |
+| Workstream "Safety settings": one screen, shown at connect, from examples, the same in every tool | access plan 7.7, 7.10 | partly: shown at the first approval, from examples, the same for every tool through directives; enforcement by a third party extension (X-1) |
+| Needs-first: an approval screen for agent actions | access plan 7.2, 7.3 | covered as reshaped (§3.3) |
+| Needs-first: one screen with a Collection grant beside memory grants | access plan 7.19; web space plan 7.3 | covered |
+| To agree: how the purpose of each access is recorded | web space plan 7.2, 7.8 (purpose in the capability and the audit event) | covered as an assumption of that plan |
+| To agree: how a context record points to a stored file | personal-web-space-plan §3.6, "A file pointer" | covered as an assumption of that plan |
+| Shared tests: edge cases; authorize, revoke, reconstruct | §8.2 | covered or stated as not claimed |
+| Measure: all eight steps live, three times in a row | this plan's 7.1 | partly: the steps Keyring serves, on our stack |
+| Measure: choice of tool and provider | access plan 7.13, 7.16 | partly: tool in P1; provider at our page in P2 |
+| Measure: action limits held every time | — | not Keyring's; extension |
+| Measure: agent authority | — | not Keyring's |
+| Measure: ease of use, understanding | access plan 7.17 | partly: Keyring fixes from sessions it does not run |
+| Measure: security | access plan 7.18 | covered for Keyring's findings |
+| Measure: a second team repeats the setup from the published guide | — | gap: no step publishes Keyring's part of the guide (§11) |
+| Deliverable: a validated onboarding toolkit (guide, video) | access plan 7.10 (in-app only) | gap for the written kit (§11) |
+| Encryption when the person chooses it | — | extension (a host on the PWS draft's encrypted profile, web space plan extension point 3.9.1) |
+| Revoke "with a single tap" (story) | access plan Flow D | partly (§3.3) |
+
+### 3.5 Extension points and contracts
+
+By reference: delegated-agent-access-plan §3.9 (points 3.9.1 to 3.9.7 and the contracts X-1 to X-4) and personal-web-space-plan §3.9. Every point ends at the VTA or a VTC; none reaches Keyring; with nothing connected every tier works. This plan adds none.
+
+## 4. Constraints (cited)
+
+The CAMP plan, "What people will see": the eight steps and the web space track, quoted in §3.2 by paraphrase. HCP and the PWS draft are cited in the subtask plans' §4 at their pins; this plan cites them only through those sections.
+
+## 5. Decisions and rejected alternatives
+
+1. **Two top-level plans, one per stakeholder set** (Decisions made). Rejected: one plan for both, which hides which steps CAMP needs; and a separate subtask set per stakeholder, which would duplicate the grant layer.
+2. **The action approval as a one-use HCP grant** (open decision). Pros: works with any HCP client and needs no new message; the screen carries what CAMP asks to show. Cons: it reshapes CAMP's step and needs Glenn's agreement. Recommendation: keep it; an "approve an outside action" Trust Task can later feed the same screen through extension point 3.9.3 of delegated-agent-access-plan §3.9.
+3. **The second tool for step 7** (open decision). Pros of the second demo page: ours, already in the P1 journey. Pros of a coding-tool client: closer to CAMP's story. Cons: it is outside these plans. Recommendation: the demo page on the tier path; the coding-tool client as an optional run off every tier, recorded like the shared-environment run.
+4. **Rejected: tiers mapped to CAMP's stage gates.** The stages are CAMP's to schedule; this plan says what each tier lets a reviewer do (§7.0).
+
+## 6. UX: screens, states, copy, accessibility
+
+Not applicable, because every screen is in the subtask plans' §6; this plan adds no screen.
+
+### 6.1 Flow walkthroughs
+
+Flow walkthroughs: not applicable, because the flows are in the subtask plans' §6.1, traced to CAMP steps in §3.2 here.
+
+## 7. Steps and acceptance criteria
+
+### 7.0 Tiers, lanes and order
+
+Each tier is a complete, working product that builds on the one before. If time runs out after any tier, what exists works. A tier's exit criterion is "ships and works on its own", shown by a named demo or test, never "all its items are done". No step depends on a later tier.
+
+| Tier | Exit criterion | Demo or test |
+|---|---|---|
+| P0 | A reviewer watches a person, on our lab stack, approve a context request with a purpose and a time (CAMP steps 2 and 3), approve a one-use action showing what, to whom, what it sends and when (step 6), grant a folder of their web space on the same "Who can read it" screen (track), and revoke both: each next request is refused and the outcome is shown (step 8) | the access plan's "P0 journey" and the web space plan's "PWS P0 journey" |
+| P1 | P0 plus sign-in through the lab VTC (step 1), simple limits from examples at the first approval (step 3), Activity with the log check, sub-agent lineage and web space events (step 8), a second client and a second grantee on the same context and folder, revoked on their own (step 7 and the track), sub-agent sweeps, the guided start, and the CAMP edge-case tests | the CAMP walk (7.1), three passes in a row, with the access plan's "P1 journey" and the web space plan's "PWS P1 journey" |
+| P2 | P1 plus the CAMP deliverables and measures met only here (a signed export imported on another host, recovery after losing the only phone, a second model provider at our page, notes a tool adds with review, fixes from user sessions and the security review) and the rest of P2 below | the CAMP walk with P2 (7.2), with the access plan's "P2 journey" on physical phones and the web space plan's "PWS P2 journey" |
+
+**What each P2 step serves.** A CAMP reviewer may count the steps marked CAMP as essential. P2 items are ordered by value in the subtask plans' §7.0.
+
+| P2 step | Serves |
+|---|---|
+| web space plan 7.7 signed export and import | CAMP: the deliverable "a tested way to leave" |
+| access plan 7.14 recovery after the only phone is lost | CAMP: onboarding step 5; the sheet's recovery row |
+| access plan 7.17 fixes from observed use | CAMP: the ease-of-use and understanding measures |
+| access plan 7.18 fixes from the security review | CAMP: the security measure |
+| access plan 7.16 second model provider at our page | CAMP: the choice measure, shown on our page (step 4 is not Keyring's) |
+| access plan 7.20, 7.20a notes a tool adds | CAMP: step 7's draft carried to the next tool |
+| access plan 7.15 closed-app alert | the sheet's notifications row |
+| access plan 7.11 key view | ours, and the custody statement of the CAMP plan |
+| access plan 7.21 contract stubs X-1 to X-4 | ours, for extension collaborators |
+| web space plan 7.6 copy a draft into a group room | ours (step 5 is the rooms plan's) |
+
+| Lane | Owner | Steps |
+|---|---|---|
+| Access plan (Keyring app, demo client, test) | Keyring app team | its §7.0 stack |
+| Web space plan (Keyring app, fixtures, test) | Keyring app team | its §7.0 stack |
+| CAMP walk | Test lane | 7.1, 7.2 |
+| VTI upstream and the PWS draft's editors | VTI team; the PWS draft's editors (asks only, §10) | none |
+
+```mermaid
+flowchart LR
+    a0["access plan P0"] --> a1["access plan P1"]
+    w0["web space plan P0"] --> w1["web space plan P1"]
+    a0 --> w0
+    a1 --> w1
+    a1 --> s1["7.1 CAMP walk"]
+    w1 --> s1
+    a1 --> a2["access plan P2"]
+    w1 --> w2["web space plan P2"]
+    s1 --> s2["7.2 CAMP walk with P2"]
+    a2 --> s2
+    w2 --> s2
+    linkStyle 0,4,8,9 stroke-width:4px
+```
+Critical path (thick): the access plan's P0 and P1 (its own critical path is 7.1, 7.2, 7.3, 7.4, 7.12, 7.13), the CAMP walk, then the access plan's P2 into the walk with P2. The web space plan runs in parallel; its 7.3 waits for the access plan's 7.3 and 7.19 (the arrow from access P0), and its 7.8 for the access plan's 7.8. It joins the critical path only if its reference host run (web space plan 7.5) finishes after the access plan's P1 journey.
+
+Each row below is one subtask plan's tier, a stack of its own PRs (its §7.0); this plan's own steps are 7.1 and 7.2.
+
+| PR n of N | Step | Tier | Base | Can start after |
+|---|---|---|---|---|
+| 1 of 8 | access plan P0 | P0 | feat/delegated-agent-access | none |
+| 2 of 8 | web space plan P0 | P0 | feat/personal-web-space | none for its 7.2; PR 1 (its 7.3 and 7.19) for its 7.3 |
+| 3 of 8 | access plan P1 | P1 | feat/delegated-agent-access | PR 1 |
+| 4 of 8 | web space plan P1 | P1 | feat/personal-web-space | PR 2; PR 3 (its 7.8) for its 7.8 |
+| 5 of 8 | 7.1 | P1 | none (a run) | PR 3, PR 4 |
+| 6 of 8 | access plan P2 | P2 | feat/delegated-agent-access | PR 3 |
+| 7 of 8 | web space plan P2 | P2 | feat/personal-web-space | PR 4 |
+| 8 of 8 | 7.2 | P2 | none (a run) | PR 5, PR 6, PR 7 |
+
+**Could, off every tier.** The CAMP walk in a shared test environment run by the CAMP plan, when one exists; and step 7 with a coding-tool HCP client from the agent-connect work in place of the second demo page (§5 item 3). Each is recorded in a dated companion when run.
+
+### 7.1 The CAMP walk on our stack (P1)
+
+**Owner:** Test lane
+
+Builds nothing. Runs, in one session against one lab VTA with one phone, the CAMP steps Keyring serves in CAMP order: sign in through the lab VTC (step 1); the demo page asks for context with a purpose and a time (step 2); approve, then "Set what tools may do" and one simple-limits example (step 3); approve a folder grant of the web space (track); approve a one-use action (step 6); a second demo page instance and a second grantee use the same context and folder under the same directive (step 7); revoke the first client and the first grantee (step 8). Acceptance: the first client's and the first grantee's next requests are refused; a sub-agent of each is swept; the second client and the second grantee keep working; Activity shows the context reads with sub-agent lineage and the web space approvals and revokes, and its log check passes; three passes in a row, recorded in a dated companion of this plan with the build, the VTA version, the host and its commit, and logs. The record names the CAMP steps the walk does not show (4, 5, and the agent authority part of 7) and their owners.
+
+**Fallback:** if the reference host cannot be run, the web space part uses web space plan 7.5's fallback (our fixture host on a separate machine), recorded as a fixture run, not as interoperability.
+
+### 7.2 The CAMP walk with the P2 additions (P2)
+
+**Owner:** Test lane
+
+Builds nothing. The walk of 7.1 on physical phones, with: the demo page re-running a task on a second model provider (access plan 7.16); the demo page writing a note under a write grant and the person confirming or rejecting it (access plan 7.20, 7.20a); the person's web space exported with the VTA's signature and imported into a fresh host (web space plan 7.7); and recovery after the only phone is lost, run as its subtask step allows (access plan 7.14). Acceptance: three passes in a row recorded in a dated companion, with the same contents as 7.1's record, and the import's hash comparison.
+
+## 8. Testing
+
+### 8.1 What proves the deliverable
+
+The subtask plans' §8 prove each step. This plan adds the two walks (7.1, 7.2), run by hand on the lab stack (and for 7.2 on physical phones), each recorded in a dated companion of this plan. No CI gate runs them.
+
+### 8.2 The CAMP shared-test edge cases
+
+The CAMP plan's shared tests name edge cases, and its measures ask for authorize, revoke and reconstruct. Each maps to the subtask tests: delegated-agent-access-plan §8.5 and personal-web-space-plan §8.4.
+
+| CAMP edge case | Context grants | Web space grants |
+|---|---|---|
+| An approval that times out | access plan 7.12; frame B2; `approveFlow.test.ts` | frame A1x; `approveRows.test.tsx` |
+| A revoke during an action | access plan 7.12 (during a pending request); running work not claimed | not claimed: a download in progress is the host's |
+| Stopping sub-agents | access plan 7.4 sweep; their running work not claimed | web space plan 7.4 sweep; the sub-agent itself not claimed |
+| A lost connection | access plan 7.12; `approveFlow.test.ts`, `revoke.test.ts` | frames A1e, D2e, E1; `revoke.test.ts` |
+| Authorize, revoke, reconstruct | access plan 7.13; reconstruct is Activity from the VTA and HCP logs (7.8) | web space plan P1 journey; Activity from the VTA audit log (7.8) |
+
+### 8.3 Requested testing requirements
+
+The CAMP plan's requirements are the edge cases above and the measure "all eight steps completed live, three times in a row", met for Keyring's steps by 7.1. No other testing requirement was specified.
+
+## 9. Security, privacy, migration and rollout
+
+By reference: delegated-agent-access-plan §9 and personal-web-space-plan §9. This plan adds no code, data or rollout. The walk records hold build ids, versions and logs of test identities only; they carry no personal data.
+
+## 10. Upstream asks and blocked on whom
+
+Recorded in each subtask plan's upstream section, each registered in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md). Listed here by the CAMP step each one touches. VTI asks go to Glenn; VTI-Q64 goes to the PWS draft's editors.
+
+| Ask | Id | Blocks (step, tier) | Fallback meanwhile |
+|---|---|---|---|
+| A one-use grant term with a purpose and a short use-until (CAMP step 6) | VTI-Q57 | access plan 7.2, P0 | the shortest temporary term; the recipient read from the purpose text |
+| Does revoking an entry end the entries derived from it (step 8, sub-agents) | VTI-Q55 | access plan 7.4, P0; web space plan 7.4, P1 | the caller sweeps and shows "incomplete" |
+| Does the deployed VTA serve directives, standing rules and the log check (steps 3 and 8) | VTI-Q58 | access plan 7.7, 7.8, P1 | approval rules only; unchecked activity |
+| The VTA issuing and revoking web space capabilities (track) | VTI-Q59 | web space plan 7.2, P0 | the fixture VTA handler |
+| The host checking a capability with its issuer on every request (track, step 8) | VTI-Q64 | web space plan 7.5, P1 | revocations posted to the host; "within a minute" |
+| Recovery with no second device (onboarding step 5) | VTI-Q56 | access plan 7.14, P2 | remove-then-rotate from a second device |
+| A tool's inference written under a write grant (step 7's draft) | VTI-Q60 | access plan 7.20, P2 | inferences adopted with "Add to my profile?" |
+| Safety preferences found and read by a permitted enforcer (step 3) | VTI-Q61 | access plan 7.21 (X-1 stub), P2 | the enforcer as an ordinary HCP client |
+| Action receipts in the VTA audit log (step 8) | VTI-Q62 | access plan 7.21 (X-2 stub), P2 | Activity from the VTA and HCP logs |
+| A permission-change feed (step 8) | VTI-Q63 | access plan 7.21 (X-3 stub), P2 | polling the audit read; the revocation notice |
+| An agent's verification state (step 7) | VTI-Q65 | access plan 7.21 (X-4 stub), P2 | no verification line |
+
+Beyond the asks: the CAMP step 6 reshape needs Glenn's agreement (Overview); the reference web space host is outside our control (web space plan 7.5).
+
+## 11. Open questions
+
+1. The two open decisions in the Overview.
+2. **Gap: Keyring's part of the published setup guide and the onboarding kit.** CAMP's "Repeatable" measure and its onboarding-kit deliverable need written material no subtask step produces. Recommendation: a P2 step in the access plan, "Keyring's section of the replication guide and the quick-start", written from the walk records of 7.1; until then the walk records are the guide. Owner: Keyring maintainers, recorded here for the next revision of the access plan.
+
+## 12. Reviews
+
+| Rev | Companion |
+|---|---|
+| 1 | none yet: this file as first written; the first review creates `camp-keyring-plan/` |
+
+The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.
