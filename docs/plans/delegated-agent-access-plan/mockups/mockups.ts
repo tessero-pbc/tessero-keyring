@@ -249,7 +249,7 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('myAgent')
       let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
       y = s.layerRow('What it will do', y, { muted: '<action>' })
-      y = s.layerRow('Sent to', y, { muted: '<recipient>' })
+      y = s.layerRow('Sent to', y, { muted: '<recipient>, as the tool states it. Not checked.' })
       y = s.layerRow('What it sends', y, { muted: '<items>' })
       y = s.layerRow('When', y, { muted: 'Once, within 10 minutes' })
       s.body('Approving lets this tool do this once.', y + 8)
@@ -257,7 +257,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, 'The action variant (§3.2, §6.2). "Sent to" is split from a trailing "Sent to:" line of the purpose; with none it reads "Not stated by the tool".', 'Approve asks for the phone lock first. Sending, declined, expired and not-sent are screens 2 to 6 with these rows.'],
+    notes: [TAB_NOTE, 'The action variant (§3.2, §6.2), on the VTA\'s consent request for the grant. "Sent to" is split from a trailing "Sent to:" line of the purpose and is the tool\'s own statement, so it always reads "as the tool states it. Not checked."; with none it reads "Not stated by the tool".', 'Approve asks for the phone lock first. Sending, declined, expired and not-sent are screens 2 to 6 with these rows.'],
   },
   {
     file: '17-approved-set-limits.svg',
@@ -363,6 +363,31 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: {},
     notes: [TAB_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again.'],
+  },
+  {
+    file: '24-reconnect-refused.svg',
+    title: `Connect an agent: refused, revoked before (${PLAN} §6.11)`,
+    draw: (s) => {
+      s.header('Connect an agent')
+      s.tabBar('myAgent')
+      const y = s.errorNotice('This agent was revoked. Your VTA will not let it back in.', TOP, 'To give it access again, connect it as a new agent.')
+      s.primaryButton('Done', y + 16)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'The VTA refused to enrol an agent it holds a revocation record for (subjectRevoked, §3.5 step 5). Nothing was connected. A VTA without revocation records connects it as before.'],
+  },
+  {
+    file: '25-what-tools-added-limit.svg',
+    title: `What tools added: a tool reached its limit (${PLAN} §6.10)`,
+    draw: (s) => {
+      s.header('What tools added')
+      s.tabBar('myAgent')
+      let y = s.errorNotice('<client> has added as many notes as your VTA allows.', TOP, 'It can add more after you reject some of its notes.')
+      y = s.layerRow('<note>', y + 8, { muted: 'Added by <client>' })
+      s.layerRow('<note>', y, { muted: 'Added by <client>' })
+    },
+    omits: { primary: 'no main action; a row opens its sheet (§6.10).' },
+    notes: [TAB_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
   },
 ]
 

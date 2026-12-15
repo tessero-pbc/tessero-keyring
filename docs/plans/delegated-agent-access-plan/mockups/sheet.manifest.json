@@ -4,10 +4,10 @@
   "tokens": "d74c55633a62",
   "columns": 3,
   "width": 1968,
-  "height": 6936,
+  "height": 7800,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "95b04a13585dfe7c760eeb0604aaf5bd8ef42f0be7089661d27f220978b8ec6d"
+    "sha256": "5bbfe6eba095fb555c097ac464f9ac81d47a02f757f60244f2a35483fa6bde2e"
   },
   "svgs": {
     "01-approve-request.svg": "6767658580055ea69aada0ad3ef5cc64fd2ea14b37457e946f2641c3766e8475",
@@ -25,13 +25,15 @@
     "13-activity-check-failed.svg": "c967e6a58a1a385c5ac0e3bab7a9d1bcedcc3ed4c21e53ae93911d471d2bc633",
     "14-guided-start.svg": "447e8c0822b2c158fbb393528f2671819e9431ee46d56b35b18133ca160492c4",
     "15-key-view.svg": "9c587e43645229136bef0a397082047ce45dfbf17d2dbbbbda2e12e334f4af2b",
-    "16-approve-action.svg": "33cd5a2b4be98e14464f70b04faabfb50575ccf6ce9651da1dbd6064b0f4d428",
+    "16-approve-action.svg": "bff29d92a3ba1408fac93e1afa1e4ef5a397e3a4d64ae55ee8f94b18bf1993eb",
     "17-approved-set-limits.svg": "3be3804ec25babd5c630635f56a460406c09ab077684a9d050cc202c2093e5c1",
     "18-choose-limits.svg": "33e8f49c569509c174a15488a87a087a4bacf98b914c0c07cf2806bd3cd37f6a",
     "19-who-can-read-it.svg": "d46843d9f3d440acae53ee3c8a736ff59c88c3c88cbff0164614380a9508cffe",
     "20-who-can-read-it-empty.svg": "720a1a1532853956e3f611f4adca4673f944092cae124a4ab5ffb37bc4193415",
     "21-approve-write.svg": "fce6d6dbd5047e3789ab7df2065ce5b700b1382f477bf8568d392ea2f23fb580",
     "22-what-tools-added.svg": "a63e322a3a9669adb87b498257dc004e84425d0685e36cfaf38af3dd622df44a",
-    "23-what-tools-added-conflict.svg": "d729fd3f5ee5371a62003cfa6dbe9b13b984ac96034cdbc94afe54de77c84988"
+    "23-what-tools-added-conflict.svg": "d729fd3f5ee5371a62003cfa6dbe9b13b984ac96034cdbc94afe54de77c84988",
+    "24-reconnect-refused.svg": "eaf0266de7c9af23f2e6bf4447ed1185475df98d6ca78db0a0a0ec7181d86298",
+    "25-what-tools-added-limit.svg": "e41f2e34c3a1ed94e58f191b80fb751991f8e23b436cd09aa3eebac77955a645"
   }
 }
