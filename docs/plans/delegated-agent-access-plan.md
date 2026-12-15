@@ -17,6 +17,12 @@
 
 A person's AI tool asks to read some of their saved context, for a stated purpose and a stated time. Tessero Keyring shows who is asking, what for, what it can read and for how long, and the person taps "Approve" or "Decline". Later they can set "Safety settings" once for every tool, open "Activity" to see what each tool read and when, and revoke a tool: its next request is refused and the tool is sent a notice, which it may not receive. Keyring holds the key that manages the person's VTA (the server that keeps their keys, memory and grants); the VTA does the enforcing (§1.1, §3.1, §6).
 
+**Who this is for** (§1.6)
+
+- Person: someone whose AI tools ask for their saved context through their own VTA, managed with Keyring; they want to share only what they mean to and end it when they choose.
+- Tool operator: whoever runs an AI tool or agent host that asks the person's VTA for context; they want a clear yes or no and to follow the person's settings.
+- Stories: 12 in P0, 11 in P1, 11 in P2.
+
 **Context.** Together with [`personal-web-space-plan.md`](./personal-web-space-plan.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. This plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); the web space plan adds its own grant type to it and depends on this plan only. Other extensions, for example other agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the four extension contracts X-1 to X-4 (this plan's §1.1, §3.9). Where this plan differs from the CAMP plan, and how each difference could be addressed, is listed in this plan's §1.2.1.
 
 ```mermaid
@@ -204,6 +210,51 @@ Tessero Keyring `origin/release/tessero` at `2ef03218b` (paths below verified th
 1. **The VTA and the VTC are the connection points.** Every integration or extension point connects to a VTA or a VTC. Nothing connects to Keyring directly, and no third party gets a private channel into the app. Keyring's own traffic is Trust Tasks to the person's VTA over the mediator, and the member sign-in (`auth/oob`) at a community's VTC. The single exception in direction is outbound and carries no channel: at the one-scan start Keyring sends a client the VTA's DID once, from a one-time address, with no reply path (§3.2). §3.9 names where each point terminates; the companion's "VTA and VTC mediation check" audits them.
 2. **Control levels.** *Standard control* is this plan's scope and is complete on its own: a grant check by the VTA on every request (`HCP 2.0-draft-3` §6.2.2), the revoked grant's tokens invalid at once, a revocation event in the VTA's audit log, and the HCP revocation notice to the client (`HCP 2.0-draft-3` §6.2.3), all through the VTA (§3.5). *Extended control* is optional: an enforcement extension, supplied by a third party, that acts outside the VTA. It may connect only as a client or subscriber of the VTA, through the HCP contracts of §3.9 rows 3.9.5 and 3.9.6 or a Trust Task contract we define; it is never on any tier's path, and we make no claim about anything it would block.
 3. **The screens say what is not enforced.** Settings a client is asked to follow read "asked, not enforced" (§6.4), and every revoke outcome says that work the client already started is not guaranteed to stop (§6.5). The copy is the same whether or not an enforcement extension is connected, because we claim nothing about one.
+
+### 1.6 User stories
+
+Written before the flows; each flow of §6.1 names the stories it walks through on its **Stories:** line. This plan keeps §1.1 to §1.5 and takes the next free subsection.
+
+**Personas:** Person: someone whose AI tools ask for their saved context through their own VTA, managed with Keyring; they want to share only what they mean to and end it when they choose · Tool operator: whoever runs an AI tool or agent host that asks the person's VTA for context; they want a clear yes or no and to follow the person's settings
+
+| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |
+|---|---|---|---|---|---|---|
+| US-1 | Person | As a person, I want to see who is asking, what for, what it can read and for how long before I approve a tool's request, so that I share only what I mean to | P0 | The approve screen shows the four rows; after the phone lock, "Approved." appears only once the VTA confirms the grant | A3, A3w, A4 | 7.3; `approveView.test.ts`, `approveFlow.test.ts`; lab P0 journey |
+| US-2 | Person | As a person, I want to connect a tool by scanning the code on its page, giving it only my VTA's address, so that the tool never gets a channel to my phone | P0 | After "Continue" the page receives only the VTA's address and its request then appears on the phone | A1, A2, A2s | 7.5; `VtaAskScreen.test.tsx`, `vtaAskSend.test.ts` (existing) |
+| US-3 | Person | As a person, I want a request I leave unanswered to expire with nothing shared, so that silence never means yes | P0 | An expired request reads "This request has expired." and "Nothing was shared.", and nothing is sent to the VTA | B2 | 7.2, 7.3; `approveFlow.test.ts` (expired sends nothing) |
+| US-4 | Person | As a person, I want to decline a request, so that a tool I do not trust gets nothing | P0 | "Decline" shows "Declined." and "Nothing was shared."; an undelivered decline is retried and the request fails closed at expiry | B3, B3e | 7.3, 7.12; `approveFlow.test.ts` |
+| US-5 | Person | As a person, I want an action request to show what the tool will do, who it says it sends to, what it sends and when, so that I approve the action and not a read | P0 | The action rows show, the recipient reads "as the tool states it. Not checked." or "Not stated by the tool", and the read notice never shows | B1a, B1n, B1s | 7.2; `approveView.test.ts`; lab P0 journey action leg |
+| US-6 | Person | As a person, I want to be told when my answer did not reach my VTA after a lost connection, so that I know nothing was shared and can try again | P0 | After 30 seconds with no confirmation the screen reads "Your VTA did not get your answer." with "Try again" | A3e, B3e | 7.3, 7.12; `approveFlow.test.ts` (lost connection during approve and decline) |
+| US-7 | Person | As a person, I want one screen listing every tool and sub-agent that can read my context, so that I can see and end access in one place | P0 | "Who can read it" lists each grant with what it reads and until when, a sub-agent indented under its tool | D0, D0l | 7.19; `WhoCanReadIt.test.tsx`, `useGrants.test.ts` |
+| US-8 | Person | As a person, I want to see plainly when no tool can read my context, so that the empty state is not mistaken for an error | P0 | The empty section reads "No tool can read your context." | D0n | 7.19; `WhoCanReadIt.test.tsx` (empty section) |
+| US-9 | Person | As a person, I want to revoke a tool and know its next request is refused, so that I can end access I no longer want | P0 | After "Revoke" the screen reads "Revoked. Its next request will be refused." and "Work it already started is not guaranteed to stop.", with whether the tool was told | D1, D2w, D3, D3n | 7.4; `revoke.test.ts`; lab refusal after revoke |
+| US-10 | Person | As a person, I want to be told when a revoke is incomplete because a sub-agent still has access, so that I never believe access ended when it did not | P0 | A remaining sub-agent entry shows "Revoke incomplete" with its name and "Try again", never "Revoked." | D4 | 7.4; `revoke.test.ts` (remaining sub-agent entry) |
+| US-11 | Person | As a person, I want a revoke made while my VTA cannot be reached to keep trying, so that a lost connection does not leave a tool connected unnoticed | P0 | The row reads "Revoking…" and the revoke is retried at app start, on opening the list and on "Try again" | D2e | 7.4, 7.12; `revoke.test.ts` (offline revoke, restart resumes) |
+| US-12 | Person | As a person, I want a revoke made while an approved action is in flight to stop that action's use of the grant, so that revoking during an action still counts | P0 | An action approved and then revoked before use is refused at its use, and Activity shows the approval and the revoke with no read | B1s, D3 | 7.12; jest revoke during an action in flight; lab P0 journey action leg |
+| US-13 | Person | As a person, I want to set safety settings once for every tool, split by who enforces them, so that I know which rules are enforced and which are only asked | P1 | "Safety settings" shows "Your VTA enforces these" and "Connected tools are asked to follow these", and saved values are the ones the VTA lists back | C1, C2, C2w, C3 | 7.7; `safetySettings.test.tsx`; lab standing rule refusal |
+| US-14 | Person | As a person, I want to start from simple example limits on first run or a tool's first approval, so that I do not have to design rules from nothing | P1 | "Choose simple limits" offers three examples with "Ask me first" selected; "Not now" writes nothing | C0, A4f, H1b | 7.7, 7.10; `safetySettings.test.tsx`, `approveView.test.ts`, `guidedStart.test.tsx` |
+| US-15 | Person | As a person, I want a guided first run that explains what Keyring protects and lets me practise a revoke, so that I learn the controls before I need them | P1 | A fresh install shows "What Keyring protects", a first request and a practice revoke ending "Revoked. Its next request will be refused." | H1, H2, H3 | 7.10; `guidedStart.test.tsx`; smoke nightly leg |
+| US-16 | Person | As a person, I want to be told when my VTA did not save a setting, so that I never believe a rule is in force when it is not | P1 | A refused write shows "Your VTA did not save this. Nothing changed." with the old values | C1e, C2e | 7.7; `safetySettings.test.tsx` (refused write) |
+| US-17 | Person | As a person, I want to see what each tool and sub-agent read, when and for what, so that I can reconstruct what happened | P1 | Activity lists each read with "For: <purpose>" and the time, a sub-agent's under its tool, and "Log checked: unchanged" | E1, E2 | 7.8; `activity.test.ts` |
+| US-18 | Person | As a person, I want an empty Activity to say nothing has been read, so that the empty state is clear | P1 | An empty log reads "Nothing has been read yet." | E2n | 7.8; `activity.test.ts` (empty log) |
+| US-19 | Person | As a person, I want to be warned when the activity log cannot be checked, so that I do not trust a log that may have been changed | P1 | A failed check reads "This log could not be checked." and every row is still shown | E2x, E2u, E1e | 7.8; `activity.test.ts` (tampered checkpoint, no `audit/verify`) |
+| US-20 | Person | As a person, I want to sign in at a tool's page through my community, so that the page knows who I am while Keyring sends the page nothing | P1 | The page shows the member the community reports; a wrong number or an expired code signs nothing in | F1, F2, F3, F4, F5, F3e, F2x | 7.6; `SignInScreen.test.tsx` (existing); lab log check |
+| US-21 | Person | As a person, I want a second tool over the same context to be listed apart, bound by the same settings and revoked on its own, so that ending one tool does not end the other | P1 | Both tools are listed in "Who can read it", one directive binds both, and after revoking one the other still reads | D0l, D3 | 7.13, 7.9; P1 journey with two demo page instances |
+| US-22 | Tool operator | As a tool operator, I want my tool to declare that it follows the person's directives and refuse a use a "Never" covers, so that the person's choice holds in my tool | P1 | With "Share: Never" set the demo page refuses to share and says why | C2, C3 | 7.9; demo page test with two instances |
+| US-23 | Person | As a person, I want an agent I revoked to be refused when someone connects it again, so that a revoke cannot be undone by reconnecting | P1 | Connecting the same agent again shows "This agent was revoked. Your VTA will not let it back in." with no retry, on a VTA with revocation records | L1, L2, L1s, L1e | 7.22; `reconnectRevoked.test.tsx`; not on the lab pin |
+| US-24 | Person | As a person, I want to see the keys my VTA holds and who uses each, so that I know what Keyring manages | P2 | "Keys on your VTA" lists each key with "Used by: <name>", or "No other keys yet." | I1, I2, I2n, I1e | 7.11; `keyView.test.tsx` |
+| US-25 | Person | As a person, I want to keep control from a second device after losing a phone, so that the lost phone stops working | P2 | "Lost a phone?" removes the phone and changes the keys, then opens "Who can read it" | G1, G1w, G1e, G1o, G2 | 7.14 (fallback); existing rotation tests |
+| US-26 | Person | As a person, I want my only linked phone to tell me it cannot be recovered yet, so that I link a second device in time | P2 | On the only linked phone the card reads "This is your only linked phone." | G0 | 7.14 (fallback); `lostPhoneOnly.test.tsx` |
+| US-27 | Person | As a person, I want to restore management onto a new phone after losing my only phone, so that I can still revoke what it approved | P2 | The second phone restores management and revokes a grant the first made | G0 | not claimed, because recovery waits on VTI-Q56 and its frames are written when that is answered (7.14) |
+| US-28 | Person | As a person, I want an alert for a pending request when the app is closed, so that a request does not expire unseen | P2 | With the app closed the alert opens the request; with notifications off the request shows at the next open | J1, J1p | 7.15; device run (§8.4) |
+| US-29 | Person | As a person, I want to review the notes a tool added and confirm or reject each, so that my context holds only what I accept | P2 | "What tools added" lists each note with "Added by <client>"; "Confirm" or "Reject" reaches the VTA | K0, K0s, K1, K2, K3w, K3c, K3r, K3e, K1e | 7.20; `whatToolsAdded.test.tsx`; lab write leg |
+| US-30 | Person | As a person, I want to be told when a note changed after I opened it, so that I never confirm a version I did not see | P2 | A version conflict reads "This note changed after you opened it." and nothing is saved | K3x, K3g | 7.20; `whatToolsAdded.test.tsx` (version conflict, entry gone) |
+| US-31 | Person | As a person, I want to add an agent's inference to my profile as my own note, so that it is shared only once I have adopted it | P2 | "Add to my profile" writes my copy, and only then withdraws the original; a failed copy withdraws nothing | K4, K4s, K4e | 7.20; `whatToolsAdded.test.tsx` (adopt) |
+| US-32 | Person | As a person, I want to be told when a tool has added as many notes as my VTA allows, so that I know why it stopped adding | P2 | A notice above that tool's notes reads "<client> has added as many notes as your VTA allows." | K2c | 7.20; `whatToolsAdded.test.tsx` (limit notice) |
+| US-33 | Person | As a person, I want "What tools added" to say when there is nothing to review, so that the empty state is clear | P2 | The empty list reads "Nothing to review. Notes a tool adds show here." | K2n | 7.20; `whatToolsAdded.test.tsx` (empty) |
+| US-34 | Tool operator | As a tool operator, I want my tool to switch between two model providers under one grant, so that the person's choice of model does not need a new approval | P2 | Both providers answer under one grant, and after revoke neither can read | A4, D3 | 7.16; demo page test |
+
+Not every state has its own story: a camera or phone lock refused (A1p, A3p) sends nothing and is covered by US-1 and US-2's tests; a key view or settings screen that cannot load shows the same not-loaded notice as US-16 and US-19.
 
 ## 2. Current state
 
@@ -403,6 +454,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person, on the phone that holds their VTA's admin key.
 **Entry:** Keyring's Scan, pointed at the code the demo assistant page shows (the one-scan start, §3.2).
 **Preconditions:** onboarded with a VTA; HCP turned on (7.1); the phone online; the demo page (7.5) open in a browser.
+**Stories:** US-1, US-2, US-6, US-14, US-34
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -428,6 +480,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person.
 **Entry:** the "Approve a request" screen (A3), or a pending request opened from the My Agent tab after its expiry.
 **Preconditions:** a pending request at the VTA, put to Keyring as the VTA's consent request (§3.2); shown as one use under the §3.2 assumption, or timed.
+**Stories:** US-3, US-4, US-5, US-6, US-12
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -446,6 +499,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person.
 **Entry:** the My Agent tab, row "Safety settings" (§6.4); or "Set what tools may do" on a client's first approval (A4f), or the guided start's limits page (H1b), both of which open C0.
 **Preconditions:** the VTA reachable; 7.7 shipped. While VTI-Q58 is open, the fallback of 7.7 applies and only the rows the VTA serves are shown.
+**Stories:** US-13, US-14, US-16, US-22
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -464,6 +518,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person.
 **Entry:** the My Agent tab, "Who can read it" (§6.3, the one grant screen), a row, then "Revoke" in the grant's details (existing `HcpAgentDetailsScreen`).
 **Preconditions:** an active grant; 7.19 shipped for the screen, 7.4 for the sweep and the incomplete outcome.
+**Stories:** US-7, US-8, US-9, US-10, US-11, US-12, US-21, US-34
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -489,6 +544,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person.
 **Entry:** the My Agent tab, row "Activity" (every tool), or "Activity" in a grant's details (that tool and grant) (§6.6).
 **Preconditions:** the VTA reachable; 7.8 shipped. While VTI-Q58 is open, the fallback of 7.8 applies (E2u).
+**Stories:** US-17, US-18, US-19
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -506,6 +562,7 @@ Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1;
 **Who:** the person, a member of the lab community on this phone.
 **Entry:** the demo page's sign-in sends the browser to the lab VTC's member portal, which shows a code; the person scans it with Keyring (§3.8).
 **Preconditions:** joined the lab community; the lab VTC on (the starter's default); 7.6 shipped. Every Keyring frame is the existing community sign-in (`trust-tasks/screens/SignIn.tsx`), unchanged and not drawn.
+**Stories:** US-20
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -530,6 +587,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** the person, after losing a phone that manages their VTA.
 **Entry:** on another linked device, the existing My devices screen, card "Lost a phone?" (`trust-tasks/screens/LostPhoneCard.tsx`).
 **Preconditions:** a second linked device. Restoring management after the *only* phone is lost is step 7.14, conditional on VTI-Q56 and not designed yet: its frames are written when VTI-Q56 is answered, and until then this flow is 7.14's fallback, built today, plus the one new line of G0.
+**Stories:** US-25, US-26, US-27
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -547,6 +605,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** a person who has just created or joined a VTA.
 **Entry:** the end of the existing create or join screens.
 **Preconditions:** 7.10 shipped; the demo client (7.5) reachable for the first request.
+**Stories:** US-14, US-15
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -562,6 +621,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Keys on your VTA" (§6.8).
 **Preconditions:** 7.11 shipped (P2 since Rev 3); the VTA reachable.
+**Stories:** US-24
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -577,6 +637,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** the person.
 **Entry:** an OS notification for a pending HCP request or VTA consent request.
 **Preconditions:** P2, 7.15 shipped (a store build with the production iOS push entitlement); notifications allowed.
+**Stories:** US-28
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -590,6 +651,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** the person.
 **Entry:** a write request on the phone (K0), then later the My Agent tab, row "What tools added" (§6.10), or "What it added" in a write grant's details.
 **Preconditions:** 7.20 shipped; the demo page (7.20a) holds a write grant, or an agent with a VTA ACL entry wrote through its memory (§3.10); the VTA reachable.
+**Stories:** US-29, US-30, US-31, US-32, US-33
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -617,6 +679,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 **Who:** the person, on the phone that holds their VTA's admin key.
 **Entry:** agent-connect's existing pairing (`agent-connect-plan.md`), started for an agent the person revoked earlier in Flow D, under the same agent DID.
 **Preconditions:** the agent's grant was revoked (Flow D, §3.5 step 2); 7.22 shipped. The refusal needs a VTA with revocation records (VTA `3f2a8411e` or later); the lab pin 0.100.0 has none and takes frame L1s.
+**Stories:** US-23
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
