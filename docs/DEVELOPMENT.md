@@ -140,10 +140,12 @@ who does it and where it is recorded is in [`TESTING.md`](./TESTING.md), "The
 regime, and where people review and test":
 
 1. **Plan sign-off (step 1),** before the build: the plan's stories, flows and
-   mockups, read by both maintainers and, where possible, one outside reader.
+   mockups, read by the maintainers and, where possible, one outside reader.
 2. **Security-boundary PRs (step 5):** read by a person, not by agents alone.
 3. **Nightly triage,** every working day, of the nightly results. A plan's
-   feature branch joins the nightly run before its build starts.
+   feature branch is added to the nightly run before its build starts; the
+   nightly covers `main` only until the maintainers set that up, and each plan
+   records the setup as an item with an owner.
 4. **Tier exit demonstration,** at the end of each tier, on real devices.
 5. **Upstream check,** weekly while a plan is built, of upstream `main` for the
    specs and services the plan relies on.
