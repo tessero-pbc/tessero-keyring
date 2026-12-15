@@ -107,8 +107,10 @@ commands are there too.
 
 ## 5. Review
 
-A person reviews each PR in the stack in order, and then the feature branch's
-PR into `main`.
+Agents review each PR in the stack in order, and check its unit tests. A person
+also reads every PR that crosses a security boundary (grants, revoke, keys,
+signing, the purpose a request carries), and the feature branch's PR into
+`main`. See [How a change is tested, and where people come in](#how-a-change-is-tested-and-where-people-come-in).
 
 ## 6. Merge and release
 
@@ -123,6 +125,36 @@ weekly Friday store build (anything it grades `store`), and the release gate:
   [`../e2e/gate/README.md`](../e2e/gate/README.md): the per-change smoke and the
   full gate on frozen heads.
 - [`TESTING.md`](./TESTING.md): post-release smoke and the OTA brake.
+
+## How a change is tested, and where people come in
+
+We use a scoped, multilevel testing and validation strategy built on extensive
+unit and integration tests. Individual PRs are reviewed by agents, their unit
+tests are checked, and they are merged into feature branches, sometimes without
+a full integration run, in the interest of speed. Nightly and pre-release
+integration runs catch and address cross-cutting issues. People test at the
+level of major feature groups and releases.
+
+People review and test at these points in the path above; what each involves,
+who does it and where it is recorded is in [`TESTING.md`](./TESTING.md), "The
+regime, and where people review and test":
+
+1. **Plan sign-off (step 1),** before the build: the plan's stories, flows and
+   mockups, read by both maintainers and, where possible, one outside reader.
+2. **Security-boundary PRs (step 5):** read by a person, not by agents alone.
+3. **Nightly triage,** every working day, of the nightly results. A plan's
+   feature branch joins the nightly run before its build starts.
+4. **Tier exit demonstration,** at the end of each tier, on real devices.
+5. **Upstream check,** weekly while a plan is built, of upstream `main` for the
+   specs and services the plan relies on.
+6. **Joint runs** with other parties, when their service or client takes part.
+7. **UAT per tier,** from a script with one check per user story; it overlaps
+   the next tier's build.
+
+A plan ends with a freeze, after which only fixes land in its feature branch,
+and then the release candidate and the demonstration on it (step 6). Each plan
+names its own checkpoints and UAT script in its §8
+([`plans/CLAUDE.md`](./plans/CLAUDE.md), "The test plan").
 
 ## Hot fixes and quick fixes
 

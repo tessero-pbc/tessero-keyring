@@ -238,6 +238,12 @@ Detailed test guidance lives in the precision section, either per step or in one
 - which CI gate or release gate runs it, or that it is run by hand;
 - any testing requirements the request, ticket or reviewer asked for, and how
   each is met.
+- its human checkpoints and UAT, under "Human checkpoints and UAT": the
+  security-boundary steps a person reads, what the person does on real devices
+  at each tier exit, the UAT script as a `Story id | Check | Device(s)` table
+  grouped by tier (one row per story, from its Acceptance cell), and any joint
+  runs with other parties ([`../TESTING.md`](../TESTING.md), "The regime, and
+  where people review and test").
 
 The overview carries a short "How we'll know it works" summary of this, one row
 per claim, never more than the precision section says.

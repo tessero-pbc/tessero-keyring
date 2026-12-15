@@ -95,6 +95,49 @@ That covers workflows, scripts, package files, lockfiles, agent instruction file
 test reads (`docs/plans/agent-connect-plan.md`). Workflow files, DCO sign-off, Plan structure and the TSP reference
 tests still run on a docs-only change.
 
+## The regime, and where people review and test
+
+Tessero Keyring uses a scoped, multilevel testing and validation strategy built on
+extensive unit and integration tests. Individual PRs are reviewed by agents, their unit
+tests are checked, and they are merged into feature branches, sometimes without a full
+integration run, in the interest of speed. Nightly and pre-release integration runs catch
+and address cross-cutting issues. People test at the level of major feature groups and
+releases. Where this sits in the path from plan to release is in
+[`DEVELOPMENT.md`](./DEVELOPMENT.md), "How a change is tested, and where people come in";
+this section says what each human checkpoint involves.
+
+| Checkpoint | When | Who | What the person does | Where it is recorded |
+|---|---|---|---|---|
+| Plan sign-off | Before a plan's first step is built | Both maintainers and, where possible, one reader from outside the team | Reads the plan's user stories, flow walkthroughs and mockups, and agrees that the stories are the right ones and the flows read as a person would use them | The plan's dated companion ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Every substantive change writes a companion") |
+| Security-boundary PRs | Each PR that changes grants, revoke, keys, signing or the purpose a request carries | A maintainer, as well as the agent review | Reads the change and its tests line by line; an agent review alone does not merge it. Each plan names its security-boundary steps in its §8 | The PR's review |
+| Nightly triage | Every working day | A maintainer | Reads the nightly results (the framework full suite and the gate's nightly legs, [`../e2e/gate/README.md`](../e2e/gate/README.md), "The nightly run") and files or fixes each new failure | The issue or fix PR |
+| Tier exit demonstration | At the end of each tier of a plan | A maintainer, watched by the plan's reviewer where possible | Runs the tier's exit journey on real devices, one iOS and one Android phone, as the plan's §8 describes. Emulators and simulators cannot prove hardware attestation and fall back silently, so the exit is never shown on them alone | A dated companion of the plan |
+| Upstream check | Weekly while a plan is being built | A maintainer | Reads upstream `main` of each spec and service the plan relies on, and notes any change that lands an obligation on us | The plan's dated companion, citing the commit and the date read (the `vti-lab-and-field` skill covers watching upstream) |
+| Joint runs | When another party's service or client takes part | A maintainer with the other party | Runs the shared journey against their implementation: a reference host, or another implementer's stack | A dated companion of the plan, naming their commit |
+| UAT per tier | After each tier's exit demonstration | Testers and the maintainers | Runs the tier's UAT script on the devices it names | The UAT results in a dated companion of the plan; each failure becomes an issue or a fix PR |
+
+**UAT scripts come from the stories.** A plan's UAT script has one manual check per user
+story of the tier, taken from the story's Acceptance sentence
+([`plans/CLAUDE.md`](./plans/CLAUDE.md), "User stories"): a table of `Story id | Check |
+Device(s)`, grouped by tier, in the plan's §8. A story that involves hardware attestation,
+push or an alert with the app closed names real devices; any other names any device.
+
+**How a plan ends.**
+
+- **UAT overlaps the next tier.** A tier's UAT runs while the next tier is built; its
+  fixes land as ordinary PRs in the feature branch and never block the tier they came from.
+- **A freeze ends development.** After it, only fixes land in the feature branch, each
+  with a test or a recorded check.
+- **The last stretch is the release candidate and the demonstration.** The frozen feature
+  branch is built once as a release candidate, the last tier's UAT and exit demonstration
+  run on that build, and it then goes through the release gate
+  ([`RELEASE_GATE.md`](./RELEASE_GATE.md)).
+
+**The nightly runs on feature-branch work too.** Before a plan's build starts, its feature
+branch is added to the nightly run beside `main`, so cross-cutting failures show up while
+the steps merge, not only after the feature branch reaches `main`. Until a branch is
+added, its tier exit demonstration is the first full integration run it gets.
+
 ## CI: openvti-keyring (`.github/workflows/`)
 
 | Workflow (file) · jobs | Trigger | What it checks or does | Secrets / environment |

@@ -195,7 +195,7 @@ that cannot be separated are one step.>
 <What changes, and the acceptance criteria, each checkable.>
 
 **Fallback:** <only when the step names a VTI-Qn or VTI-NN: what works in this tier without the upstream change>
-## 8. Testing
+## 8. Testing   <!-- the tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, tier exit demonstrations on real devices, the per-tier UAT table `Story id | Check | Device(s)` (one row per §1.1 story) and joint runs (../TESTING.md, "The regime, and where people review and test") -->
 ## 9. Security, privacy, migration and rollout
 ## 10. Upstream asks and blocked on whom   <!-- every VTI-Qn / VTI-NN is registered in docs/VTI_UPSTREAM_FINDINGS.md under its feature (CLAUDE.md checklist, "Upstream gaps"). An ask is recorded here, not filed or tracked: no link, status or response columns -->
 
