@@ -21,7 +21,7 @@ A person's AI tool asks to read some of their saved context, for a stated purpos
 
 - Person: someone whose AI tools ask for their saved context through their own VTA, managed with Keyring; they want to share only what they mean to and end it when they choose.
 - Tool operator: whoever runs an AI tool or agent host that asks the person's VTA for context; they want a clear yes or no and to follow the person's settings.
-- Stories: 12 in P0, 11 in P1, 11 in P2.
+- Stories: 12 in P0, 11 in P1, 5 in P2, 6 in P3 (stretch: valuable, not requested).
 
 **Context.** Together with [`web_space_subtask.md`](./web_space_subtask.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. This plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); the web space plan adds its own grant type to it and depends on this plan only. Other extensions, for example other agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the four extension contracts X-1 to X-4 (this plan's §1.1, §3.9). Where this plan differs from the CAMP plan, and how each difference could be addressed, is listed in this plan's §1.2.1.
 
@@ -38,9 +38,9 @@ flowchart LR
 ```
 The person's path, in the plan's copy: a request, the decision, what the tool then does, and the two revoke outcomes. (§3.2, §3.5, §6)
 
-![Screens 1–25: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check and a sub-agent's read; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA; 16. Approve an action, with what it will do, to whom, what it sends and when; 17. Approved, with "Set what tools may do" on a client's first approval; 18. Choose simple limits from three examples; 19. Who can read it, the one grant screen, with a sub-agent and an incomplete revoke; 20. Who can read it with nothing shared; 21. Approve a request to read and add notes; 22. What tools added, with a note's Confirm and Reject; 23. A note that changed after it was opened; 24. An agent revoked before cannot be connected again under the same identity; 25. A tool that has added as many notes as the VTA allows](./agent_access_subtask/mockups/sheet.png)
+![Screens 1–25: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check and a sub-agent's read; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA (P3, stretch); 16. Approve an action, with what it will do, to whom, what it sends and when; 17. Approved, with "Set what tools may do" on a client's first approval; 18. Choose simple limits from three examples; 19. Who can read it, the one grant screen, with a sub-agent and an incomplete revoke; 20. Who can read it with nothing shared; 21 to 23 and 25, P3 (stretch): 21. Approve a request to read and add notes; 22. What tools added, with a note's Confirm and Reject; 23. A note that changed after it was opened; 24. An agent revoked before cannot be connected again under the same identity; 25. A tool that has added as many notes as the VTA allows](./agent_access_subtask/mockups/sheet.png)
 
-The screens: approving and its outcomes (waiting, approved, declined, expired, not sent), safety settings and their save error, the two revoke outcomes, the activity view empty and with a failed check, the guided start and the key view (1 to 15); then the action approval, the first-approval limits, the one grant screen, a write approval and its review (16 to 23); then a revoked agent refused on reconnect and a tool at its note limit (24, 25). (§6)
+The screens: approving and its outcomes (waiting, approved, declined, expired, not sent), safety settings and their save error, the two revoke outcomes, the activity view empty and with a failed check, the guided start and the key view (1 to 15; the key view, 15, is P3); then the action approval, the first-approval limits, the one grant screen, a write approval and its review (16 to 23; 21 to 23 are P3); then a revoked agent refused on reconnect and a tool at its note limit (24, 25; 25 is P3). (§6)
 Sources (SVG, generated from [`mockups.ts`](./agent_access_subtask/mockups/mockups.ts)):
 [1 approve](./agent_access_subtask/mockups/01-approve-request.svg) ·
 [2 sending](./agent_access_subtask/mockups/02-approve-sending.svg) ·
@@ -78,8 +78,8 @@ Not drawn: screens that exist today and do not change (the scanner, "Which VTA?"
 - *Activity (Flow E):* screen 11, where a sub-agent's read shows under the tool it came through, or screen 12 when nothing was read, or screen 13 when the log check fails, with the entries still shown.
 - *Sign in through a community (Flow F):* the existing community sign-in, unchanged: scan the portal's code, type the number, approve; the page reads the member from the community, never from Keyring.
 - *Lost phone (Flow G):* from a second linked device, today's "Lost a phone?" steps, then revoke as in Flow D. Recovery with no second device is not designed yet (it waits on an upstream answer), and the only linked phone says so.
-- *Guided start, keys and the closed-app alert (Flows H, I, J):* screen 14, then simple limits (screen 18), lead into a first approval and a practice revoke; screen 15 lists the keys; in P2 an alert opens screen 1 with the app closed.
-- *What a tool added (Flow K, P2):* a tool asks to read and add notes (screen 21); later "What tools added" lists each note with who added it, and the person confirms or rejects it (screen 22), or adds a note only they can see to their profile; if the tool changed the note meanwhile, nothing is saved and they look again (screen 23); if a tool has added as many notes as the VTA allows, the list says so (screen 25).
+- *Guided start, keys and the closed-app alert (Flows H, I, J):* screen 14, then simple limits (screen 18), lead into a first approval and a practice revoke; screen 15 lists the keys (P3, stretch); in P2 an alert opens screen 1 with the app closed.
+- *What a tool added (Flow K, P3, stretch):* a tool asks to read and add notes (screen 21); later "What tools added" lists each note with who added it, and the person confirms or rejects it (screen 22), or adds a note only they can see to their profile; if the tool changed the note meanwhile, nothing is saved and they look again (screen 23); if a tool has added as many notes as the VTA allows, the list says so (screen 25).
 - *Reconnect a revoked agent (Flow L, P1):* connecting an agent the person revoked earlier is refused by a VTA that keeps revocation records, with "This agent was revoked." (screen 24); it can come back only as a new agent.
 
 **What it claims, and what it does not.** The VTA refuses a revoked tool's next request, invalidates its tokens at once, writes the event to its audit log within 60 seconds and sends the tool a notice, best effort. **Work already running is not guaranteed to stop**: a tool that is told must stop using every copy of what it read; if it cannot be told, what it read stops being usable at its use-until time; the VTA cannot check either; and an action it already took cannot be undone (`HCP 2.0-draft-3` §6.2.2, §6.2.4). Settings the VTA enforces (who may never get context, which VTA tasks need approval) are enforced; settings a tool is asked to follow are only asked, and the screen says so. The hard stop of running work is not part of this plan; a stop signal is a best-effort extension point (§1.2, §3.5, §3.9).
@@ -114,9 +114,9 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 | The CAMP plan's shared-test edge cases (timeout, revoke during an action in flight, sub-agents, lost connection, authorize, revoke, reconstruct) | mapped in §8.5 | CI, lab | Planned |
 | A revoked agent cannot be connected again under the same identity | jest with a fake VTA answering `subjectRevoked` (7.22); lab only on a VTA with revocation records | CI | Planned |
 | The whole journey runs with no third-party client | journey run on emulator and simulator (§8.3) | Lab stack, by hand | Planned |
-| A note a tool adds is shown with who added it, and confirming or rejecting it reaches the VTA | jest with a fake VTA; lab write leg (§8.1, §8.2, 7.20) | CI, lab | Planned |
+| A note a tool adds is shown with who added it, and confirming or rejecting it reaches the VTA | jest with a fake VTA; lab write leg (§8.1, §8.2, 7.20, P3) | CI, lab | Planned, if P3 ships |
 | Each tier works on real phones, and passes a UAT script with one check per story; security-boundary PRs are read by a person | tier exit demonstrations and UAT (§8.6) | Real devices, by hand | Planned |
-| Each extension contract has a stub test, and nothing changes with none connected | jest stubs (7.21) | CI | Planned |
+| Each extension contract has a stub test, and nothing changes with none connected | jest stubs (7.21, P3) | CI | Planned, if P3 ships |
 | An approval alert reaches a closed app | device run (§8.4) | Physical phones, by hand | Not run |
 | Running work stops on revoke | Not covered: not claimed (§1.2) | — | Not covered |
 
@@ -141,6 +141,7 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 | A revoked agent stays out until the person lets it back in as a new agent | Keyring maintainers | Rev 4 (§12) | Newer VTAs keep a revocation record and refuse to enrol the same agent again (§3.5) |
 | Fixes from observed use and from the security review (7.17, 7.18) are gathered at each tier exit, from security-boundary PRs read by a person and from a security read at the end of P1, not in one block at the end | Keyring maintainers | Rev 5 (§12) | Findings reach the next tier while it is built, and the tier they came from is never held back (this plan's §8.6) |
 | Notes a tool adds are built on the HCP tasks the VTA already serves; inferences stay withheld until the person adopts them | Keyring maintainers | Rev 3 (§12) | No new VTA work on the tier's path, and no inference disclosed unreviewed (§3.10) |
+| P0 to P2 hold everything the CAMP plan and the capabilities sheet request; what is valuable but not requested (7.11, 7.20, 7.20a, 7.21) is P3, stretch, and can move up on stakeholder feedback | Keyring maintainers | Rev 6 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
 | Extension contracts X-1 to X-4 are proposals with stub tests, not promises | Keyring maintainers | Rev 3 (§12) | Outside parties get something concrete to build against, and no tier waits on them (§3.9) |
 | We run our own demo client; any other agent host is an optional extension | Keyring maintainers | Rev 1 (§12) | The demo client is ours, so every tier can be shown on our own stack (§3.8, §3.9) |
 | Every integration and extension point connects to a VTA or a VTC; nothing connects to Keyring, and no third party gets a private channel into the app | Keyring maintainers | Rev 1 (§12) | The VTA and the VTC are where access is decided and recorded (§1.5) |
@@ -169,8 +170,8 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 5. **Revocation.** Refuse the next request, tokens invalid at once, audit event, HCP notice to the client, sub-agent entries swept, incomplete revokes named, and a revoked agent refused when it is connected again (on a VTA that keeps revocation records).
 6. **Onboarding, key view and recovery.** A guided first request and practice revoke; a view of the keys Keyring manages on the VTA; restoring management after the only phone is lost.
 7. **Our own demo.** A demo assistant page that is an HCP client, signs the person in with Keyring through a community's VTC, and, in a later tier, declares that it follows directives.
-8. **Extension points** (§3.9): where any third party may connect, each ending at the VTA or a VTC (§1.5), each with a default when nothing is connected, and four proposed extension contracts X-1 to X-4 with stub tests (P2, step 7.21).
-9. **Notes a tool adds** (§3.10, P2, step 7.20): a write grant, and a screen where the person confirms, rejects or adopts what a tool or agent added.
+8. **Extension points** (§3.9): where any third party may connect, each ending at the VTA or a VTC (§1.5), each with a default when nothing is connected, and four proposed extension contracts X-1 to X-4 with stub tests (P3, step 7.21).
+9. **Notes a tool adds** (§3.10, P3, step 7.20): a write grant, and a screen where the person confirms, rejects or adopts what a tool or agent added.
 
 ### 1.2 Non-goals and non-claims
 
@@ -244,16 +245,16 @@ Written before the flows; each flow of §6.1 names the stories it walks through 
 | US-21 | Person | As a person, I want a second tool over the same context to be listed apart, bound by the same settings and revoked on its own, so that ending one tool does not end the other | P1 | Both tools are listed in "Who can read it", one directive binds both, and after revoking one the other still reads | D0l, D3 | 7.13, 7.9; P1 journey with two demo page instances |
 | US-22 | Tool operator | As a tool operator, I want my tool to declare that it follows the person's directives and refuse a use a "Never" covers, so that the person's choice holds in my tool | P1 | With "Share: Never" set the demo page refuses to share and says why | C2, C3 | 7.9; demo page test with two instances |
 | US-23 | Person | As a person, I want an agent I revoked to be refused when someone connects it again, so that a revoke cannot be undone by reconnecting | P1 | Connecting the same agent again shows "This agent was revoked. Your VTA will not let it back in." with no retry, on a VTA with revocation records | L1, L2, L1s, L1e | 7.22; `reconnectRevoked.test.tsx`; not on the lab pin |
-| US-24 | Person | As a person, I want to see the keys my VTA holds and who uses each, so that I know what Keyring manages | P2 | "Keys on your VTA" lists each key with "Used by: <name>", or "No other keys yet." | I1, I2, I2n, I1e | 7.11; `keyView.test.tsx` |
+| US-24 | Person | As a person, I want to see the keys my VTA holds and who uses each, so that I know what Keyring manages | P3 | "Keys on your VTA" lists each key with "Used by: <name>", or "No other keys yet." | I1, I2, I2n, I1e | 7.11; `keyView.test.tsx` |
 | US-25 | Person | As a person, I want to keep control from a second device after losing a phone, so that the lost phone stops working | P2 | "Lost a phone?" removes the phone and changes the keys, then opens "Who can read it" | G1, G1w, G1e, G1o, G2 | 7.14 (fallback); existing rotation tests |
 | US-26 | Person | As a person, I want my only linked phone to tell me it cannot be recovered yet, so that I link a second device in time | P2 | On the only linked phone the card reads "This is your only linked phone." | G0 | 7.14 (fallback); `lostPhoneOnly.test.tsx` |
 | US-27 | Person | As a person, I want to restore management onto a new phone after losing my only phone, so that I can still revoke what it approved | P2 | The second phone restores management and revokes a grant the first made | G0 | not claimed, because recovery waits on VTI-Q56 and its frames are written when that is answered (7.14) |
 | US-28 | Person | As a person, I want an alert for a pending request when the app is closed, so that a request does not expire unseen | P2 | With the app closed the alert opens the request; with notifications off the request shows at the next open | J1, J1p | 7.15; device run (§8.4) |
-| US-29 | Person | As a person, I want to review the notes a tool added and confirm or reject each, so that my context holds only what I accept | P2 | "What tools added" lists each note with "Added by <client>"; "Confirm" or "Reject" reaches the VTA | K0, K0s, K1, K2, K3w, K3c, K3r, K3e, K1e | 7.20; `whatToolsAdded.test.tsx`; lab write leg |
-| US-30 | Person | As a person, I want to be told when a note changed after I opened it, so that I never confirm a version I did not see | P2 | A version conflict reads "This note changed after you opened it." and nothing is saved | K3x, K3g | 7.20; `whatToolsAdded.test.tsx` (version conflict, entry gone) |
-| US-31 | Person | As a person, I want to add an agent's inference to my profile as my own note, so that it is shared only once I have adopted it | P2 | "Add to my profile" writes my copy, and only then withdraws the original; a failed copy withdraws nothing | K4, K4s, K4e | 7.20; `whatToolsAdded.test.tsx` (adopt) |
-| US-32 | Person | As a person, I want to be told when a tool has added as many notes as my VTA allows, so that I know why it stopped adding | P2 | A notice above that tool's notes reads "<client> has added as many notes as your VTA allows." | K2c | 7.20; `whatToolsAdded.test.tsx` (limit notice) |
-| US-33 | Person | As a person, I want "What tools added" to say when there is nothing to review, so that the empty state is clear | P2 | The empty list reads "Nothing to review. Notes a tool adds show here." | K2n | 7.20; `whatToolsAdded.test.tsx` (empty) |
+| US-29 | Person | As a person, I want to review the notes a tool added and confirm or reject each, so that my context holds only what I accept | P3 | "What tools added" lists each note with "Added by <client>"; "Confirm" or "Reject" reaches the VTA | K0, K0s, K1, K2, K3w, K3c, K3r, K3e, K1e | 7.20; `whatToolsAdded.test.tsx`; lab write leg |
+| US-30 | Person | As a person, I want to be told when a note changed after I opened it, so that I never confirm a version I did not see | P3 | A version conflict reads "This note changed after you opened it." and nothing is saved | K3x, K3g | 7.20; `whatToolsAdded.test.tsx` (version conflict, entry gone) |
+| US-31 | Person | As a person, I want to add an agent's inference to my profile as my own note, so that it is shared only once I have adopted it | P3 | "Add to my profile" writes my copy, and only then withdraws the original; a failed copy withdraws nothing | K4, K4s, K4e | 7.20; `whatToolsAdded.test.tsx` (adopt) |
+| US-32 | Person | As a person, I want to be told when a tool has added as many notes as my VTA allows, so that I know why it stopped adding | P3 | A notice above that tool's notes reads "<client> has added as many notes as your VTA allows." | K2c | 7.20; `whatToolsAdded.test.tsx` (limit notice) |
+| US-33 | Person | As a person, I want "What tools added" to say when there is nothing to review, so that the empty state is clear | P3 | The empty list reads "Nothing to review. Notes a tool adds show here." | K2n | 7.20; `whatToolsAdded.test.tsx` (empty) |
 | US-34 | Tool operator | As a tool operator, I want my tool to switch between two model providers under one grant, so that the person's choice of model does not need a new approval | P2 | Both providers answer under one grant, and after revoke neither can read | A4, D3 | 7.16; demo page test |
 
 Not every state has its own story: a camera or phone lock refused (A1p, A3p) sends nothing and is covered by US-1 and US-2's tests; a key view or settings screen that cannot load shows the same not-loaded notice as US-16 and US-19.
@@ -375,7 +376,7 @@ Each point is generic: any party may connect. With nothing connected, the defaul
 
 #### Extension contracts X-1 to X-4
 
-Four contracts that an outside party could build against, each ending at the VTA (§1.5 principle 1). Each is **a proposal, not a promise**: it records what we would serve or call, the upstream ask that would make it real, and the default that holds with nothing connected. Their ids are stable, as step ids are (§7.0). The extension points above refer to them; step 7.21 (P2) builds a stub test for each, and no other step waits on them.
+Four contracts that an outside party could build against, each ending at the VTA (§1.5 principle 1). Each is **a proposal, not a promise**: it records what we would serve or call, the upstream ask that would make it real, and the default that holds with nothing connected. Their ids are stable, as step ids are (§7.0). The extension points above refer to them; step 7.21 (P3, stretch) builds a stub test for each, and no other step waits on them.
 
 | Id | Contract | Extension points | Upstream ask | Default when nothing is connected |
 |---|---|---|---|---|
@@ -393,7 +394,7 @@ We do not adopt holding an action pending the person's confirmation at an outsid
 
 ### 3.10 Notes a tool adds: write grants and review
 
-Built by step 7.20 (P2) on HCP tasks the VTA already serves, under VTI-HCP-060 to VTI-HCP-064 (`spec/10d-vta-hcp.md` at `1719ed49e`). The facts below were read at upstream `OpenVTC/verifiable-trust-infrastructure` main `7dc6564ff`, not at the pinned `external/` clone, which is older; the pinned lab VTA image (openvti-starter `pins.json`, 0.100.0) already includes them.
+Built by step 7.20 (P3) on HCP tasks the VTA already serves, under VTI-HCP-060 to VTI-HCP-064 (`spec/10d-vta-hcp.md` at `1719ed49e`). The facts below were read at upstream `OpenVTC/verifiable-trust-infrastructure` main `7dc6564ff`, not at the pinned `external/` clone, which is older; the pinned lab VTA image (openvti-starter `pins.json`, 0.100.0) already includes them.
 
 - **A write grant.** A tool asks for `write` beside `read` on named categories (scope `hcp:{category}:write`, `HCP 2.0-draft-3` §6.1.1, §6.1.5). The approve sheet shows the write variant (§6.2, mockup 21), and the grant's `GrantRecord` has `actions: ['read', 'write']` (§3.3). A write may assign on create only categories the grant may write, and never adds a category to an existing entry (`HCP 2.0-draft-3` §4.5).
 - **What a tool may write.** Under its token the VTA accepts `person-declared` entries (what the person told the tool) and `issuer-attested` ones, and needs `write` on every category the entry names (`vta-hcp/src/entries.rs`). The VTA records the writer as `submittedByClient` and the grant as `authorizedUnder` in the entry's provenance; the client cannot supply them (`HCP 2.0-draft-3` §3.5). The VTA refuses a `model-inferred` create under any grant ("this provider does not accept model-inferred entries"), because accepting one obliges it to claim the Memory Manager profile (`HCP 2.0-draft-3` §4.7, §15; VTI-HCP-060).
@@ -449,7 +450,7 @@ All new screens open in the My Agent tab's stack (`MyAgentStack.tsx`, a tab in `
 
 ### 6.1 Flow walkthroughs
 
-Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1; G, I, J and K are P2. Every frame names the step that builds it and the test that covers it; "existing" marks a test that is in the tree at the baseline and must keep passing, "new" one the step adds. Test paths are under `packages/core/src/modules/`. M below stands for [`mockups/`](./agent_access_subtask/mockups/).
+Twelve flows. A, B, D and H are P0 or built on P0 screens; C, E, F and L are P1; G and J are P2; I and K are P3 (stretch, not requested). Every frame names the step that builds it and the test that covers it; "existing" marks a test that is in the tree at the baseline and must keep passing, "new" one the step adds. Test paths are under `packages/core/src/modules/`. M below stands for [`mockups/`](./agent_access_subtask/mockups/).
 
 #### Flow A: Connect a client and approve its request
 
@@ -622,7 +623,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Keys on your VTA" (§6.8).
-**Preconditions:** 7.11 shipped (P2 since Rev 3); the VTA reachable.
+**Preconditions:** 7.11 shipped (P3 since Rev 6; P2 in Revs 3 to 5); the VTA reachable.
 **Stories:** US-24
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
@@ -652,7 +653,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 
 **Who:** the person.
 **Entry:** a write request on the phone (K0), then later the My Agent tab, row "What tools added" (§6.10), or "What it added" in a write grant's details.
-**Preconditions:** 7.20 shipped; the demo page (7.20a) holds a write grant, or an agent with a VTA ACL entry wrote through its memory (§3.10); the VTA reachable.
+**Preconditions:** 7.20 shipped (P3 since Rev 6); the demo page (7.20a) holds a write grant, or an agent with a VTA ACL entry wrote through its memory (§3.10); the VTA reachable.
 **Stories:** US-29, US-30, US-31, US-32, US-33
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
@@ -768,13 +769,23 @@ Entry: a row "Keys on your VTA" in the My Agent tab. Title "Keys on your VTA"; r
 
 ### 7.0 Tiers, lanes and order
 
+**The tiers in one line each.** P0, P1 and P2 hold everything the CAMP plan and the First Person Cooperative's capabilities sheet ask of this plan; P3 holds what is valuable but not requested.
+
+- **P0, "I'm in control":** one scan connects a tool; the approval says who is asking, what for, what and for how long; revoking refuses the tool's next request, and the screen says what that does and does not stop.
+- **P1, "One rule, every tool, and it holds":** a second tool under the same rule (one directive binds both; revoking one leaves the other working); simple limits at the first approval; Activity shows what each tool read, with a sub-agent's read under its parent; a revoked agent cannot sneak back; sign-in through a community.
+- **P2, "Trust and portability":** recovery after a lost phone; the approval alert while the app is closed; a second model provider at our page; the fixes from what people saw and from the security passes.
+- **P3, "Stretch":** valuable but not requested, in this order of preference: tools adding notes the person confirms or rejects (7.20, 7.20a), the key view (7.11), the extension contract stubs (7.21).
+
+**Moving items between tiers.** Items in P3 can be moved into P1 or P2, and other items between tiers, based on stakeholder feedback. A move changes the step's tier and its stack row, graph node, acceptance and stories' tiers; step ids never change. Moves are recorded in the plan's reviews section (§12). Requested items stay in P0 to P2 unless a stakeholder asks to move them.
+
 Each tier is a complete, working product that builds on the one before. If time runs out after any tier, what exists works. A tier's exit criterion is "ships and works on its own", shown by a named demo or test, never "all its items are done". No step depends on a later tier.
 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
 | P0 | A person approves a purpose-and-time request from our demo page on the phone, the page reads under it, and revoking refuses its next request, with the outcome shown | "P0 journey": demo page to approve to read to revoke, lab stack, emulator and simulator |
 | P1 | P0 plus sign-in with Keyring through the lab VTC at the page, safety settings with simple limits, activity with the log check, guided start, a declaring client honouring a `deny`, a second client over the same context, bound by the same directive and revoked on its own, and a revoked agent refused when it is connected again | "P1 journey": the full path with no third-party client, run three times in a row |
-| P2 | P1 plus the key view, recovery after the only phone is lost, a closed-app alert, a second model provider at the page, notes a tool adds with the person's review, stub tests for the extension contracts, and the fixes from observed use and the security review, gathered across the tier exits and the end-of-P1 security read (7.17, 7.18) | "P2 journey" on physical phones, plus the device alert run |
+| P2 | P1 plus recovery after the only phone is lost, a closed-app alert, a second model provider at the page, and the fixes from observed use and the security review, gathered across the tier exits and the end-of-P1 security read (7.17, 7.18) | "P2 journey" on physical phones, plus the device alert run |
+| P3 | Stretch, built only if time allows or a stakeholder moves it up: P2 plus notes a tool adds with the person's review (7.20, 7.20a), the key view (7.11) and stub tests for the extension contracts (7.21) | the P2 journey with the write leg and the key view, plus the four stub tests in CI |
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -793,8 +804,8 @@ flowchart LR
     s3 --> s7["7.7 settings"]
     s7 --> s10["7.10 guided start"]
     s10 --> s13["7.13 P1 journey"]
-    s13 --> s20a["7.20a demo page writes"]
-    s20a --> s20["7.20 notes a tool adds"]
+    s13 --> s20a["7.20a demo page writes (P3)"]
+    s20a --> s20["7.20 notes a tool adds (P3)"]
     s3 --> s4
     s4 --> s12["7.12 behaviour tests"]
     s12 --> s13
@@ -809,7 +820,7 @@ flowchart LR
     s8 --> s13
     s9 --> s13
     s4 --> s22["7.22 reconnect refused"]
-    s1 --> s11["7.11 key view"]
+    s1 --> s11["7.11 key view (P3)"]
     s13 --> s14["7.14 recovery"]
     s13 --> s15["7.15 alert"]
     s13 --> s16["7.16 second provider"]
@@ -817,10 +828,10 @@ flowchart LR
     s5 --> s17
     s1 --> s18["7.18 review fixes"]
     s19 --> s20
-    s13 --> s21["7.21 contract stubs"]
-    linkStyle 0,1,2,3,4,5,6,7,8 stroke-width:4px
+    s13 --> s21["7.21 contract stubs (P3)"]
+    linkStyle 0,1,2,3,4,5,6,24 stroke-width:4px
 ```
-Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) is on the P0 path, and 7.2 and 7.3 run beside it and also join at 7.4. P1: 7.1, 7.2, 7.3, 7.7, 7.10, 7.13; 7.10 waits for 7.7 because the guided start's limits page is the settings presets (§6.7). P2 tail: 7.13, 7.20a, 7.20. The demo client lane (7.5, 7.9), 7.6, 7.8 and 7.12 run beside the P1 path. 7.22 (Rev 4) follows 7.4 and is on no path. 7.11 moved to P2 in Rev 3, so the P1 exit is the CAMP path only. 7.21 starts after 7.13. 7.17 starts after the P0 exit (7.4 and 7.5) and 7.18 after 7.1: both run across the tier exits, so their fixes land while later tiers are built (§8.6), and neither is on a path.
+Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) is on the P0 path, and 7.2 and 7.3 run beside it and also join at 7.4. P1: 7.1, 7.2, 7.3, 7.7, 7.10, 7.13; 7.10 waits for 7.7 because the guided start's limits page is the settings presets (§6.7). P2 tail: 7.13, 7.14, with 7.15 and 7.16 beside it. P3 (stretch) follows 7.13 and holds up no requested tier: 7.20a then 7.20, with 7.11 and 7.21 on no path. The demo client lane (7.5, 7.9), 7.6, 7.8 and 7.12 run beside the P1 path. 7.22 (Rev 4) follows 7.4 and is on no path. 7.11 moved to P2 in Rev 3 and to P3 in Rev 6, so the P1 exit is the CAMP path only. 7.21 starts after 7.13. 7.17 starts after the P0 exit (7.4 and 7.5) and 7.18 after 7.1: both run across the tier exits, so their fixes land while later tiers are built (§8.6), and neither is on a path.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
@@ -837,22 +848,22 @@ Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) i
 | 11 of 23 | 7.10 | P1 | feat/delegated-agent-access | PR 3, PR 8 |
 | 12 of 23 | 7.12 | P1 | PR 5 | PR 5 |
 | 13 of 23 | 7.13 | P1 | PR 12 | PR 7, PR 8, PR 9, PR 10, PR 11, PR 12 |
-| 14 of 23 | 7.11 | P2 | feat/delegated-agent-access | PR 1 |
+| 14 of 23 | 7.22 | P1 | feat/delegated-agent-access | PR 5 |
 | 15 of 23 | 7.14 | P2 | feat/delegated-agent-access | PR 13 |
 | 16 of 23 | 7.15 | P2 | feat/delegated-agent-access | PR 13 |
 | 17 of 23 | 7.16 | P2 | openvti-starter `feat/delegated-agent-access-demo` | PR 13 |
 | 18 of 23 | 7.17 | P2 | feat/delegated-agent-access | PR 5, PR 6 |
 | 19 of 23 | 7.18 | P2 | feat/delegated-agent-access | PR 1 |
-| 20 of 23 | 7.20a | P2 | openvti-starter `feat/delegated-agent-access-demo` | PR 13 |
-| 21 of 23 | 7.20 | P2 | feat/delegated-agent-access | PR 4, PR 13, PR 20 |
-| 22 of 23 | 7.21 | P2 | feat/delegated-agent-access | PR 13 |
-| 23 of 23 | 7.22 | P1 | feat/delegated-agent-access | PR 5 |
+| 20 of 23 | 7.20a | P3 | openvti-starter `feat/delegated-agent-access-demo` | PR 13 |
+| 21 of 23 | 7.20 | P3 | feat/delegated-agent-access | PR 4, PR 13, PR 20 |
+| 22 of 23 | 7.11 | P3 | feat/delegated-agent-access | PR 1 |
+| 23 of 23 | 7.21 | P3 | feat/delegated-agent-access | PR 13 |
 
 **Tiers and the CAMP plan's steps.** P0 gives step 2 (a request with a purpose and a time) and step 3 (the approval), step 6 as an action approval (shown as one use under an assumption, this plan's §3.2), and step 8's refusal of the next request with the audit event, on our own stack. P1 adds step 1 (sign-in, through the lab community), safety settings for step 3, activity for step 8, and step 7 only as a second instance of our demo page bound by the same settings. The P1 journey omits step 4 (a second model provider, P2, 7.16), step 5 (the rooms plan's) and step 7's verification of agents (X-4, proposed). A joint run with other implementers is outside these tiers, and its timing is set by its owners. `web_space_subtask` §7.0 maps its own tiers.
 
 **Could, off every tier.** A run of the P1 journey in a shared test environment run by the CAMP plan, when one exists, recorded in a dated companion; and a one-tap revoke from a "Who can read it" row (a swipe action opening the same sheet, frame D1).
 
-Steps 7.5, 7.9, 7.16 and 7.20a are PRs in openvti-starter, stacked on its `feat/delegated-agent-access-demo` branch; their numbers here keep one order across both repositories. Every other step is a PR in this repository on `feat/delegated-agent-access`. PR 5 and PR 7 wait for PR 6 to merge there, and PR 21 for PR 20. PR 23 (7.22) is last in the order only because it was added in Rev 4; it can merge any time after PR 5.
+Steps 7.5, 7.9, 7.16 and 7.20a are PRs in openvti-starter, stacked on its `feat/delegated-agent-access-demo` branch; their numbers here keep one order across both repositories. Every other step is a PR in this repository on `feat/delegated-agent-access`. PR 5 and PR 7 wait for PR 6 to merge there, and PR 21 for PR 20. PR 14 (7.22) can merge any time after PR 5. The P3 rows (PR 20 to PR 23) come last: no requested step waits on them.
 
 **Step ids are stable.** Other documents refer to these steps by id, including `web_space_subtask.md`. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; a step that moves to another plan keeps its id there as a stub; ids are never reused or renumbered. PR numbers are an order, not an id, and change when steps are added.
 
@@ -926,9 +937,11 @@ The demo client declares `directives/2.0` and refuses a use a `deny` covers. Acc
 
 §6.7, Flow H of §6.1. Acceptance: fresh install reaches the explainer after create or join, then "Choose simple limits" (frame H1b), where "Not now" writes nothing and goes on; back on the first page skips the guided start and it is not shown again; an expired first request is offered again; the practice revoke ends in "Revoked. Its next request will be refused."; the smoke nightly leg still passes.
 
-### 7.11 Key view (P2)
+### 7.11 Key view (P3)
 
 **Owner:** Keyring app team
+
+**Source:** ours: neither the CAMP plan nor the capabilities sheet asks for a key screen (the CAMP plan states that Keyring holds the device's keys, which the decision register records). P3, stretch, since Rev 6.
 
 §6.8, Flow I of §6.1. Acceptance: lists the VTA's managed keys with their users from a fixture; read-only; empty state "No other keys yet."; a failed load shows the not-loaded notice and "Try again".
 
@@ -982,23 +995,29 @@ The security review runs in two parts, not as one block at the end: a person's r
 
 Moved here in Rev 3 from web_space_subtask step 7.1, which keeps its id as a stub pointing here. this plan's §3.3 and §6.3, frames D0 to D0u of this plan's §6.1: `GrantRecord`, the `hcp` adapter, `useGrants()`, `GrantRow`, and the one "Who can read it" screen in the My Agent tab with the "Your context" section. Acceptance: jest maps every `HcpConnection` fixture to a `GrantRecord` with `grantType: 'hcp'` and back with no field lost; the Your profile screen's tests pass unchanged; a fake second adapter's records appear in `useGrants()` and in a section of their own; a record with an unknown `grantType` is skipped and the log line carries no record contents; the screen shows its empty line, the not-loaded notice with "Try again", the row states "Revoking…" and "Revoke incomplete", and a sub-agent row under its parent; a row opens the grant's details and its "Revoke" opens Flow D's sheet; the three locale files carry every key.
 
-### 7.20 Notes a tool adds: write grants and review (P2)
+### 7.20 Notes a tool adds: write grants and review (P3)
 
 **Owner:** Keyring app team
+
+**Source:** ours. CAMP step 7 carries "the draft and its attachments" to the next tool as files of the web space (web_space_subtask step 7.5, P1); a tool writing notes the person confirms or rejects is not asked for by the CAMP plan or the sheet. P3, stretch, since Rev 6.
 
 §3.10, §6.2 (write variant), §6.10, Flow K of §6.1 (frames K0 to K4e). Built on tasks the VTA serves today: the approve sheet's write variant, the "Reads and adds notes to" row of "Who can read it", the "What tools added" screen calling the existing `managementPort.ts` `confirmEntry` (`hcp/entries/confirm` 0.1), adoption through the existing "Add to my profile?" sheet, the Activity rows for `context.created` and `context.confirmed`, and `hcp/entries/create` 0.2 added newest-first to Keyring's create ladder with the management purpose (revise 0.3 and withdraw 0.3 are already sent at the baseline). Acceptance: the write variant shows its rows and notice and never the read notice; a `GrantRecord` for a write grant has `actions: ['read', 'write']` and its row reads "Reads and adds notes to <categories> until <time>"; with a fake VTA, the list shows only entries written by someone other than the person with no confirmation on their current version, each with "Added by <client>" from `submittedByClient`, and an entry marked `hiddenFromContextClients: "model-inferred"` reads "Only you can see this." and offers "Add to my profile" instead of "Confirm"; "Confirm" and "Reject" send `confirmEntry` once with the version shown; `hcp:versionConflict` shows the conflict state and lists again; an entry gone meanwhile shows "This note is no longer there."; a fixture audit log with a refused create from a tool at its entry limit shows the limit notice (frame K2c) above that tool's notes, and none without one; adoption writes the copy, lists it back, and only then withdraws the original, and a failed copy withdraws nothing; when the VTA lists `hcp/entries/create` 0.2 Keyring sends it with the management purpose, otherwise 0.1; the empty, loading, not-loaded and not-sent states; the three locale files carry every key; lab: the demo page (7.20a) writes a note under its write grant, the person confirms one and rejects another, and Activity shows both. Depends on VTI-Q60 only for a tool's `model-inferred` writes under a grant, which the fallback covers.
 
 **Fallback:** until VTI-Q60 is answered, a tool's inferences reach the person only through `vta/memory` (withheld from every tool), and the person adopts or rejects them on this screen (§3.10). A tool's own writes need a VTA that serves `hcp/entries/create` 0.2 (VTI-HCP-061); the lab pin does.
 
-### 7.20a The demo page writes a note under a write grant (P2)
+### 7.20a The demo page writes a note under a write grant (P3)
 
 **Owner:** Demo client team (openvti-starter)
 
+**Source:** ours, with 7.20. P3, stretch, since Rev 6.
+
 The demo page (7.5) can ask for `read` and `write` on one category with a purpose, and after approval writes one `person-declared` note the person typed on the page, with `hcp/entries/create` 0.2 and the grant's purpose (0.1 when 0.2 is not listed). Acceptance: against the lab stack the write request reaches the phone as frame K0, the note is written under the grant, its provenance names the page as `submittedByClient`, and after revoke a further write is refused.
 
-### 7.21 Extension contract stubs X-1 to X-4 (P2)
+### 7.21 Extension contract stubs X-1 to X-4 (P3)
 
 **Owner:** Test lane
+
+**Source:** ours: the CAMP plan's action checks and receipts belong to a third-party product (camp-keyring-plan §1.2), and no stakeholder asks Keyring for the stubs. P3, stretch, since Rev 6.
 
 One stub test per extension contract of §3.9 (X-1 to X-4), each against a fake VTA or fixture, as each contract's "Stub test" states: a fake enforcer applying a `deny` it read (X-1), a receipt row in Activity marked as reported (X-2), a fake subscriber recording the approve and revoke events (X-3), and the verification line shown only when a state exists (X-4). Acceptance: the four tests pass in CI; none changes a screen when nothing is connected; each contract's text names its upstream ask (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65) and its fallback; the plan still calls each contract a proposal.
 
@@ -1020,7 +1039,7 @@ One stub test per extension contract of §3.9 (X-1 to X-4), each against a fake 
 
 ### 8.2 Lab (we own the VTA, mediator and demo client)
 
-The lab stack from openvti-starter at its pins (VTA, mediator and the VTC, which is on by default), with the demo client: an action request approved once (7.2), a note written under a write grant and then confirmed or rejected (7.20, 7.20a), a second demo page instance kept reading after the first is revoked, refusal after revoke, audit within 60 s, standing rule refusal, `revocation.notified` both outcomes (a dropped notification endpoint for "not told"). By hand; results in a dated companion.
+The lab stack from openvti-starter at its pins (VTA, mediator and the VTC, which is on by default), with the demo client: an action request approved once (7.2), a note written under a write grant and then confirmed or rejected (7.20, 7.20a; P3, run only if built), a second demo page instance kept reading after the first is revoked, refusal after revoke, audit within 60 s, standing rule refusal, `revocation.notified` both outcomes (a dropped notification endpoint for "not told"). By hand; results in a dated companion.
 
 ### 8.3 Journey
 
@@ -1049,13 +1068,14 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 
 **Plan sign-off.** Before 7.1 is built, the stories of §1.6, the flows of §6.1 and the mockups are read by both maintainers and, where possible, one reader from outside the team, recorded in a dated companion.
 
-**Security-boundary PRs, read by a person.** 7.1 (the remote setting that turns HCP on), 7.2 (a one-use term, its purpose and the action rows), 7.3 (approve and decline: what reaches the VTA, and the phone lock), 7.19 (the grant record every grant type shares), 7.4 (revoke and the sweep), 7.6 (sign-in through the VTC), 7.7 (settings and rules the VTA enforces), 7.8 (Activity and its log check), 7.22 (reconnect refused), 7.11 (the key view), 7.14 (recovery and key rotation) and 7.20 (write grants and their review). Findings go to 7.18.
+**Security-boundary PRs, read by a person.** 7.1 (the remote setting that turns HCP on), 7.2 (a one-use term, its purpose and the action rows), 7.3 (approve and decline: what reaches the VTA, and the phone lock), 7.19 (the grant record every grant type shares), 7.4 (revoke and the sweep), 7.6 (sign-in through the VTC), 7.7 (settings and rules the VTA enforces), 7.8 (Activity and its log check), 7.22 (reconnect refused) and 7.14 (recovery and key rotation); and, if P3 is built, 7.11 (the key view) and 7.20 (write grants and their review). Findings go to 7.18.
 
 **Tier exit demonstrations, on real devices.** A maintainer runs each tier's exit journey (§7.0) on one iOS and one Android phone against the lab stack, in addition to the emulator and simulator runs of §8.3, and records it in a dated companion:
 
 - **P0:** scan the demo page's code and send it only the VTA's address (Flow A, frames A1 to A2s; US-2); approve its purpose-and-time request after the phone lock (A3 to A4; US-1); approve one action and see "Approving lets this tool do this once." (B1a; US-5); find the page in "Who can read it" (D0; US-7); revoke it and see the page's next request refused (D1 to D3; US-9); leave one request unanswered until it expires (B2; US-3).
 - **P1:** P0, then sign in at the page through the lab VTC (Flow F; US-20); choose simple limits at the first approval (A4f, C0; US-14); set "Share: Never" and see the page refuse (Flow C; US-13, US-22); read Activity and its "Log checked: unchanged" line (Flow E; US-17); run the guided start on a fresh install (Flow H; US-15); connect a second demo page instance, revoke the first and see the second still read (D0l, D3; US-21). Reconnect refused (Flow L; US-23) is shown only on a VTA with revocation records, not on the lab pin (7.22).
-- **P2:** P1 on two physical phones, then the key view (Flow I; US-24); "Lost a phone?" from the second phone (Flow G, frames G1 to G2; US-25) and the only-phone card (G0; US-26); the closed-app alert opening a pending request (Flow J; US-28); the page switching model provider under one grant (US-34); and a note the page added, confirmed and rejected (Flow K; US-29).
+- **P2:** P1 on two physical phones, then "Lost a phone?" from the second phone (Flow G, frames G1 to G2; US-25) and the only-phone card (G0; US-26); the closed-app alert opening a pending request (Flow J; US-28); and the page switching model provider under one grant (US-34).
+- **P3, only if built:** the key view (Flow I; US-24) and a note the page added, confirmed and rejected (Flow K; US-29).
 
 **UAT per tier.** After each tier's exit demonstration, testers run that tier's rows below; it overlaps the next tier's build, and its findings go to 7.17 (use) or 7.18 (security). One row per story of §1.6, from its Acceptance cell. "Real devices" where push or the closed-app alert is involved, or where the step's acceptance names physical phones; otherwise any device, including an emulator or simulator.
 
@@ -1087,17 +1107,18 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 | US-22 | With "Share: Never" set the demo page refuses to share and says why | Any device |
 | US-23 | Connecting a revoked agent again shows "This agent was revoked. Your VTA will not let it back in." with no retry (on a VTA with revocation records only) | Any device |
 | **P2** | | |
-| US-24 | "Keys on your VTA" lists each key with "Used by: <name>", or "No other keys yet." | Any device |
 | US-25 | "Lost a phone?" on the second phone removes the lost one, changes the keys and opens "Who can read it" | Real devices: two phones |
 | US-26 | On the only linked phone the card reads "This is your only linked phone." | Real devices |
 | US-27 | Not run: not claimed until VTI-Q56 is answered (7.14) | — |
 | US-28 | With the app closed, the alert opens the pending request; with notifications off, the request shows at the next open | Real devices: iOS and Android |
+| US-34 | The page answers from both model providers under one grant, and after revoke neither can read | Any device |
+| **P3** (stretch: run only if the step ships) | | |
+| US-24 | "Keys on your VTA" lists each key with "Used by: <name>", or "No other keys yet." | Any device |
 | US-29 | "What tools added" lists each note with "Added by <client>"; "Confirm" and "Reject" each reach the VTA | Any device |
 | US-30 | A note changed after it was opened reads "This note changed after you opened it." and nothing is saved | Any device |
 | US-31 | "Add to my profile" writes the person's copy and only then withdraws the original | Any device |
 | US-32 | A tool at its limit shows "<client> has added as many notes as your VTA allows." above its notes | Any device |
 | US-33 | With nothing to review: "Nothing to review. Notes a tool adds show here." | Any device |
-| US-34 | The page answers from both model providers under one grant, and after revoke neither can read | Any device |
 
 Hardware attestation is not involved in this plan's stories; the phone lock before "Approve" works on any device that has one set.
 
@@ -1123,11 +1144,11 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../../VTI_UPSTREAM_FIND
 | Is there a VTA recovery design for an only-phone-lost owner? | VTI-Q56 | 7.14, P2 | remove-then-rotate from a second device |
 | Does `hcp/grants/request` accept a one-use term with a purpose and a short `useUntil`, and could it carry a structured recipient for an action? | VTI-Q57 | 7.2, P0 | shortest `temporary` term; the recipient read from the purpose text (§3.2) |
 | The handlers for `hcp/directives/*`, `hcp/rules/*` and `audit/verify` 1.0 are present at the lab pin `0faeda7d` and at main `7dc6564ff`; does the deployed VTA serve them at runtime? | VTI-Q58 | 7.7, 7.8, P1 (a runtime check only) | approval rules only; unchecked activity |
-| Could the VTA accept a tool's `model-inferred` write under an HCP write grant, and let a confirmed `model-inferred` entry be disclosed (the Memory Manager profile)? | VTI-Q60 | 7.20 (a tool's inferences only), P2 | inferences through `vta/memory`, adopted with "Add to my profile?" (§3.10) |
-| Could an agent's credential point to the VTA holding its principal's safety preferences, and may a permitted enforcer read them? | VTI-Q61 | X-1 stub only (7.21), P2 | the enforcer as an HCP client receiving directives with each disclosure |
-| Could a permitted party append an action receipt to the VTA audit log? | VTI-Q62 | X-2 stub only (7.21), P2 | no receipts; Activity from the VTA and HCP logs |
-| Could the VTA push permission changes to permitted subscribers? | VTI-Q63 | X-3 stub only (7.21), P2 | polling `hcp/audit/read`; the HCP revocation notice |
-| Where would the VTA hold an agent's verification state, and how would Keyring read it? | VTI-Q65 | X-4 stub only (7.21), P2 | no verification line |
+| Could the VTA accept a tool's `model-inferred` write under an HCP write grant, and let a confirmed `model-inferred` entry be disclosed (the Memory Manager profile)? | VTI-Q60 | 7.20 (a tool's inferences only), P3 | inferences through `vta/memory`, adopted with "Add to my profile?" (§3.10) |
+| Could an agent's credential point to the VTA holding its principal's safety preferences, and may a permitted enforcer read them? | VTI-Q61 | X-1 stub only (7.21), P3 | the enforcer as an HCP client receiving directives with each disclosure |
+| Could a permitted party append an action receipt to the VTA audit log? | VTI-Q62 | X-2 stub only (7.21), P3 | no receipts; Activity from the VTA and HCP logs |
+| Could the VTA push permission changes to permitted subscribers? | VTI-Q63 | X-3 stub only (7.21), P3 | polling `hcp/audit/read`; the HCP revocation notice |
+| Where would the VTA hold an agent's verification state, and how would Keyring read it? | VTI-Q65 | X-4 stub only (7.21), P3 | no verification line |
 | How does the person's Management Client lift a revocation record (VTI-ACL-087), or is a lift only the operator's command (`vta acl lift-revocation`)? (shared with web_space_subtask) | VTI-Q66 | nothing built; informs 7.22, P1 | the agent connects as a new agent; Keyring offers no lift |
 
 Not blocked on anyone else. The demo client lane is ours.
@@ -1146,5 +1167,6 @@ Not blocked on anyone else. The demo client lane is ours.
 | 3 | [`2026-12-15-bam-3.md`](./agent_access_subtask/2026-12-15-bam-3.md) |
 | 4 | [`2026-12-15-bam-4.md`](./agent_access_subtask/2026-12-15-bam-4.md) |
 | 5 | [`2026-12-15-bam-5.md`](./agent_access_subtask/2026-12-15-bam-5.md) |
+| 6 | [`2026-12-15-bam-6.md`](./agent_access_subtask/2026-12-15-bam-6.md): steps not requested by the CAMP plan or the capabilities sheet move to P3 (7.11, 7.20, 7.20a, 7.21) |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.

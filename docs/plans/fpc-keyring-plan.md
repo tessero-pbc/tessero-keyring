@@ -5,7 +5,7 @@
 <!-- plan-ui: yes -->
 **Roadmap epic:** none yet.
 **Scope:** Every row of the First Person Cooperative's capabilities sheet that the sheet gives to the app, with its status in Keyring today, the plan and step that meets it, and three steps for what no other plan meets and Keyring can meet with what it already has.
-**Companions:** none yet; the first review creates `fpc-keyring-plan/` (§12).
+**Companions:** [`fpc-keyring-plan/`](./fpc-keyring-plan/), dated reviews (§12).
 **Parent / related:** sibling [`camp-keyring-plan.md`](./camp-keyring-plan.md) (the CAMP deliverable, which owns the subtask plans); subtask plans [`agent_access_subtask.md`](./camp-keyring-plan/agent_access_subtask.md) and [`web_space_subtask.md`](./camp-keyring-plan/web_space_subtask.md) (this plan points to them and adds only what the sheet needs beyond CAMP); [`agent-connect-plan.md`](./agent-connect-plan.md), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md), [`rooms-chat-plan.md`](./rooms-chat-plan.md), [`community-polls-plan.md`](./community-polls-plan.md), [`push-notifications-plan.md`](./push-notifications-plan.md), [`rich-messaging-plan.md`](./rich-messaging-plan.md), [`editable-multi-profile-plan.md`](./editable-multi-profile-plan.md).
 
 ## Overview
@@ -42,6 +42,15 @@ Not drawn: no mockups yet; the screens extend existing ones (the contacts list, 
 - *A note on a contact (Flow B, P1):* 1. on a contact, "Add a note"; 2. "Note about <name>", type, "Save"; 3. the note shows under "Notes" with "Only you can see this note."; if it cannot be saved, "The note was not saved. Try again."
 - *Manage your web space (Flow C, P2):* on "Your web space", "Add a file" picks a file from the phone and the VTA adds it; "Search files" narrows the names; a file's "Delete" asks first and ends its grants; "Delete your web space" offers an export first. If the host is not answering, nothing changes and the screen says so.
 (§6.1)
+
+**The tiers in one line each.** Every step of this plan serves a row the sheet requests, so all of them are in P0 to P2 (§7.0).
+
+- **P0, "I'm in control":** search your contacts by name; the rows met today stay met, with the CAMP subtask plans' P0 behind the rows it serves.
+- **P1, "One rule, every tool, and it holds":** a private note on a contact that only you can see, with the CAMP subtask plans' P1 behind row 83.
+- **P2, "Trust and portability":** manage your web space's files from the phone (rows 76 to 79), with recovery after a lost phone (row 15) and the closed-app approval alert (row 13) from the CAMP subtask plans.
+- **P3, "Stretch":** none of this plan's own steps; the CAMP subtask plans' P3 holds what is valuable but not requested.
+
+Items in P3 can move into P1 or P2, and other items between tiers, on stakeholder feedback (§7.0).
 
 **What it claims, and what it does not.** Most of the sheet's rows are met today or by another plan; this plan only points to them. A large set of rows is met by no plan: personal groups and their pages, private introductions, paying for anything, creating a community or a network, every network row, and every First Person membership row. They are listed, not planned, and an open decision asks which gets a plan first. Keyring never opens or edits the contents of a file; "edit" for a web space means adding, replacing or deleting files. (§1.2, §3.2, §3.3)
 
@@ -231,6 +240,7 @@ The capabilities sheet, "Capabilities List" tab, by row number, as read for Rev 
    - **Recommended, option A: manage the files through the VTA, never opening one.** Add a file from the phone, replace a file, search names, delete a file, delete the space (§3.5). Pros: meets the four rows by their titles with phone-sized actions; keeps the rule that Keyring talks only to its VTA; reuses the room-file picker and the web space plan's listing. Cons: three new VTA calls, assumed under VTI-Q59; P2, because it waits for the listing of the web space plan's 7.7; "edit contents" is met as replace, not as editing.
    - **Option B: the host's own tools and grantees do it** (the web space plan as written). Pros: no work. Cons: the four rows stay unmet in the app the sheet assigns them to. This is the same-tier fallback of 7.3.
    - **Option C: a file manager and editor in Keyring.** Pros: meets "edit contents" literally. Cons: large, contrary to the web space plan's non-goal (Keyring does not open or edit files), and on no stakeholder's path. Rejected.
+   - **Tier.** Rows 76 to 79 are in the section the sheet assigns to the app, so they are requested and 7.3 stays in P2 whichever option is taken; option B is its same-tier fallback, not a move to P3.
 2. **Which unplanned group of rows first (open decision).** Recommendation: personal groups, because eleven other rows (31, 35, 54 to 60, 80, 81, 86, 87) depend on them, and community rooms already give a model to copy. Pros: unblocks the most rows. Cons: a large new plan. No recommendation on the network and First Person rows, because the sheet gives them no acceptance criteria to size against.
 3. **A note is local** (decided). Rejected: storing it on the VTA, which no row asks for and which would need a new VTA record type.
 
@@ -294,6 +304,15 @@ Accessibility: each new field and button has a label naming its target ("Search 
 ## 7. Steps and acceptance criteria
 
 ### 7.0 Tiers, lanes and order
+
+**The tiers in one line each.** P0, P1 and P2 hold everything the capabilities sheet requests of this plan; P3 holds what is valuable but not requested, and this plan has no P3 step of its own.
+
+- **P0, "I'm in control":** search your contacts by name; the rows met today stay met, with the CAMP subtask plans' P0 behind the rows it serves.
+- **P1, "One rule, every tool, and it holds":** a private note on a contact that only you can see, with the CAMP subtask plans' P1 behind row 83.
+- **P2, "Trust and portability":** manage your web space's files from the phone (rows 76 to 79), with recovery after a lost phone (row 15) and the closed-app approval alert (row 13) from the CAMP subtask plans.
+- **P3, "Stretch":** none of this plan's own steps; the CAMP subtask plans' P3 holds what is valuable but not requested.
+
+**Moving items between tiers.** Items in P3 can be moved into P1 or P2, and other items between tiers, based on stakeholder feedback. A move changes the step's tier and its stack row, graph node, acceptance and stories' tiers; step ids never change. Moves are recorded in the plan's reviews section (§12). Requested items stay in P0 to P2 unless a stakeholder asks to move them.
 
 Each tier is a complete, working product that builds on the one before. If time runs out after any tier, what exists works. A tier's exit criterion is "ships and works on its own", shown by a named demo or test, never "all its items are done". No step depends on a later tier.
 
@@ -402,8 +421,9 @@ Beyond the ask: 7.3 waits for the web space plan's 7.7.
 
 | Rev | Companion |
 |---|---|
-| 1 | none yet: this file as first written; the first review creates `fpc-keyring-plan/` |
+| 1 | none: this file as first written |
+| 2 | [`2026-12-15-bam.md`](./fpc-keyring-plan/2026-12-15-bam.md): the tiers checked against the sheet (every step stays where it is), each tier's one-line narrative, and the note on moving items between tiers |
 
-The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's first review records them in its own companion.
+The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" were added with the subtask plans' Rev 5, recorded in [`2026-12-15-bam-5.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam-5.md) of agent_access_subtask; this plan's Rev 2 companion records the tier check that followed.
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it.

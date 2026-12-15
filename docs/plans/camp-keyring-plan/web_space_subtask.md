@@ -24,7 +24,7 @@ A person's web space holds their own files: drafts, notes, documents. When a too
 - Space owner: a person who keeps their own files in a web space and decides, from Tessero Keyring, who may open which folder, for what and for how long, and can take it back.
 - Grantee: a tool, an agent or another person the owner lets open a folder; it may pass a narrower share to a sub-agent.
 - Group member: a member of a group room the owner copies a draft into; they read the copy in the room, not in the web space.
-- Stories: 13 in P0, 7 in P1, 7 in P2, and none dropped. They include the bad days: a lost connection, a revoke while a grantee is mid-way through a folder, a revoked grantee asking again, a second grantee on the same folder, an empty list on first run, a host that is down, and an import that is not signed.
+- Stories: 13 in P0, 7 in P1, 4 in P2, 3 in P3 (stretch: valuable, not requested), and none dropped. They include the bad days: a lost connection, a revoke while a grantee is mid-way through a folder, a revoked grantee asking again, a second grantee on the same folder, an empty list on first run, a host that is down, and an import that is not signed.
 
 ```mermaid
 flowchart LR
@@ -39,9 +39,9 @@ flowchart LR
 ```
 The person's path, in the plan's copy: a request, the decision, the shared grant screen with its two sections, revoke, and the host-down state, and the record in Activity. (§3.4, §6)
 
-![Screens 1–16: 1. Approve a request to open a web space folder, with what it is for; 2. Who can read it, with context readers, web space grants and a sub-agent; 3. Who can read it with nothing shared; 4. A web space grant's details with Revoke; 5. Who can read it when the web space host is not answering; 6. Your web space, with Export and Import; 7. Export your web space; 8. The export is ready; 9. The export failed; 10. Import a web space; 11. Choose a group room; 12. No group room to write to; 13. Confirm the copy into a room; 14. Copied; 15. The room did not take the copy; 16. Activity with web space approvals, a sub-agent and a revoke; 17. A request from a grantee revoked earlier; 18. Import an export that is not signed](./web_space_subtask/mockups/sheet.png)
+![Screens 1–16: 1. Approve a request to open a web space folder, with what it is for; 2. Who can read it, with context readers, web space grants and a sub-agent; 3. Who can read it with nothing shared; 4. A web space grant's details with Revoke; 5. Who can read it when the web space host is not answering; 6. Your web space, with Export and Import; 7. Export your web space; 8. The export is ready; 9. The export failed; 10. Import a web space; 11 to 15, P3 (stretch): 11. Choose a group room; 12. No group room to write to; 13. Confirm the copy into a room; 14. Copied; 15. The room did not take the copy; 16. Activity with web space approvals, a sub-agent and a revoke; 17. A request from a grantee revoked earlier; 18. Import an export that is not signed](./web_space_subtask/mockups/sheet.png)
 
-The screens in flow order: the approval, the shared grant screen full and empty, a grant's details, the host-down state, then the P2 screens: the web space with export and import, and copying a draft into a group room; then the P1 Activity view with web space events; last, two screens added in Rev 4: the request from a grantee revoked earlier (P0) and the warning before importing an unsigned export (P2). (§6)
+The screens in flow order: the approval, the shared grant screen full and empty, a grant's details, the host-down state, then the P2 screens of the web space with export and import, and the P3 (stretch) screens for copying a draft into a group room (11 to 15); then the P1 Activity view with web space events; last, two screens added in Rev 4: the request from a grantee revoked earlier (P0) and the warning before importing an unsigned export (P2). (§6)
 Sources (SVG, generated from [`mockups.ts`](./web_space_subtask/mockups/mockups.ts)):
 [1 approve](./web_space_subtask/mockups/01-approve-folder-grant.svg) ·
 [2 who can read it](./web_space_subtask/mockups/02-who-can-read-it.svg) ·
@@ -72,7 +72,7 @@ Not drawn: the sending, approved, declined, not-sent and expired states and the 
 - *Host down (Flow E):* "Your web space host is not answering." above the rows, with "Try again" (screen 5).
 - *Export and import (Flow F, P2, not built):* screens 6 to 10; the export link comes from the VTA and works once, for one hour; an export not signed by the person's VTA is imported only after a warning (screen 18).
 - *Activity (Flow H, P1):* "You let <grantee> open <folder>" with "For: <purpose>", a sub-agent under its parent, "You revoked <grantee>", and "File opens are not listed." (screen 16).
-- *Copy into a group room (Flow G, P2, not built):* pick a room (screen 11, or 12 when there is none), confirm (screen 13), then "Copied to <room>." (screen 14) or the error (screen 15).
+- *Copy into a group room (Flow G, P3, stretch, not built):* pick a room (screen 11, or 12 when there is none), confirm (screen 13), then "Copied to <room>." (screen 14) or the error (screen 15).
 
 **What it claims, and what it does not.** The VTA decides who may open what: the host checks every request with the VTA, so a revoked grant is refused at its next request (within a minute on a host that cannot check each request, §3.6). A grantee the person revoked cannot be given access again by asking anew: the VTA refuses it until the block is lifted (§3.3). A grant can be passed on to a sub-agent only narrower than its own, and revoking the grant ends what was passed on, or Keyring says which parts remain. **The host can read the files it stores**: this plan does not encrypt files against the host, keeps no version history and does not sync. A copy someone already downloaded stays with them (§1.2, §3.3, §3.4, §9).
 
@@ -120,6 +120,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 
 | Decision | Who | When | Why |
 |---|---|---|---|
+| P0 to P2 hold everything the CAMP plan and the capabilities sheet request; copying a draft into a group room (7.6), valuable but not requested, is P3, stretch, and can move up on stakeholder feedback | Keyring maintainers | Rev 6 (§12) | The requested tiers are the commitment; stretch is named, not hidden (§7.0) |
 | A grantee the person revoked stays refused when it asks again, until the block is lifted on the VTA; Keyring does not lift it | Keyring maintainers | Rev 4 (§12) | The VTA keeps a revocation record (VTI-ACL-083 to -087), and no online lift is served yet (§3.3, VTI-Q66) |
 | The VTA controls access to the web space; the host checks every request with the VTA | Keyring maintainers | Rev 1 (§12) | One place decides and can end access at once (§3.1) |
 | Fit the W3C CCG PWS draft: a folder is a Collection, the reference host is the P1 target, and where the draft has no answer (status check, purpose, pointer digest) we assume and ask its editors (VTI-Q64) | Keyring maintainers | Rev 3 (§12) | A host anyone can run, without waiting on the draft (§1.3, §3.6) |
@@ -149,7 +150,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 3. **Approval** of a web space request on the shared approve sheet, and the web space section of the shared **"Who can read it"** screen (§3.5, §6).
 4. **Sub-agents**: a grantee may ask the VTA for a narrower capability for its sub-agent; Keyring shows it under its parent and revoke sweeps it (§3.3, §3.4).
 5. **A host contract** any web space host can implement (§3.6), with our fixture host as the default.
-6. **Export and import** of a whole space (§3.7) and **copying a draft into a group room** (§3.8), both P2.
+6. **Export and import** of a whole space (§3.7) and **copying a draft into a group room** (§3.8): export and import in P2, the copy in P3 (stretch: not requested by the CAMP plan or the capabilities sheet).
 7. **Extension points** (§3.9), each ending at the VTA or a VTC (§1.5).
 
 ### 1.1 User stories
@@ -183,16 +184,16 @@ The stories come first: every flow of §6.1 walks through the stories on its **S
 | US-21 | Space owner | As a space owner, I want an import into a new host to be checked, and a changed export refused, so that I get back exactly what I exported | P2 | Byte-identical files after import; a changed export shows "The export could not be checked. Nothing was changed." | F5, F5e, F6 | 7.7, `export.test.tsx`; lab byte-identical import |
 | US-22 | Space owner | As a space owner importing an export my VTA did not make, I want to be warned before anything is written, so that I import an unsigned archive only knowingly | P2 | "This export was not made by your VTA, so it cannot be checked." with "Import anyway" and "Cancel"; nothing is written before "Import anyway" | F5u | 7.7, `export.test.tsx` (unsigned writes nothing first) |
 | US-23 | Space owner | As a space owner with an empty space, I want to be told it is empty, so that I can import into it rather than wonder | P2 | "Your web space is empty." with "Import" | F1n | 7.7, `YourWebSpace.test.tsx` |
-| US-24 | Space owner | As a space owner, I want to copy a draft from my web space into a group room I write to, so that my group can work on it under the room's rules | P2 | "Copy to a group room", a room picker, "A copy goes to <room>…", then "Copied to <room>." | G1, G2, G3 | 7.6, `copyToRoom.test.tsx`; lab room on the lab VTC |
-| US-25 | Group member | As a group member, I want to read a copied draft in the room without being given access to the owner's web space, so that the room's membership is all I need | P2 | A second member reads the copy, byte for byte; no member holds a web space capability | G3 | 7.6, lab acceptance (second member, capability list unchanged) |
-| US-26 | Space owner | As a space owner, I want to be told when there is no room I can write to, or the room refused the copy, so that I know nothing was posted | P2 | "You are not a member of a group room you can write to." or "The room did not take the copy. Nothing was posted." with "Try again"; "Cancel" sends nothing | G1n, G2e, G2c | 7.6, `copyToRoom.test.tsx` |
+| US-24 | Space owner | As a space owner, I want to copy a draft from my web space into a group room I write to, so that my group can work on it under the room's rules | P3 | "Copy to a group room", a room picker, "A copy goes to <room>…", then "Copied to <room>." | G1, G2, G3 | 7.6, `copyToRoom.test.tsx`; lab room on the lab VTC |
+| US-25 | Group member | As a group member, I want to read a copied draft in the room without being given access to the owner's web space, so that the room's membership is all I need | P3 | A second member reads the copy, byte for byte; no member holds a web space capability | G3 | 7.6, lab acceptance (second member, capability list unchanged) |
+| US-26 | Space owner | As a space owner, I want to be told when there is no room I can write to, or the room refused the copy, so that I know nothing was posted | P3 | "You are not a member of a group room you can write to." or "The room did not take the copy. Nothing was posted." with "Try again"; "Cancel" sends nothing | G1n, G2e, G2c | 7.6, `copyToRoom.test.tsx` |
 | US-27 | Space owner | As a space owner whose list holds a grant of a type this app version does not know, I want the rest of the list to keep working, so that one unknown row does not hide the others | P0 | The other rows show; the unknown one is skipped | B1u | 7.3 (built by agent_access_subtask 7.19), `grantRecord.test.ts` |
 
 ### 1.2 Non-goals and non-claims
 
 - **No encryption against the host.** The host stores and can read the files. A later plan may add client-side encryption; nothing here prevents it.
 - No version history, no sync, no conflict handling. The host keeps one version of each file.
-- Keyring does not preview, open or edit files. It shows grants, host status and, in P2, the names of the folders and files in the space so a person can pick one to copy into a group room (§6.6), all from the VTA.
+- Keyring does not preview, open or edit files. It shows grants, host status and, in P2, the names of the folders and files in the space (§6.6), from which, in P3, a person can pick one to copy into a group room, all from the VTA.
 - No group sharing from a web space. A group is people and agents sharing a room (`openvtc-rooms-plan.md`); this plan only copies a file into a room the person is already a member of (this plan's §3.8).
 - A copy a grantee already downloaded stays with it; revoke refuses the next request only.
 - No production host. The plan ships the contract and a fixture host for tests.
@@ -308,7 +309,7 @@ The one "Who can read it" screen is `agent_access_subtask.md` §3.3 and §6.3, i
 
 ### 3.6 The web space host contract
 
-**Draft task names (VTA side), pending VTI-Q59:** `pws/capabilities/request/0.1` (refused or marked `subjectRevoked` under §3.3's revocation records), `approve/0.1` (refused with `subjectRevoked` likewise), `decline/0.1`, `list/0.1`, `revoke/0.1`, `status/0.1` (the host's check) and `pws/host/status/0.1`; for P2, `pws/files/list/0.1` (the names under a path, which the VTA reads from the host under a one-use read capability, as for export), `pws/export/request/0.1`, `pws/import/request/0.1` and `pws/copy/request/0.1`. Our fixture VTA handler implements them in the lab.
+**Draft task names (VTA side), pending VTI-Q59:** `pws/capabilities/request/0.1` (refused or marked `subjectRevoked` under §3.3's revocation records), `approve/0.1` (refused with `subjectRevoked` likewise), `decline/0.1`, `list/0.1`, `revoke/0.1`, `status/0.1` (the host's check) and `pws/host/status/0.1`; for P2, `pws/files/list/0.1` (the names under a path, which the VTA reads from the host under a one-use read capability, as for export), `pws/export/request/0.1` and `pws/import/request/0.1`; for P3, `pws/copy/request/0.1`. Our fixture VTA handler implements them in the lab.
 
 **Provisioning.** **Assumption AS-6:** the person's VTA creates the Space as its controller (the PWS draft's `POST {base}spaces/` with the controller DID, §1.3) and creates a Collection for each folder a grant names, with the controller key it holds; Keyring never calls the host. Fallback, same tier: the Space and its Collections are created once with the host's own tools and the VTA is given the controller key; the fixture host creates them on first write.
 
@@ -336,7 +337,7 @@ Export: Keyring sends `pws/export/request` to the VTA; the VTA issues itself a o
 
 **Signed archive.** The VTA computes the SHA-256 of the archive it serves and signs `{space, digest, createdAt}` with its assertion key, served beside the archive as `export.sig.json`. On import the VTA checks the signature against the person's DID and the digest against the archive, and refuses a mismatch ("The export could not be checked. Nothing was changed.", §6.6). The PWS draft lets the *host* sign what it exports, one attestation per object by the host's DID; where the host does, the VTA also keeps those attestations and checks them on import. The VTA's signature is ours and is additional: it says the person's VTA made the export. Keyring's export is one route: a second team may export with the host's own tooling. An archive with no `export.sig.json` is **unsigned**: the VTA reports it as such before writing anything (`pws/import/request` answers `unsigned: true`), Keyring shows frame F5u ("This export was not made by your VTA, so it cannot be checked."), and the VTA writes it only on "Import anyway", with the host's attestations checked when present. A signature that is present but does not match is refused, never offered as unsigned.
 
-### 3.8 Copy a draft into a group room (P2)
+### 3.8 Copy a draft into a group room (P3)
 
 From a file's row, "Copy to a group room" lists the rooms the person is a member of with write access (`openvtc-rooms-plan.md`, phase R3) whose host is a community's VTC; Keyring then sends `pws/copy/request` (draft, pending VTI-Q59) to its VTA, and the VTA reads the file under a one-use capability and writes it as a room record through the rooms member path (`rooms/keys/act` at the VTA, which presents to the room's VTC). A room on a standalone room host is not offered: it is neither a VTA nor a VTC (this plan's §1.5). **Assumption AS-11:** member write in a VTC-hosted room is the rooms plan's supported path (its R1 record scopes R2 to community-hosted rooms). Fallback, same tier: the action is hidden, as when the write phase has not shipped. The file stays in the web space. The room record carries the file's name and the file pointer of this plan's §3.6 (with its SHA-256), so a member can check the bytes. The VTA records the copy in its audit log (room, path, digest); Activity rows for copies are not in this plan. **Assumption AS-14:** the open decision (this plan's §5) goes as recommended, a copy and not a reference, and step 7.6 is specified and built on that answer. Fallback, same tier: if the decision goes the other way, 7.6 posts a reference (the pointer only) and each member who opens it is a grantee asked for under Flow A; the picker and the error frames stay, and the confirm copy changes to "A link goes to <room>. Each member who opens it asks you first."
 
@@ -408,7 +409,7 @@ All screens are in the My Agent tab's stack (`MyAgentStack.tsx`), so the tab bar
 
 ### 6.1 Flow walkthroughs
 
-Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built yet. Every frame names the step that builds it and the test that covers it ("new" tests are added by that step). Test paths are under `packages/core/src/modules/`. Frames that reuse a screen of `agent_access_subtask.md` link that plan's mockups and keep its copy.
+Eight flows. A, B, D and E are P0; C and H are P1; F is P2 and G is P3 (stretch); neither is built yet. Every frame names the step that builds it and the test that covers it ("new" tests are added by that step). Test paths are under `packages/core/src/modules/`. Frames that reuse a screen of `agent_access_subtask.md` link that plan's mockups and keep its copy.
 
 #### Flow A: Approve a folder grant
 
@@ -523,7 +524,7 @@ While the host is down, grantees get `503` from it or cannot reach it; nothing i
 
 **Alternate states:** empty F1n · error F2e, F5e, and F5u for an unsigned export · waiting F2w, and "Importing…" on F5 · expired F3x · cancel back from F2 or F5, and "Cancel" on F5u, which send nothing · permission denied none, because no OS permission is asked (the link opens in the browser)
 
-#### Flow G: Copy a draft into a group room (P2, not built yet)
+#### Flow G: Copy a draft into a group room (P3, not built yet)
 
 **Who:** the person, a member with write access of a group room hosted by a community's VTC.
 **Entry:** "Your web space" (F1), a file row, "Copy to a group room".
@@ -592,7 +593,7 @@ On the "Your web space" section: error "Your web space host is not answering." w
 - Export: title "Export your web space"; body "Your VTA asks your host for a copy of every file. You get a link that works once, for one hour."; action "Export". Working: "Your VTA is making your export…". Done: "Your export is ready." with action "Open link". Error: "Your host could not make the export. Nothing was shared." The VTA answers a used or old link with "This link has expired."
 - Import: title "Import a web space"; body "Your VTA copies an export into an empty space at the host you name. Grants are not copied."; fields "Export address" and "Host address"; action "Import", reading "Importing…" while it works. Unsigned (§3.7): a sheet with "This export was not made by your VTA, so it cannot be checked." and body "Import it only if you know where it came from.", actions "Import anyway" and "Cancel". Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and, when the archive's signature or digest does not match (§3.7), "The export could not be checked. Nothing was changed."
 
-### 6.7 Copy to a group room (P2)
+### 6.7 Copy to a group room (P3)
 
 Row action "Copy to a group room"; picker title "Choose a group room", empty "You are not a member of a group room you can write to."; confirm body "A copy goes to <room>. Members of the group can read it. The file stays in your web space."; actions "Copy to room" (reading "Copying…" while it works) and "Cancel". Done: "Copied to <room>." with "Done". Error: "The room did not take the copy. Nothing was posted." with "Try again" and "Cancel". This copy assumes the recommended answer to the open decision (§5) and changes if the decision goes the other way.
 
@@ -606,13 +607,23 @@ Row action "Copy to a group room"; picker title "Choose a group room", empty "Yo
 
 ### 7.0 Tiers, lanes and order
 
+**The tiers in one line each.** P0, P1 and P2 hold everything the CAMP plan and the First Person Cooperative's capabilities sheet ask of this plan; P3 holds what is valuable but not requested.
+
+- **P0, "I'm in control":** a folder of the person's web space is shared with a tool after an approval that says who is asking, what for, what and for how long; it shows on the same "Who can read it" screen as context readers; revoking refuses the tool's next request at the host.
+- **P1, "One rule, every tool, and it holds":** a second grantee on the same folder, revoked on its own; a sub-agent's narrower share shown under its parent and swept with it; web space events in Activity; the journey against the PWS draft's reference host.
+- **P2, "Trust and portability":** take your web space with you: a signed export, imported into another host and checked.
+- **P3, "Stretch":** valuable but not requested: copy a draft from the web space into a group room (7.6).
+
+**Moving items between tiers.** Items in P3 can be moved into P1 or P2, and other items between tiers, based on stakeholder feedback. A move changes the step's tier and its stack row, graph node, acceptance and stories' tiers; step ids never change. Moves are recorded in the plan's reviews section (§12). Requested items stay in P0 to P2 unless a stakeholder asks to move them.
+
 Each tier is a complete, working product that builds on the one before. If time runs out after any tier, what exists works. A tier's exit criterion is "ships and works on its own", shown by a named demo or test, never "all its items are done". No step depends on a later tier.
 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
 | P0 | A person approves a request to open a folder of their web space on the phone, sees it in "Who can read it" beside profile readers, and revoking refuses the next request at the host | "PWS P0 journey": fixture grantee to approve to open to revoke, lab stack with the fixture VTA handler and fixture host, emulator and simulator |
 | P1 | P0 plus sub-agent capabilities shown under their parent and swept on revoke, two grantees on the same folder, web space events in Activity, and the journey against the reference host | "PWS P1 journey": P0 with a narrowed sub-agent and a second grantee on the same folder, against the reference host (§1.3); revoking one grantee leaves the other able to open the folder |
-| P2 | P1 plus export and import of a space and copying a draft into a group room | "PWS P2 journey": export, import into a fresh fixture host, copy a file into a lab room |
+| P2 | P1 plus a signed export of a space, imported into another host and checked | "PWS P2 journey": export, import into a fresh fixture host, with the check passing |
+| P3 | Stretch, built only if time allows or a stakeholder moves it up: P2 plus copying a draft into a group room (7.6) | the PWS P2 journey plus a file copied into a lab room and read there by a second member |
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -639,11 +650,11 @@ flowchart LR
     s3 --> s8["7.8 web space events in Activity"]
     d8 --> s8
     s2 --> s7["7.7 signed export and import"]
-    s3 --> s6["7.6 copy to a group room"]
+    s3 --> s6["7.6 copy to a group room (P3)"]
     s7 --> s6
     linkStyle 0,2,5,9 stroke-width:4px
 ```
-Critical path (thick): agent_access_subtask 7.1, 7.19 and 7.4, then this plan's 7.3 and 7.5. This plan's 7.3 uses that plan's grant screen (7.19), approve sheet (7.3) and revoke sheet with its outcome frames (7.4, which Flow D's D1 to D4 reuse), so it cannot merge before all three; that chain is longer than this plan's own 7.2, which runs beside it from the start. 7.5 ends the P1 path because the reference host is outside our control and its fit to this plan's §3.6 is assumed (AS-3, AS-9). 7.8 also waits for that plan's Activity view (its 7.8); 7.4 runs beside 7.5. In P2, 7.6 waits for 7.7, which builds the "Your web space" file rows that 7.6 starts from. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
+Critical path (thick): agent_access_subtask 7.1, 7.19 and 7.4, then this plan's 7.3 and 7.5. This plan's 7.3 uses that plan's grant screen (7.19), approve sheet (7.3) and revoke sheet with its outcome frames (7.4, which Flow D's D1 to D4 reuse), so it cannot merge before all three; that chain is longer than this plan's own 7.2, which runs beside it from the start. 7.5 ends the P1 path because the reference host is outside our control and its fit to this plan's §3.6 is assumed (AS-3, AS-9). 7.8 also waits for that plan's Activity view (its 7.8); 7.4 runs beside 7.5. In P2, 7.7 runs beside the rest from 7.2. In P3 (stretch), 7.6 waits for 7.7, which builds the "Your web space" file rows that 7.6 starts from; no requested step waits on 7.6. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
 
 **Tiers and the CAMP plan's steps.** This plan serves the CAMP plan's personal storage: P0 shows a person approving and revoking another party's access to a folder of their own web space on our stack; P1 adds sub-agents, a second grantee and Activity, against the reference host. Neither tier claims the CAMP plan's data room (step 5, the rooms plan's) or encryption against the host (this plan's §1.2.1). A joint run with other implementers is outside these tiers. `agent_access_subtask` §7.0 maps the other steps.
 
@@ -656,7 +667,7 @@ Critical path (thick): agent_access_subtask 7.1, 7.19 and 7.4, then this plan's 
 | 5 of 8 | 7.5 | P1 | PR 3 | PR 3 |
 | 6 of 8 | 7.8 | P1 | PR 3 | PR 3; agent_access_subtask step 7.8 merged |
 | 7 of 8 | 7.7 | P2 | PR 2 | PR 2 |
-| 8 of 8 | 7.6 | P2 | PR 7 | PR 3, PR 7 |
+| 8 of 8 | 7.6 | P3 | PR 7 | PR 3, PR 7 |
 
 **Step ids are stable.** Other documents refer to these steps by id. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; a step that moves to another plan keeps its id here as a stub; ids are never reused or renumbered.
 
@@ -667,7 +678,7 @@ Critical path (thick): agent_access_subtask 7.1, 7.19 and 7.4, then this plan's 
 | 7.3 | Web space grants on the shared grant screen | P0 | Keyring app |
 | 7.4 | Sub-agent narrowing shown, and the revoke sweep | P1 | Keyring app |
 | 7.5 | The journey against the reference host | P1 | Test |
-| 7.6 | Copy a draft into a group room | P2 | Keyring app |
+| 7.6 | Copy a draft into a group room | P3 | Keyring app |
 | 7.7 | Signed export and import of a space | P2 | Keyring app |
 | 7.8 | Web space events in Activity | P1 | Keyring app |
 
@@ -707,13 +718,15 @@ Run the P0 journey, with a sub-agent and a second grantee on the same folder, ag
 
 **Fallback:** if the reference host cannot be run or cannot be mapped (§3.3's zCap fallback), run against our fixture host deployed on a separate machine from the VTA, and record the run as a fixture run, not as interoperability.
 
-### 7.6 Copy a draft into a group room (P2)
+### 7.6 Copy a draft into a group room (P3)
 
 **Owner:** Keyring app team
 
+**Source:** ours. The CAMP plan's step 5 (the data room) is the rooms plan's, and its agreement on how a room record points to a stored file is a pointer convention for the VTI team and the HCP editor; neither it nor the capabilities sheet asks Keyring to copy a file from the web space into a room (the sheet's rows 80 and 81 add a whole personal data room to a personal group, which no plan meets yet). P3, stretch, since Rev 6; the first candidate to move up if the CAMP plan's partners want the web space and the room joined in step 5.
+
 §3.8, the "Copy to a group room" action on a file row of §6.6 (the rows themselves are 7.7's), §6.7, Flow G of §6.1, on the recommended answer to the open decision (AS-14). Builds: the row action; the picker (rooms the person is a member of, with write access, whose host is a community's VTC, read from the rooms module); the confirm sheet; the `pws/copy/request` port call (draft, VTI-Q59) and its result mapping; the fixture VTA handler's copy (read under a one-use capability, write through `rooms/keys/act` to the lab VTC); the three locale files. Acceptance, jest (`personal-space/__tests__/copyToRoom.test.tsx`, new): the picker lists only rooms with write access hosted by a community's VTC, and a room on a standalone room host is not listed; the empty line when there is none; "Cancel" on the confirm sheet sends nothing (spy on the port); "Copying…" while the call is pending; a refused write, and a write refused because membership or write access ended since the picker opened, show G2e with "Try again" and "Cancel"; "Try again" sends once more; with the rooms write phase absent, the action is hidden; every key is in the three locale files; accessibility labels read "label, value". Lab: a file copied into an `attributed` room hosted by the lab VTC is read by a second member, byte for byte (its SHA-256 equals the pointer's); the file remains in the web space; no capability is issued to any room member (the VTA's capability list is unchanged); the VTA's audit log holds the copy event. Depends on VTI-Q59 (`pws/copy/request`) and on the rooms plan's write phase (AS-11).
 
-**Fallback:** with VTI-Q59 unanswered, the fixture VTA handler serves `pws/copy/request` in the lab; with the rooms write phase absent, the action is hidden and P2 is shown without it; if the open decision goes the other way, AS-14's fallback applies.
+**Fallback:** with VTI-Q59 unanswered, the fixture VTA handler serves `pws/copy/request` in the lab; with the rooms write phase absent, the action is hidden and P3 is shown without it; if the open decision goes the other way, AS-14's fallback applies.
 
 ### 7.7 Signed export and import of a space (P2)
 
@@ -765,13 +778,14 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 
 **Plan sign-off.** Before 7.2 is built, the stories of §1.1, the flows of §6.1 and the mockups are read by both maintainers and, where possible, one reader from outside the team, recorded in a dated companion.
 
-**Security-boundary PRs, read by a person.** 7.2 (the capability calls, the fixture VTA handler's issue and revoke, and revocation records), 7.3 (what approve, decline and revoke send, and the phone lock), 7.4 (a sub-agent never wider than its parent, and the sweep), 7.7 (the export's signature and the import's check) and 7.6 (the one-use capability behind a copy, and the room write). The grant layer these build on is read under agent_access_subtask §8.6. Findings go to agent_access_subtask 7.18.
+**Security-boundary PRs, read by a person.** 7.2 (the capability calls, the fixture VTA handler's issue and revoke, and revocation records), 7.3 (what approve, decline and revoke send, and the phone lock), 7.4 (a sub-agent never wider than its parent, and the sweep), 7.7 (the export's signature and the import's check); and, if P3 is built, 7.6 (the one-use capability behind a copy, and the room write). The grant layer these build on is read under agent_access_subtask §8.6. Findings go to agent_access_subtask 7.18.
 
 **Tier exit demonstrations, on real devices.** Nothing in this plan needs hardware (§8.3), but each tier's exit journey (§7.0) is still shown by a maintainer on one iOS and one Android phone, and recorded in a dated companion:
 
 - **P0:** a fixture grantee asks for a folder; the person reads the five rows and approves after the phone lock (Flow A, A1, A1p; US-1, US-2); "Who can read it" shows both sections (Flow B, B1; US-5); a second grantee is approved on the same folder, the first is revoked, its next request is refused at the host and the second still opens the folder (Flow D, D1 to D3; US-8, US-13); the revoked grantee asks again and is refused (A1r; US-12); the host is stopped and the screen says so (Flow E, E1; US-11).
 - **P1:** against the reference host (7.5): a grantee passes a narrower share to a sub-agent, shown under it (Flow C, C2, C3; US-14); revoking the parent sweeps the sub-agent (D4; US-15) and the outcome reads "… refused within a minute." (D3m; US-19); Activity shows the approvals and revokes (Flow H, H2; US-17).
-- **P2:** the space is exported and imported into a fresh fixture host with the check passing (Flow F, F1 to F6; US-20, US-21); a draft is copied into a lab group room and read there by a second member on another phone (Flow G, G1 to G3; US-24, US-25).
+- **P2:** the space is exported and imported into a fresh fixture host with the check passing (Flow F, F1 to F6; US-20, US-21).
+- **P3, only if built:** a draft is copied into a lab group room and read there by a second member on another phone (Flow G, G1 to G3; US-24, US-25).
 
 **UAT per tier.** After each tier's exit demonstration, testers run that tier's rows below; it overlaps the next tier's build, and its findings go to agent_access_subtask 7.17 (use) or 7.18 (security). One row per story of this plan's §1.1, from its Acceptance cell. No story involves hardware attestation, push or the closed-app alert, so every row runs on any device.
 
@@ -804,6 +818,7 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 | US-21 | An import into a fresh host gives the same files; a changed export shows "The export could not be checked. Nothing was changed." | Any device |
 | US-22 | An unsigned archive shows "This export was not made by your VTA, so it cannot be checked."; nothing is written before "Import anyway" | Any device |
 | US-23 | An empty space reads "Your web space is empty." with "Import" | Any device |
+| **P3** (stretch: run only if the step ships) | | |
 | US-24 | "Copy to a group room", a room, "A copy goes to <room>…", then "Copied to <room>." | Any device |
 | US-25 | A second member reads the copy in the room, with no web space access of their own | Any two devices |
 | US-26 | With no room to write to, or a refused copy, the matching line shows; "Cancel" sends nothing | Any device |
@@ -825,7 +840,7 @@ Each id is registered in [`../VTI_UPSTREAM_FINDINGS.md`](../../VTI_UPSTREAM_FIND
 
 | Ask | Id | Blocks (step, tier) | Fallback meanwhile |
 |---|---|---|---|
-| Could the VTA issue, list, revoke and status-check a capability for an outside web space host, with a convention for where a person's host is named? | VTI-Q59 | 7.2, P0; also 7.8, P1 (the audit events) and 7.6 and 7.7, P2 (`pws/copy/request`, `pws/files/list`, the export link and import) | the fixture VTA handler on the draft task names (§3.6) |
+| Could the VTA issue, list, revoke and status-check a capability for an outside web space host, with a convention for where a person's host is named? | VTI-Q59 | 7.2, P0; also 7.8, P1 (the audit events), 7.7, P2 (`pws/files/list`, the export link and import) and 7.6, P3 (`pws/copy/request`) | the fixture VTA handler on the draft task names (§3.6) |
 | Does revoking an entry end the entries derived from it, or must the caller sweep? | VTI-Q55 | 7.4, P1 | Keyring revokes each listed derived capability and reports "incomplete" |
 | Will the VTA serve the online lift of a revocation record (`acl/lift-revocation`), and may the person's management client call it? (shared with the delegated-access plan; VTI-Q70 is folded into it) | VTI-Q66 | informs 7.3, P0 (frame A1r offers no lift); a lift from Keyring is not claimed (§3.3) | a revoked grantee stays refused (A1r); the person may approve it under a new DID |
 | When the VTA revokes a capability entry it issued for an outside host, what is the record's revoked scope: the web space's context, or `all` because the entry names no context (VTI-ACL-084)? | VTI-Q71 | 7.2, P0 (the scoping the fixture handler mirrors) | the fixture handler scopes the record to the web space (AS-5); if the VTA answers `all`, AS-5's fallback |
@@ -847,5 +862,6 @@ The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothi
 | 3 | [`2026-12-15-bam-3.md`](./web_space_subtask/2026-12-15-bam-3.md) |
 | 4 | [`2026-12-15-bam-4.md`](./web_space_subtask/2026-12-15-bam-4.md) |
 | 5 | [`2026-12-15-bam-5.md`](./web_space_subtask/2026-12-15-bam-5.md) |
+| 6 | [`2026-12-15-bam-6.md`](./web_space_subtask/2026-12-15-bam-6.md): copying a draft into a group room (7.6), not requested by the CAMP plan or the capabilities sheet, moves to P3 |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.

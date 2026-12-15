@@ -14,7 +14,8 @@ const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx); the tab reads "AI agents" when agent connect is on (§6).'
 const NO_PRIMARY = 'a list with no main action; a row opens its details, whose action is "Revoke" (§6.3).'
-const P2_NOTE = 'A P2 screen; not built yet (§7.6, §7.7).'
+const P2_NOTE = 'A P2 screen; not built yet (§7.7).'
+const P3_NOTE = 'A P3 (stretch) screen: valuable, not requested; not built yet (§7.6).'
 
 type S = Parameters<Mockup['draw']>[0]
 
@@ -122,7 +123,7 @@ export const MOCKUPS: Mockup[] = [
       s.tertiaryButton('Import', y + 8)
     },
     omits: { primary: 'a screen with two equal, rarely used actions, drawn as tertiary buttons (§6.6).' },
-    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Copy to a group room" (§6.6, §6.7). Empty: "Your web space is empty."'],
+    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Copy to a group room" only once P3 is built (§6.6, §6.7). Empty: "Your web space is empty."'],
   },
   {
     file: '07-export.svg',
@@ -181,7 +182,7 @@ export const MOCKUPS: Mockup[] = [
       copyPicker(s)
     },
     omits: { primary: 'a picker: tapping a room opens the confirm sheet (§6.7).' },
-    notes: [TAB_NOTE, P2_NOTE, 'Lists only rooms the person can write to whose host is a community VTC (§3.8).'],
+    notes: [TAB_NOTE, P3_NOTE, 'Lists only rooms the person can write to whose host is a community VTC (§3.8).'],
   },
   {
     file: '12-room-picker-empty.svg',
@@ -192,7 +193,7 @@ export const MOCKUPS: Mockup[] = [
       s.body('You are not a member of a group room you can write to.', TOP)
     },
     omits: { primary: 'a picker with nothing to pick; back returns to the file (§6.7).' },
-    notes: [TAB_NOTE, P2_NOTE],
+    notes: [TAB_NOTE, P3_NOTE],
   },
   {
     file: '13-copy-confirm.svg',
@@ -206,7 +207,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'This copy assumes the recommended answer to the open decision (copy, not reference; §5). While copying, the action reads "Copying…".'],
+    notes: [TAB_NOTE, P3_NOTE, 'This copy assumes the recommended answer to the open decision (copy, not reference; §5). While copying, the action reads "Copying…".'],
   },
   {
     file: '14-copy-done.svg',
@@ -219,7 +220,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE],
+    notes: [TAB_NOTE, P3_NOTE],
   },
   {
     file: '15-copy-error.svg',
@@ -233,7 +234,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Shown too when membership or write access ended since the picker was opened.'],
+    notes: [TAB_NOTE, P3_NOTE, 'Shown too when membership or write access ended since the picker was opened.'],
   },
   {
     file: '16-activity-web-space.svg',
