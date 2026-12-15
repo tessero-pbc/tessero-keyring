@@ -373,20 +373,20 @@ same commit. A superseded mockup is not kept in the folder: the dated companion
 that records the change links the old version by commit permalink.
 
 **Dates go on point-in-time artifacts, not on living ones.** A dated companion
-records what someone concluded on a day and is never revised afterwards (beyond
-the mechanical fixes in "Collaborative plan branches"), so the date is part of
+records what someone concluded on a day and, once others could have seen it, is
+never revised afterwards (beyond the mechanical fixes in "Collaborative plan
+branches"), so the date is part of
 its identity. A plan — including a subtask plan — is revised
 continuously, so a date in its filename is wrong the moment it is edited, and
 worse, it advertises a currency the file may not have.
 
-**One dated file per author per working session, not per topic.** The initials
-are of the person or people behind it. A session that produces both a review of
-the plan and design decisions for a subtask writes *one* file with two parts —
-splitting by topic instead duplicates whatever the two share, and the reader has
-no way to tell which file is authoritative on the overlap. A second working
-session by the same author on the same day writes its own file with a suffix,
-`<YYYY-MM-DD>-<initials>-2.md`, then `-3`, and its header says why it is a
-separate session.
+**One dated file per author per day, not per topic.** The initials are of the
+person or people behind it. A day that produces both a review of the plan and
+design decisions for a subtask writes *one* file with two parts — splitting by
+topic instead duplicates whatever the two share, and the reader has no way to
+tell which file is authoritative on the overlap. A later session the same day
+extends that file. Until others could have seen the plan, its author keeps one
+companion for it, re-dated as it is rewritten ("Writing a dated companion").
 
 **There is no running changelog, and do not add one.** Three artifacts already
 cover the ground: the plan holds current design, the dated documents hold
@@ -531,12 +531,11 @@ cheapest to capture while it is still live, and batching it up later is how it
 gets lost. That is the failure this rule exists to prevent, and the reason the
 obligation is on the change rather than on the author's discretion.
 
-- **Same author, same working session → update that day's file.** One file per
-  author per session still holds; a second change that afternoon extends the
-  morning's document rather than starting a new one.
-- **Otherwise → create one**, `<YYYY-MM-DD>-<initials>.md`, or
-  `<YYYY-MM-DD>-<initials>-2.md` when that author already has a file for that
-  day from another session (above).
+- **Same author, same day → update that day's file.** A second change that
+  afternoon extends the morning's document rather than starting a new one.
+  Before others could have seen the plan, the author's one companion for it is
+  updated instead, whatever the day.
+- **Otherwise → create one**, `<YYYY-MM-DD>-<initials>.md`.
 - **Never inside someone else's companion.** On a shared plan branch, a change
   you make is recorded in your own companion, even when it follows from theirs
   ("Collaborative plan branches", below).
@@ -551,10 +550,11 @@ reflow, renumbering a list — do not need one, and demanding a companion for th
 devalues the ones that matter.
 
 The content rule is unchanged: state what was concluded, the evidence, and what
-position it supersedes. If a change only reverses something you wrote an hour
-ago, that still counts — a superseded position of your own is exactly what the
-next reader needs, because otherwise the corrected version reads as though it
-were obvious from the start.
+position it supersedes. Once others could have seen the plan, a change that
+only reverses something you wrote an hour ago still counts — a superseded
+position of your own is exactly what the next reader needs, because otherwise
+the corrected version reads as though it were obvious from the start. Before
+then, a position nobody else has read may simply be dropped.
 
 ## Collaborative plan branches
 
@@ -655,8 +655,12 @@ One document, one point in time, one author. Structure it as findings or
 decisions — what was concluded, the evidence, and what position it supersedes —
 so it can be evidence-checked and adopted or rejected on its own terms.
 
-Preserve superseded reasoning in full. The argument is the point: a conclusion
-that moved is cheap to record, but re-deriving why it moved is expensive. When a
+Once someone else could have seen a document — it is pushed, shared, or
+reviewed by another person — preserve superseded reasoning in full. The argument
+is the point: a conclusion that moved is cheap to record, but re-deriving why it
+moved is expensive. Before then, the author rewrites, merges and drops superseded
+reasoning freely, since no reader has relied on it yet; a document first shown
+to others carries that first review as its Rev 1. When a
 proposal is applied, mark it applied rather than deleting it, so the document
 reads as current status rather than as a stale snapshot.
 
