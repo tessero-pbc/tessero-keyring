@@ -16,8 +16,6 @@
  * Tessero Keyring's own switch is left as the person set it: it says what they want,
  * and Settings → Notifications already shows the blocked state.
  */
-import type { PushWakeOutcome } from './pushWake'
-
 export type OsPermission = 'granted' | 'denied' | 'unknown'
 
 export interface PermissionWatchDeps {
@@ -30,7 +28,7 @@ export interface PermissionWatchDeps {
   /** Whether the wake channel was cleared because the permission was denied. Kept across launches. */
   clearedForDenial: { get(): Promise<boolean>; set(cleared: boolean): Promise<void> }
   clearWake(): Promise<unknown>
-  enableWake(): Promise<PushWakeOutcome>
+  enableWake(): Promise<{ status: string }>
   log(message: string, data?: Record<string, unknown>): void
   /** The clock, in ms; replaceable in tests. */
   now?: () => number

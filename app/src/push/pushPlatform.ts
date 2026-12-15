@@ -12,8 +12,9 @@
  * - {@link stopPlatformPush}: the person turned them off again.
  * - {@link resumePlatformPush}: a later launch by a person who has them on.
  *
- * A build that names no push gateway, and a person who never turned
- * notifications on, never reach any of them.
+ * A build with no push path (pushMode.ts), and a person who never turned
+ * notifications on, never reach any of them. Relay-native push turns them off
+ * with {@link stopRelayPlatformPush} instead.
  */
 
 /** The parts of Firebase messaging these three steps use. */
@@ -175,17 +176,29 @@ export async function stopPlatformPush(os: PushOs, messaging: PlatformMessaging)
   await messaging.setAutoInitEnabled(false)
 }
 
+/**
+ * Relay-native push turned off: delete the Firebase token on both platforms, so
+ * what the relay held stops working even if it could not be told. On iOS this
+ * leaves the registration with Apple alone ({@link stopPlatformPush}).
+ */
+export async function stopRelayPlatformPush(os: PushOs, messaging: PlatformMessaging): Promise<void> {
+  await messaging.deleteToken()
+  if (os !== 'ios') await messaging.setAutoInitEnabled(false)
+}
+
 export interface ResumeInput {
-  /** The build's push gateway; empty or undefined means push is off. */
+  /** The build's push gateway; empty or undefined means no gateway. */
   gatewayUrl?: string
+  /** Relay-native push is on. */
+  relayNative?: boolean
   /** Whether the person has notifications turned on (the Settings switch). */
   optedIn: boolean
   os: PushOs
 }
 
 /**
- * A launch by a person who already has notifications on, in a build that names
- * a gateway. Returns whether anything was done.
+ * A launch by a person who already has notifications on, in a build with a push
+ * path. Returns whether anything was done.
  *
  * - iOS: register with Apple again. Apple asks for this at every launch, and a
  *   background wake is not delivered to an app that did not register.
@@ -193,7 +206,7 @@ export interface ResumeInput {
  *   the library keeps it on.
  */
 export async function resumePlatformPush(input: ResumeInput, messaging: PlatformMessaging): Promise<boolean> {
-  if (!input.gatewayUrl?.trim() || !input.optedIn) return false
+  if ((!input.gatewayUrl?.trim() && !input.relayNative) || !input.optedIn) return false
   if (input.os !== 'ios') return false
   await messaging.registerDeviceForRemoteMessages()
   return true

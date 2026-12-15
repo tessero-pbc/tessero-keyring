@@ -9,6 +9,10 @@
  * wake **handle**, never the platform push token: the mediator learns nothing
  * it could push to on its own. The gateway rings the handle only if the agent
  * allowlisted the gateway (pushWake.ts sends it as a suggested trigger).
+ *
+ * The one exception is relay-native push (`PUSH_RELAY_NATIVE`, relayPush.ts), a
+ * temporary mode for tester builds: there the "token" really is this phone's
+ * Firebase token, and the relay sends the notification itself.
  */
 import type { Agent } from '@credo-ts/core'
 import {

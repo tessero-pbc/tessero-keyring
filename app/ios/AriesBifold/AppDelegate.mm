@@ -178,12 +178,15 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
 // - Anything else: as before, nothing.
 //
 // Firebase messaging takes the delegate over at launch and forwards this to
-// it for any notification that is not its own (no gcm.message_id).
+// it. For its own notifications (gcm.message_id) it has already answered.
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center
        willPresentNotification:(UNNotification *)notification
          withCompletionHandler:(void (^)(UNNotificationPresentationOptions options))completionHandler
 {
   NSDictionary *userInfo = notification.request.content.userInfo;
+  // Firebase's own notification (relay-native push): Firebase messaging has
+  // already answered it before forwarding it here, and it is answered once.
+  if (userInfo[@"gcm.message_id"]) return;
   if (KeyringIsWakeNotification(userInfo) && !KeyringIsMessageWake(userInfo)) {
     completionHandler(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList |
                       UNNotificationPresentationOptionSound);

@@ -39,6 +39,7 @@ that later carries message notifications.
 | Companion | Contents |
 |---|---|
 | [2026-09-28-al.md](./push-notifications-plan/2026-09-28-al.md) | The review of the first draft (2026-09-26), and the decisions of 2026-09-28: which v2 mediator, iPhone phase scope, no mailbox swap, test isolation, hosting. Also the superseded positions: a bundled Credo mediator, silent-push-only iPhone, "simulators cannot receive pushes", and two earlier cost figures. Its Part 3 answers the review below: the register path (F2), the background handler (F3), the gateway pin move to `e542a9d7`, unregister, and `binding/push/0.1` |
+| [2026-12-08-bam.md](./push-notifications-plan/2026-12-08-bam.md) | Relay-native push, a temporary mode for tester builds behind `PUSH_RELAY_NATIVE`, in which the relay sees both messages and devices; what the relay needs, what a person sees, and how it is turned off |
 | [2026-09-28-bam.md](./push-notifications-plan/2026-09-28-bam.md) | The review of the plan against the code it lands in: the lock behaviour, the registration anchor, background execution, iOS signing, the test app ID, the dormant-code scope, Firebase compatibility, privacy metadata, and the testing and coverage requirements |
 
 ---
@@ -63,6 +64,12 @@ already knows which connections deliver to which phone. Handing it the platform
 token would put routing and device identity with one party. The gateway sees
 tokens but no messages. The mediator sees messages but no tokens. For the same
 reason, Credo's own mediator push path is not used (§5.2).
+
+One temporary exception, for tester builds only and off by default:
+relay-native push (`PUSH_RELAY_NATIVE`) gives the message relay the phone's
+Firebase token, so the relay sees both messages and devices. It is to be turned
+off once the gateway path works
+([2026-12-08-bam.md](./push-notifications-plan/2026-12-08-bam.md)).
 
 **How the gateway receives wake-ups.** At the pinned commit the gateway does not
 listen for DIDComm. With a provisioned identity it connects **out** to its

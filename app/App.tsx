@@ -20,6 +20,7 @@ import {
   WitnessErrorDialogContainer,
 } from '@bifold/core'
 import messaging from '@react-native-firebase/messaging'
+import merge from 'lodash.merge'
 import { useNavigationContainerRef } from '@react-navigation/native'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,9 @@ import { ErrorAlertProvider } from '@/contexts/ErrorAlertContext'
 import { ErrorBoundaryWrapper } from '@/errors/components/ErrorBoundary'
 import { localization } from '@/localization'
 import { withOta } from '@/ota/withOta'
-import { onPushWake, openApprovalsOnTap } from '@/push/pushHandlers'
+import { onPushWake, openApprovalsOnTap, openMessagesOnTap } from '@/push/pushHandlers'
+import { pushMode } from '@/push/pushMode'
+import { relayPushLocalization } from '@/push/relayPushStrings'
 import PushStartup from '@/push/PushStartup'
 import { initialState, reducer } from '@/store'
 import { themes } from '@/theme'
@@ -46,14 +49,15 @@ import tours from '@keyring-theme/features/tours'
 import { useAppContainer } from './container-compose'
 import { registerDemoProfiles, selectDemoProfiles } from './src/demo-profiles'
 
-initLanguages(localization)
+// Relay-native push is about waiting messages and uses the relay, so its screens say that (relayPushStrings.ts).
+initLanguages(pushMode(Config) === 'relay' ? merge({}, localization, relayPushLocalization) : localization)
 
 // A push is a contentless wake-up (docs/plans/push-notifications-plan.md §2):
-// log it, never open the agent from here. None arrive unless the build names a
-// push gateway and the person turned notifications on. Registering these
-// handlers contacts nobody: Firebase's automatic start is off (firebase.json),
-// and the platform push service first hears of this install when the person
-// turns notifications on (src/push/pushPlatform.ts).
+// log it, never open the agent from here. None arrive unless the build has a
+// push path (src/push/pushMode.ts) and the person turned notifications on.
+// Registering these handlers contacts nobody: Firebase's automatic start is off
+// (firebase.json), and the platform push service first hears of this install
+// when the person turns notifications on (src/push/pushPlatform.ts).
 messaging().setBackgroundMessageHandler(async (message) =>
   onPushWake('background', message, (m, d) => BCLogger.info(m, d))
 )
@@ -112,6 +116,11 @@ const App = () => {
       openApprovalsOnTap(Config.PUSH_GATEWAY_URL, messaging(), (kind) =>
         openAppLink(kind === 'messages' ? MESSAGES_LINK : APPROVALS_LINK)
       ),
+    []
+  )
+  // Relay-native push: its notification is only ever for a message.
+  useEffect(
+    () => (pushMode(Config) === 'relay' ? openMessagesOnTap(messaging(), () => openAppLink(MESSAGES_LINK)) : undefined),
     []
   )
 

@@ -76,3 +76,16 @@ export function openApprovalsOnTap(
   })
   return unsubscribe
 }
+
+/**
+ * Relay-native push (pushMode.ts): the relay's notification is only ever for a
+ * waiting message, so a tap opens Messages. It is sent through Firebase on both
+ * platforms, so Firebase's own tap callbacks report it, also on iOS.
+ */
+export function openMessagesOnTap(source: NotificationOpenSource, openMessages: () => void): () => void {
+  const unsubscribe = source.onNotificationOpenedApp(() => openMessages())
+  void source.getInitialNotification().then((message) => {
+    if (message) openMessages()
+  })
+  return unsubscribe
+}

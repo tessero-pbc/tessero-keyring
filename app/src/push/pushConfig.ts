@@ -3,9 +3,9 @@
  * onboarding permission screen and the Settings switch (push notifications plan
  * §4.1, steps 1.4 and 1.6; the framework is reused, not removed). Bifold shows
  * neither screen unless the app supplies this configuration, and Tessero Keyring
- * supplies it only in a build that names a push gateway (`PUSH_GATEWAY_URL`):
- * a tester's build has no configuration, so no prompt, no switch and no
- * registration.
+ * supplies it only in a build that names a push gateway (`PUSH_GATEWAY_URL`) or
+ * turns relay-native push on (`PUSH_RELAY_NATIVE`, pushMode.ts): any other
+ * build has no configuration, so no prompt, no switch and no registration.
  *
  * - `status` / `setup`: the notification permission, read or requested.
  * - `toggle(true)`: make this phone wakeable by its agent (`enablePushWake`).
@@ -13,21 +13,25 @@
  *   ask the push gateway to forget its handles and token (`push/unregister`),
  *   and withdraw this install's token from the platform push service.
  * - `unregister`: the gateway step alone, for "Wipe this phone".
+ *
+ * With relay-native push the two toggles give the message relay this phone's
+ * token and take it back (relayPush.ts); no agent is involved.
  */
 import type { Config } from '@bifold/core'
 import type { Agent } from '@credo-ts/core'
 
 import { isHandleLimitRefusal } from './pushGateway'
-import type { PushWakeOutcome } from './pushWake'
 
 export type PushNotificationsConfig = NonNullable<Config['enablePushNotifications']>
 export type PermissionState = 'denied' | 'granted' | 'unknown'
 
 export interface PushConfigDeps {
   gatewayUrl?: string
+  /** Relay-native push is on: the configuration exists without a gateway. */
+  relayNative?: boolean
   permissionStatus(): Promise<PermissionState>
   requestPermission(): Promise<PermissionState>
-  enableWake(agent: Agent): Promise<PushWakeOutcome>
+  enableWake(agent: Agent): Promise<{ status: string }>
   clearWake(agent: Agent): Promise<unknown>
   /**
    * Ask the push gateway to forget this phone's handles and token (`push/unregister`). Best effort: it never throws
@@ -41,9 +45,9 @@ export interface PushConfigDeps {
   onHandleLimit?(): void
 }
 
-/** The configuration, or undefined when the build names no push gateway. */
+/** The configuration, or undefined when the build has no push path. */
 export function pushNotificationsConfig(deps: PushConfigDeps): PushNotificationsConfig | undefined {
-  if (!deps.gatewayUrl?.trim()) return undefined
+  if (!deps.gatewayUrl?.trim() && !deps.relayNative) return undefined
   return {
     status: () => deps.permissionStatus(),
     setup: () => deps.requestPermission(),
