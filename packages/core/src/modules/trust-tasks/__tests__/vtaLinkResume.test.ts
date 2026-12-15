@@ -201,7 +201,6 @@ describe('a link left part-way picks back up with the same key', () => {
   it.each([
     ['a community agent', { reason: 'communityAgent' }],
     ['a swap the agent refused', { reason: 'failed', swap: 'refused' }],
-    ['an expired host code', { reason: 'failed', hostReason: 'expired' }],
   ])('after %s, a foreground does not pick the link up, and the key is dropped', async (_, failure) => {
     const { vta, forgetManager } = controller([temporary(5 * 60 * 1000)])
     failWhileShowingKey(vta, failure)

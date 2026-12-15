@@ -408,20 +408,13 @@ async function afterRefusal(driver, said, temporaryDid) {
  * IN-135 (bifold #351-#355, 239): a link that survives the phone going away, and says when it can't. One case per
  * run (LINK_CASE); prints `ROW <case> PASS|FAIL — …` and returns whether it passed. Android emulator; the leg roots it
  * for the mediator block (BLOCK_HOST: the agent's own mediator, f7) and lifts every rule in its cleanup.
- *   link-host-sleep            host code: lock the phone PAUSE_S (150) right after Link, then unlock: it links, with no
- *                              "This phone was not linked"
- *   link-host-lock-after-grant host code: lock right after the host grants (the phone awaited), unlock: it links
  *   link-address-resume        address path: the code shown, the app force-stopped, the grant made, the app
  *                              relaunched: My Agent offers MyAgentContinueLink, VtaLink shows VtaLinkResumed with the
  *                              same key, and it links; the ACL grows by one
  *   link-no-answer             address path: the agent's mediator blocked through Connect: "didn't answer" with
  *                              AgentCreateCheckAgain (not a failure, the same key); unblocked, Check again links; ACL +1
- *   host-code-lapsed           host code: on the confirm screen for 5 min 30 s, then Link: "expired or was already
- *                              used", no Try again, and the host's offer never submitted
  *   create-window-paused       address path: Copy the code, the app in the background 15 min: still waiting
  *                              (AgentCreateWaiting), not Check again
- *   link-try-again             host code: the mediator blocked once granted, until "This phone was not linked" with
- *                              VtaLinkTryAgain (about 14 min); unblocked, Try again links with the same key, no ACL growth
  * 241 (pnmlink.sh), each by the scanner:
  *   pnmqr-scan                 the SVG `pnm vta qr` wrote (PNM_QR_SVG) decodes to the runner's DID, which the scanner
  *                              then takes to Linked (pasted: no helper feeds an image to the emulator's camera)
@@ -436,15 +429,6 @@ async function linkCase(driver, which, timing) {
   // the real ones when the caller read none.
   const t = timing ?? { clocks: REAL_CLOCKS, ...linkWaitTiming(REAL_CLOCKS) };
   const sh = (...a) => execFileSync("adb", ["-s", udid, "shell", ...a], { encoding: "utf8" });
-  const PAUSE_S = Number(process.env.PAUSE_S || 150);
-  const lockFor = async (s) => {
-    sh("input", "keyevent", "26");
-    await sleep(s * 1000);
-    sh("input", "keyevent", "26");
-    await sleep(1500);
-    try { sh("wm", "dismiss-keyguard"); } catch { /* none */ }
-    await sleep(2000);
-  };
   const block = (on) => {
     const host = process.env.BLOCK_HOST;
     if (!host) throw new Error(`${which} needs BLOCK_HOST`);
@@ -479,20 +463,6 @@ async function linkCase(driver, which, timing) {
   /** The case's row, which rows.js prints as `ROW <case> PASS|FAIL — <detail>`. */
   const row = (ok, detail) => ({ ok, detail });
   const before = aclSize();
-  const hostLink = async ({ afterLink, afterGrant } = {}) => {
-    const offered = await api("POST", "/api/offers");
-    assertOfferForRunner(offered.link);
-    await link.open();
-    await link.pasteCode(offered.link);
-    await link.pressLink();
-    if (afterLink) await afterLink(offered);
-    await link.awaitCode();
-    const view = await waitForState(offered.offer.n, "submitted");
-    runTempDids.push(view.did);
-    await api("POST", `/api/offers/${offered.offer.n}/grant`);
-    if (afterGrant) await afterGrant(view);
-    return view;
-  };
   const addressCode = async () => {
     await link.openAddress();
     const typed = (await link.enterAddress(runnerVtaDid())).value;
@@ -508,28 +478,6 @@ async function linkCase(driver, which, timing) {
   await openMyVta(driver, 30000);
   await sleep(1500);
 
-  if (which === "link-host-sleep" || which === "link-host-lock-after-grant") {
-    const pauseAt = which === "link-host-sleep" ? "afterLink" : "afterGrant";
-    await hostLink({ [pauseAt]: async () => { console.log(`[e2e] locking the phone ${PAUSE_S} s (${pauseAt})`); await lockFor(PAUSE_S); } });
-    const done = await waitForTestId(driver, "VtaLinkDone", 180000).then(() => true, () => false);
-    const bad = await notLinked();
-    await screenshot(driver, which);
-    return row(done && !bad, `locked ${PAUSE_S} s ${pauseAt === "afterLink" ? "while setting up" : "after the grant"}; Linked ${done}; "was not linked" ${bad}`);
-  }
-  if (which === "host-code-lapsed") {
-    const offered = await api("POST", "/api/offers");
-    await link.open();
-    await link.pasteCode(offered.link);
-    console.log("[e2e] on the confirm screen 330 s");
-    await idle(330000);
-    await link.pressLink();
-    let said = "";
-    for (const until = Date.now() + 30000; Date.now() < until && !said; await sleep(1000)) said = (await driver.getPageSource()).match(/(?:text|content-desc)="([^"]*expired or was already used[^"]*)"/i)?.[1] ?? "";
-    const tryAgain = await existsTestId(driver, "VtaLinkTryAgain", 1500);
-    const state = (await api("GET", `/api/offers/${offered.offer.n}`).catch(() => ({})))?.state ?? "?";
-    await screenshot(driver, which);
-    return row(Boolean(said) && !tryAgain && state !== "submitted", `said "${said.slice(0, 90)}" · Try again ${tryAgain} · host offer ${state}`);
-  }
   if (which === "link-address-resume" || which === "link-address-resume-later") {
     // #355's resume (UI/UX, 10-08): on relaunch the app finds no link but a young temporary key, shows it again and
     // checks it once. Granted before the relaunch: it links on its own, straight to the introduction (the
@@ -748,19 +696,6 @@ async function linkCase(driver, which, timing) {
     const failed = (await existsTestId(driver, "AgentCreateError", 500)) || (await existsTestId(driver, "VtaLinkError", 500));
     await screenshot(driver, which);
     return row(cont && same && !tryAgain && !checkAgain && !failed, `after ${longS} s away (past the ${t.clocks.grantWindowS} s window and the ${t.clocks.autoLockS} s lock, which signed out): MyAgentContinueLink ${cont} · the same key on VtaLink ${same} · Try again ${tryAgain} · Check again ${checkAgain} · an error ${failed} · ${clocksSaid(t.clocks)}`);
-  }
-  if (which === "link-try-again") {
-    const view = await hostLink({ afterGrant: async () => block(true) });
-    let tryAgain = false;
-    for (const until = Date.now() + 1080000; Date.now() < until && !tryAgain; await sleep(10000)) tryAgain = (await existsTestId(driver, "VtaLinkTryAgain", 2000)) && (await notLinked());
-    await screenshot(driver, `${which}-failed`);
-    block(false);
-    await sleep(3000);
-    const mid = aclSize();
-    if (tryAgain) await tapTestId(driver, "VtaLinkTryAgain", 10000);
-    const done = tryAgain && (await waitForTestId(driver, "VtaLinkDone", 240000).then(() => true, () => false));
-    const after = aclSize();
-    return row(tryAgain && done && after <= mid, `whole-Farm cut (every ic3.dev host shares the blocked Cloudflare addresses): "not linked" + Try again ${tryAgain} · linked after Try again ${done} · ACL ${mid} → ${after} (key ${view.did.slice(-12)})`);
   }
   // 241: the scanner given `did`; when a link starts, the host grants the key it shows (enrol-manager, as every
   // manual link) and the end is awaited. `went` is what the scanner made of it (link.pasteScanned).

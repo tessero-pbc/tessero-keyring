@@ -264,8 +264,8 @@ describe('create my agent: the address comes first', () => {
 
 /**
  * The address step scans too (228: "now the scanning QR code part isn't
- * here"). A host's page shows either the agent's address as a QR, which
- * fills the field, or its automatic-connection QR, which goes to that flow.
+ * here"). A host's page shows the agent's address as a QR, which fills the
+ * field.
  */
 describe('create my agent: the address can be scanned', () => {
   afterEach(() => agentAddressScan.cancel())
@@ -307,21 +307,6 @@ describe('create my agent: the address can be scanned', () => {
       expect(words.CreateAgent.AddressBody).toContain('did:webvh:')
       expect(words.CreateAgent.AddressBody).not.toMatch(/farm/i)
     }
-  })
-
-  test("a host's automatic-connection QR goes to that flow, asking the person there", () => {
-    const scanHost = jest.spyOn(vtaAgent, 'scanHostOffer')
-    const navigation = useNavigation() as unknown as { navigate: jest.Mock }
-    navigation.navigate.mockClear()
-    const tree = show()
-    fireEvent.press(tree.getByTestId(id('AgentCreateContinue')))
-    fireEvent.press(tree.getByTestId(id('AgentCreateScanAddress')))
-    const callback = 'https://vtafarm-api.ic3.dev/api/v1/mobile-connections/callback/r.S'
-    act(() => {
-      expect(agentAddressScan.claim(JSON.stringify({ vta_did: VTA, callback_url: callback }))).toEqual({ taken: true })
-    })
-    expect(scanHost).toHaveBeenCalledWith({ vtaDid: VTA, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
-    expect(navigation.navigate).toHaveBeenCalledWith(Screens.VtaLink)
   })
 })
 
