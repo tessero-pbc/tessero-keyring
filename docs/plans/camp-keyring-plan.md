@@ -111,7 +111,7 @@ User stories: not applicable, because this plan adds no user-facing flow; the st
 
 This plan was written on the plans branch at `3d50b1324`. The subtask plans measured Keyring at `origin/release/tessero` `2ef03218b` (agent_access_subtask §1.3, web_space_subtask §1.3). The CAMP plan was read live from its shared document for Rev 1; it is a draft for discussion, and a later draft is re-read against §3 here.
 
-**Assumption:** the subtask plans' step ids and tiers are as at `3d50b1324`. Two revisions of them are in progress in parallel; fallback, same tier: the first review of this plan re-reads their §7.0 and corrects §3 and §7.0 here.
+The step ids, tiers, flows and upstream asks this plan cites were checked against the subtask plans as revised with their user stories (each plan's Rev 4), not only as at `3d50b1324`; their step ids are stable (each plan's §7.0), so a later revision appends steps rather than renumbering them.
 
 ### 1.4 Words
 
