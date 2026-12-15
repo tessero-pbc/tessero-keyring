@@ -28,11 +28,33 @@ on:
           saying so (decided 2026-11-21).
         type: boolean
         default: false
+      notes_unchanged_ok:
+        description: >-
+          Build even though the app changed and a release-notes file did not
+          (.github/testflight/whats-new.md, .github/play/whats-new.md). Off,
+          the build stops before any build minutes, so testers never read the
+          previous build's notes. For a rebuild or a build only we will see.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  release-notes-check:
+    # Before any build minutes, and with no environment to approve: the notes
+    # describe this build (scripts/ci/notes-guard.mjs). A push to staging has
+    # no inputs, so it is held to the notes too.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The release notes describe this build
+        run: node scripts/ci/notes-guard.mjs
+        env:
+          ALLOW_UNCHANGED_NOTES: ${{ inputs.notes_unchanged_ok }}
+
   calculate-build-number:
     runs-on: ubuntu-22.04
     outputs:
@@ -179,7 +201,7 @@ jobs:
           yarn test --passWithNoTests
 
   build-android-staging:
-    needs: [calculate-build-number, extract-version, check-secrets, test]
+    needs: [calculate-build-number, extract-version, check-secrets, test, release-notes-check]
     # Repository variable DEPLOY_ANDROID=false switches the platform off.
     # A manual run can build one platform only (inputs.platform is empty on push).
     if: vars.DEPLOY_ANDROID != 'false' && inputs.platform != 'ios'
@@ -797,7 +819,7 @@ jobs:
           node index.js
 
   build-ios-staging:
-    needs: [calculate-build-number, extract-version, check-secrets, test]
+    needs: [calculate-build-number, extract-version, check-secrets, test, release-notes-check]
     # Repository variable DEPLOY_IOS=false switches the platform off.
     if: vars.DEPLOY_IOS != 'false' && inputs.platform != 'android'
     # App Store Connect only accepts uploads built with Xcode 26 / the iOS 26 SDK
