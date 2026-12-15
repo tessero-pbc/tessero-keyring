@@ -15,9 +15,16 @@
 > numbered precision part below is authoritative, and if the two disagree, the
 > precision part wins and this part is the bug.
 
-A person's web space holds their own files: drafts, notes, documents. When a tool or an agent wants to open a folder there, Tessero Keyring shows who is asking, what for, what it can open, what it can do and for how long, and the person taps "Approve" or "Decline". Every grant then appears on one "Who can read it" screen, next to the tools that read the person's context, and "Revoke" ends it: the next attempt to open the folder is refused. Groups do not share through a web space; they share in group rooms (§1.1, §3.5, §6).
+A person's web space holds their own files: drafts, notes, documents. When a tool or an agent wants to open a folder there, Tessero Keyring shows who is asking, what for, what it can open, what it can do and for how long, and the person taps "Approve" or "Decline". Every grant then appears on one "Who can read it" screen, next to the tools that read the person's context, and "Revoke" ends it: the next attempt to open the folder is refused. Groups do not share through a web space; they share in group rooms (§1, §3.5, §6).
 
-**Context.** Together with [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. That plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); this plan depends on it only and adds what is specific to a web space. Other extensions, for example other web space hosts, agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the extension contracts of delegated-agent-access-plan §3.9 (this plan's §1.1, §3.9). The web space follows the W3C CCG Portable Web Spaces draft where it can (a Space, its Collections as folders, a host any implementer can run), and says where it does not (this plan's §1.3, §3.3, §3.6). Where this plan differs from the CAMP plan is listed in this plan's §1.2.1.
+**Context.** Together with [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. That plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); this plan depends on it only and adds what is specific to a web space. Other extensions, for example other web space hosts, agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the extension contracts of delegated-agent-access-plan §3.9 (this plan's §1, §3.9). The web space follows the W3C CCG Portable Web Spaces draft where it can (a Space, its Collections as folders, a host any implementer can run), and says where it does not (this plan's §1.3, §3.3, §3.6). Where this plan differs from the CAMP plan is listed in this plan's §1.2.1.
+
+**Who this is for** (§1.1)
+
+- Space owner: a person who keeps their own files in a web space and decides, from Tessero Keyring, who may open which folder, for what and for how long, and can take it back.
+- Grantee: a tool, an agent or another person the owner lets open a folder; it may pass a narrower share to a sub-agent.
+- Group member: a member of a group room the owner copies a draft into; they read the copy in the room, not in the web space.
+- Stories: 13 in P0, 7 in P1, 7 in P2, and none dropped. They include the bad days: a lost connection, a revoke while a grantee is mid-way through a folder, a revoked grantee asking again, a second grantee on the same folder, an empty list on first run, a host that is down, and an import that is not signed.
 
 ```mermaid
 flowchart LR
@@ -134,8 +141,6 @@ What talks to what. The host and the grantee are extension points; with neither 
 
 ## 1. Scope, non-goals and baseline
 
-### 1.1 Scope
-
 **Context.** Together with `delegated-agent-access-plan.md`, this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. That plan owns the shared grant layer; this plan depends on it only. The scope below stands on its own. Other extensions, for example other web space hosts, agent hosts, enforcement extensions or other collaborators, can be added later through the extension points of this plan's §3.9 and the extension contracts X-1 to X-4 of delegated-agent-access-plan §3.9; none is on any tier's path.
 
 1. **The `pws` grant type** on the grant layer that `delegated-agent-access-plan.md` owns (delegated-agent-access-plan §3.3 and step 7.19): an adapter, the "Your web space" section and the web space rows of the approve sheet (this plan's §3.2).
@@ -145,6 +150,42 @@ What talks to what. The host and the grantee are extension points; with neither 
 5. **A host contract** any web space host can implement (§3.6), with our fixture host as the default.
 6. **Export and import** of a whole space (§3.7) and **copying a draft into a group room** (§3.8), both P2.
 7. **Extension points** (§3.9), each ending at the VTA or a VTC (§1.5).
+
+### 1.1 User stories
+
+The stories come first: every flow of §6.1 walks through the stories on its **Stories:** line, and every story names the flow or frame that carries it and the step and test that build and prove it. Failure and edge stories are included. A state left out: a grantee's capability expiring while it is in use is the same as a revoke at the host (its next request is refused `expired`) and needs no screen in Keyring, because an expired capability is no longer listed.
+
+**Personas:** Space owner: a person who keeps their own files in a web space and decides, from Tessero Keyring, who may open which folder, for what and for how long · Grantee: a tool, an agent or another person the space owner lets open a folder · Group member: a member of a group room the space owner copies a draft into
+
+| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |
+|---|---|---|---|---|---|---|
+| US-1 | Space owner | As a space owner, I want to see who is asking, what for, which folder, what it can do and for how long before I answer, so that I share only what I mean to | P0 | The approve screen shows "Who is asking", "What for", "What it can open", "What it can do" and "For how long", with "Approve" and "Decline" | A1 | 7.3, `approveRows.test.tsx` |
+| US-2 | Space owner | As a space owner, I want approving to need my phone lock, so that no one else holding my phone can share my files | P0 | Cancelling or failing the phone lock sends nothing and leaves the request on screen | A1p | 7.3, `approveRows.test.tsx` (lock refused sends nothing) |
+| US-3 | Space owner | As a space owner, I want a request I decline or leave until it expires to share nothing, so that silence never opens a folder | P0 | "Declined." or "This request has expired." with "Nothing was shared.", and no approve sent | A1d, A1x | 7.3, `approveRows.test.tsx` (expired sends nothing), `port.test.ts` |
+| US-4 | Space owner | As a space owner, I want to be told when my answer did not reach my VTA because the connection was lost, so that I can try again before the request expires | P0 | "Your VTA did not get your answer." with "Try again" | A1e | 7.3, `approveRows.test.tsx` |
+| US-5 | Space owner | As a space owner, I want one list of every tool that reads my context and every grantee of my web space, so that I can answer "who can read it" in one place | P0 | "Who can read it" shows a "Your context" section and a "Your web space" section with a row per grantee | B1 | 7.3, `WhoCanReadIt.test.tsx` |
+| US-6 | Space owner | As a space owner opening "Who can read it" for the first time, I want to see plainly that nothing is shared yet, so that an empty list is not mistaken for an error | P0 | "No tool can read your context." and "No one can open your web space." | B1n | 7.3, `WhoCanReadIt.test.tsx` (each empty section) |
+| US-7 | Space owner | As a space owner with no web space set up, I want the list to say so, so that I know why no one has asked | P0 | "You have no web space yet." in the web space section, with no host error | B1z | 7.3, `WhoCanReadIt.test.tsx` (status `none`) |
+| US-8 | Space owner | As a space owner, I want to revoke a grantee and be told its next request will be refused, so that I know when access ends and what is not undone | P0 | "Revoked. Its next request will be refused." and "Work it already started is not guaranteed to stop." | D1, D2w, D3 | 7.3, `revoke.test.ts`; lab "PWS P0 journey" |
+| US-9 | Space owner | As a space owner, I want a revoke to stop a grantee that is part-way through reading a folder, so that revoking during an action does not wait for the action to finish | P0 | The grantee's next file after the revoke is refused `revoked`; a file already served stays served | D3 | 7.2, lab: revoke during an in-flight action (§8.2) |
+| US-10 | Space owner | As a space owner who revokes while offline, I want the revoke kept and retried until it lands, so that a lost connection does not leave access open without my knowing | P1 | The row reads "Revoking…" until the VTA confirms, and the revoke resumes after a restart | D2e | 7.4, `revoke.test.ts` (offline, restart resumes) |
+| US-11 | Space owner | As a space owner, I want to know when my web space host is not answering, so that I understand why grantees cannot open files | P0 | "Your web space host is not answering." above the rows, with "Try again" | E1, E1w | 7.3, `WhoCanReadIt.test.tsx` (host-down state) |
+| US-12 | Space owner | As a space owner, I want a grantee I revoked to be refused if it asks again, and to be shown that, so that a revoke cannot be undone by asking anew | P0 | "You revoked <grantee> earlier, so your VTA will not give it access again." with only "Done" | A1r | 7.2, 7.3, `approveRows.test.tsx` (`subjectRevoked`); lab, fixture VTA handler |
+| US-13 | Space owner | As a space owner who shares one folder with two grantees, I want to revoke one and leave the other working, so that ending one share does not end another | P0 | Two rows for the folder; after revoking one, the other's row stays and it still opens the folder | B1, D3 | 7.3, `WhoCanReadIt.test.tsx` (two grantees); 7.5, P1 journey |
+| US-14 | Space owner | As a space owner, I want to see when a grantee passed a narrower share to a sub-agent, so that I know every party that can open my files | P1 | The sub-agent row "<sub-agent>, through <grantee>" under its parent, and "Passed on to" in the parent's details | C2, C3 | 7.4, `WhoCanReadIt.test.tsx` (nesting), `GrantDetails.test.tsx` |
+| US-15 | Space owner | As a space owner, I want revoking a grantee to end its sub-agents too, or tell me which still have access, so that I am never told a revoke worked when it did not | P1 | "Revoked." only when no sub-agent remains; otherwise "Revoke incomplete" naming them, with "Try again" | D4 | 7.4, `revoke.test.ts` (incomplete, never revoked) |
+| US-16 | Grantee | As a grantee, I want to pass a narrower share to my sub-agent without asking the owner again, so that I can split work while never giving more than I hold | P1 | The VTA issues a narrower share and refuses one wider in path, action or expiry | C1, C1r | 7.4, lab: the fixture VTA refuses a wider request in each axis |
+| US-17 | Space owner | As a space owner, I want Activity to show whom I let in, for what, and whom I revoked, so that I can reconstruct what happened later | P1 | "You let <grantee> open <folder>" with "For: <purpose>", "You revoked <grantee>", and "File opens are not listed." | H2 | 7.8, `activity.test.ts` |
+| US-18 | Space owner | As a space owner, I want an empty or unloadable Activity to say so, so that a gap is not read as nothing happened | P1 | "Nothing has been read yet." when empty; "Activity could not be loaded." with "Try again" on error | H2n, H1e | 7.8, `activity.test.ts` (empty log) |
+| US-19 | Space owner | As a space owner using a host anyone can run, I want revoke to work there too, and be told when it can take up to a minute, so that I am not promised more than the host does | P1 | Against the reference host the revoked grantee is refused, and the outcome reads "… refused within a minute." | D3m | 7.5, lab against the reference host; `revoke.test.ts` (check mode picks the line) |
+| US-20 | Space owner | As a space owner, I want to export my whole space through a link that works once, so that I can leave a host with my files | P2 | "Your export is ready." with "Open link"; a used or hour-old link answers "This link has expired." | F1, F2, F2w, F3, F3x, F2e | 7.7, `export.test.tsx`; fixture host to fixture host |
+| US-21 | Space owner | As a space owner, I want an import into a new host to be checked, and a changed export refused, so that I get back exactly what I exported | P2 | Byte-identical files after import; a changed export shows "The export could not be checked. Nothing was changed." | F5, F5e, F6 | 7.7, `export.test.tsx`; lab byte-identical import |
+| US-22 | Space owner | As a space owner importing an export my VTA did not make, I want to be warned before anything is written, so that I import an unsigned archive only knowingly | P2 | "This export was not made by your VTA, so it cannot be checked." with "Import anyway" and "Cancel"; nothing is written before "Import anyway" | F5u | 7.7, `export.test.tsx` (unsigned writes nothing first) |
+| US-23 | Space owner | As a space owner with an empty space, I want to be told it is empty, so that I can import into it rather than wonder | P2 | "Your web space is empty." with "Import" | F1n | 7.7, `YourWebSpace.test.tsx` |
+| US-24 | Space owner | As a space owner, I want to copy a draft from my web space into a group room I write to, so that my group can work on it under the room's rules | P2 | "Copy to a group room", a room picker, "A copy goes to <room>…", then "Copied to <room>." | G1, G2, G3 | 7.6, `copyToRoom.test.tsx`; lab room on the lab VTC |
+| US-25 | Group member | As a group member, I want to read a copied draft in the room without being given access to the owner's web space, so that the room's membership is all I need | P2 | A second member reads the copy, byte for byte; no member holds a web space capability | G3 | 7.6, lab acceptance (second member, capability list unchanged) |
+| US-26 | Space owner | As a space owner, I want to be told when there is no room I can write to, or the room refused the copy, so that I know nothing was posted | P2 | "You are not a member of a group room you can write to." or "The room did not take the copy. Nothing was posted." with "Try again"; "Cancel" sends nothing | G1n, G2e, G2c | 7.6, `copyToRoom.test.tsx` |
+| US-27 | Space owner | As a space owner whose list holds a grant of a type this app version does not know, I want the rest of the list to keep working, so that one unknown row does not hide the others | P0 | The other rows show; the unknown one is skipped | B1u | 7.3 (built by delegated-agent-access-plan 7.19), `grantRecord.test.ts` |
 
 ### 1.2 Non-goals and non-claims
 
@@ -373,6 +414,7 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 **Who:** the person.
 **Entry:** a pending web space request, listed in the My Agent tab like a pending HCP request (§3.4 step 1).
 **Preconditions:** a web space at a host on this plan's §3.6 contract, named in the person's DID document; a grantee (in the lab, the fixture grantee) has sent `pws/capabilities/request` to the VTA; this plan's 7.2 and 7.3 shipped, and the approve sheet (delegated-agent-access-plan step 7.3) and the grant screen (its step 7.19) shipped.
+**Stories:** US-1, US-2, US-3, US-4, US-12
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -392,6 +434,7 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Who can read it" (§3.5).
 **Preconditions:** delegated-agent-access-plan step 7.19 (the screen) and this plan's 7.3 shipped.
+**Stories:** US-5, US-6, US-7, US-13, US-27
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -408,6 +451,7 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 **Who:** the grantee (a tool or agent); the person only sees the result.
 **Entry:** the grantee sends a narrowing request to the VTA (§3.3, "Narrowing"); there is no Keyring screen to start it.
 **Preconditions:** a live capability that permits re-delegation; 7.4 shipped.
+**Stories:** US-14, US-16
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -423,6 +467,7 @@ Eight flows. A, B, D and E are P0; C and H are P1; F and G are P2 and not built 
 **Who:** the person.
 **Entry:** "Who can read it" (B1), a web space row, its details.
 **Preconditions:** a live capability; 7.3 shipped (7.4 for the sweep of sub-agents).
+**Stories:** US-8, US-9, US-10, US-13, US-15, US-19
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -443,6 +488,7 @@ A web space capability has no revocation notice (§1.5 principle 2), so the told
 **Who:** the person.
 **Entry:** "Who can read it" (B0), when `pws/host/status` returns `unreachable`.
 **Preconditions:** 7.3 shipped.
+**Stories:** US-11
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -458,6 +504,7 @@ While the host is down, grantees get `503` from it or cannot reach it; nothing i
 **Who:** the person.
 **Entry:** the My Agent tab, row "Your web space", then "Export" or "Import" (§6.6).
 **Preconditions:** 7.7 shipped; the VTA can serve a one-use link (or the chunked fallback of §3.7).
+**Stories:** US-20, US-21, US-22, US-23
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -480,6 +527,7 @@ While the host is down, grantees get `503` from it or cannot reach it; nothing i
 **Who:** the person, a member with write access of a group room hosted by a community's VTC.
 **Entry:** "Your web space" (F1), a file row, "Copy to a group room".
 **Preconditions:** the open decision (§5) taken as recommended; the rooms plan's write phase shipped; 7.6 shipped. Otherwise the action is hidden.
+**Stories:** US-24, US-25, US-26
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -497,6 +545,7 @@ While the host is down, grantees get `503` from it or cannot reach it; nothing i
 **Who:** the person.
 **Entry:** the My Agent tab, row "Activity", or "Activity" in a web space grant's details (delegated-agent-access-plan §6.6).
 **Preconditions:** delegated-agent-access-plan step 7.8 and this plan's 7.8 shipped; the VTA writes the events of this plan's §3.4 step 6 (or the fixture VTA handler does, in the lab).
+**Stories:** US-17, US-18
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
