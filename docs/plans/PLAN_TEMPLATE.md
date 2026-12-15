@@ -35,7 +35,7 @@ and the reason in its place once, so the omission is a decision.
 
 - <Persona>: <who they are and what they want, in the words of §1.1's personas line>
 - <Persona>: <…>
-- Stories: <n> in P0, <n> in P1, <n> in P2<, and <n> dropped>. Or "No user-facing flow (§1.1)."
+- Stories: <n> in P0, <n> in P1, <n> in P2<, <n> in P3><, and <n> dropped>. Or "No user-facing flow (§1.1)."
 
 ```mermaid
 flowchart LR
@@ -152,7 +152,7 @@ Flow walkthroughs: not applicable, because <one-line reason>. -->
 **Unchanged from:** [<plan> Flow <x>](./<plan>.md#flow-<x>) -->
 
 ### 6.2 <Screen, state, copy and accessibility detail, one subsection per screen or group>
-## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); P0, P1, P2 are iterative MVPs (CLAUDE.md, "Tiers, lanes and upstream asks") -->
+## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); P0, P1, P2 are the requested tiers, each an iterative MVP; P3 is stretch that a plan may hold (CLAUDE.md, "Tiers, lanes and upstream asks") -->
 
 ### 7.0 Tiers, lanes and order
 
@@ -166,6 +166,7 @@ depends on a later tier.
 | P0 | <what a person can do with only this tier, and it works> | <the named demo or test> |
 | P1 | <what P0 plus this tier lets a person do> | <…> |
 | P2 | <…> | <…> |
+| P3 | <optional: stretch, valuable but not requested; delete the row if the plan holds none> | <…> |
 
 | Lane | Owner | Steps |
 |---|---|---|

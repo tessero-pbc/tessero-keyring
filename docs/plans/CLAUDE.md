@@ -204,7 +204,8 @@ Each item is either present or explicitly marked "not applicable" with a reason.
       applicable, because <reason>" (below, "Flow walkthroughs").
 - [ ] **Steps with acceptance criteria**, each checkable, each in a tier and
       with an owner (next item).
-- [ ] **Tiers, lanes and order** (§7.0): P0, P1 and P2 are iterative MVPs, each
+- [ ] **Tiers, lanes and order** (§7.0): P0, P1 and P2 are iterative MVPs (P3, when
+      present, is unrequested stretch), each
       with an exit criterion and a named demo or test; the lanes with their
       owners; a Mermaid dependency graph with the critical path marked; and the
       stack table (below, "Tiers, lanes and upstream asks").
@@ -422,7 +423,7 @@ before anything is drawn.
     a dropped story keeps its row with the tier `dropped` and, in Acceptance, why
     and when, like a step id.
   - **Story**: "As a <persona>, I want <goal>, so that <reason>".
-  - **Tier**: P0, P1 or P2, the tier that delivers it (below, "Tiers, lanes and
+  - **Tier**: P0, P1, P2 or P3 (stretch), the tier that delivers it (below, "Tiers, lanes and
     upstream asks"), or `dropped`.
   - **Acceptance**: one observable sentence, what the person sees or can do.
   - **Flow**: the §6.1 flow id (`A`) or frame id (`A2e`) that walks the story
@@ -793,7 +794,12 @@ A plan with `<!-- plan-format: tiers -->` in its header block (every new plan
 carries it; it is opt-in so older plans keep passing until their next
 substantive edit) follows these rules, and the checker enforces what it can.
 
-**P0, P1 and P2 are iterative MVPs.**
+**P0, P1 and P2 are iterative MVPs.** P0, P1 and P2 are the requested tiers;
+P3 is stretch that a plan may hold: work that is valuable but that no
+stakeholder asked for. A P3 step follows the same rules as any other (owner,
+stack row, heading tier), no P0 to P2 step may depend on it, and the tiers table
+may carry a P3 row (it needs none). Items can move between tiers on stakeholder
+feedback; a move changes the step's tier everywhere it is cited and never its id.
 
 - Each tier is a complete, working, demonstrable product that builds on the
   previous one: if time runs out after any tier, what exists works. A tier's
@@ -821,7 +827,7 @@ or fallback.
 
 **Lanes, owners and the graph.** §7.0, `### 7.0 Tiers, lanes and order`, opens
 §7 with: the tiers table `| Tier | Exit criterion | Demo or test |` (rows P0,
-P1, P2); the lanes table `| Lane | Owner | Steps |` (parallel workstreams such
+P1, P2, and P3 when the plan holds stretch work); the lanes table `| Lane | Owner | Steps |` (parallel workstreams such
 as UI/UX, core, plugin or another repo, upstream, test); a ` ```mermaid `
 dependency graph with the critical path marked; and the stack table
 `| PR n of N | Step | Tier | Base | Can start after |`, one row per step, cells
@@ -880,7 +886,7 @@ format, so a reviewer can spend their time on the content:
   ("User stories" above) with a `**Personas:**` line or list and the table
   `| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |`. Story
   ids read `US-n` and are unique; each live story reads "As a …, I want …, so
-  that …", has a tier P0, P1 or P2 (or `dropped`, which keeps the row and skips
+  that …", has a tier P0, P1, P2 or P3 (or `dropped`, which keeps the row and skips
   the rest), an acceptance sentence, flow or frame ids that exist in the
   walkthrough, and a step id with its test or "not claimed, because …". At
   least one live story names a failure or edge state in its Story or Acceptance
