@@ -5,7 +5,7 @@
 **Roadmap epic:** none yet.
 **Scope:** A person keeps files in their own web space and lets a tool, an agent or a person open a folder or a file for a set time; their VTA issues and ends that access, Tessero Keyring approves and revokes it on the same grant screen as context grants, and groups keep sharing in rooms.
 **Companions:** [`personal-web-space-plan/`](./personal-web-space-plan/) — review index in §12
-**Parent / related:** [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md) (the context grants that share the grant screen, the approve screen and the revoke outcomes), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (group rooms; this plan adds nothing to rooms and only copies a file into one), [`agent-connect-plan.md`](./agent-connect-plan.md) (an agent's VTA entry and its revoke)
+**Parent / related:** [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md) (owns the grant layer this plan builds on: the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes; this plan depends on it only), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (group rooms; this plan adds nothing to rooms and only copies a file into one), [`agent-connect-plan.md`](./agent-connect-plan.md) (an agent's VTA entry and its revoke)
 
 ## Overview
 <!-- plan-part: human -->
@@ -15,9 +15,9 @@
 > numbered precision part below is authoritative, and if the two disagree, the
 > precision part wins and this part is the bug.
 
-A person's web space holds their own files: drafts, notes, documents. When a tool or an agent wants to open a folder there, Tessero Keyring shows who is asking, what it can open, what it can do and for how long, and the person taps "Approve" or "Decline". Every grant then appears on one "Who can read it" screen, next to the tools that read the person's profile, and "Revoke" ends it: the next attempt to open the folder is refused. Groups do not share through a web space; they share in group rooms (§1.1, §3.5, §6).
+A person's web space holds their own files: drafts, notes, documents. When a tool or an agent wants to open a folder there, Tessero Keyring shows who is asking, what it can open, what it can do and for how long, and the person taps "Approve" or "Decline". Every grant then appears on one "Who can read it" screen, next to the tools that read the person's context, and "Revoke" ends it: the next attempt to open the folder is refused. Groups do not share through a web space; they share in group rooms (§1.1, §3.5, §6).
 
-**Context.** This plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. Other extensions, for example other web space hosts, agent hosts or enforcement extensions, can be added later through the plan's extension points (§1.1, §3.9).
+**Context.** Together with [`delegated-agent-access-plan.md`](./delegated-agent-access-plan.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. That plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); this plan depends on it only and adds what is specific to a web space. Other extensions, for example other web space hosts, agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the extension contracts of delegated-agent-access-plan §3.9 (this plan's §1.1, §3.9). Where this plan differs from the CAMP plan is listed in this plan's §1.2.
 
 ```mermaid
 flowchart LR
@@ -105,6 +105,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 | The VTA controls access to the web space; the host checks every request with the VTA | Keyring maintainers | Rev 1 (§12) | One place decides and can end access at once (§3.1) |
 | Keyring is the management interface: it holds the VTA admin key, approves and revokes, and never talks to the host | Keyring maintainers | Rev 1 (§12) | The phone manages; the VTA enforces (§3.1) |
 | Context grants and web space grants share one grant screen with two grant types | Keyring maintainers | Rev 1 (§12) | One place answers "who can read it" (§3.5) |
+| The grant layer belongs to the delegated-access plan; this plan depends on it only and adds the `pws` type, its rows and its section | Keyring maintainers | Rev 3 (§12) | One owner per shared screen, and a dependency in one direction only (§3.2) |
 | A web space is one person's; groups share in rooms, as the rooms plan sets out | Keyring maintainers | Rev 1 (§12) | No second group-sharing system (§1.2) |
 | Every integration and extension point connects to a VTA or a VTC; nothing connects to Keyring, and no third party gets a private channel into the app | Keyring maintainers | Rev 1 (§12) | The VTA and the VTC are where access is decided and recorded (§1.5) |
 | Standard control is ours and complete; extended control is an optional extension on the VTA's contracts, and we claim nothing about what it blocks | Keyring maintainers | Rev 1 (§12) | No screen may promise what we do not enforce (§1.5) |
@@ -123,11 +124,11 @@ What talks to what. The host and the grantee are extension points; with neither 
 
 ### 1.1 Scope
 
-**Context.** This plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. The scope below stands on its own. Other extensions, for example other web space hosts, agent hosts or enforcement extensions, can be added later through the extension points of §3.9; none is on any tier's path.
+**Context.** Together with `delegated-agent-access-plan.md`, this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. That plan owns the shared grant layer; this plan depends on it only. The scope below stands on its own. Other extensions, for example other web space hosts, agent hosts, enforcement extensions or other collaborators, can be added later through the extension points of this plan's §3.9 and the extension contracts X-1 to X-4 of delegated-agent-access-plan §3.9; none is on any tier's path.
 
-1. **A generic grant record** over two grant types, `hcp` (context grants, `delegated-agent-access-plan.md`) and `pws` (web space grants), with one list, one row component and one revoke path (this plan's §3.2).
+1. **The `pws` grant type** on the grant layer that `delegated-agent-access-plan.md` owns (delegated-agent-access-plan §3.3 and step 7.19): an adapter, the "Your web space" section and the web space rows of the approve sheet (this plan's §3.2).
 2. **Web space capabilities issued and revoked by the VTA**: per folder or per file, read or read-and-change, time-limited, bound to the grantee (§3.3, §3.4).
-3. **Approval** of a web space request on the existing approve screen, and the shared **"Who can read it"** screen (§3.5, §6).
+3. **Approval** of a web space request on the shared approve sheet, and the web space section of the shared **"Who can read it"** screen (§3.5, §6).
 4. **Sub-agents**: a grantee may ask the VTA for a narrower capability for its sub-agent; Keyring shows it under its parent and revoke sweeps it (§3.3, §3.4).
 5. **A host contract** any web space host can implement (§3.6), with our fixture host as the default.
 6. **Export and import** of a whole space (§3.7) and **copying a draft into a group room** (§3.8), both P2.
@@ -187,29 +188,13 @@ Paths under `packages/core/src/modules/` at the baseline.
 
 **Assumption (R1):** the VTA issuing, checking and revoking the capability is what "the VTA controls access" means here; the host enforces only what the VTA answers. Fallback, same tier: until VTI-Q59 is answered, our fixture VTA handler on the draft task names in §3.6 does this in the lab.
 
-### 3.2 The generic grant record
+### 3.2 The `pws` grant type
 
-`packages/core/src/modules/grants/grantRecord.ts` (new):
+The generic grant record, `useGrants()`, `GrantRow` and the one "Who can read it" screen are `delegated-agent-access-plan.md` §3.3, built by its step 7.19 (moved there from this plan's 7.1 in Rev 3). This plan adds:
 
-```ts
-export type GrantType = 'hcp' | 'pws'
-export type GrantState = 'pending' | 'active' | 'revoking' | 'revoked' | 'incomplete'
-export interface GrantRecord {
-  grantType: GrantType
-  id: string                    // HCP grant id, or the capability id (`jti`)
-  grantee: { name: string; did?: string; kind: 'client' | 'agent' | 'person' }
-  scope: { label: string; path?: string }   // HCP: categories; PWS: the folder or file path
-  actions: ('read' | 'write')[]             // HCP: ['read']
-  until: string                 // ISO 8601 instant
-  state: GrantState
-  parentId?: string             // PWS: the capability this one was narrowed from
-  remaining?: string[]          // set when state is 'incomplete': names of what still has access
-}
-```
-
-- One adapter per grant type (`grants/adapters/hcp.ts`, `grants/adapters/pws.ts`) maps the type's own record to `GrantRecord` and back, and supplies `revoke(id)` and `list()`. `useGrants()` merges every registered adapter's list. A record with an unknown `grantType` is skipped and logged without its contents.
-- **HCP records are not migrated.** `HcpConnection` stays the stored shape; the `hcp` adapter maps it on read with `grantType: 'hcp'`. Older app versions never see a `GrantRecord`.
-- `MemoryAccessRow` becomes `GrantRow`, rendering any `GrantRecord`; the Your profile screen's section uses it for `hcp` rows with no visible change.
+- `grants/adapters/pws.ts`: maps a listed capability to a `GrantRecord` with `grantType: 'pws'`, `id` the capability id, `scope.path` the Collection or file (§3.3), `actions` from `act`, `purpose` from the approved request, `parentId` from `par`; supplies `list()` (`pws/capabilities/list`), `revoke(id)` (`pws/capabilities/revoke`) and the section title "Your web space".
+- The web space rows of the approve sheet (§6.2) and of a grant's details (§6.4).
+- Web space events in Activity (step 7.8, §3.4 step 6).
 
 ### 3.3 The web space capability
 
@@ -242,7 +227,7 @@ A compact JWS signed by the VTA's assertion key, with these claims:
 
 ### 3.5 The shared grant screen
 
-A new "Who can read it" screen in the My Agent tab (`MyAgentStack.tsx`), reached from the My Agent home, lists every `GrantRecord` in two sections: "Your profile" (`hcp`) and "Your web space" (`pws`). The Your profile screen keeps its own "Who can read it" section, with `hcp` rows only. A row opens the grant's details, whose action is "Revoke"; the outcomes are the copy of `delegated-agent-access-plan.md` §6.5 for both types. A future grant type adds an adapter and a section, not a screen (this plan's §3.9).
+The one "Who can read it" screen is `delegated-agent-access-plan.md` §3.3 and §6.3, in the My Agent tab, with its "Your context" section (`hcp`). This plan's adapter adds the section "Your web space" (`pws`) below it. A web space row opens the web space grant's details (this plan's §6.4), whose action is "Revoke"; the outcomes are delegated-agent-access-plan §6.5. A future grant type adds an adapter and a section, not a screen (this plan's §3.9).
 
 ### 3.6 The web space host contract
 
@@ -316,7 +301,7 @@ Seven flows. A, B, D and E are P0; C is P1; F and G are P2 and not built yet. Ev
 
 **Who:** the person.
 **Entry:** a pending web space request, listed in the My Agent tab like a pending HCP request (§3.4 step 1).
-**Preconditions:** a web space at a host on the §3.6 contract, named in the person's DID document; a grantee (in the lab, the fixture grantee) has sent `pws/capabilities/request` to the VTA; 7.2 and 7.3 shipped.
+**Preconditions:** a web space at a host on this plan's §3.6 contract, named in the person's DID document; a grantee (in the lab, the fixture grantee) has sent `pws/capabilities/request` to the VTA; this plan's 7.2 and 7.3 shipped, and the approve sheet (delegated-agent-access-plan step 7.3) and the grant screen (its step 7.19) shipped.
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -334,14 +319,14 @@ Seven flows. A, B, D and E are P0; C is P1; F and G are P2 and not built yet. Ev
 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Who can read it" (§3.5).
-**Preconditions:** 7.1 and 7.3 shipped.
+**Preconditions:** delegated-agent-access-plan step 7.19 (the screen) and this plan's 7.3 shipped.
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| B0 | Who can read it, loading (not drawn) | the existing spinner | waits | `useGrants()` merges the `hcp` and `pws` adapters' lists; reads `pws/host/status` | B1, B1n or E1 | 7.1, 7.3; `grants/__tests__/useGrants.test.ts` (new) |
+| B0 | Who can read it, loading (not drawn) | the existing spinner | waits | `useGrants()` merges the `hcp` and `pws` adapters' lists; reads `pws/host/status` | B1, B1n or E1 | 7.3 (on delegated-agent-access-plan 7.19); `grants/__tests__/useGrants.test.ts` (new) |
 | B1 | [02 who can read it](./personal-web-space-plan/mockups/02-who-can-read-it.svg) | "Who can read it"; "Your profile": "<client>" / "Reads your profile"; "Your web space": "<grantee>" / "Opens <folder> until <time>", "<sub-agent>, through <grantee>" / "Opens <folder> until <time>", a row in the state "Revoke incomplete" | taps a row | — | D1 | 7.3; `grants/__tests__/WhoCanReadIt.test.tsx` (new) |
 | B1n | [03 empty](./personal-web-space-plan/mockups/03-who-can-read-it-empty.svg) | "No app or school can read your profile.", "No one can open your web space." | goes back | each section is empty on its own | end | 7.3; `WhoCanReadIt.test.tsx` (new: each empty section) |
-| B1u | Who can read it, an unknown grant type | the other rows, without the unknown one | nothing | a record with an unknown `grantType` is skipped and logged without its contents | B1 | 7.1; `grants/__tests__/grantRecord.test.ts` (new) |
+| B1u | Who can read it, an unknown grant type | the other rows, without the unknown one | nothing | a record with an unknown `grantType` is skipped and logged without its contents | B1 | 7.3 (built by delegated-agent-access-plan 7.19); `grants/__tests__/grantRecord.test.ts` (that step's) |
 
 **Alternate states:** empty B1n · error E1 (host not answering) and B1u · waiting B0, and the row state "Revoking…" (D2w) · expired none, because a capability past its `exp` is no longer listed live by the VTA and drops off the list · cancel back, which changes nothing · permission denied none, because the list asks no permission
 
@@ -482,51 +467,55 @@ Each tier is a complete, working product that builds on the one before. If time 
 
 | Lane | Owner | Steps |
 |---|---|---|
-| Keyring app | Keyring app team | 7.1, 7.3, 7.4, 7.6, 7.7 |
+| Keyring app | Keyring app team | 7.3, 7.4, 7.8, 7.6, 7.7 |
 | VTA handler and host fixtures | Keyring app team | 7.2 |
 | Test | Test lane | 7.5 |
-| VTI upstream | VTI team (asks only, §10) | none |
+| Grant layer (delegated-agent-access-plan) | Keyring app team | delegated-agent-access-plan steps 7.3 and 7.19, which this plan's 7.3 builds on; 7.1 here is a stub |
+| VTI upstream and the PWS draft's editors | VTI team; the PWS draft's editors (asks only, §10) | none |
 
 ```mermaid
 flowchart LR
-    s1["7.1 generic grant record"] --> s3["7.3 shared grant screen"]
+    d["delegated-agent-access-plan 7.3 and 7.19: approve sheet, grant record and screen"] --> s3["7.3 web space section and rows"]
     s2["7.2 capability calls and fixtures"] --> s3
+    s3 --> s5["7.5 the reference host"]
     s3 --> s4["7.4 sub-agents and sweep"]
     s2 --> s4
-    s3 --> s5["7.5 a second host"]
+    s3 --> s8["7.8 web space events in Activity"]
     s3 --> s6["7.6 copy to a group room"]
-    s2 --> s7["7.7 export and import"]
-    linkStyle 0,4 stroke-width:4px
+    s2 --> s7["7.7 signed export and import"]
+    linkStyle 1,2 stroke-width:4px
 ```
-Critical path (thick): 7.1, 7.3, 7.5, because a second host is outside our control and 7.1 is the largest P0 step. 7.2 runs in parallel with 7.1; 7.4, 7.6 and 7.7 run in parallel after it.
+Critical path (thick): 7.2, 7.3, 7.5, because the reference host is outside our control and its fit to §3.6 is assumed (§3.6). The grant layer of the delegated-access plan (its 7.19, and its 7.3 for the approve sheet) runs beside 7.2 and must merge before 7.3; it is that plan's P0 and off this plan's path unless it finishes after 7.2. 7.4, 7.8, 7.6 and 7.7 run in parallel after it. Step 7.1 moved to the delegated-access plan in Rev 3 and builds nothing here.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
-| 1 of 7 | 7.1 | P0 | feat/personal-web-space | none |
-| 2 of 7 | 7.2 | P0 | feat/personal-web-space | none |
-| 3 of 7 | 7.3 | P0 | PR 1 | PR 1, PR 2 |
-| 4 of 7 | 7.4 | P1 | PR 3 | PR 2, PR 3 |
-| 5 of 7 | 7.5 | P1 | PR 3 | PR 3 |
-| 6 of 7 | 7.6 | P2 | PR 3 | PR 3 |
-| 7 of 7 | 7.7 | P2 | PR 2 | PR 2 |
+| 1 of 8 | 7.1 | P0 | none (moved to delegated-agent-access-plan step 7.19) | none |
+| 2 of 8 | 7.2 | P0 | feat/personal-web-space | none |
+| 3 of 8 | 7.3 | P0 | PR 2 | PR 2; delegated-agent-access-plan steps 7.3 and 7.19 merged |
+| 4 of 8 | 7.4 | P1 | PR 3 | PR 2, PR 3 |
+| 5 of 8 | 7.5 | P1 | PR 3 | PR 3 |
+| 6 of 8 | 7.8 | P1 | PR 3 | PR 3; delegated-agent-access-plan step 7.8 merged |
+| 7 of 8 | 7.6 | P2 | PR 3 | PR 3 |
+| 8 of 8 | 7.7 | P2 | PR 2 | PR 2 |
 
-**Step ids are stable.** Other documents refer to these steps by id. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; ids are never reused or renumbered.
+**Step ids are stable.** Other documents refer to these steps by id. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; a step that moves to another plan keeps its id here as a stub; ids are never reused or renumbered.
 
 | Step | Title | Tier | Lane |
 |---|---|---|---|
-| 7.1 | Generic grant record over `hcp` and `pws` | P0 | Keyring app |
+| 7.1 | Generic grant record (moved to delegated-agent-access-plan step 7.19) | P0 | none (stub) |
 | 7.2 | VTA capability calls against a fixture host | P0 | VTA handler and host fixtures |
 | 7.3 | Web space grants on the shared grant screen | P0 | Keyring app |
 | 7.4 | Sub-agent narrowing shown, and the revoke sweep | P1 | Keyring app |
-| 7.5 | The journey against a second host | P1 | Test |
+| 7.5 | The journey against the reference host | P1 | Test |
 | 7.6 | Copy a draft into a group room | P2 | Keyring app |
-| 7.7 | Export and import a space | P2 | Keyring app |
+| 7.7 | Signed export and import of a space | P2 | Keyring app |
+| 7.8 | Web space events in Activity | P1 | Keyring app |
 
-### 7.1 Generic grant record over `hcp` and `pws` (P0)
+### 7.1 Generic grant record (moved to delegated-agent-access-plan step 7.19) (P0)
 
-**Owner:** Keyring app team
+**Owner:** Keyring app team (in `delegated-agent-access-plan.md`)
 
-§3.2: `GrantRecord`, the `hcp` adapter, `useGrants()`, `GrantRow`. Acceptance: jest maps every `HcpConnection` fixture to a `GrantRecord` with `grantType: 'hcp'` and back with no field lost; the Your profile screen's tests pass unchanged; a fake `pws` adapter's records appear in `useGrants()`; a record with an unknown `grantType` is skipped and the log line carries no record contents.
+Moved in Rev 3. The generic grant record, the `hcp` adapter, `useGrants()`, `GrantRow` and the one "Who can read it" screen are built by delegated-agent-access-plan step 7.19, with the acceptance written there. This id is kept so that references resolve; nothing is built under it in this plan, and its PR row is empty.
 
 ### 7.2 VTA capability calls against a fixture host (P0)
 
@@ -550,7 +539,7 @@ The `pws` adapter and `personal-space/port.ts` (request list, approve, decline, 
 
 **Fallback:** if the VTA does not end derived capabilities with their parent, Keyring revokes each listed capability whose `par` chain reaches the parent, then re-lists, and reports `incomplete` for any that remain.
 
-### 7.5 The journey against a second host (P1)
+### 7.5 The journey against the reference host (P1)
 
 **Owner:** Test lane
 
@@ -564,11 +553,19 @@ Run the P0 journey, with a sub-agent, against a host on the §3.6 contract that 
 
 §3.8, §6.6 (the file rows) and §6.7, Flow G of §6.1, after the open decision (§5) is taken. Acceptance: the picker lists only rooms with write access hosted by a community's VTC, and shows the empty line when there is none; "Cancel" sends nothing; a refused write shows the error with "Try again"; in the lab, a file copied into an `attributed` room hosted by the lab VTC is read by a second member; the file remains in the web space; no capability is issued to any room member; with the rooms write phase absent, the action is hidden.
 
-### 7.7 Export and import a space (P2)
+### 7.7 Signed export and import of a space (P2)
 
 **Owner:** Keyring app team
 
 §3.7 and §6.6, Flow F of §6.1, with `pws/files/list` for the "Your web space" screen. Acceptance: the screen lists the space's names from the VTA and its empty line; an export error and each import error show their copy; export from one fixture host and import into a fresh one yields byte-identical files (hashes compared); the export link is on the VTA's endpoint, works once and not after an hour; no grant survives the move.
+
+### 7.8 Web space events in Activity (P1)
+
+**Owner:** Keyring app team
+
+this plan's §3.4 step 6 and Flow H of this plan's §6.1: the `pws` adapter supplies web space approvals and revokes from the VTA audit log to the Activity view of delegated-agent-access-plan §6.6 (its step 7.8), filtered per grantee and per grant like context grants. Acceptance: jest with a fixture VTA audit log shows "You let <grantee> open <folder>" with "For: <purpose>" and "You revoked <grantee>" rows beside context rows; a sub-agent's capability shows under its parent; individual file opens are not shown, and the view says so once ("File opens are not listed."); no path below the granted Collection or file and no file content appears in any row or log line (asserted). Depends on VTI-Q59 for the VTA's audit events.
+
+**Fallback:** with the fixture VTA handler, the events come from its audit log in the lab; without either, the web space rows are absent and the view is the context-only Activity of the delegated-access plan.
 
 ## 8. Testing
 
@@ -592,7 +589,7 @@ None were specified beyond the tier exit criteria in §7.0.
 
 - **Exposure:** the host sees the files and who opened them; the VTA sees grants, paths and status checks; Keyring sees grants, paths and host status, never file contents. No file content is logged anywhere in Keyring.
 - **Threats:** a capability copied to another party (refused: the host requires a request signature by `sub`); path traversal (refused: normalised path checked against scope); a revoked capability replayed (refused at the status check); a sub-agent capability wider than its parent (refused by the VTA, VTI-ACL-073); a host that ignores the status check or leaks files (not prevented: the host is trusted with the files, a non-claim in §1.2, and the person chooses the host).
-- **Migration:** none for stored data; `HcpConnection` is mapped on read (§3.2). Older app versions ignore web space requests (they do not list them).
+- **Migration:** none for stored data; `HcpConnection` is mapped on read (delegated-agent-access-plan §3.3). Older app versions ignore web space requests (they do not list them).
 - **Rollout:** over the air, behind a remote setting, default off, the same gate as `delegated-agent-access-plan.md` step 7.1.
 
 ## 10. Upstream asks and blocked on whom
@@ -617,5 +614,6 @@ A second host for 7.5 is outside our control; its fallback is in 7.5. Nothing el
 |---|---|
 | 1 | [`2026-12-15-bam.md`](./personal-web-space-plan/2026-12-15-bam.md) |
 | 2 | [`2026-12-15-bam-2.md`](./personal-web-space-plan/2026-12-15-bam-2.md) |
+| 3 | [`2026-12-15-bam-3.md`](./personal-web-space-plan/2026-12-15-bam-3.md) |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.

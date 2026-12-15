@@ -238,6 +238,32 @@ export const MOCKUPS: Mockup[] = [
     omits: { primary: 'read-only, with no action (§6.8).' },
     notes: [TAB_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
   },
+  {
+    file: '19-who-can-read-it.svg',
+    title: `Who can read it (${PLAN} §6.3)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      let y = s.label('Your context', TOP)
+      y = s.layerRow('<client>', y, { muted: 'Reads <categories> until <time>' })
+      y = s.layerRow('<sub-agent>, through <client>', y, { muted: 'Reads <categories> until <time>' })
+      s.layerRow('<client>', y, { muted: 'Revoke incomplete' })
+    },
+    omits: { primary: 'no main action; a row opens its details (§6.3).' },
+    notes: [TAB_NOTE, 'The one grant screen of the grant layer (§3.3). A sub-agent row is indented under its parent; another grant type adds its own section below. Row states "Revoking…" and "Revoke incomplete" (§6.3).'],
+  },
+  {
+    file: '20-who-can-read-it-empty.svg',
+    title: `Who can read it: empty (${PLAN} §6.3)`,
+    draw: (s) => {
+      s.header('Who can read it')
+      s.tabBar('myAgent')
+      const y = s.label('Your context', TOP)
+      s.body('No tool can read your context.', y + 8)
+    },
+    omits: { primary: 'no main action (§6.3).' },
+    notes: [TAB_NOTE, 'Each section is empty on its own (§6.3).'],
+  },
 ]
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

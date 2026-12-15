@@ -1,11 +1,11 @@
-# Delegated agent access — approvals, grants, safety settings, activity and revocation over HCP
+# Delegated agent access — approvals, the grant screen, safety settings, activity and revocation over HCP
 
 **Status:** Draft. Not yet reviewed; the precision check is recorded in [`delegated-agent-access-plan/2026-12-15-bam.md`](./delegated-agent-access-plan/2026-12-15-bam.md), and the flow walkthroughs in [`2026-12-15-bam-2.md`](./delegated-agent-access-plan/2026-12-15-bam-2.md).
 <!-- plan-format: tiers -->
 **Roadmap epic:** none yet.
-**Scope:** A person approves, limits, watches and revokes what an AI agent may read and ask for through their own VTA, using Tessero Keyring as the VTA's management interface, with every rule enforced by the VTA over HCP, proven end to end with our own demo client.
+**Scope:** A person approves, limits, watches and revokes what an AI agent may read, add and ask for through their own VTA, using Tessero Keyring as the VTA's management interface, with every rule enforced by the VTA over HCP, proven end to end with our own demo client. This plan also owns the grant layer every grant type shares: the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes.
 **Companions:** [`delegated-agent-access-plan/`](./delegated-agent-access-plan/) — review index in §12
-**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (pairing, the HCP increments this plan builds on, and the revoke in agent-connect-plan §3.9), [`personal-web-space-plan.md`](./personal-web-space-plan.md) (the second grant type on the same grant screen), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (group rooms), [`openvtc-integration-plan.md`](./openvtc-integration-plan.md) (Trust Tasks, the VTA client)
+**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (pairing, the HCP increments this plan builds on, and the revoke in agent-connect-plan §3.9), [`personal-web-space-plan.md`](./personal-web-space-plan.md) (the second grant type on this plan's grant layer; it depends on this plan, never the reverse), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (group rooms), [`openvtc-integration-plan.md`](./openvtc-integration-plan.md) (Trust Tasks, the VTA client)
 
 ## Overview
 <!-- plan-part: human -->
@@ -17,7 +17,7 @@
 
 A person's AI tool asks to read some of their saved context, for a stated purpose and a stated time. Tessero Keyring shows who is asking, what for, what it can read and for how long, and the person taps "Approve" or "Decline". Later they can set "Safety settings" once for every tool, open "Activity" to see what each tool read and when, and revoke a tool: its next request is refused and the tool is told. Keyring holds the key that manages the person's VTA (the server that keeps their keys, memory and grants); the VTA does the enforcing (§1.1, §3.1, §6).
 
-**Context.** This plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. Other extensions, for example other agent hosts or enforcement extensions, can be added later through the plan's extension points (§1.1, §3.9).
+**Context.** Together with [`personal-web-space-plan.md`](./personal-web-space-plan.md), this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. This plan owns the shared grant layer (the grant record, the one "Who can read it" screen, the approve sheet and the revoke outcomes); the web space plan adds its own grant type to it and depends on this plan only. Other extensions, for example other agent hosts, enforcement extensions or other collaborators, can be added later through the plan's extension points and the four extension contracts X-1 to X-4 (this plan's §1.1, §3.9). Where this plan differs from the CAMP plan is listed in this plan's §1.2.
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ flowchart LR
 ```
 The person's path, in the plan's copy: a request, the decision, what the tool then does, and the two revoke outcomes. (§3.2, §3.5, §6)
 
-![Screens 1–15: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA](./delegated-agent-access-plan/mockups/sheet.png)
+![Screens 1–15, 19 and 20: 1. Approve a request with who, what for, what and how long; 2. Sending the answer to the VTA; 3. Approved; 4. Declined; 5. The request has expired; 6. The answer did not reach the VTA; 7. Safety settings split by who enforces them; 8. Safety settings not saved; 9. Revoked, with the line that started work is not guaranteed to stop; 10. Revoke incomplete with the entries that remain; 11. Activity with the log check; 12. Activity with nothing read yet; 13. Activity when the log check fails; 14. Guided start; 15. Keys on your VTA; 19. Who can read it, the one grant screen, with a sub-agent and an incomplete revoke; 20. Who can read it with nothing shared](./delegated-agent-access-plan/mockups/sheet.png)
 
 The screens in flow order: approving and its outcomes (waiting, approved, declined, expired, not sent), safety settings and their save error, the two revoke outcomes, the activity view empty and with a failed check, the guided start and the key view. (§6)
 Sources (SVG, generated from [`mockups.ts`](./delegated-agent-access-plan/mockups/mockups.ts)):
@@ -50,9 +50,11 @@ Sources (SVG, generated from [`mockups.ts`](./delegated-agent-access-plan/mockup
 [12 activity empty](./delegated-agent-access-plan/mockups/12-activity-empty.svg) ·
 [13 check failed](./delegated-agent-access-plan/mockups/13-activity-check-failed.svg) ·
 [14 guided start](./delegated-agent-access-plan/mockups/14-guided-start.svg) ·
-[15 key view](./delegated-agent-access-plan/mockups/15-key-view.svg)
+[15 key view](./delegated-agent-access-plan/mockups/15-key-view.svg) ·
+[19 who can read it](./delegated-agent-access-plan/mockups/19-who-can-read-it.svg) ·
+[20 who can read it, empty](./delegated-agent-access-plan/mockups/20-who-can-read-it-empty.svg)
 
-Not drawn: screens that exist today and do not change (the scanner, "Which VTA?", the revoke sheet's question, community sign-in, "Lost a phone?" and the "Who can read it" list apart from one row state); loading spinners; the not-loaded errors of settings, activity and keys, which use the same notice as screen 8; the only-phone line and the closed-app alert, single lines in §6.9. (§6)
+Not drawn: screens that exist today and do not change (the scanner, "Which VTA?", the revoke sheet's question, community sign-in, "Lost a phone?" and the Your profile screen's "Who can read it" section apart from one row state); loading spinners; the not-loaded errors of settings, activity and keys, which use the same notice as screen 8; the only-phone line and the closed-app alert, single lines in §6.9. (§6)
 
 **Walk through it.** Ten flows, frame by frame in §6.1.
 - *Connect and approve (Flow A):* 1. The person scans the code on the demo page and lets it send a request (the existing "Which VTA?" screen); 2. Keyring shows "Approve a request" (screen 1); 3. they tap "Approve" and unlock, and see "Sending your answer to your VTA…" (screen 2); 4. "Approved." (screen 3). If the answer does not arrive, screen 6 offers "Try again".
@@ -112,6 +114,7 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 | Revocation refuses the next request and sends a best-effort notice; no promise that running work stops | Keyring maintainers | Rev 1 (§12) | It is what the VTA and HCP can enforce (§3.5) |
 | Every rule Keyring shows is enforced by the VTA over HCP, or is labelled as asked of the tool | Keyring maintainers | Rev 1 (§12) | A screen must not promise what nothing enforces (§3.4) |
 | HCP grants and personal-space grants share one grant screen with two grant types | Keyring maintainers | Rev 1 (§12) | One mental model for "who can read it" (§3.3) |
+| This plan owns the grant layer (record, the one "Who can read it" screen in the My Agent tab, approve sheet, revoke outcomes); the web space plan depends on it, never the reverse | Keyring maintainers | Rev 3 (§12) | One owner per shared screen, and a dependency in one direction only (§3.3) |
 | We run our own demo client; any other agent host is an optional extension | Keyring maintainers | Rev 1 (§12) | The plan must be complete without outside work (§3.8, §3.9) |
 | Every integration and extension point connects to a VTA or a VTC; nothing connects to Keyring, and no third party gets a private channel into the app | Keyring maintainers | Rev 1 (§12) | The VTA and the VTC are where access is decided and recorded (§1.5) |
 | Standard control is ours and complete; extended control is an optional extension on the VTA's contracts, and we claim nothing about what it blocks | Keyring maintainers | Rev 1 (§12) | No screen may promise what we do not enforce (§1.5) |
@@ -130,10 +133,10 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 
 ### 1.1 Scope
 
-**Context.** This plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. The scope below stands on its own. Other extensions, for example other agent hosts or enforcement extensions, can be added later through the extension points of §3.9; none is on any tier's path.
+**Context.** Together with `personal-web-space-plan.md`, this plan is the Keyring part of the CAMP plan (Context, Agents, Models, Protections: an open, interoperable stack in which people control their own context and the agents that act for them), for a 90-day demonstration related to the Pro-Human AI effort. This plan owns the shared grant layer (item 2); `personal-web-space-plan.md` depends on this plan only and adds what is specific to a web space. The scope below stands on its own. Other extensions, for example other agent hosts, enforcement extensions or other collaborators, can be added later through the extension points and extension contracts of this plan's §3.9; none is on any tier's path.
 
 1. **Approvals.** A context request from any HCP client (`hcp/grants/request`, `HCP 2.0-draft-3` §6.1.5.2, §6.1.7), including one framed as an action (a one-use grant with a purpose and a short use-until), is shown on the phone with who asks, what for, what it can read and for how long; approve, decline, or expire fail-closed.
-2. **The grant screen.** "Who can read it" lists every grant; HCP grants here, personal-space grants from `personal-web-space-plan.md` through the same rows (personal-web-space-plan §3.2).
+2. **The grant layer** (this plan's §3.3, step 7.19): the generic grant record, the one "Who can read it" screen in the My Agent tab, the approve sheet (this plan's §6.2) and the revoke outcomes (this plan's §6.5), shared by every grant type. HCP grants are its first type; `personal-web-space-plan.md` registers the second (`pws`) through the same record, rows and outcomes.
 3. **Safety settings.** One screen that writes the person's choices to their VTA as HCP standing rules (`HCP 2.0-draft-3` §6.3), HCP directives (`HCP 2.0-draft-3` §6.4) and VTA approval rules, labelled by who enforces each.
 4. **Activity.** A per-tool, per-grant timeline from the HCP audit log and the VTA audit log, with the log's tamper-evidence checked on the phone.
 5. **Revocation.** Refuse the next request, tokens invalid at once, audit event, HCP notice to the client, sub-agent entries swept, incomplete revokes named.
@@ -201,9 +204,34 @@ Keyring is the HCP Management Client and approver for the person's VTA; it holds
 - **Fail-closed.** No answer by the request's expiry means declined; Keyring shows the expired state and sends nothing.
 - **Approval records** pending for a grant that is revoked meanwhile are removed (`hcp/reconcile.ts`) and never answered.
 
-### 3.3 The grant screen
+### 3.3 The grant layer: one grant record, one "Who can read it" screen
 
-The grant list is generic over a `grantType` (`hcp` | `pws`); personal-web-space-plan §3.2 builds the generic record. This plan uses it for HCP rows only and adds nothing PWS-specific. Rows: client name, what it can read, until when, and a state (`active`, `revoking`, `revoked`, `incomplete`).
+This plan owns the grant layer every grant type uses. `personal-web-space-plan.md` registers its `pws` type on it and depends on this plan only; nothing here depends on that plan, and with its adapter absent only `hcp` rows show. Built by step 7.19, moved here in Rev 3 from personal-web-space-plan step 7.1 (this plan's §12).
+
+`packages/core/src/modules/grants/grantRecord.ts` (new):
+
+```ts
+export type GrantType = 'hcp' | 'pws'
+export type GrantState = 'pending' | 'active' | 'revoking' | 'revoked' | 'incomplete'
+export interface GrantRecord {
+  grantType: GrantType
+  id: string                    // HCP grant id, or the web space capability id
+  grantee: { name: string; did?: string; kind: 'client' | 'agent' | 'person' }
+  scope: { label: string; path?: string }   // HCP: categories; PWS: the folder or file path
+  actions: ('read' | 'write')[]             // HCP: ['read'], or ['read', 'write'] for a write grant (7.20)
+  purpose?: string              // the purpose the grant was approved for, as the VTA lists it
+  until: string                 // ISO 8601 instant
+  state: GrantState
+  parentId?: string             // the grant this one was narrowed from (a sub-agent's)
+  remaining?: string[]          // set when state is 'incomplete': names of what still has access
+}
+```
+
+- One adapter per grant type maps the type's own record to `GrantRecord` and back, and supplies `revoke(id)`, `list()` and a section title. This plan ships `grants/adapters/hcp.ts`; `useGrants()` merges every registered adapter's list. A record with an unknown `grantType` is skipped and logged without its contents. An adapter's calls are Trust Tasks to the VTA (or to a VTC); an adapter that calls anything else is not accepted (§1.5).
+- **HCP records are not migrated.** `HcpConnection` (`connected-agents/hcp/types.ts`) stays the stored shape; the `hcp` adapter maps it on read with `grantType: 'hcp'`. Older app versions never see a `GrantRecord`.
+- `MemoryAccessRow` becomes `GrantRow`, rendering any `GrantRecord`: grantee name, what it can read, until when, and the state (`active`, `revoking`, `revoked`, `incomplete`); a row with `parentId` is indented under its parent.
+- **The one "Who can read it" screen** is a new screen in the My Agent tab (`MyAgentStack.tsx`), reached from a row "Who can read it" on the My Agent home. It lists every `GrantRecord`, one section per registered adapter; this plan's section is "Your context" (`hcp`, §6.3). A row opens the grant's details (the existing `HcpAgentDetailsScreen` for `hcp`), whose action is "Revoke"; the sheet and outcomes are §6.5 for every type. Flow D enters here. The Your profile screen keeps its existing "Who can read it" section (heading, rows and tests unchanged, now drawn by `GrantRow` from the same records); it is a section of that screen, not a second screen, and its rows open the same details.
+- **The approve sheet** (§6.2) and **the revoke outcomes** (§6.5) are this plan's; another grant type supplies its own rows for them, not a screen.
 
 ### 3.4 Safety settings
 
@@ -281,7 +309,7 @@ All new screens open in the My Agent tab's stack (`MyAgentStack.tsx`, a tab in `
 
 ### 6.1 Flow walkthroughs
 
-Ten flows. A, B, D and H are P0 or built on P0 screens; C, E, F and I are P1; G and J are P2. Every frame names the step that builds it and the test that covers it; "existing" marks a test that is in the tree at the baseline and must keep passing, "new" one the step adds. Test paths are under `packages/core/src/modules/`. M below stands for [`mockups/`](./delegated-agent-access-plan/mockups/).
+Ten flows. A, B, D and H are P0 or built on P0 screens; C, E and F are P1; G, I and J are P2. Every frame names the step that builds it and the test that covers it; "existing" marks a test that is in the tree at the baseline and must keep passing, "new" one the step adds. Test paths are under `packages/core/src/modules/`. M below stands for [`mockups/`](./delegated-agent-access-plan/mockups/).
 
 #### Flow A: Connect a client and approve its request
 
@@ -342,11 +370,16 @@ Ten flows. A, B, D and H are P0 or built on P0 screens; C, E, F and I are P1; G 
 #### Flow D: Revoke a grant
 
 **Who:** the person.
-**Entry:** "Who can read it" (§6.3), a row, then "Revoke" in the grant's details (existing `HcpAgentDetailsScreen`).
-**Preconditions:** an active grant; 7.4 shipped for the sweep and the incomplete outcome.
+**Entry:** the My Agent tab, "Who can read it" (§6.3, the one grant screen), a row, then "Revoke" in the grant's details (existing `HcpAgentDetailsScreen`).
+**Preconditions:** an active grant; 7.19 shipped for the screen, 7.4 for the sweep and the incomplete outcome.
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
+| D0 | Who can read it, loading (not drawn) | the existing spinner | waits | `useGrants()` merges every registered adapter's list (§3.3) | D0l, D0n or D0e | 7.19; `grants/__tests__/useGrants.test.ts` (new) |
+| D0l | [19 who can read it](./delegated-agent-access-plan/mockups/19-who-can-read-it.svg) | "Who can read it"; "Your context": "<client>" / "Reads <categories> until <time>", "<sub-agent>, through <client>" indented under it, a row in the state "Revoke incomplete" | taps a row, then "Revoke" in its details | opens the grant's details (`HcpAgentDetailsScreen`) | D1 | 7.19; `grants/__tests__/WhoCanReadIt.test.tsx` (new) |
+| D0n | [20 who can read it, empty](./delegated-agent-access-plan/mockups/20-who-can-read-it-empty.svg) | "No tool can read your context." | goes back | nothing to revoke | end | 7.19; `WhoCanReadIt.test.tsx` (new: empty section) |
+| D0e | Who can read it, not loaded (not drawn; same notice as 08) | "Your VTA could not be reached. Nothing is shown until it answers.", "Try again" | taps "Try again" | lists again | D0 | 7.19; `WhoCanReadIt.test.tsx` (new) |
+| D0u | Who can read it, an unknown grant type | the other rows, without the unknown one | nothing | the record is skipped and logged without its contents | D0l | 7.19; `grants/__tests__/grantRecord.test.ts` (new) |
 | D1 | Revoke sheet (`hcp/screens/HcpRevokeSheet.tsx`, existing, not drawn) | "Revoke "<client>"?", "It can't read anything new from now on. We'll tell it to stop using what it already read, and show you when it has heard.", "Revoke" | taps "Revoke" | sends `hcp/grants/revoke/0.1` once, removes the agent's ACL entry and sweeps by `subtree` (§3.5) | D2w | 7.4; `connected-agents/__tests__/revokeSheet.test.tsx` (existing), `hcp/__tests__/revoke.test.ts` (extended) |
 | D1c | Revoke sheet, dismissed | the grant's details again | dismisses the sheet | nothing is sent | end | 7.4; `revokeSheet.test.tsx` (existing) |
 | D2w | Revoke sheet, revoking (existing) | "Revoked. Telling "<client>"…"; the row reads "Revoking…" | waits | re-lists until a full listing shows no entry in the revoked scope, and reads `revocation.notified` | D3, D3n or D4 | 7.4; `revoke.test.ts` (extended) |
@@ -357,7 +390,7 @@ Ten flows. A, B, D and H are P0 or built on P0 screens; C, E, F and I are P1; G 
 | D3a | Revoke sheet, already ended (existing) | "Access for "<client>" had already ended, so there was nothing to tell." | closes | nothing to revoke | end | 7.4; `revoke.test.ts` (existing) |
 | D4 | [10 revoke incomplete](./delegated-agent-access-plan/mockups/10-revoke-incomplete.svg) | "Revoke incomplete", "These still have access:", one row per remaining entry, "Work it already started is not guaranteed to stop.", "Try again"; the row reads "Revoke incomplete" | taps "Try again" | repeats the sweep and the re-list | D2w | 7.4; `revoke.test.ts` (new: a remaining sub-agent entry yields `incomplete`, never `revoked`) |
 
-**Alternate states:** empty none, because a revoke starts from one grant (an empty "Who can read it" is that list's existing copy) · error D2e, D2r · waiting D2w · expired D3a · cancel D1c · permission denied none, because revoking asks no OS permission
+**Alternate states:** empty D0n · error D0e, D0u, D2e, D2r · waiting D0, D2w · expired D3a · cancel D1c · permission denied none, because revoking asks no OS permission
 
 #### Flow E: See what a tool read
 
@@ -435,7 +468,7 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 
 **Who:** the person.
 **Entry:** the My Agent tab, row "Keys on your VTA" (§6.8).
-**Preconditions:** 7.11 shipped; the VTA reachable.
+**Preconditions:** 7.11 shipped (P2 since Rev 3); the VTA reachable.
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
@@ -471,9 +504,14 @@ Under 7.6's fallback the page offers no sign-in and shows the grant's requester 
 - Not sent: error "Your VTA did not get your answer." with body "Nothing was shared.", the rows below it; action "Try again".
 - A dismissed or failed phone lock leaves the screen as it was and sends nothing.
 
-### 6.3 Who can read it (existing list)
+### 6.3 Who can read it (the one grant screen, §3.3)
 
-Unchanged copy; new row state "Revoke incomplete".
+- Entry: a row "Who can read it" on the My Agent home.
+- Title: "Who can read it". Section "Your context": rows "<client>" / "Reads <categories> until <time>"; a sub-agent's row indented under its parent, "<sub-agent>, through <client>". Another grant type adds its own section (personal-web-space-plan adds "Your web space").
+- Row states: "Revoking…", "Revoke incomplete".
+- Empty section: "No tool can read your context." (new string; it replaces, on this screen only, the schools-demo string `ProfileNoReaders`, which the Your profile section keeps).
+- Loading: the existing spinner. Not loaded: "Your VTA could not be reached. Nothing is shown until it answers." with action "Try again". No main action; a row opens its details.
+- The Your profile screen's existing "Who can read it" section is unchanged copy, with the new row state "Revoke incomplete".
 
 ### 6.4 Safety settings
 
@@ -516,12 +554,12 @@ Each tier is a complete, working product that builds on the one before. If time 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
 | P0 | A person approves a purpose-and-time request from our demo page on the phone, the page reads under it, and revoking refuses its next request, with the outcome shown | "P0 journey": demo page to approve to read to revoke, lab stack, emulator and simulator |
-| P1 | P0 plus sign-in with Keyring through the lab VTC at the page, safety settings, activity with the log check, guided start, key view, and a declaring client honouring a `deny` | "P1 journey": the full path with no third-party client, run three times in a row |
-| P2 | P1 plus recovery after the only phone is lost, a closed-app alert, a second model provider at the page, and the fixes from observed use and the security review | "P2 journey" on physical phones, plus the device alert run |
+| P1 | P0 plus sign-in with Keyring through the lab VTC at the page, safety settings, activity with the log check, guided start, and a declaring client honouring a `deny` | "P1 journey": the full path with no third-party client, run three times in a row |
+| P2 | P1 plus the key view, recovery after the only phone is lost, a closed-app alert, a second model provider at the page, and the fixes from observed use and the security review | "P2 journey" on physical phones, plus the device alert run |
 
 | Lane | Owner | Steps |
 |---|---|---|
-| Keyring app | Keyring app team | 7.1, 7.2, 7.3, 7.4, 7.7, 7.8, 7.10, 7.11, 7.14, 7.15, 7.17, 7.18 |
+| Keyring app | Keyring app team | 7.1, 7.2, 7.3, 7.19, 7.4, 7.7, 7.8, 7.10, 7.11, 7.14, 7.15, 7.17, 7.18 |
 | Demo client | Demo client team (openvti-starter) | 7.5, 7.9, 7.16 |
 | Shared (Keyring app and demo client) | Keyring app team | 7.6 |
 | Test | Test lane | 7.12, 7.13 |
@@ -529,52 +567,62 @@ Each tier is a complete, working product that builds on the one before. If time 
 
 ```mermaid
 flowchart LR
-    s1["7.1 HCP on"] --> s2["7.2 action framing"] --> s3["7.3 approve rows"] --> s4["7.4 revoke sweep"]
+    s1["7.1 HCP on"] --> s2["7.2 action framing"]
+    s2 --> s3["7.3 approve rows"]
+    s3 --> s4["7.4 revoke sweep"]
+    s4 --> s12["7.12 behaviour tests"]
+    s12 --> s13["7.13 P1 journey"]
+    s13 --> s17["7.17 fixes from use"]
+    s1 --> s19["7.19 grant record and screen"]
+    s19 --> s4
     s5["7.5 demo page"] --> s4
     s1 --> s6["7.6 sign-in"]
     s5 --> s6
     s1 --> s7["7.7 settings"]
+    s3 --> s7
     s1 --> s8["7.8 activity"]
     s5 --> s9["7.9 declaring client"]
     s3 --> s10["7.10 guided start"]
-    s1 --> s11["7.11 key view"]
-    s4 --> s12["7.12 behaviour tests"] --> s13["7.13 P1 journey"]
+    s7 --> s10
     s6 --> s13
     s7 --> s13
     s8 --> s13
     s9 --> s13
     s10 --> s13
+    s1 --> s11["7.11 key view"]
     s13 --> s14["7.14 recovery"]
     s13 --> s15["7.15 alert"]
     s13 --> s16["7.16 second provider"]
-    s13 --> s17["7.17 fixes from use"]
     s13 --> s18["7.18 review fixes"]
-    linkStyle 0,1,2,11,12,21 stroke-width:4px
+    linkStyle 0,1,2,3,4,5 stroke-width:4px
 ```
-Critical path (thick): 7.1, 7.2, 7.3, 7.4, 7.12, 7.13, then the P2 fixes (7.17). The demo client lane (7.5, 7.9) and 7.6 to 7.11 run in parallel with it.
+Critical path (thick): 7.1, 7.2, 7.3, 7.4, 7.12, 7.13, then the P2 fixes (7.17). 7.19 (the grant layer, moved here from the web space plan in Rev 3) runs beside 7.2 and 7.3 and joins at 7.4, which needs its row states; it becomes critical only if it finishes after 7.3. The demo client lane (7.5, 7.9) and 7.6 to 7.10 run in parallel with the path; 7.10 now waits for 7.7, because the guided start's limits page is the settings presets (§6.7). 7.11 moved to P2 in Rev 3, so the P1 exit is the CAMP path only.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
-| 1 of 18 | 7.1 | P0 | feat/delegated-agent-access | none |
-| 2 of 18 | 7.2 | P0 | PR 1 | PR 1 |
-| 3 of 18 | 7.3 | P0 | PR 2 | PR 2 |
-| 4 of 18 | 7.4 | P0 | PR 3 | PR 3, PR 5 |
-| 5 of 18 | 7.5 | P0 | openvti-starter `feat/delegated-agent-access-demo` | none |
-| 6 of 18 | 7.6 | P1 | feat/delegated-agent-access | PR 1, PR 5 |
-| 7 of 18 | 7.7 | P1 | feat/delegated-agent-access | PR 1 |
-| 8 of 18 | 7.8 | P1 | feat/delegated-agent-access | PR 1 |
-| 9 of 18 | 7.9 | P1 | PR 5 (openvti-starter) | PR 5 |
-| 10 of 18 | 7.10 | P1 | feat/delegated-agent-access | PR 3 |
-| 11 of 18 | 7.11 | P1 | feat/delegated-agent-access | PR 1 |
-| 12 of 18 | 7.12 | P1 | PR 4 | PR 4 |
-| 13 of 18 | 7.13 | P1 | PR 12 | PR 6, PR 7, PR 8, PR 9, PR 10, PR 12 |
-| 14 of 18 | 7.14 | P2 | feat/delegated-agent-access | PR 13 |
-| 15 of 18 | 7.15 | P2 | feat/delegated-agent-access | PR 13 |
-| 16 of 18 | 7.16 | P2 | openvti-starter `feat/delegated-agent-access-demo` | PR 13 |
-| 17 of 18 | 7.17 | P2 | feat/delegated-agent-access | PR 13 |
-| 18 of 18 | 7.18 | P2 | feat/delegated-agent-access | PR 13 |
+| 1 of 19 | 7.1 | P0 | feat/delegated-agent-access | none |
+| 2 of 19 | 7.2 | P0 | PR 1 | PR 1 |
+| 3 of 19 | 7.3 | P0 | PR 2 | PR 2 |
+| 4 of 19 | 7.19 | P0 | PR 1 | PR 1 |
+| 5 of 19 | 7.4 | P0 | PR 3 | PR 3, PR 4, PR 6 |
+| 6 of 19 | 7.5 | P0 | openvti-starter `feat/delegated-agent-access-demo` | none |
+| 7 of 19 | 7.6 | P1 | feat/delegated-agent-access | PR 1, PR 6 |
+| 8 of 19 | 7.7 | P1 | feat/delegated-agent-access | PR 1, PR 3 |
+| 9 of 19 | 7.8 | P1 | feat/delegated-agent-access | PR 1 |
+| 10 of 19 | 7.9 | P1 | PR 6 (openvti-starter) | PR 6 |
+| 11 of 19 | 7.10 | P1 | feat/delegated-agent-access | PR 3, PR 8 |
+| 12 of 19 | 7.12 | P1 | PR 5 | PR 5 |
+| 13 of 19 | 7.13 | P1 | PR 12 | PR 7, PR 8, PR 9, PR 10, PR 11, PR 12 |
+| 14 of 19 | 7.11 | P2 | feat/delegated-agent-access | PR 1 |
+| 15 of 19 | 7.14 | P2 | feat/delegated-agent-access | PR 13 |
+| 16 of 19 | 7.15 | P2 | feat/delegated-agent-access | PR 13 |
+| 17 of 19 | 7.16 | P2 | openvti-starter `feat/delegated-agent-access-demo` | PR 13 |
+| 18 of 19 | 7.17 | P2 | feat/delegated-agent-access | PR 13 |
+| 19 of 19 | 7.18 | P2 | feat/delegated-agent-access | PR 13 |
 
-Steps 7.5, 7.9 and 7.16 are PRs in openvti-starter, stacked on its `feat/delegated-agent-access-demo` branch; their numbers here keep one order across both repositories. Every other step is a PR in this repository on `feat/delegated-agent-access`. PR 4 and PR 6 wait for PR 5 to merge there.
+Steps 7.5, 7.9 and 7.16 are PRs in openvti-starter, stacked on its `feat/delegated-agent-access-demo` branch; their numbers here keep one order across both repositories. Every other step is a PR in this repository on `feat/delegated-agent-access`. PR 5 and PR 7 wait for PR 6 to merge there.
+
+**Step ids are stable.** Other documents refer to these steps by id, including `personal-web-space-plan.md`. A step that splits keeps its id with a letter (7.3a, 7.3b); a step that is cut keeps its id with "(cut)" in its heading; a step that moves to another plan keeps its id there as a stub; ids are never reused or renumbered. PR numbers are an order, not an id, and change when steps are added.
 
 ### 7.1 HCP on behind the release gate (P0)
 
@@ -646,7 +694,7 @@ The demo client declares `directives/2.0` and refuses a use a `deny` covers. Acc
 
 §6.7, Flow H of §6.1. Acceptance: fresh install reaches the explainer after create or join; back on the first page skips the guided start and it is not shown again; an expired first request is offered again; the practice revoke ends in "Revoked. Its next request will be refused."; the smoke nightly leg still passes.
 
-### 7.11 Key view (P1)
+### 7.11 Key view (P2)
 
 **Owner:** Keyring app team
 
@@ -696,6 +744,12 @@ Copy, flow and accessibility fixes from observed sessions. Acceptance: each find
 
 Acceptance: each finding has a disposition and, where fixed, a regression test.
 
+### 7.19 Generic grant record and the "Who can read it" screen (P0)
+
+**Owner:** Keyring app team
+
+Moved here in Rev 3 from personal-web-space-plan step 7.1, which keeps its id as a stub pointing here. this plan's §3.3 and §6.3, frames D0 to D0u of this plan's §6.1: `GrantRecord`, the `hcp` adapter, `useGrants()`, `GrantRow`, and the one "Who can read it" screen in the My Agent tab with the "Your context" section. Acceptance: jest maps every `HcpConnection` fixture to a `GrantRecord` with `grantType: 'hcp'` and back with no field lost; the Your profile screen's tests pass unchanged; a fake second adapter's records appear in `useGrants()` and in a section of their own; a record with an unknown `grantType` is skipped and the log line carries no record contents; the screen shows its empty line, the not-loaded notice with "Try again", the row states "Revoking…" and "Revoke incomplete", and a sub-agent row under its parent; a row opens the grant's details and its "Revoke" opens Flow D's sheet; the three locale files carry every key.
+
 ## 8. Testing
 
 ### 8.1 Unit (jest, `packages/core`)
@@ -722,7 +776,7 @@ None were specified beyond the tier exit criteria in §7.0.
 
 - **Exposure:** the activity view reads audit metadata only; no payload is shown or logged. Approval records are bound to grant id and request id and single use (VTI-APV-004).
 - **Threats:** a replayed approval after revoke (refused: records removed on revoke); a client ignoring the notice (refused at its next request); a tampered log (the check fails visibly); a tool claiming `directives/2.0` falsely (labelled "asked, not enforced").
-- **Migration:** existing HCP grant records gain `grantType: 'hcp'` on read (`personal-web-space-plan.md` §3.2); older app versions ignore the new state.
+- **Migration:** existing HCP grant records gain `grantType: 'hcp'` on read (§3.3); older app versions ignore the new state.
 - **Rollout:** over the air behind the remote setting; the closed-app alert needs a store build.
 
 ## 10. Upstream asks and blocked on whom
@@ -749,5 +803,6 @@ Not blocked on anyone else. The demo client lane is ours.
 |---|---|
 | 1 | [`2026-12-15-bam.md`](./delegated-agent-access-plan/2026-12-15-bam.md) |
 | 2 | [`2026-12-15-bam-2.md`](./delegated-agent-access-plan/2026-12-15-bam-2.md) |
+| 3 | [`2026-12-15-bam-3.md`](./delegated-agent-access-plan/2026-12-15-bam-3.md) |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the revision that adopted it; the person and the day are in that revision's companion and its commit.
