@@ -1,6 +1,6 @@
 # VTI Keyring sync — contributing shared code from Tessero Keyring, keeping the brand out
 
-**Status:** Draft, revision 2. Proposed for maintainer review; nothing in it is built yet.
+**Status:** Accepted, revision 2. Step 7.1 is starting; decisions 1 and 2 are open; nothing is built yet.
 <!-- plan-format: tiers -->
 **Scope:** How Tessero Keyring (this repository) contributes shared code to VTI Keyring (OpenVTC/openvti-keyring) in large batches, on a nightly schedule, while each repository keeps its own name, colours, endpoints, store identity and legal text.
 **Companions:** [`vti-keyring-sync-plan/`](./vti-keyring-sync-plan/) — review index in §12
@@ -54,9 +54,9 @@ back as a merge. Each repository's brand folder stays where it is. (§3)
 | The job still works after its first run | a scheduled dry run against a scratch clone of VTI `main`, reported, never blocking | Tessero Keyring CI, nightly | Not built |
 | Shared files are identical | drift check: no difference on shared paths between the two tips | both | Not built |
 
-**Where it stands:** a draft for review, revised after the first review (§12). Step
-7.1 can start once decision 1 below is answered; its pilot waits for OpenVTC #4 to
-merge, or runs against `feat/agent-connect` meanwhile (§7.1).
+**Where it stands:** accepted after the first review (§12); nothing is built yet. Step
+7.1 can start now; its pilot waits for OpenVTC #4 to merge, or runs against
+`feat/agent-connect` meanwhile (§7.1). Step 7.2 waits for both decisions below.
 
 **Open decisions**
 
