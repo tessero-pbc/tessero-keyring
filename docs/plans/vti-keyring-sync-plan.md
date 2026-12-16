@@ -1,6 +1,6 @@
 # VTI Keyring sync — contributing shared code from Tessero Keyring, keeping the brand out
 
-**Status:** Accepted, revision 2. Step 7.1 is starting; decisions 1 and 2 are open; nothing is built yet.
+**Status:** Accepted, revision 2. Step 7.1 is in review (path lists, leak check, trailer rules) and its pilot waits for #32 and OpenVTC #4; decisions 1 and 2 are open.
 <!-- plan-format: tiers -->
 **Scope:** How Tessero Keyring (this repository) contributes shared code to VTI Keyring (OpenVTC/openvti-keyring) in large batches, on a nightly schedule, while each repository keeps its own name, colours, endpoints, store identity and legal text.
 **Companions:** [`vti-keyring-sync-plan/`](./vti-keyring-sync-plan/) — review index in §12
@@ -48,14 +48,15 @@ back as a merge. Each repository's brand folder stays where it is. (§3)
 
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
-| No new brand name, host, app id or colour reaches VTI Keyring | brand-leak check over added lines, required on every PR to VTI `main` from 7.3 | VTI Keyring CI | Not built |
+| No new brand name, host, app id or colour reaches VTI Keyring | brand-leak check over added lines, required on every PR to VTI `main` from 7.3 | VTI Keyring CI | Built, report-only on PRs here (7.1); not yet in VTI Keyring |
 | One contribution can be routed by hand under the rules | #32 landed in VTI Keyring with author and sign-offs kept | VTI Keyring | Not started |
 | The nightly job proposes the right set | the job's audit: every shared commit since the baseline is in VTI `main`, in the open sync PR, or listed as skipped, for three consecutive nights | Tessero Keyring CI, nightly | Not built |
 | The job still works after its first run | a scheduled dry run against a scratch clone of VTI `main`, reported, never blocking | Tessero Keyring CI, nightly | Not built |
 | Shared files are identical | drift check: no difference on shared paths between the two tips | both | Not built |
 
-**Where it stands:** accepted after the first review (§12); nothing is built yet. Step
-7.1 can start now; its pilot waits for OpenVTC #4 to merge, or runs against
+**Where it stands:** accepted after the first review (§12). Step 7.1's lists, leak
+check and trailer rules are in review; the divergence count is in the
+[2026-12-16 build companion](./vti-keyring-sync-plan/2026-12-16-al-2.md). Its pilot waits for OpenVTC #4 to merge, or runs against
 `feat/agent-connect` meanwhile (§7.1). Step 7.2 waits for both decisions below.
 
 **Open decisions**
@@ -183,12 +184,15 @@ shared side defines a DI token with an open default implementation; it never add
 Two versioned files in this repository, read from the commit being synced:
 
 - `.sync/shared-paths.txt`: globs that sync. Initially `packages/**`, `app/src/**`
-  minus brand-owned folders, `app/__tests__/**`, `e2e/**`, `scripts/**` minus store
-  and release tooling, and shared docs under `docs/`.
+  minus brand-owned folders, `app/__tests__/**`, `app/__mocks__/**`, `e2e/**`,
+  `scripts/**` minus store and release tooling, `tsp-reference/**`, and shared docs
+  under `docs/` (not `docs/DEVELOPMENT.md`, which is this repository's own).
 - `.sync/never-sync.txt`: globs that never sync. `brand/**`, app-identity configs,
   native icons and splash, `google-services.json`, `GoogleService-Info.plist`,
   store-build, OTA and push-gateway workflows, store metadata, `CODEOWNERS`,
   `.github/dco.yml`, `README.md` (each repository keeps its own), release notes.
+  An entry is added with its path: `brand/**` and `.github/dco.yml` are not listed
+  here until they exist.
 
 A never-sync entry wins over a shared one. The validator fails if an entry is
 malformed or matches no file at the commit being read.
@@ -524,3 +528,4 @@ Blocked on people:
 |---|---|
 | 1 | [2026-12-15 — research: how branded forks stay in sync](./vti-keyring-sync-plan/2026-12-15-al.md) |
 | 2 | [2026-12-16 — answers to Brendan Miller's review of revision 1](./vti-keyring-sync-plan/2026-12-16-al.md) |
+| 2 | [2026-12-16 — step 7.1 built: the path lists, the leak check, and the divergence count](./vti-keyring-sync-plan/2026-12-16-al-2.md) |
