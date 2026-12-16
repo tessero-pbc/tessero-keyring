@@ -98,6 +98,41 @@ conventions". `bifold/` is part of this repository, so a change to
 `bifold/packages/*` goes in the same PR as the rest of the change; there is no
 paired PR and no pin to bump.
 
+### Upstream status
+
+Shared code is contributed to VTI Keyring, as the sync plan describes
+([`plans/vti-keyring-sync-plan.md`](./plans/vti-keyring-sync-plan.md), §3.3).
+Every commit that lands on this repository's release branch and touches a
+shared path (`.sync/shared-paths.txt` minus `.sync/never-sync.txt`) carries an
+`Upstream-Status:` trailer. For a squash-merged PR, it goes in the squash
+message. The value is one of:
+
+| Value | Means |
+|---|---|
+| `candidate` | The default: the nightly sync proposes it. |
+| `posted <VTI PR URL>` | It is already up as that VTI Keyring PR. |
+| `ported-from <VTI sha>` | It came from VTI Keyring and goes back by merge. |
+| `tessero-only: <reason>` | It stays here, for the reason given. |
+
+The trailers go in this order, with `Signed-off-by:` as the last line, since
+commitlint rejects anything after it:
+
+```
+fix(agents): read the agent's version over the mediator
+
+Upstream-Status: candidate
+Co-authored-by: A Person <a.person@example.org>
+Signed-off-by: Your Name <you@example.org>
+```
+
+A commit with no `Upstream-Status:` is listed in the nightly sync PR under
+"Needs decision". One concern per commit: a commit does not touch both a shared
+path and a never-sync path. `node scripts/sync/check-paths.mjs` validates the
+path lists, and `node scripts/sync/brand-leak.mjs added --base <branch>` reports
+any brand word a branch adds on a shared path. Both run on every PR, and the leak
+check only reports for now. This section moves to `docs/UPSTREAM_SYNC.md` once
+that file exists.
+
 ## 4. CI
 
 What runs on a PR, on `main`, on a schedule and by hand, and which checks are
