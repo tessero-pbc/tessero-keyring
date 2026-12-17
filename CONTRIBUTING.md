@@ -14,7 +14,7 @@ All contributors retain the original copyright to their stuff, but by contributi
 
 Every commit on `main` must:
 
-1. **Carry a DCO sign-off** — a `Signed-off-by:` trailer, added automatically with `git commit -s`. Enforced locally by the `commit-msg` hook (via commitlint) and, redundantly, by CI.
+1. **Carry a DCO sign-off** — a `Signed-off-by:` trailer, added automatically with `git commit -s`. Enforced locally by the `commit-msg` hook (via commitlint) and, redundantly, by CI. CI runs the upstream-aware `dco-check` on every pull request (`.github/workflows/dco.yml`): commits that are already in an upstream's history (`berkman/main`, `mickens/main`) are exempt, every other commit, merge commits included, needs a sign-off by its author or committer. Syncing with upstream (merge commits only, never a squash) is in [docs/UPSTREAM_SYNC.md](./docs/UPSTREAM_SYNC.md).
 2. **Be cryptographically signed** (GPG or SSH) and verified by GitHub. Branch protection on `main` rejects unsigned commits outright; CI double-checks every commit on a pull request. A git hook can't verify the signature itself, since git signs a commit *after* hooks run — the local `pre-commit` hook only checks that signing is configured (`commit.gpgsign true`).
 
 See GitHub's guide to [signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification) if you haven't set this up. Commits under `bifold/` are ordinary commits of this repository and follow the same rules; the hooks under `bifold/.githooks` are the former submodule's and are not installed.

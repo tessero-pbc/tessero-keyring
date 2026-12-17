@@ -1,0 +1,51 @@
+name: DCO (upstream-aware)
+
+# Every commit a pull request adds must carry a Signed-off-by trailer naming its author or committer, except commits
+# that are already in an upstream's history (berkman/main, mickens/main; scripts/ci/dco-upstream-refs.json): those are
+# merged with merge commits and never rewritten or signed off on anyone's behalf. See docs/UPSTREAM_SYNC.md.
+#
+# This is the only workflow enabled while the others stay disabled in the repository's Actions settings. A new
+# workflow file is enabled by default; the existing ones are "disabled_manually" by name and stay so.
+
+on:
+  pull_request:
+    # Any base branch, as Commit Requirements: a stacked PR gets the same check.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    runs-on: ubuntu-22.04
+    name: DCO sign-off (upstream-aware)
+    timeout-minutes: 10
+    steps:
+      # The PR's head commit, not the merge ref: the range is base..head, and the merge ref's own commit is not in it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the upstream refs
+        run: |
+          set -euo pipefail
+          # Only the branches the check needs, with their history (the check asks what is reachable from them).
+          git remote add berkman https://github.com/berkmancenter/keyring-wallet
+          git remote add mickens https://github.com/Mickens-Lab/keyring-wallet
+          git fetch --no-tags berkman main:refs/remotes/berkman/main
+          git fetch --no-tags mickens main:refs/remotes/mickens/main
+
+      - name: Check sign-offs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/dco-check.mjs --base "$BASE" --head "$HEAD"
