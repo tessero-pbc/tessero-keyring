@@ -48,10 +48,14 @@ const needsRow = (s: Screen, subject: string, facts: string, action: string, y: 
   const end = s.text(subject, y, { width: CONTENT_W - 24, lineHeight: 24 })
   chevron(s, y + 12)
   const bw = Math.ceil(textWidth(action, 16, true) + 22)
-  // the facts beside the button when they fit on one line, else on their own line above it
-  const beside = textWidth(facts, 14) <= CONTENT_W - bw - 8
-  const by = beside ? end + 4 : s.text(facts, end + 4, { size: 14, color: MUTED }) + 6
-  if (beside) s.text(facts, end + 18, { size: 14, color: MUTED, width: CONTENT_W - bw - 4 })
+  // the facts beside the button: one line centred on it, or two lines filling its height
+  const by = end + 4
+  const one = textWidth(facts, 14) <= CONTENT_W - bw - 12
+  // two lines break after the plan's name ("Another example plan" / "1 h 40 min"), never inside an age
+  const cut = facts.indexOf(' · ')
+  const fo = { size: 14, color: MUTED, width: CONTENT_W - bw - 12, lineHeight: 19 }
+  if (one || cut < 0) s.text(facts, one ? by + 13 : by + 3, fo)
+  else s.text(facts.slice(cut + 3), s.text(facts.slice(0, cut), by + 3, fo), fo)
   rowAction(s, action, by)
   const bottom = by + 44 + gap
   if (!last) rule(s, bottom)
@@ -79,9 +83,12 @@ const PR57 = 'PR #57 crosses a security boundary and needs your read.'
 
 /** The Control room home's content from `y` (02, and the cached copy under 10's banner). */
 const home = (s: Screen, y: number, o: { pause?: boolean; maxY?: number } = {}): void => {
+  const all = 'See all 5'
+  s.text(all, y, { size: 16, bold: true, x: RIGHT - 18 - textWidth(all, 16, true), width: textWidth(all, 16, true) + 4 })
+  chevron(s, y + 12)
   y = section(s, 'Needs you', y) + 8
   y = needsRow(s, Q76, 'Example plan · 25 min', 'Accept assumption', y)
-  y = needsRow(s, PR57, 'Another example plan · 50 min', 'Open', y)
+  y = needsRow(s, PR57, 'Another example plan · 50 min', 'Read on GitHub', y)
   y = team(s, y) + 14
   y = section(s, 'Plans', y) + 8
   // under 10's banner the list scrolls: rows that would run past the screen are not drawn
@@ -152,7 +159,7 @@ export const MOCKUPS: Mockup[] = [
       home(s, TOP, { pause: true })
     },
     omits: { tabBar: ABOVE_TABS, primary: 'each "Needs you" row carries its own primary action (§6.3); the screen has no main action. "Pause…" is secondary.' },
-    notes: ['"Needs you" first: own and unowned items, each with subject, plan, age, a chevron and its primary action, signed in the app (step 7.23); "Open" on PR #57, read on GitHub. Items others own are the one line "Team: 1 item owned by others", which opens the board.', 'Plan rows: name, status chip as text, "<n> need you", "<n> agents working", from §6.0. Read every 15 s while open.', 'Row buttons are drawn from the theme tokens (the kit has no inline button). "Pause…" opens 05.'],
+    notes: ['"Needs you": the urgent item, then Ana\'s waiting item with the least slack, each with its primary action (§6.5), signed in the app (step 7.23). "See all 5", beside the title, opens 06; the team line opens the board.', 'Plan rows from §6.0; read every 15 s while open. Row buttons drawn from the theme tokens. "Pause…" opens 05.'],
   },
   {
     file: '03-plan.svg',
@@ -228,17 +235,18 @@ export const MOCKUPS: Mockup[] = [
     title: `Needs you: urgent, at risk, waiting (${PLAN} §6.3, §6.5, Flow F4)`,
     draw: (s) => {
       s.header('Needs you')
-      let y = section(s, 'Urgent', TOP) + 4
-      y = needsRow(s, Q76, 'Example plan · 25 min', 'Accept assumption', y, true, 8)
-      y = section(s, 'At risk', y) + 4
-      y = needsRow(s, 'P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.', 'Another example plan · 1 h 40 min', 'Why at risk', y, true, 8)
-      y = section(s, 'Waiting for you', y) + 4
-      y = needsRow(s, PR57, 'Another example plan · 50 min', 'Open', y, false, 8)
-      y = needsRow(s, 'Review packet for board is ready.', 'Example plan · 20 min', 'Approve packet', y, false, 8)
-      team(s, y - 8)
+      let y = section(s, 'Urgent', TOP) + 1
+      y = needsRow(s, Q76, 'Example plan · 25 min', 'Accept assumption', y, true, 5)
+      y = section(s, 'At risk', y) + 1
+      y = needsRow(s, 'P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.', 'Another example plan · 1 h 40 min', 'Why at risk', y, true, 5)
+      y = section(s, 'Waiting for you', y) + 1
+      y = needsRow(s, PR57, 'Another example plan · 50 min', 'Read on GitHub', y, false, 5)
+      y = needsRow(s, '4 decisions to accept or reject.', 'Example plan · 3 h', 'Review decisions', y, false, 5)
+      y = needsRow(s, 'Review packet for board is ready.', 'Example plan · 20 min', 'Approve packet', y, false, 5)
+      team(s, y - 9)
     },
     omits: { tabBar: ABOVE_TABS, primary: 'each row carries its own primary action (§6.3); the screen has no main action.' },
-    notes: ['Section titles are text, never colour alone. Own and unowned items, each with subject, plan, age, chevron and its primary action signed in the app. "Open" on PR #57: a security read is done on GitHub. "Why at risk" opens the board.', '"Team: 1 item owned by others" (agent-7\'s stop, Ben\'s) is one line, last; it opens the board.'],
+    notes: ['Section titles are text, never colour alone. Own and unowned items, each with subject, plan, age, chevron and its primary action (§6.5) signed in the app. "Read on GitHub" on PR #57: a security read is done on GitHub. "Review decisions" opens the batch (12), never accepting from the row. "Why at risk" opens the board.', '"Team: 1 item owned by others" (agent-7\'s stop, Ben\'s) is one line, last; it opens the board.'],
   },
   {
     file: '07-invite-agent.svg',
@@ -258,13 +266,14 @@ export const MOCKUPS: Mockup[] = [
       })
       y += rows.length * 44 + 14
       const top = y
-      y = s.text('May merge into the feature branch', y + 4, { bold: true, width: CONTENT_W - 64, lineHeight: 24 }) + 10
+      y = s.text('May merge into the feature branch', y + 4, { bold: true, width: CONTENT_W - 64, lineHeight: 24 }) + 2
       switchMark(s, top + 12, false)
+      y = s.text('Off: its PRs wait for another agent or a person to merge them.', y, { size: 14, color: MUTED, width: CONTENT_W - 64 }) + 12
       picker(s, 'Until', '2 Apr 2030', y, 'calendar')
       s.primaryButton('Continue', BOTTOM)
     },
     omits: { tabBar: ABOVE_TABS },
-    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off. "Until" defaults to the tier\'s deadline, at most 7 days ahead.', '"Continue" waits for the VTA\'s consent request (Keyring\'s own waiting state, step 7.24), then shows 08.'],
+    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off, with its off line; on, the line reads "On: it may merge its PRs into feat/<plan> once the merge gate passes." "Until" defaults to the tier\'s deadline, at most 7 days ahead.', '"Continue" shows "Waiting for the approval request…" until the VTA\'s consent request arrives, then 08; after 60 s, "The approval request didn\'t arrive." with "Try again" and "Cancel" (§6.3, step 7.24).'],
   },
   {
     file: '08-approve.svg',
@@ -327,6 +336,32 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: { tabBar: ABOVE_TABS, primary: 'the plan defines no action here (§6.3: "none"); the person goes back.' },
     notes: ['The empty state of 02. Nothing is sent.'],
+  },
+  {
+    file: '12-decision-batch.svg',
+    title: `Decisions: read each, then accept the batch (${PLAN} §6.2, §6.3, Flow F4d)`,
+    draw: (s) => {
+      s.header('Decisions')
+      let y = s.body('4 decisions to accept or reject.', TOP) + 10
+      const items: [string, string, string][] = [
+        ['7.7 · Requests expire after 10 minutes.', 'Why: time for a slow passkey prompt.', 'If wrong: use 5 minutes.'],
+        ["7.9 · Deny the runner's folder by path.", 'Why: a pattern missed a renamed folder.', 'If wrong: one user per slot.'],
+        ['7.12 · Restack by merging, not rebasing.', 'Why: commits stay as signed.', 'If wrong: rebase only wip/ branches.'],
+        ['7.13 · Read usage every 60 s.', 'Why: it matches the heartbeat.', 'If wrong: read it on each result.'],
+      ]
+      items.forEach(([d, why, fb], k) => {
+        y = s.text(d, y + 4, { bold: true, size: 15, lineHeight: 21 })
+        y = s.text(why, y + 2, { size: 14, color: MUTED, lineHeight: 19 })
+        y = s.text(fb, y, { size: 14, color: MUTED, lineHeight: 19 })
+        y = s.text('Reject on GitHub', y + 2, { size: 14, bold: true, color: INK }) + 6
+        if (k < items.length - 1) rule(s, y + 2)
+        y += 8
+      })
+      const b = s.primaryButton('Accept 4 decisions', BOTTOM - 72)
+      s.secondaryButton('Open on the board', b + 12)
+    },
+    omits: { tabBar: ABOVE_TABS },
+    notes: ['Opened by "Review decisions" on a "Needs you" row (06); a batch is never accepted from the row, so each decision is read first. Maintainers only.', '"Accept 4 decisions" signs one accept-decisions request for the batch through the person\'s VTA (step 7.23). "Reject on GitHub" opens the entry\'s line in its PR in the browser; a rejected decision drops out of the batch.'],
   },
 ]
 

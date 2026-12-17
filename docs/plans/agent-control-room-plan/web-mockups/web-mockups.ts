@@ -276,17 +276,16 @@ const RIGHT = DW - 32
 
 const RAIL_ITEMS = ['Now', 'Plans', 'Review queue', 'Agents', 'Runners', 'People room', 'Notifications']
 
-/** The neutral mark in place of a product name, which the plan does not define for the board. */
-const mark = (c: Canvas, x: number, y: number, s = 22): void => {
-  c.rect(x, y, s, s, { r: 6, fill: C.accent })
-  c.add(`<path d="M${x + s * 0.27} ${y + s / 2} h${s * 0.46} M${x + s / 2} ${y + s * 0.27} v${s * 0.46}" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>`)
+/** The board's name, "Control room" (§6.2 "Name"), as a text wordmark: the only logo. `x`, `y` are the text's start and baseline. */
+const wordmark = (c: Canvas, x: number, y: number, size = 17, anchor: 'start' | 'middle' = 'start'): void => {
+  c.text('Control room', x, y, { size, weight: 700, fill: C.accent, anchor })
 }
 
 const desktopChrome = (c: Canvas, active: string, o: { who?: string; pausing?: string } = {}): void => {
   const who = o.who ?? 'Ana'
   c.rect(0, 0, RAIL, DH, { fill: C.rail })
   c.line(RAIL, 0, RAIL, DH)
-  mark(c, 24, 18)
+  wordmark(c, 28, 38)
   RAIL_ITEMS.forEach((item, i) => {
     const y = 76 + i * 40
     const on = item === active
@@ -557,9 +556,9 @@ const desktopPlan = (): string => {
   const rows: { indent: number; label: string; count: string; frac: number; open?: boolean; dots: Phase[] }[] = [
     { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
     { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, open: true, dots: ['waiting', 'fixing'] },
-    { indent: 1, label: 'Rooms', count: '1 of 3', frac: 1 / 3, dots: ['waiting'] },
-    { indent: 1, label: 'Controls', count: '1 of 3', frac: 1 / 3, dots: ['fixing'] },
-    { indent: 1, label: 'Board', count: '3 of 3', frac: 1, dots: [] },
+    { indent: 1, label: 'rooms', count: '1 of 3', frac: 1 / 3, dots: ['waiting'] },
+    { indent: 1, label: 'controls', count: '1 of 3', frac: 1 / 3, dots: ['fixing'] },
+    { indent: 1, label: 'board', count: '3 of 3', frac: 1, dots: [] },
     { indent: 0, label: 'P2', count: '0 of 7', frac: 0, dots: ['paused'] },
   ]
   const gh = 58 + rows.length * ROW + 40
@@ -597,7 +596,7 @@ const desktopPlan = (): string => {
   c.add(`<polyline points="${vx + vw * 0.6},${vy + vh - (5 / 9) * vh} ${vx + vw * 0.9},${vy}" fill="none" stroke="${C.accent}" stroke-width="1.5" stroke-dasharray="4 4"/>`)
   c.line(vx + vw * 0.9, vy - 4, vx + vw * 0.9, vy + vh, C.amber, 'stroke-width="1.5"')
   c.text('Deadline 15 Apr 2030', vx + vw * 0.9 - 6, vy + 8, { size: 10, fill: C.amber, anchor: 'end' })
-  c.text('P1', gx + 28 + tw('Velocity', 14, 650), vy0 + 26, { size: 12, weight: 700, fill: C.muted })
+  c.text('P1 burn-up · 5 of 9 steps merged', gx + 28 + tw('Velocity', 14, 650), vy0 + 26, { size: 12, weight: 600, fill: C.muted })
   c.text('0.8 steps merged per working day over the last 10 working days', vx + vw + 28, vy + 16, { size: 13, max: gw - vw - 76, fill: C.muted, lh: 19 })
 
   // agents panel
@@ -759,19 +758,21 @@ const desktopQueue = (): string => {
   const tW = RIGHT - tx
   c.text('Take in', tx, TOP + 150, { size: 14, weight: 650 })
   let ty = TOP + 160
-  c.card(tx, ty, tW, 2 * 64 + 72)
-  ;['7.10', '7.11'].forEach((node, i) => {
-    const ry = ty + 8 + i * 64
+  const TR = 84
+  c.card(tx, ty, tW, 2 * TR + 72)
+  ;['7.10 Pause and stop', '7.11 Verifiers'].forEach((node, i) => {
+    const ry = ty + 8 + i * TR
     if (i) c.line(tx + 16, ry, tx + tW - 16, ry)
     c.checkbox(tx + 18, ry + 16, true)
-    c.text(`Example plan · ${node}`, tx + 48, ry + 29, { size: 14, weight: 650 })
+    c.fit(`Example plan · ${node}`, tx + 48, ry + 29, tW - 140, { size: 14, weight: 650 })
     c.text('View diff', tx + tW - 20, ry + 29, { size: 13, weight: 600, fill: C.accent, anchor: 'end' })
-    c.fit('+120 −8, 2 commits, checks green', tx + 48, ry + 50, tW - 80, { size: 12, fill: C.muted })
+    c.fit('+120 −8 in 3 files · 2 commits · Checks passed', tx + 48, ry + 50, tW - 68, { size: 12, fill: C.ink })
+    c.text('Pushed 2 h ago', tx + 48, ry + 70, { size: 12, fill: C.muted })
   })
-  ty += 8 + 2 * 64 + 12
+  ty += 8 + 2 * TR + 12
   c.button('Take in 2', tx + 16, ty, { kind: 'primary', h: 36, size: 14 })
   c.text('2 cloud branches ready to take in.', tx + 16 + c.btnW('Take in 2', 14) + 16, ty + 23, { size: 13, fill: C.muted })
-  return c.svg(DW, DH, 'Board, desktop: Review queue (agent-control-room-plan §6.2, Flows C4, G1)', 'The Review queue sorted by slack, then oldest first: Start reviewing (4, ~45 min) and Clear what blocks P0; PR #57 with its diff stat, View diff, Slack 2 working days, Costs P0 ~1.5 days per day waiting, ~10 min and the amber Becomes urgent tomorrow 10:00; 4 decisions; the review packet for board; the upstream check draft with No deadline; and Take in with two ticked cloud branches, View diff and Take in 2. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Review queue (agent-control-room-plan §6.2, Flows C4, G1)', 'The Review queue sorted by slack, then oldest first: Start reviewing (4, ~45 min) and Clear what blocks P0; PR #57 with its diff stat, View diff, Slack 2 working days, Costs P0 ~1.5 days per day waiting, ~10 min and the amber Becomes urgent tomorrow 10:00; 4 decisions; the review packet for board; the upstream check draft with No deadline; and Take in with two ticked cloud branches, each with its step, +120 −8 in 3 files · 2 commits · Checks passed, Pushed 2 h ago and View diff, and Take in 2. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -792,8 +793,8 @@ const desktopPeople = (): string => {
     const end = text ? c.text(text, PX + 44, y + 36, { size: 14, max: mw - 60 }) : y + 12
     y = end + 30
   }
-  msg('Control room', 'service', '', 'P0 built: 12 PRs merged, 9 working days, 2 working days early against its deadline')
-  msg('Control room', 'service', '25 Mar 2030', 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host')
+  msg('Control room', 'service', '', 'P0 built: 12 PRs merged, 9 working days, 2 working days early against its deadline', 'system')
+  msg('Control room', 'service', '25 Mar 2030', 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', 'system')
   // the ask
   msg("agent-3 · Ana's machine 1", 'agent', '09:15', '', 'agent')
   y -= 18
@@ -818,7 +819,7 @@ const desktopPeople = (): string => {
   c.rect(PX, cy, mw, 48, { r: 10, fill: C.surface, stroke: '#C9CED6' })
   c.text('Write a note…', PX + 16, cy + 30, { size: 14, fill: C.faint })
   c.button('Send', PX + mw - 16 - c.btnW('Send'), cy + 8, { kind: 'primary' })
-  return c.svg(DW, DH, 'Board, desktop: People room (agent-control-room-plan §3.15, §6.2, Flow I)', 'Example plan · people: a Control room post that P0 is built; a Control room deadline note; agent-3\'s ask with its agent badge, the question, the recommendation, Accept assumption, Hold step and Reassign, and Waiting for Ana · 25 min; Ben\'s typed reply marked Ben (not asked); the composer; and a key showing that people, agents and the service look different. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: People room (agent-control-room-plan §3.15, §6.2, Flow I)', 'Example plan · people: a Control room post, with its system badge, that P0 is built; a Control room deadline note; agent-3\'s ask with its agent badge, the question, the recommendation, Accept assumption, Hold step and Reassign, and Waiting for Ana · 25 min; Ben\'s typed reply marked Ben (not asked); the composer; and a key showing that people, agents and the service look different. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -923,14 +924,14 @@ const phonePause = (): string => {
     c.button('Cancel', M, y + 54, { h: 44, size: 15, w: MW - 2 * M })
   })
   // what the top bar shows after "Pause" (an inset: the next state, not this one)
-  const iy = top - 112
-  c.rect(M, iy, MW - 2 * M, 92, { r: 10, fill: C.surface, stroke: C.faint, dash: '5 4' })
-  c.text('Then, in the top bar:', M + 14, iy + 24, { size: 12, weight: 600, fill: C.muted })
+  // a mockup annotation, not part of the screen: the dashed inset shows the next state's top bar chip (§6.0)
+  const iy = top - 84
+  c.rect(M, iy, MW - 2 * M, 68, { r: 10, fill: C.surface, stroke: C.faint, dash: '5 4' })
   const chipText = 'Pausing: 1 of 2 paused · agent-5 is finishing its current change'
-  c.rect(M + 14, iy + 36, MW - 2 * M - 28, 44, { r: 12, fill: C.amberSoft })
-  c.add(round(M + 27, iy + 51, 3.5, `fill="${C.amber}"`))
-  c.text(chipText, M + 36, iy + 54, { size: 12, weight: 600, fill: C.amber, max: MW - 2 * M - 64, lh: 16 })
-  return c.svg(MW, MH, 'Board, phone: Pause (agent-control-room-plan §6.2 Confirmations, Flow B1, B3)', 'The Pause agents sheet over Now: My agents (2) selected, This plan (2), Everyone\'s (3); Each finishes its current change, pushes it and waits; Pause and Cancel as 44 px buttons. An inset shows the next state, the top bar chip Pausing: 1 of 2 paused · agent-5 is finishing its current change. Invented example data (§6.0).')
+  c.rect(M + 14, iy + 12, MW - 2 * M - 28, 44, { r: 12, fill: C.amberSoft })
+  c.add(round(M + 27, iy + 27, 3.5, `fill="${C.amber}"`))
+  c.text(chipText, M + 36, iy + 30, { size: 12, weight: 600, fill: C.amber, max: MW - 2 * M - 64, lh: 16 })
+  return c.svg(MW, MH, 'Board, phone: Pause (agent-control-room-plan §6.2 Confirmations, Flow B1, B3)', 'The Pause agents sheet over Now: My agents (2) selected, This plan (2), Everyone\'s (3); Each finishes its current change, pushes it and waits; Pause and Cancel as 44 px buttons. A dashed inset, a mockup annotation and not part of the screen, shows the next state\'s top bar chip Pausing: 1 of 2 paused · agent-5 is finishing its current change. Invented example data (§6.0).')
 }
 
 const phoneStop = (): string => {
@@ -986,7 +987,8 @@ const desktopSignIn = (): string => {
   const xs = [DW / 2 - cw - 40, DW / 2 + 40]
   xs.forEach((x, i) => {
     c.card(x, cy, cw, ch)
-    mark(c, x + cw / 2 - 18, cy + 40, 36)
+    wordmark(c, x + cw / 2, cy + 58, 26, 'middle')
+    c.text('Plans built with agents, and the people who steer them.', x + cw / 2, cy + 88, { size: 13, fill: C.muted, anchor: 'middle' })
     c.button('Sign in with GitHub', x + 60, cy + 110, { kind: 'primary', h: 44, size: 15, w: cw - 120 })
     if (i === 1) {
       c.rect(x + 32, cy + 176, cw - 64, 58, { r: 8, fill: C.redSoft })
@@ -994,7 +996,7 @@ const desktopSignIn = (): string => {
     }
   })
   c.line(DW / 2, cy - 20, DW / 2, cy + ch + 20, C.faint, 'stroke-dasharray="6 5"')
-  return c.svg(DW, DH, 'Board, desktop: Sign in (agent-control-room-plan §6.2 Sign-in, Flow A0)', 'The board\'s start page before sign-in, with Sign in with GitHub; on the right, the same page after a person not on the roster signs in: You\'re not on this control room\'s roster. Ask a maintainer to add you. No product name is drawn; the plan does not define one.')
+  return c.svg(DW, DH, 'Board, desktop: Sign in (agent-control-room-plan §6.2 Sign-in, Flow A0)', 'The board\'s start page before sign-in, with Sign in with GitHub; on the right, the same page after a person not on the roster signs in: You\'re not on this control room\'s roster. Ask a maintainer to add you. The wordmark Control room and its line sit above the button on both.')
 }
 
 // 12 First run (Ben)
@@ -1144,9 +1146,11 @@ const desktopReviewSession = (): string => {
   const rx = PX + lw + 32
   const rw = RIGHT - rx
   c.card(rx, y, rw, h)
-  c.button('Approve read', rx + 20, y + 20, { kind: 'primary', h: 44, size: 15, w: rw - 40 })
-  c.button('Hold', rx + 20, y + 74, { h: 40, size: 14, w: rw - 40 })
-  c.button('Open on GitHub', rx + 20, y + 124, { h: 40, size: 14, w: rw - 40 })
+  c.button('Read on GitHub', rx + 20, y + 20, { kind: 'primary', h: 44, size: 15, w: rw - 40 })
+  c.button('Hold step', rx + 20, y + 74, { h: 40, size: 14, w: rw - 40 })
+  const hw = (rw - 48) / 2
+  c.button("I'll take it", rx + 20, y + 124, { h: 40, size: 14, w: hw })
+  c.button('Snooze 1 hour', rx + 28 + hw, y + 124, { h: 40, size: 14, w: hw })
   let fy = y + 200
   for (const [t, col, wgt] of [['Slack 2 working days', C.ink, 600], ['Costs P0 ~1.5 days per day waiting', C.ink, 400], ['~10 min', C.muted, 400], [BECOMES, C.amber, 600]] as [string, string, number][]) {
     c.fit(t, rx + 20, fy, rw - 40, { size: 13, fill: col, weight: wgt })
@@ -1157,7 +1161,7 @@ const desktopReviewSession = (): string => {
   let kx = PX
   const ky = DH - 40
   for (const [k, l] of [['j', 'next'], ['k', 'previous'], ['a', 'the primary action'], ['h', 'hold'], ['o', 'open on GitHub'], ['t', 'take'], ['s', 'snooze'], ['?', 'help']]) kx = key(c, k, l, kx, ky)
-  return c.svg(DW, DH, 'Board, desktop: Review session (agent-control-room-plan §6.2 Review session, Flow C4s)', 'The review session at item 1 of 4, PR #57: the diff on the left; on the right Approve read as the primary, Hold and Open on GitHub, the slack, cost per day, read time and Becomes urgent tomorrow 10:00, and Next: 4 decisions to accept or reject.; the diff stat +212 −40 in 6 files with View diff; along the bottom the keys j, k, a, h, o, t, s and ?. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Review session (agent-control-room-plan §6.2 Review session, Flow C4s)', 'The review session at item 1 of 4, PR #57: the diff on the left; on the right Read on GitHub as the primary, Hold step, I\'ll take it and Snooze 1 hour, the slack, cost per day, read time and Becomes urgent tomorrow 10:00, and Next: 4 decisions to accept or reject.; the diff stat +212 −40 in 6 files with View diff; along the bottom the keys j, k, a, h, o, t, s and ?. Invented example data (§6.0).')
 }
 
 // 16 Notifications
@@ -1288,15 +1292,16 @@ const phoneMore = (): string => {
   phoneTop(c, 'More')
   const w = MW - 2 * M
   const items = ['Runners', 'People room', 'Notifications', 'Sign out']
-  c.card(M, 116, w, items.length * 56)
+  c.text('Signed in as Ana (maintainer)', M + 2, 132, { size: 14, fill: C.muted })
+  c.card(M, 148, w, items.length * 56)
   items.forEach((it, i) => {
-    const y = 116 + i * 56
+    const y = 148 + i * 56
     if (i) c.line(M + 16, y, M + w - 16, y)
     c.text(it, M + 18, y + 34, { size: 16, weight: 500, fill: it === 'Sign out' ? C.red : C.ink })
     if (it !== 'Sign out') c.chevron(M + w - 26, y + 28)
   })
   phoneBottom(c, 'More')
-  return c.svg(MW, MH, 'Board, phone: More (agent-control-room-plan §6.2 Layout)', 'The More page on a phone: Runners, People room, Notifications and Sign out, each a 56 px row; the bottom bar with More selected.')
+  return c.svg(MW, MH, 'Board, phone: More (agent-control-room-plan §6.2 Layout)', 'The More page on a phone: Signed in as Ana (maintainer); then Runners, People room, Notifications and Sign out, each a 56 px row; the bottom bar with More selected.')
 }
 
 // 20 Alert detail, phone
@@ -1332,11 +1337,14 @@ const phoneAlert = (): string => {
   y = boxTop + boxH + 12
   c.button('Accept assumption', ix, y, { kind: 'primary', h: 44, size: 15, w: iw })
   y += 50
-  let bx = c.button('Hold step', ix, y, { h: 44, size: 14 }) + 6
-  bx = c.button('Hand to Ben', bx, y, { h: 44, size: 14 }) + 6
-  c.button('Open', bx, y, { kind: 'quiet', h: 44, size: 14 })
+  const half = (iw - 6) / 2
+  c.button('Hold step', ix, y, { h: 44, size: 14, w: half })
+  c.button('Reassign', ix + half + 6, y, { h: 44, size: 14, w: half })
   y += 50
-  bx = c.button('Snooze 1 hour', ix, y, { h: 44, size: 13 }) + 6
+  c.button('Hand to Ben', ix, y, { h: 44, size: 14, w: half })
+  c.button('Open', ix + half + 6, y, { kind: 'quiet', h: 44, size: 14, w: half })
+  y += 50
+  const bx = c.button('Snooze 1 hour', ix, y, { h: 44, size: 13 }) + 6
   c.button('Snooze until tomorrow 09:00', bx, y, { h: 44, size: 13, w: ix + iw - bx })
   y += 44 + 22
   c.text(Q76.meta, ix, y, { size: 13, fill: C.muted })
@@ -1348,7 +1356,7 @@ const phoneAlert = (): string => {
   const at = c.parts.findIndex((p) => p.includes(esc(Q76.subject).slice(0, 20)))
   c.parts.splice(at, 0, ...frame.parts)
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, 'Board, phone: an alert expanded (agent-control-room-plan §6.2 Alert detail, Flow C2a)', 'The step 7.6 alert expanded in place: subject, why, recommendation; the detail with the step title 7.6 Room port, the question\'s context, the handoff\'s Done and Next, links, and the history Raised 09:15 · pushed to Ana 09:15 · Ana took it 09:20; Accept assumption first and primary, Hold step, Open, Hand to Ben and the snooze choices as 44 px buttons; and Ana has it. Invented example data (§6.0).')
+  return c.svg(MW, MH, 'Board, phone: an alert expanded (agent-control-room-plan §6.2 Alert detail, Flow C2a)', 'The step 7.6 alert expanded in place: subject, why, recommendation; the detail with the step title 7.6 Room port, the question\'s context, the handoff\'s Done and Next, links, and the history Raised 09:15 · pushed to Ana 09:15 · Ana took it 09:20; Accept assumption first and primary, Hold step, Reassign, Hand to Ben, Open and the snooze choices as 44 px buttons; and Ana has it. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
