@@ -26,8 +26,8 @@
 //   tiers:      a plan that carries `<!-- plan-format: tiers -->` in its header block (before `## Overview`) is also checked
 //               for the iterative-MVP format (docs/plans/CLAUDE.md, "Tiers, lanes and upstream asks"): §7 opens with
 //               `### 7.0 Tiers, lanes and order` holding a tiers table, a lanes table, a ```mermaid dependency graph and a
-//               stack table; every other `###` step heading ends in a tier `(P0)`, `(P1)` or `(P2)` and has an
-//               `**Owner:**` line; no step starts after a later-tier step; a step that names a `VTI-` id has a
+//               stack table; every other `###` step heading ends in a tier `(P0)`, `(P1)`, `(P2)` or `(P3)` (P3 is the optional
+//               stretch tier) and has an `**Owner:**` line; no step starts after a later-tier step; a step that names a `VTI-` id has a
 //               `**Fallback:**` line; the Overview has a `**Decisions made**` table whose Who cells name a person, never
 //               "the user", "the product owner" or "the owner"; the upstream section is
 //               "Upstream asks and blocked on whom" with the table `Ask | Id | Blocks (step, tier) | Fallback meanwhile`;
@@ -48,7 +48,7 @@
 //
 //   user stories: the same plans have a numbered "User stories" section with a `**Personas:**` line and the table
 //               `Story id | Persona | Story | Tier | Acceptance | Flow | Step / test`: ids `US-n`, unique; each live story
-//               "As a …, I want …, so that …", tier P0–P2 (or `dropped`, which keeps the row), an acceptance sentence,
+//               "As a …, I want …, so that …", tier P0–P3 (or `dropped`, which keeps the row), an acceptance sentence,
 //               flow ids or frame ids that exist in the walkthrough, and a step id with its test or "not claimed, because …";
 //               at least one story names a failure or edge state; every walkthrough flow cites a live story id. The line
 //               "User stories: not applicable, because <reason>", or walkthroughs not applicable, exempts a plan. Plans in
@@ -610,7 +610,7 @@ const checkPlan = (hs: Heading[], lines: Line[], problem: (n: number, m: string)
 /** Opt-in marker (header block, before `## Overview`): the plan follows the tiers, lanes and upstream-asks format. */
 export const TIERS_MARKER = '<!-- plan-format: tiers -->'
 export const FINDINGS_FILE = 'docs/VTI_UPSTREAM_FINDINGS.md'
-const TIER = /\((P[012])\)\s*$/
+const TIER = /\((P[0-3])\)\s*$/
 const VTI_ID = /\bVTI-(?:Q\d+|\d{2})\b/g
 
 /** The `|` cells of a table row, trimmed; null when the line is not a row. */
@@ -780,7 +780,7 @@ const checkTiers = (
     }
     for (const h of stepHeads) {
       const m = TIER.exec(h.title)
-      if (!m) problem(h.n, `step "### ${h.title}" must end with its tier: \`(P0)\`, \`(P1)\` or \`(P2)\``)
+      if (!m) problem(h.n, `step "### ${h.title}" must end with its tier: \`(P0)\`, \`(P1)\`, \`(P2)\` or \`(P3)\``)
       else if (h.number) stepTier.set(h.number, m[1])
       const end = h3.find((x) => x.n > h.n)?.n ?? Infinity
       const sec = body.filter((l) => l.n > h.n && l.n < end && !l.inFence)
@@ -818,7 +818,7 @@ const checkTiers = (
           const pr = /^(\d+)\s+of\s+\d+$/.exec(r.cells[0])
           if (!pr) problem(r.n, `"${r.cells[0]}" must read \`<n> of <N>\``)
           else byPr.set(Number(pr[1]), { step: r.cells[1], tier: r.cells[2] })
-          if (!/^P[012]$/.test(r.cells[2])) problem(r.n, `tier "${r.cells[2]}" must be P0, P1 or P2`)
+          if (!/^P[0-3]$/.test(r.cells[2])) problem(r.n, `tier "${r.cells[2]}" must be P0, P1, P2 or P3`)
           else if (stepTier.has(r.cells[1]) && stepTier.get(r.cells[1]) !== r.cells[2]) problem(r.n, `step ${r.cells[1]} is ${stepTier.get(r.cells[1])} in its heading but ${r.cells[2]} here`)
         }
         for (const r of stackT.rows) {
@@ -842,7 +842,7 @@ const checkTiers = (
     else {
       for (const r of t.rows) {
         if (!/^VTI-(Q\d+|\d{2})$/.test(r.cells[1])) problem(r.n, `ask id "${r.cells[1]}" must be a VTI-Qn or VTI-NN registered in ${FINDINGS_FILE}`)
-        if (!/\bP[012]\b/.test(r.cells[2])) problem(r.n, 'say which step and tier the ask blocks, e.g. "7.3, P1"')
+        if (!/\bP[0-3]\b/.test(r.cells[2])) problem(r.n, 'say which step and tier the ask blocks, e.g. "7.3, P1"')
         if ((r.cells[3] ?? '') === '') problem(r.n, 'every ask has a fallback that works meanwhile')
       }
       if (steps) {
@@ -1066,7 +1066,7 @@ const checkStories = (lines: Line[], hs: Heading[], problem: (n: number, m: stri
     if (!stories.has(id)) stories.set(id, !dropped)
     if (dropped) continue
     live.push({ story: c[2], acceptance: c[4] })
-    if (!/^P[012]$/.test(tier)) say(r.n, `${id}: tier "${tier}" must be P0, P1, P2 or "dropped"`)
+    if (!/^P[0-3]$/.test(tier)) say(r.n, `${id}: tier "${tier}" must be P0, P1, P2, P3 or "dropped"`)
     if (blank(c[1])) say(r.n, `${id}: name the persona`)
     if (!/\bas an?\b/i.test(c[2]) || !/\bI want\b/i.test(c[2]) || !/\bso that\b/i.test(c[2])) {
       say(r.n, `${id}: write the story as "As a <persona>, I want <goal>, so that <reason>"`)

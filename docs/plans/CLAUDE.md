@@ -204,12 +204,18 @@ Each item is either present or explicitly marked "not applicable" with a reason.
       applicable, because <reason>" (below, "Flow walkthroughs").
 - [ ] **Steps with acceptance criteria**, each checkable, each in a tier and
       with an owner (next item).
-- [ ] **Tiers, lanes and order** (§7.0): P0, P1 and P2 are iterative MVPs, each
+- [ ] **Tiers, lanes and order** (§7.0): P0, P1 and P2 are iterative MVPs (P3, when
+      present, is unrequested stretch), each
       with an exit criterion and a named demo or test; the lanes with their
       owners; a Mermaid dependency graph with the critical path marked; and the
       stack table (below, "Tiers, lanes and upstream asks").
 - [ ] **Decisions made**, a register beside the open decisions: decision, who,
       when, why.
+- [ ] **Planning gate, graph and review areas**, when the plan is built in
+      parallel ("Building in parallel"): the gate table in the open-questions
+      section, a `.graph.json` that passes its checker, each node's work type and
+      review area, the stories that need a device or a judgement, and, with UI,
+      the screen strings and the speed budgets of the main flows.
 - [ ] **Test plan** (below).
 - [ ] **Upstream asks and blocked on whom**, and **open questions** with an owner each.
 - [ ] **Upstream gaps.** Every gap in upstream (VTI, the mediator, a
@@ -238,6 +244,12 @@ Detailed test guidance lives in the precision section, either per step or in one
 - which CI gate or release gate runs it, or that it is run by hand;
 - any testing requirements the request, ticket or reviewer asked for, and how
   each is met.
+- its human checkpoints and UAT, under "Human checkpoints and UAT": the
+  security-boundary steps a person reads, what the person does on real devices
+  at each tier exit, the UAT script as a `Story id | Check | Device(s)` table
+  grouped by tier (one row per story, from its Acceptance cell), and any joint
+  runs with other parties ([`../TESTING.md`](../TESTING.md), "The regime, and
+  where people review and test").
 
 The overview carries a short "How we'll know it works" summary of this, one row
 per claim, never more than the precision section says.
@@ -367,20 +379,20 @@ same commit. A superseded mockup is not kept in the folder: the dated companion
 that records the change links the old version by commit permalink.
 
 **Dates go on point-in-time artifacts, not on living ones.** A dated companion
-records what someone concluded on a day and is never revised afterwards (beyond
-the mechanical fixes in "Collaborative plan branches"), so the date is part of
+records what someone concluded on a day and, once others could have seen it, is
+never revised afterwards (beyond the mechanical fixes in "Collaborative plan
+branches"), so the date is part of
 its identity. A plan — including a subtask plan — is revised
 continuously, so a date in its filename is wrong the moment it is edited, and
 worse, it advertises a currency the file may not have.
 
-**One dated file per author per working session, not per topic.** The initials
-are of the person or people behind it. A session that produces both a review of
-the plan and design decisions for a subtask writes *one* file with two parts —
-splitting by topic instead duplicates whatever the two share, and the reader has
-no way to tell which file is authoritative on the overlap. A second working
-session by the same author on the same day writes its own file with a suffix,
-`<YYYY-MM-DD>-<initials>-2.md`, then `-3`, and its header says why it is a
-separate session.
+**One dated file per author per day, not per topic.** The initials are of the
+person or people behind it. A day that produces both a review of the plan and
+design decisions for a subtask writes *one* file with two parts — splitting by
+topic instead duplicates whatever the two share, and the reader has no way to
+tell which file is authoritative on the overlap. A later session the same day
+extends that file. Until others could have seen the plan, its author keeps one
+companion for it, re-dated as it is rewritten ("Writing a dated companion").
 
 **There is no running changelog, and do not add one.** Three artifacts already
 cover the ground: the plan holds current design, the dated documents hold
@@ -417,7 +429,7 @@ before anything is drawn.
     a dropped story keeps its row with the tier `dropped` and, in Acceptance, why
     and when, like a step id.
   - **Story**: "As a <persona>, I want <goal>, so that <reason>".
-  - **Tier**: P0, P1 or P2, the tier that delivers it (below, "Tiers, lanes and
+  - **Tier**: P0, P1, P2 or P3 (stretch), the tier that delivers it (below, "Tiers, lanes and
     upstream asks"), or `dropped`.
   - **Acceptance**: one observable sentence, what the person sees or can do.
   - **Flow**: the §6.1 flow id (`A`) or frame id (`A2e`) that walks the story
@@ -525,12 +537,11 @@ cheapest to capture while it is still live, and batching it up later is how it
 gets lost. That is the failure this rule exists to prevent, and the reason the
 obligation is on the change rather than on the author's discretion.
 
-- **Same author, same working session → update that day's file.** One file per
-  author per session still holds; a second change that afternoon extends the
-  morning's document rather than starting a new one.
-- **Otherwise → create one**, `<YYYY-MM-DD>-<initials>.md`, or
-  `<YYYY-MM-DD>-<initials>-2.md` when that author already has a file for that
-  day from another session (above).
+- **Same author, same day → update that day's file.** A second change that
+  afternoon extends the morning's document rather than starting a new one.
+  Before others could have seen the plan, the author's one companion for it is
+  updated instead, whatever the day.
+- **Otherwise → create one**, `<YYYY-MM-DD>-<initials>.md`.
 - **Never inside someone else's companion.** On a shared plan branch, a change
   you make is recorded in your own companion, even when it follows from theirs
   ("Collaborative plan branches", below).
@@ -545,10 +556,11 @@ reflow, renumbering a list — do not need one, and demanding a companion for th
 devalues the ones that matter.
 
 The content rule is unchanged: state what was concluded, the evidence, and what
-position it supersedes. If a change only reverses something you wrote an hour
-ago, that still counts — a superseded position of your own is exactly what the
-next reader needs, because otherwise the corrected version reads as though it
-were obvious from the start.
+position it supersedes. Once others could have seen the plan, a change that
+only reverses something you wrote an hour ago still counts — a superseded
+position of your own is exactly what the next reader needs, because otherwise
+the corrected version reads as though it were obvious from the start. Before
+then, a position nobody else has read may simply be dropped.
 
 ## Collaborative plan branches
 
@@ -649,8 +661,12 @@ One document, one point in time, one author. Structure it as findings or
 decisions — what was concluded, the evidence, and what position it supersedes —
 so it can be evidence-checked and adopted or rejected on its own terms.
 
-Preserve superseded reasoning in full. The argument is the point: a conclusion
-that moved is cheap to record, but re-deriving why it moved is expensive. When a
+Once someone else could have seen a document — it is pushed, shared, or
+reviewed by another person — preserve superseded reasoning in full. The argument
+is the point: a conclusion that moved is cheap to record, but re-deriving why it
+moved is expensive. Before then, the author rewrites, merges and drops superseded
+reasoning freely, since no reader has relied on it yet; a document first shown
+to others carries that first review as its Rev 1. When a
 proposal is applied, mark it applied rather than deleting it, so the document
 reads as current status rather than as a stale snapshot.
 
@@ -689,10 +705,10 @@ and `main` takes the feature in one merge. This applies once the one-codebase
 fold has landed on `main` (see [`../DEVELOPMENT.md`](../DEVELOPMENT.md), "When
 this applies").
 
-- **One PR per step.** Each PR implements one reviewable step of the plan's
-  steps section (§7 in [`PLAN_TEMPLATE.md`](./PLAN_TEMPLATE.md)), in the plan's
-  order. Keep it small; a step too big to review splits into sub-steps, and the
-  plan says so.
+- **One PR per step,** or the several the plan's split table lists for it. Each
+  PR implements one reviewable step of the plan's steps section (§7 in
+  [`PLAN_TEMPLATE.md`](./PLAN_TEMPLATE.md)), or one listed part of it, in the
+  plan's order. Keep it small.
 - **Each PR is based on the previous PR's branch**; the first is based on the
   feature branch. A PR's diff is then its own step only. When every step has
   merged into the feature branch, one PR merges the feature branch into `main`.
@@ -758,9 +774,10 @@ git push origin <PR-2 branch>              # a fast-forward; no force-push
 ```
 
 Then update PR 2's `Base:` line, and do the same for each PR above it. The
-squash merge of each PR keeps the feature branch's history one commit per
-step. A force-push needs the word of every person whose commits it would
-rewrite, each named, every time ("Collaborative plan branches"), so the default
+Each step's PR merges with a merge commit, never a squash, so every commit
+stays as its author signed it, sign-off included, and the feature branch's history
+shows one merge per step. A force-push needs the word of every person whose
+commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
 path never needs one; `git rebase --onto` with `--force-with-lease` is for when
 that word has been given.
 
@@ -788,7 +805,12 @@ A plan with `<!-- plan-format: tiers -->` in its header block (every new plan
 carries it; it is opt-in so older plans keep passing until their next
 substantive edit) follows these rules, and the checker enforces what it can.
 
-**P0, P1 and P2 are iterative MVPs.**
+**P0, P1 and P2 are iterative MVPs.** P0, P1 and P2 are the requested tiers;
+P3 is stretch that a plan may hold: work that is valuable but that no
+stakeholder asked for. A P3 step follows the same rules as any other (owner,
+stack row, heading tier), no P0 to P2 step may depend on it, and the tiers table
+may carry a P3 row (it needs none). Items can move between tiers on stakeholder
+feedback; a move changes the step's tier everywhere it is cited and never its id.
 
 - Each tier is a complete, working, demonstrable product that builds on the
   previous one: if time runs out after any tier, what exists works. A tier's
@@ -816,11 +838,12 @@ or fallback.
 
 **Lanes, owners and the graph.** §7.0, `### 7.0 Tiers, lanes and order`, opens
 §7 with: the tiers table `| Tier | Exit criterion | Demo or test |` (rows P0,
-P1, P2); the lanes table `| Lane | Owner | Steps |` (parallel workstreams such
+P1, P2, and P3 when the plan holds stretch work); the lanes table `| Lane | Owner | Steps |` (parallel workstreams such
 as UI/UX, core, plugin or another repo, upstream, test); a ` ```mermaid `
 dependency graph with the critical path marked; and the stack table
 `| PR n of N | Step | Tier | Base | Can start after |`, one row per step, cells
-like `3 of 7`, `7.3`, `P1`, and `PR 1, PR 2` or `none`. Two steps can proceed
+like `3 of 7`, `7.3`, `P1`, and `PR 1, PR 2` or `none` (with contract and
+"merges after" forms for a plan with a graph: "Building in parallel"). Two steps can proceed
 in parallel when neither is in the other's "can start after". Every other
 `###` heading in §7 is a step ending in its tier, `### 7.3 Step title (P1)`,
 and has a `**Owner:** <name or role>` line. The stack table's tier must agree
@@ -830,6 +853,122 @@ with the heading's, and every step has a row.
 decisions: `| Decision | Who | When | Why |` (one row "None yet" is allowed).
 Open decisions move there when decided; the argument stays in a dated
 companion.
+
+## Building in parallel: the planning gate, the graph and review areas
+
+A plan meant to be built by agents in parallel carries `<!-- plan-format: tiers -->`
+and also the things in this section. The test layers they lead to are in
+[`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds".
+
+### Questions are resolved at plan time
+
+**An open question is resolved when the plan is written, not during the build.**
+A plan passes its **planning gate** before any of its work is ready to start:
+
+- every open question has been investigated with evidence: the code, the spec,
+  upstream `main` (commit and date), or a small spike;
+- each is then resolved in the plan, or recorded as a flagged **Assumption:**
+  with a fallback in the same tier;
+- the questions only a maintainer or another named person can answer
+  (architecture, a security boundary, a public interface) are answered before the
+  work they block starts.
+
+Three things enforce it: a **plan investigator** (an independent agent with no
+stake in the plan, which hunts for unresolved questions, hidden assumptions,
+steps with no story and stories with no step; the author closes each item with
+evidence), the graph checker, and a named person who answers the owner-only
+questions. The result is recorded in the plan's `## … Open questions` section as
+a table `| Question | Blocks | Position | Gate |`, and the graph's `gate` field
+moves from `pending` to `passed`. A row's Gate is `passed`; `assumption` (its
+Position has an **Assumption:** and a same-tier Fallback, and it blocks nothing);
+or `owner: <who>` (only that person can answer, and it blocks the nodes that
+name it in `blockedBy`, not the rest). The gate is not marked passed until the
+investigator's pass has run. During the build, each surprise is logged with
+the step it hit, and the weekly review asks whether the gate could have caught
+it.
+
+### Decisions made while building
+
+An agent that meets such a surprise makes the reasonable assumption, records it
+in `<plan-name>/decision-log.md` and continues:
+`| Step | Assumption | Recommendation, with the alternative | Blocking | Cost to reverse | Built on it |`.
+Three classes block that step (the agent moves to another and asks):
+**security boundary** (what a grant covers, what revoke reaches, keys, signing,
+consent wording), **public interface** (a protocol message, an API another party
+builds on, a stored format) and **irreversible** (a data migration, anything
+published or sent outside the team). **Assumption:** a non-blocking entry nobody
+rejects by the next weekly review is accepted; fallback: entries stay open until
+a maintainer marks each one.
+
+### The implementation graph
+
+One `<plan-name>.graph.json` beside each plan file says what can be built when.
+`scripts/plans/graph/plan-graph.ts` reads them all:
+
+```sh
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts check          # agrees with the plans
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts ready          # what can start now
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts mermaid access # one plan's diagram
+```
+
+- **A node is one PR.** `id` (`<plan>:<step>`, then `:<part>` when a step is
+  several PRs, or `:contract` for a contract PR), `step`, `tier`, `type` (the work
+  type), `area` (the review area), `title`, and `repo` when the PR is in another
+  repository. A demo-page node is `FLOW` or `BACKEND` and names its repo. A node
+  that touches security code is `SEC`.
+- **A step too big for one agent splits** into several nodes under its step id,
+  and the plan lists them in a table after its stack table. The step keeps one
+  heading and one stack row; a reference to the step means all its PRs.
+- **A step that gathers fixes** has one node per tier and review area, marked
+  `fix`. Such a node may sit in an earlier tier than the step's heading.
+- **Start order and merge order** are both in the stack table's "Can start
+  after" column, which is authoritative: `PR 1, PR 4 contract; merges after PR 3,
+  PR 4`. What comes before "merges after" must be done to start (`startNeeds`);
+  `needs` is the merge order: the whole PRs named before it and after it. Edges
+  are **contract first** only where a step builds on the contract alone, and the
+  plan says why. `needs` may name another plan's step, or a whole tier
+  (`access:tier:P1`).
+- `touches` lists shared files (the VTA client, locale files, navigation, the DI
+  container); `ready` warns when two open nodes share one.
+- `state` is `in-progress` or `done`; `blockedBy` names the owner-only question
+  that holds a node back.
+- `storyModes` marks the stories that are not proved on an emulator. Story test
+  nodes are derived from the plan's stories table, never listed by hand.
+- **Diagrams are generated.** A plan's §7.0 carries `<!-- plan-graph:diagram
+  <plan> -->` and `<!-- /plan-graph:diagram -->`; `plan-graph.ts write` fills the
+  diagram and the longest chain per tier between them, and `check` fails when
+  they are stale. Chains are counted in PRs, not effort.
+
+The checker fails on a cycle; an unknown or later-tier dependency or a bad tier
+reference; a step with no node or a node with no step; a tier or stack table that
+disagrees with the plan; a start edge that is neither in `needs` nor a contract
+of a needed step; an unknown state, or a node `done` before what it needs; a
+story that names a later tier's step or that no step builds; a badly formed gate
+row; a passed gate on a plan that still says TBD; and a stale diagram. `ready`
+lists the earliest tier first and leaves P3 out unless asked (`--p3`). The graph
+is the order of work; the precision section still says what each step does, and
+wins any disagreement.
+
+### Review areas
+
+People review by area of the app, not by PR: **ask-approve** (asking and
+approving), **who-can-read**, **web-space**, **activity**, **start-recover**,
+**demo-page**, and **contacts** where a plan has it; **journeys** covers runs
+across areas, read from their run records. For each area an agent builds a
+**review packet**: story-test screenshots beside the mocks and flows, a short
+recording, the speed trend, new and changed screen text, the decisions logged
+since the last packet and the open flags. A person approves a packet at a commit;
+the next one shows only what changed. The security read is done the same way,
+area by area, and is finished before the tier release. **A tier exits only when
+every area's packet has been approved at the release-candidate commit.**
+
+### The readable plan
+
+The plan's Overview stays the one place a person starts: what each tier gives,
+the main flows, the decisions with the recommendation first, the risks, how we
+know it works and where people review. Detail is linked, not repeated: the
+precision section, the graph, the screen strings, the mockups and the
+companions.
 
 ## Checking a plan's structure
 
@@ -875,7 +1014,7 @@ format, so a reviewer can spend their time on the content:
   ("User stories" above) with a `**Personas:**` line or list and the table
   `| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |`. Story
   ids read `US-n` and are unique; each live story reads "As a …, I want …, so
-  that …", has a tier P0, P1 or P2 (or `dropped`, which keeps the row and skips
+  that …", has a tier P0, P1, P2 or P3 (or `dropped`, which keeps the row and skips
   the rest), an acceptance sentence, flow or frame ids that exist in the
   walkthrough, and a step id with its test or "not claimed, because …". At
   least one live story names a failure or edge state in its Story or Acceptance
