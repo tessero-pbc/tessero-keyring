@@ -384,6 +384,8 @@ Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFi
 - **The row table:** re-walked by hand at each review against the cited paths.
 - **Requested testing requirements:** the sheet specifies none (its acceptance column is empty).
 
+- **Work types and review areas:** in [`fpc-keyring-plan.graph.json`](./fpc-keyring-plan.graph.json): 7.1 and 7.2 are `UI` in the contacts area, 7.3 is `SEC` in the web space area; every story is proved on an emulator. The layers are [`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds". This plan stays unscheduled, and its planning gate has not been run.
+
 **Human checkpoints and UAT.** Where people review and test this plan, under the regime in [`../TESTING.md`](../TESTING.md), "The regime, and where people review and test". Agents review every PR; these are the points a person adds.
 
 - **Plan sign-off:** before 7.1 is built, the stories of this plan's §1.1, the flows of its §6.1 and the row table are read by the maintainers and, where possible, one reader from the First Person Cooperative.
@@ -434,6 +436,7 @@ Beyond the ask: 7.3 waits for the web space plan's 7.7. What this plan's rows re
 
 | Rev | Companion |
 |---|---|
+| 2 | [`2026-12-16-bam.md`](./fpc-keyring-plan/2026-12-16-bam.md): the implementation graph, work types and review areas |
 | 1 | [`2026-12-15-bam.md`](./fpc-keyring-plan/2026-12-15-bam.md): not scheduled, timing agreed separately with the CAMP demonstration first; P0 to P2 cover the rows this plan schedules, the rest unscheduled with a proposed order; each tier's one-line narrative and the note on moving items between tiers; sheet ranges re-read; rows done by other parties marked as an assumption; no mockups recorded as a decision; the second-device story referenced |
 
 The human checkpoints and UAT of this plan's §8, "Human checkpoints and UAT" follow the subtask plans' own, recorded in agent_access_subtask's companion [`2026-12-15-bam.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam.md); this plan's companion records the tier check that followed.

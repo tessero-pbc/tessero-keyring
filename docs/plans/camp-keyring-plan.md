@@ -70,6 +70,8 @@ Items in P3 can move into P1 or P2, and other items between tiers, on stakeholde
 | Each tier works on real phones and passes its UAT, one check per subtask story, before the next tier's UAT | tier exit demonstrations and UAT, §8.4 | Real devices, by hand | Planned |
 | Running work stops on revoke | Not covered: not claimed (§3.3) | — | Not covered |
 
+**How it is built and reviewed.** Agents build several steps at once, in the order an implementation graph gives (this plan and each subtask plan has one). Testing is layered: quick checks on each PR, journeys and screens against mocks each night, real phones at each tier release. A maintainer reads security-boundary PRs before they merge, and reviews everything else area by area: asking and approving, "Who can read it", web space, Activity, getting started and recovery, and the demo page. Nothing is ready to start until its plan's open questions are settled. The harness for this is setup work that is not built yet (§7.0, §8.5, §11).
+
 **Where it stands:** a draft over two draft subtask plans. No tier waits on an upstream answer: each ask has a same-tier fallback in its subtask plan (§10).
 
 **What we need from the backend.** One place lists everything Keyring relies on from the VTA, the VTC, the agent memory harness, Trust Tasks and the web space draft: what each piece does, whether it exists today, which step first needs it, and what happens if it is late (§10.1, with a per-tier summary in §10.2). The backend teams own those changes and the plans assume they deliver them. Two requested P2 items have a fallback that does not deliver the capability itself: recovering a lost only phone, and the alert while the app is closed.
@@ -356,6 +358,8 @@ Each row below is one subtask plan's tier, a stack of its own PRs (its §7.0); t
 | 11 of 12 | access plan P3 | P3 | feat/delegated-agent-access | PR 3 |
 | 12 of 12 | web space plan P3 | P3 | feat/personal-web-space | PR 7 |
 
+**Building in parallel.** The order within and across these plans is also written as graphs that a script reads: [this plan](./camp-keyring-plan.graph.json), [the access plan](./camp-keyring-plan/agent_access_subtask.graph.json) and [the web space plan](./camp-keyring-plan/web_space_subtask.graph.json) (rules in [`CLAUDE.md`](./CLAUDE.md), "Building in parallel"). Merge order follows the stack tables. Start order is contract first: the grant record type (access plan 7.19), the action request shape (7.2), the Activity row shape (7.8) and the web space task messages with their fixture schema (web space plan 7.2) each merge as their own small PR, and the steps that only use them start from that. **Assumption:** those four contracts are stable enough to build against once merged; fallback, same tier: a step waits for the whole step it uses, as its stack table says. Either maintainer may take any ready step, earliest tier first.
+
 **UAT, freeze and release candidate.** Each tier ends with its exit demonstration on real devices and a UAT run that overlaps the next tier's build; development ends with a freeze, after which only fixes land; the last stretch is the release candidate and the demonstration on it. No tier waits on the UAT of the tier before it. Details in §8.4.
 
 **Joint runs and swaps.** The CAMP walk in a shared test environment run by the CAMP plan, when one exists, is a joint run (§8.4). Step 7 with a coding-tool HCP client from the agent-connect work in place of the second demo page is a P3 swap candidate (§5 item 3). Each is recorded in a dated companion when run.
@@ -455,6 +459,33 @@ Where people review and test the deliverable, under the regime in [`../TESTING.m
 **How the deliverable ends.** Each tier's UAT runs while the next tier is built, and its fixes land through the access plan's 7.17 and 7.18 without holding back the tier they came from. Development ends with a freeze, after which only fixes land in the two feature branches. The last stretch is kept for the release candidate and the demonstration: one build of the frozen branches, on which P2's UAT, the CAMP walk with P2 (7.2) and the release gate run ([`../TESTING.md`](../TESTING.md), "How a plan ends"). The CAMP plan's own stages and their timing remain its owners' (this plan's §1.2).
 
 **Joint runs.** The web space against the reference host (web space plan 7.5). The CAMP walk with other implementers, in a shared test environment run by the CAMP plan when one exists (§7.0, "Could"): this plan's part is the walk of 7.1, run against their stack and recorded in a dated companion of this plan naming their commits.
+
+### 8.5 Layered testing, review areas and setup
+
+The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds". This plan's and the subtask plans' graphs give each PR its work type and review area. The human checkpoints of this plan's §8.4 stand; in addition a maintainer reads review packets by area, the batched decisions and the weekly sweep results.
+
+**Speed budgets.** The main flows are: opening a request to approve it, opening "Who can read it", confirming a revoke, opening Activity, and starting the app. **Assumption:** until the first tier release measures them on a low-end Android phone, each flow's budget is relative: on the same emulator, no more than a fifth slower than the recent nightly median. Fallback, same tier: the figures are reported without a budget and a person judges them at the exit.
+
+**Screen strings.** Each subtask plan's copy is in its §6; the strings it adds are listed with their length limits and glossary terms (this plan's §1.4 and each subtask's) before the screens of a tier are built. **Assumption:** the list is generated from the new locale keys; fallback: a hand-kept table in the plan's folder.
+
+**Setup before the build.** These are work items, not tier steps. None is built yet.
+
+| Item | What | Done when | Needed by |
+|---|---|---|---|
+| S1 CI | enable the workflows this repository has, plus the plan and graph checks | a PR into a feature branch runs them | the first step |
+| S2 Nightly | a nightly on both feature branches: Android emulator, iOS simulator on macOS | two green runs in a row | the first step |
+| S3 Parallel slots | a clone or worktree per agent with its own ports, environment, lab stack and emulator | several agents run emulator flows at once without collisions | the first step |
+| S4 Emulator driver | build, launch, drive by testID, screenshot, attach the evidence to the PR | evidence attached without a person | the first step |
+| S5 Labels and log | work-type labels on PRs; the decision log | both in use on a PR | the first step |
+| S6 Screens and mocks | screenshot against mock, Android first | it flags a planted difference and passes a correct screen | the first UI step |
+| S7 Story tests | a scaffold that turns each story into a scenario with its mark | the P0 stories run as pending tests | P0 |
+| S8 Planning gate | the plan investigator's pass over the three CAMP plans; owner answers | each graph's `gate` is `passed` | the first step |
+| S9 Trial | non-CAMP work run through all of the above | escapes, flaky runs and review effort measured | the first step |
+| S10 Review packets | one packet per area, built by an agent | a maintainer approves one at a commit | during P0 |
+| S11 Speed timing | timing marks, dropped-frame count, nightly trend | the trend shows for the P0 flows | during P0 |
+| S12 Wording checks | length limits, longest-locale render, weekly copy sweep | the check runs on a PR | during P0 |
+
+**Fallback, any item, same tier:** the step it serves is checked by hand as §8.4 says; no tier's exit depends on the harness.
 
 ## 9. Security, privacy, migration and rollout
 
@@ -587,10 +618,19 @@ Owner: the PWS draft's editors; the reference host's maintainers.
 1. The three open decisions in the Overview.
 2. Closed (Rev 1, §12): Keyring's part of the published setup guide and the onboarding kit is this plan's step 7.3 (P2), not a step of the access plan, because it is written from this plan's walks.
 
+3. **Planning gate.** Not yet passed: the investigator's pass (§8.5, S8) has not run. The questions known now, each with the position the plans build on:
+
+| Question | Blocks | Position | Gate |
+|---|---|---|---|
+| Does CAMP accept an action approval framed as a one-use grant? | the claim for CAMP step 6; access plan 7.2 | **Assumption:** yes (§5). Fallback, same tier: the screen stays and the step is claimed as an approval of one use, not of an outside action | waiting on Glenn |
+| Second tool in step 7: second demo page or a coding-tool client? | 7.1 | **Assumption:** the second demo page (§5); the client is a P3 swap | waiting on the Keyring maintainers |
+| How does the draft reach the web space? | web space plan 7.5 | **Assumption:** the host seeds it or the demo page places it (§5). Fallback, same tier: "add a file" from the phone as a new step | waiting on Glenn and the host team |
+
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
+| 2 | [`2026-12-16-bam.md`](./camp-keyring-plan/2026-12-16-bam.md): building in parallel with layered testing: the planning gate, the implementation graphs, review by area, and the setup work items |
 | 1 | [`2026-12-15-bam.md`](./camp-keyring-plan/2026-12-15-bam.md): P0 to P2 hold what the CAMP plan requests and the sheet plan is timed separately; what is not requested is P3; each tier's one-line narrative and the note on moving items between tiers; step 7.3, Keyring's part of the replication guide and onboarding kit (P2); the two CAMP asks off every tier join P1 and P2 (7.4 and the access plan's one-tap revoke); the open decision on how the draft reaches the web space; the backend dependency tables of this plan's §10 and the audit of every step for backend work, each row citing its ask (VTI-Q67 to VTI-Q69, VTI-Q72 to VTI-Q74); the P0 demo client's harness pin |
 
 The human checkpoints and UAT of this plan's §8.4 follow the subtask plans' own, recorded in agent_access_subtask's companion [`2026-12-15-bam.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam.md); this plan's companion records the retier that followed.

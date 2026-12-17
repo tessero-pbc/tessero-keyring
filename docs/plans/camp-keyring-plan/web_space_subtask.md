@@ -866,6 +866,10 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 
 **Upstream check.** Weekly while this plan is built, a maintainer reads upstream `main` of the PWS draft, the reference host, the conformance suite and the VTA for changes touching §3.6 or the asks of §10, and records any in a dated companion with the commit and the date read.
 
+### 8.6 Work types, review areas and test marks
+
+Each step's work type and review area are in [`web_space_subtask.graph.json`](./web_space_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: web space and Activity. No story is marked `device` or `judgement` (this plan's §8.3). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged.
+
 ## 9. Security, privacy, migration and rollout
 
 - **Exposure:** the host sees the files and who opened them; the VTA sees grants, paths and status checks; Keyring sees grants, paths and host status, never file contents. No file content is logged anywhere in Keyring.
@@ -892,10 +896,13 @@ The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothi
 1. The open decision in the Overview (copy or reference, §5). Owner: Keyring maintainers.
 2. Should a web space capability ever be issued without a request, from the person's side ("share this folder with a contact")? Recommendation: not in this plan; it needs a contact picker and a delivery path, and request-first covers tools and agents. Owner: Keyring maintainers.
 
+**Planning gate:** not yet passed (camp-keyring-plan §8.5, S8). The two questions above build on their recommendations: **Assumption:** the draft is placed by the host or the demo page (camp-keyring-plan §11), and no capability is issued without a request. Fallback, same tier: either is added as a step of its own.
+
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
+| 2 | [`2026-12-16-bam.md`](./web_space_subtask/2026-12-16-bam.md): the implementation graph, work types, review areas, test marks and the planning gate |
 | 1 | [`2026-12-15-bam.md`](./web_space_subtask/2026-12-15-bam.md): the precision check (with the VTA and VTC mediation check and the upstream reads) and the flow walkthroughs; the fit to the W3C CCG PWS draft; the grant layer moved to the delegated-access plan; a revoked grantee stays refused; the human checkpoints and UAT; copying a draft into a group room (7.6) in P3; an unconfirmed answer checked before anything is sent again; two linked phones (7.9, P1); the export link kept usable for import and import's limits stated; the second grantee's tier; revocation records' reach; the sheet rows |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.

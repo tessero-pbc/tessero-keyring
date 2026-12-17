@@ -1192,6 +1192,10 @@ Hardware attestation is not involved in this plan's stories; the phone lock befo
 
 **Upstream check.** Weekly while this plan is built, a maintainer reads upstream `main` of the VTA and the HCP specs (`vti-specs-hcp`, `vta-hcp`) for changes touching the asks of §10, and records any in a dated companion with the commit and the date read.
 
+### 8.7 Work types, review areas and test marks
+
+Each step's work type and review area are in [`agent_access_subtask.graph.json`](./agent_access_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: asking and approving, "Who can read it", Activity, getting started and recovery, and the demo page. Marked `device`: US-25, US-26 and US-28 (a second physical phone, the closed-app alert). Marked `judgement`: US-15 (whether the guided start makes sense to a first-time reader). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged.
+
 ## 9. Security, privacy, migration and rollout
 
 - **Exposure:** the activity view reads audit metadata only; no payload is shown or logged. Approval records are bound to grant id and request id and single use (VTI-APV-004).
@@ -1229,10 +1233,13 @@ Not blocked on anyone else. The demo client lane is ours. Every backend function
 
 1. Which channel does `ask-first` use to obtain the person's confirmation (`HCP 2.0-draft-3` §6.4 defines none)? Recommendation: a grant request framed as in §3.2. Owner: HCP editors, recorded with VTI-Q57.
 
+**Planning gate:** not yet passed (camp-keyring-plan §8.5, S8). The open question above builds on its recommendation as an **Assumption:** (a grant request framed as in §3.2), with the same fallback as VTI-Q57.
+
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
+| 2 | [`2026-12-16-bam.md`](./agent_access_subtask/2026-12-16-bam.md): the implementation graph, work types, review areas, test marks and the planning gate |
 | 1 | [`2026-12-15-bam.md`](./agent_access_subtask/2026-12-15-bam.md): the precision check (with the VTA and VTC mediation check and the upstream reads) and the flow walkthroughs; the grant layer owned here; actions approved on their own screen; extension contracts X-1 to X-4 as proposals with stub tests; revoked agents stay out; fix and security passes gathered at each tier exit; the human checkpoints and UAT; steps not requested by the CAMP plan or the capabilities sheet in P3 (7.11, 7.20, 7.20a, 7.21); an unconfirmed answer checked at the VTA before any resend; a second linked phone (7.23) and revoke from the list row (7.24) in P1; the closed-app alert decided; `audit/verify/0.1`; the demo page's harness pin and the upstream asks |
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.
