@@ -1,0 +1,1770 @@
+# Agent control room — a shared board and controls for building plans with agents
+
+**Status:** Draft. Planning gate pending; nothing built.
+<!-- plan-format: tiers -->
+**Scope:** A working tool for the maintainers: a live board of every plan being built, agents on each developer's machine that pick up and finish plan steps by themselves under the process of [`../DEVELOPMENT.md`](../DEVELOPMENT.md) and [`../TESTING.md`](../TESTING.md), and the controls, alerts and review queue a person needs to steer them.
+**Companions:** [`agent-control-room-plan/`](./agent-control-room-plan/) — review index in §12
+**Parent / related:** none (a tool, not part of a product plan). It drives the build of plans written to [`CLAUDE.md`](./CLAUDE.md), "Building in parallel". Related: [`agent-connect-plan.md`](./agent-connect-plan.md) (the agent VDC Keyring already issues), [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (Keyring as a data room member).
+
+## Overview
+<!-- plan-part: human -->
+
+> **Human part: for people deciding and reviewing.** What this is, what a person
+> sees, how we'll know it works, and what is needed from whom. It adds nothing: the
+> numbered precision part below is authoritative, and if the two disagree, the
+> precision part wins and this part is the bug.
+
+The control room is a working tool for building our plans faster without dropping any of the checks our process asks for. Each developer runs a small program on their own machine that starts their agents, each in a sandbox with no keys or passwords of its own; the agents pick up the next ready step of a plan and build it, the program checks and signs their work as the developer's and pushes it, another agent reviews it, and the tool merges it into the plan's feature branch, never anywhere else. A board on the desk and on the phone shows every plan, who and whose agent is on which step and what it is doing right now, and whether each tier will make its deadline. People pause, stop or move agents with one tap, and are told at once when something needs them, in three kinds: urgent now, a queue to clear later, and a queue that is starting to make a tier late, which turns urgent. Each urgent item has one person who has taken it, so nobody does it twice (this plan's §1, §3.1, §3.14).
+
+**Who this is for** (§1.1)
+
+- maintainer: one of the people who sign off plans, read security-boundary changes, approve review packets, set deadlines and own releases; they want plans finished on time without losing the checks
+- developer: anyone on a plan's roster who runs agents on their own machine; they want their agents busy on the right work, within their machine's and account's limits, and to know at once when something needs them
+- Stories: 9 in P0, 23 in P1, 10 in P2.
+
+```mermaid
+flowchart LR
+    a["Opens the board:<br/>'Plans', 'Now'"] --> b["Sees each agent:<br/>'Writing unit tests'"]
+    b --> c{"Something<br/>needs me?"}
+    c -- "urgent" --> d["Push or Signal:<br/>opens the item"]
+    c -- "can wait" --> e["'Review queue'"]
+    d --> f["One tap:<br/>'I'll take it', 'Accept assumption',<br/>'Pause…', 'Stop and hold'"]
+    e --> f
+    f --> g["Passkey,<br/>then the agents act"]
+    b --> h["'Set deadlines'<br/>with a reason"]
+```
+*A person's day with the tool: catch up, watch, get told, act with one signed tap. Deadlines feed the forecast that decides what turns urgent (§6.1).*
+
+![Web board, desktop and phone, screens 1 to 20: 1. 01-desktop-plans.svg, desktop, Plans: the three plans in urgency order with headlines, tier bars, deadlines, the forecast trend and who is needed; 2. 02-desktop-plan.svg, desktop, Example plan: tiers strip, graph with P1 open to its areas and shaped phase dots, velocity, and agents agent-3, agent-5 and agent-9; 3. 03-desktop-now.svg, desktop, Now: Since you last looked, Urgent (yours and team), At risk, Waiting for you, and Agents with Mine / All; 4. 04-desktop-deadlines.svg, desktop, Deadlines: P1 moved once, P2 being set with its at-risk preview and Use likely date, and the history; 5. 05-desktop-review-queue.svg, desktop, the review queue sorted by slack with cost per day and read time, Start reviewing, and Take in; 6. 06-desktop-people-room.svg, desktop, the people room: Control room posts, agent-3's ask with its badge, and Ben's reply; 7. 07-phone-now.svg, phone, Now with the 7.6 card, its recommendation and Accept assumption first; 8. 08-phone-pause-all.svg, phone, Pause: the scoped sheet (My agents, This plan, Everyone's) and the progress chip; 9. 09-phone-agent.svg, phone, Stop agent-7: hold or free the step, with what is unpushed; 10. 10-phone-not-live.svg, phone, not live: the control room isn't answering, data as of 09:31, request buttons off; 11. 11-desktop-sign-in.svg, desktop, Sign in with GitHub, and the not-on-roster refusal; 12. 12-desktop-first-run.svg, desktop, first run for Cara: Get set up with its four items and commands; 13. 13-desktop-step-drawer.svg, desktop, the step drawer for 7.8: its timeline and the merge gate's reason; 14. 14-desktop-why-at-risk.svg, desktop, why P0 of Another example plan is at risk: critical chain, waiting share, levers; 15. 15-desktop-review-session.svg, desktop, the review session at PR #57 with its actions and keys; 16. 16-desktop-notifications.svg, desktop, notification settings: channels per class, quiet hours, digest; 17. 17-desktop-reassign.svg, desktop, Reassign 7.8: any free agent or a machine with its free slot, usage and preference; 18. 18-desktop-agents-runners.svg, desktop, all agents grouped by runner, and the runners with the capacity line; 19. 19-phone-more.svg, phone, More: Runners, People room, Notifications, Sign out; 20. 20-phone-alert.svg, phone, the 7.6 alert expanded: context, Done and Next, links, history and every action](./agent-control-room-plan/web-mockups/sheet.png)
+*The web board on desktop and phone, with invented plans, people (Ana, Ben) and 2030 dates.* Screens: [01-desktop-plans](./agent-control-room-plan/web-mockups/01-desktop-plans.svg) · [02-desktop-plan](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) · [03-desktop-now](./agent-control-room-plan/web-mockups/03-desktop-now.svg) · [04-desktop-deadlines](./agent-control-room-plan/web-mockups/04-desktop-deadlines.svg) · [05-desktop-review-queue](./agent-control-room-plan/web-mockups/05-desktop-review-queue.svg) · [06-desktop-people-room](./agent-control-room-plan/web-mockups/06-desktop-people-room.svg) · [07-phone-now](./agent-control-room-plan/web-mockups/07-phone-now.svg) · [08-phone-pause-all](./agent-control-room-plan/web-mockups/08-phone-pause-all.svg) · [09-phone-agent](./agent-control-room-plan/web-mockups/09-phone-agent.svg) · [10-phone-not-live](./agent-control-room-plan/web-mockups/10-phone-not-live.svg) · [11-desktop-sign-in](./agent-control-room-plan/web-mockups/11-desktop-sign-in.svg) · [12-desktop-first-run](./agent-control-room-plan/web-mockups/12-desktop-first-run.svg) · [13-desktop-step-drawer](./agent-control-room-plan/web-mockups/13-desktop-step-drawer.svg) · [14-desktop-why-at-risk](./agent-control-room-plan/web-mockups/14-desktop-why-at-risk.svg) · [15-desktop-review-session](./agent-control-room-plan/web-mockups/15-desktop-review-session.svg) · [16-desktop-notifications](./agent-control-room-plan/web-mockups/16-desktop-notifications.svg) · [17-desktop-reassign](./agent-control-room-plan/web-mockups/17-desktop-reassign.svg) · [18-desktop-agents-runners](./agent-control-room-plan/web-mockups/18-desktop-agents-runners.svg) · [19-phone-more](./agent-control-room-plan/web-mockups/19-phone-more.svg) · [20-phone-alert](./agent-control-room-plan/web-mockups/20-phone-alert.svg).
+
+![Keyring screens 1 to 11: 1. 01-developer-switch.svg, the Control room switch in Developer options; 2. 02-control-room.svg, what needs you first, each with its action, one line for the team's items, then the plans and Pause…; 3. 03-plan.svg, a plan's tiers (P0 built) and its agents; 4. 04-agent-sheet.svg, agent-9's sheet: Resume, Stop, Reassign, and Revoke apart; 5. 05-pause-all.svg, Pause: which agents (mine, this plan, everyone's); 6. 06-needs-you.svg, needs you: urgent, at risk, waiting, each with its action, and the team's line last; 7. 07-invite-agent.svg, inviting an agent: plan, steps, merging, until; 8. 08-approve.svg, approving its limits; 9. 09-invite-expired.svg, invitation expired; 10. 10-cant-reach.svg, can't reach the control room, above the last status; 11. 11-not-on-roster.svg, not on a roster](./agent-control-room-plan/mockups/sheet.png)
+*Keyring's control room screens behind the developer flag; screen 1 keeps the existing screen's own title, "Developer options" (this plan's §6.3).* Screens: [01-developer-switch](./agent-control-room-plan/mockups/01-developer-switch.svg) · [02-control-room](./agent-control-room-plan/mockups/02-control-room.svg) · [03-plan](./agent-control-room-plan/mockups/03-plan.svg) · [04-agent-sheet](./agent-control-room-plan/mockups/04-agent-sheet.svg) · [05-pause-all](./agent-control-room-plan/mockups/05-pause-all.svg) · [06-needs-you](./agent-control-room-plan/mockups/06-needs-you.svg) · [07-invite-agent](./agent-control-room-plan/mockups/07-invite-agent.svg) · [08-approve](./agent-control-room-plan/mockups/08-approve.svg) · [09-invite-expired](./agent-control-room-plan/mockups/09-invite-expired.svg) · [10-cant-reach](./agent-control-room-plan/mockups/10-cant-reach.svg) · [11-not-on-roster](./agent-control-room-plan/mockups/11-not-on-roster.svg).
+
+**Walk through it.** Every screen §6.0 lists is drawn: the board's 20 above and Keyring's 11 below, with the one invented data set, so the screens agree. §6.1 walks each flow through them.
+
+- Watch (Flow A): 1. a maintainer signs in with GitHub (web 11) and opens "Plans" (web 1), most urgent plan first, and a plan (web 2): the tiers, the folded graph, the agents and what each is doing, and when each last pushed; 2. a step opens its history (web 13); 3. a new developer sees "Get set up", a four-item checklist (web 12). When the board loses the service it says "The control room isn't answering since 09:31. Your runners keep working; nothing new starts.", keeps the last data, and turns only the action buttons off (web 10).
+- Catch up and get told (Flow C): "Now" opens with "Since you last looked" (web 3); each urgent card names the item, says why it is urgent and puts the recommended action first, so an agent's question is answered with "Accept assumption" from the phone (web 7, web 20); "I'll take it" tells everyone else you have it. The "Review queue" (web 5) is sorted by slack and warns "Becomes urgent tomorrow 10:00" the day before an item turns red; "Start reviewing" walks it from the keyboard (web 15). "Why at risk" shows what would bring a tier back on track (web 14). "Notifications" sets channels and quiet hours (web 16).
+- Steer (Flow B): 1. "Pause…" on the phone, choosing "My agents", "This plan" or "Everyone's" (web 8), confirmed with a passkey; 2. a chip counts "Pausing: 1 of 2 paused" until every agent has paused, and anyone whose agents were paused is told; 3. "Stop and hold the step" on one agent (web 9) halts it within 40 seconds whatever it does, shows what was not pushed, and keeps the step from going straight to another agent; "Reassign" shows each machine's free slots (web 17). A refused, expired or cancelled request says so and changes nothing.
+- Deadlines (Flow D): "Set deadlines" (web 4) previews the status a new date gives, asks for a reason only when a date moves, and the history keeps every old date and the total slip.
+- Keyring (Flows E, F): with the developer switch on (Keyring 1), "Control room" (Keyring 2) puts "Needs you" first with each item's action in the app, then the plans, and "Pause…" (Keyring 5); "Invite an agent" (Keyring 7, 8) gives a new agent a limited, revocable permission; an old code says "This invitation has expired." (Keyring 9) and no connection shows "Can't reach the control room." above the last status (Keyring 10).
+- Ask (Flow I): from P2 an agent's question also appears in the people room with buttons (web 6), where agents and the service look different from people; a typed reply is information, only a button changes what the agent does (§6.1).
+
+**What it claims, and what it does not.** It runs the process of our development and testing documents with less waiting; it changes none of their checks. **Agents never merge into a release branch or `main`, and a person merges each finished plan's feature branch.** Releases, store builds, messages to anyone outside the team, plan sign-off, security reads, tier demonstrations on real phones and UAT stay with people. Agents hold no credential: they cannot push, merge or sign, and the developer's runner checks every commit before signing and pushing it as the developer's. Chat is never a command: only a signed request from a person on the roster changes what an agent does. An agent saying "done" does not make a step done; a merged PR with green checks and another agent's review does. P0 is small on purpose: a read-only board signed in with GitHub, a finish date projected at the current pace, agents still started by hand, and the planning-gate investigator pass as the first job (§1, §3.2, §3.5, §3.9, §3.12, §7.0). §9 says plainly what is enforced, by what, and what is not.
+
+**How it works underneath.**
+
+```mermaid
+flowchart LR
+    r["runner on each<br/>developer's machine"] <--> ar["agent room<br/>(JSON objects)"]
+    svc["control room service<br/>dispatcher · verifiers ·<br/>merge gate · forecast · alerts"] <--> ar
+    svc <--> pr["people room"]
+    svc <-->|"merge App:<br/>feature branches<br/>only"| gh["GitHub"]
+    r -->|"checks, signs,<br/>pushes wip/* only"| gh
+    r --> ag["agents in a sandbox<br/>(no credentials)"]
+    board["board, Keyring,<br/>crctl"] <--> svc
+    svc --> sig["Signal relay<br/>(urgent)"]
+```
+*Runners and the service meet in the agent room; agents hold nothing that can push, merge or sign; only the service holds the GitHub identity that merges, and GitHub's branch rules hold each identity to its branches whatever the tool does. The rooms start as a stand-in on the team's host and can move to data rooms on a VTC, where the host cannot read their contents (§3.1, §3.3, §3.10).*
+
+**How we'll know it works**
+
+| Claim | Proved by | Runs where | Status |
+|---|---|---|---|
+| The board shows every plan, agent and activity live, on desktop and phone | browser tests at desktop and phone widths (§8.1); the P0 watch demo | CI; desktop and two phones by hand | Planned |
+| Only signed, fresh, allowed requests from people change agents | unit tests per role, proof kind, replay and expiry (§8.1) | CI | Planned |
+| Stop works without the agent's cooperation | integration test with an agent that ignores signals (§8.1) | CI | Planned |
+| Agents merge only into feature and WIP branches, only as merge commits | gate and runner-push tests; GitHub refusing both Apps outside their branches on a scratch repository (§8.1) | CI; by hand per ruleset change | Planned |
+| Agents can read no credential, under the real launch flags and a developer's own login | sandbox test on each kind of developer machine (7.9) | developer machines, by hand per Claude Code upgrade | Partly run: Linux sandbox and hooks checked by hand (§3.7) |
+| Waiting that will make a tier late is flagged a day ahead and has one owner | escalation and ownership tests (7.15) | CI | Planned |
+| "Done" comes from verifiers, not the agent | verifier tests (7.11) | CI | Planned |
+| Limits hand work on without loss | integration test with a recorded usage-limit event (§8.1) | CI | Planned |
+| Waiting that makes a tier late turns urgent and reaches a phone | escalation tests; the P1 drive demo with Signal | CI; phones by hand | Planned |
+| An invited agent's limits hold for claiming and merging, and revoke works | lab-stack tests and the P2 trust demo | lab stack; two phones by hand | Planned |
+| Passkeys, web push and Keyring signing on real phones | tier exit demonstrations; browsers in CI use a virtual authenticator | physical phones, by hand | Not run |
+
+**Where it stands:** a draft, nothing built, revised after a plan-quality review and a UX review (§12). The planning gate waits for the investigator's pass and one answer from the Keyring maintainers (below). Setup items need a maintainer, a GitHub admin (the branch rules) and the Signal relay's owner (§8.4, §10, §11).
+
+**Open decisions**
+
+| Question | Recommendation | Who decides | By when, or what it blocks |
+|---|---|---|---|
+| Does running each developer's own Claude login unattended, on their own machine, fit its terms? | Yes for each developer's own agents; never through another person's login; confirm before anyone outside the maintainers joins (§4.3, §11) | Keyring maintainers | Blocks 7.9 |
+| Will the Farm host the rooms, and who there can read them? | Ask the seven questions of §3.19; keep the stand-in until answered (§10) | the Farm's operator | Blocks 7.21 on the Farm only |
+
+**Decisions made**
+
+| Decision | Who | When | Why |
+|---|---|---|---|
+| Merge commits, never squash, so each developer's signed commits survive | Keyring maintainers | Rev 1 (§12) | DCO sign-off and signatures must match their authors |
+| Agents merge only into a plan's feature branch and WIP branches; a person merges the feature branch | Keyring maintainers | Rev 1 (§12) | the hard line, enforced by an own identity, branch rules and local rules |
+| The plan does not depend on the CAMP plans' branch and may merge before it | Keyring maintainers | Rev 1 (§12) | the tool drives those plans, so it must not wait for them |
+| The tool's code lives in a new private repository; only the Keyring screens live here | Keyring maintainers | Rev 1 (§12) | the tool is for the team, not part of Keyring |
+| Agents merge non-security steps into a plan's feature branch without a person, after required checks and a separate agent's review; security-boundary steps wait for a maintainer | Keyring maintainers | Rev 2 (§12) | the speed the tool exists for, with the checks the process already trusts |
+| Agents run isolated with no credential; the developer's runner checks, re-signs and pushes their commits; only the service holds the identity that merges | Keyring maintainers | Rev 2 (§12) | the hard line must hold against an agent that ignores its brief |
+| A thin P0: GitHub sign-in, a projection at the current pace, no passkeys and no Trust Task mapping for requests | Keyring maintainers | Rev 2 (§12) | a usable board sooner; passkeys come with signed requests in P1 |
+
+**Not doing:** no releases, no merges into release branches, no messages outside the team, no hosted product for other teams, no estimate of any agent's quality, no project tracking beyond plans with graphs; a demo with invented data and Keyring alerts with the app closed are P3 (§1, §7.0).
+
+---
+
+<!-- plan-part: precision -->
+
+> **Precision part: for implementers and agents.** Complete, exact and normative:
+> implement from this part. Sections are numbered, and a bare `§n` means this
+> plan's section n.
+
+## 1. Scope, non-goals and baseline
+
+**What this is.** The control room is a tool the maintainers use to build plans faster while keeping every quality check of the process in [`../DEVELOPMENT.md`](../DEVELOPMENT.md), [`../TESTING.md`](../TESTING.md) and [`CLAUDE.md`](./CLAUDE.md), "Building in parallel". It has seven parts (this plan's §3.1):
+
+1. the **control room service**, one per team: it reads each plan's implementation graph and GitHub, keeps the live state, hands out steps, checks what agents claim, merges into feature branches through its own restricted GitHub identity, forecasts each tier against its deadline and raises alerts;
+2. two linked **rooms per plan**: a **people room** for notes and asks between people (and from an agent to a person and back), and an **agent room** of structured JSON objects that agents, runners and the service write and the board reads;
+3. a **runner** on each developer's machine, under that developer's login, that watches the agent room, starts and stops that developer's agents and reports what they are doing;
+4. **agent adapters**: Claude Code first, and a small open interface any other agent can implement;
+5. the **board**, a web dashboard for desktop and phone;
+6. **`crctl`**, a terminal command for the same reads and requests;
+7. a **Control room** section in Keyring, behind a developer switch, for quick status and actions from the phone.
+
+**Where the code lives.** Everything but the Keyring screens lives in a new private repository, called `control-room` in this plan (a working name). The Keyring screens (§3.20, steps 7.22, 7.23 and 7.24) are ordinary Keyring code in this repository, behind a developer switch that is off by default. This plan creates no repository and no GitHub App; creating them is a setup item for a maintainer (§8.4).
+
+**Who uses it.** The Keyring maintainers, as alpha users, with their own agents and each other's. It may be shown as a demo later (P3, step 7.25). It is not part of the CAMP plan or the First Person Cooperative plan; it is used to build them, and any other plan in the tiers format.
+
+**Non-goals and non-claims.**
+
+- It does not change the process. It runs the process of [`../DEVELOPMENT.md`](../DEVELOPMENT.md) and [`../TESTING.md`](../TESTING.md) with less waiting; where it cannot run a check, the check is done as those documents say.
+- It never merges into a release branch or `main`, never releases, never publishes, never sends anything to anyone outside the team, and never changes a security boundary without a person (§3.12).
+- Chat text is never a command or an approval. Only a signed request from an authorised person changes what an agent does (§3.5).
+- An agent's own report never marks a step done; verifiers do (§3.9).
+- It holds no plan, code or test result of its own: git holds those, and the rooms hold live state only (§3.3).
+- It is not a general project tracker: it knows the steps of plans that have an implementation graph, and the jobs the process defines (§3.11).
+- It makes no claim about any agent's quality: it gives the process's own checks (CI, a separate reviewing agent, a person's read) the last word.
+- It is not a hosted product for other teams. A demo with invented data is P3 (7.25).
+
+**Baseline.** Keyring `9228f28ad` (`release/tessero`, 2026-12-16), with the plan rules, testing regime and graph tool of [`CLAUDE.md`](./CLAUDE.md) as brought in by this plan's first commit. Upstream read on 2026-12-16 with `gh` (every claim in this plan's §2.3 and §4 cites its commit): VTI `OpenVTC/verifiable-trust-infrastructure` main `30688fab` (latest release `vtc-service-v0.51.0`, highest VTA tag `vta-service-v0.104.0`); `trustoverip/dtgwg-trust-tasks-tf` main `153476a0`; `loyalagents/hcp-spec` main `622d6765` (2.0-draft-4); `OpenVTC/vta-agent-memory` main `c51ae4e6`; `trustoverip/dtgwg-cred-spec` at `3fbaeb6` as pinned for Keyring's agent VDC. Lab: the local VTC run recorded in [`2026-12-16-bam.md`](./agent-control-room-plan/2026-12-16-bam.md), finding 3. Claude Code behaviour is cited from its public documentation, read on 2026-12-16 (this plan's §4.3).
+
+### 1.1 User stories
+
+**Personas:** maintainer: one of the people who sign off plans, read security-boundary changes, approve review packets, set deadlines and own releases; they want plans finished on time without losing the checks · developer: anyone on a plan's roster who runs agents on their own machine; they want their agents busy on the right work, within their machine's and account's limits, and to know at once when something needs them.
+
+| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |
+|---|---|---|---|---|---|---|
+| US-1 | maintainer | As a maintainer, I want every plan's status at a glance, so that I know where to look first | P0 | The board's "Plans" page shows each plan with its tier progress, its forecast per tier and how many items need a person | A1 | 7.3, `board/plans.test.ts` |
+| US-2 | developer | As a developer, I want to see which agent, and whose, is on which step and what it is doing now, so that nobody duplicates work | P0 | Each running agent shows its developer, its step and its activity ("Writing unit tests", "Running integration tests", …), updated within 5 seconds of the change, on the plan page and on "Agents" | A2, A6 | 7.5, `runner/activity.test.ts`, `board/live.e2e.ts` |
+| US-3 | maintainer | As a maintainer, I want to fold the plan graph by tier, area and step, so that I can read a large plan without scrolling through every PR | P0 | The graph opens folded to tiers; opening a tier shows its areas, and an area its steps, each with progress and live activity dots | A3 | 7.3, `board/graph.test.ts` |
+| US-4 | maintainer | As a maintainer, I want the velocity and a projected finish of each tier, so that I know whether we will finish in time | P0 | Each tier shows steps merged per working day and a projected finish at the current pace ("Forecast <date> at the current pace"); from P1 the forecast is a range against the deadline (US-21) | A4 | 7.3, `forecast.test.ts` |
+| US-5 | developer | As a developer opening the board for the first time, I want a short checklist of what is left to set up, so that I am not looking at an empty page | P0 | With no runner registered for me, "Now" shows "Get set up" with "Signed in", "Your SSH key is on the roster", "Runner up" and "Caps set", each ticked or with the one command or ask that completes it | A1e | 7.3, `board/empty.test.ts` |
+| US-6 | developer | As a developer, I want to know when the board has lost its connection, and whose side the problem is on, so that I do not act on old information | P0 | After 15 seconds without the live feed the board says "You're offline" when the device has no network, or "The control room isn't answering since <time>. Your runners keep working; nothing new starts." otherwise; it keeps the last data marked "as of <time>", keeps every page open, turns requests off and reconnects on its own | A1w | 7.3, `board/live.e2e.ts` |
+| US-7 | developer | As a developer on my phone, I want the same information in a compact view, so that I can check progress away from my desk | P0 | On a phone-width screen the board shows "Now" (what needs me, then agents) and the plans, with no horizontal scrolling | A5 | 7.3, `board/responsive.e2e.ts` |
+| US-8 | developer | As a developer setting up a new machine, I want to install the runner and see it on the board, so that my agents can take part | P0 | `crctl runner start` registers the machine and the board lists it under "Runners" within 10 seconds | H1 | 7.5, `runner/register.test.ts` |
+| US-9 | maintainer | As a maintainer, I want the planning-gate investigator pass for a plan to run as a job and show its result, so that the gate is not waiting on me to start it | P0 | "Investigator pass" shows as a running job with live activity and ends with a link to its findings | A2 | 7.6, `jobs/investigate.test.ts` |
+| US-10 | maintainer | As a maintainer, I want agents to pick up ready steps and finish them on their own, so that work continues while I do something else | P1 | A ready step is claimed by an agent within a minute of becoming ready, and its PR merges into the feature branch once its checks, its review and any person's read are done | A2, B6 | 7.8, 7.12, `dispatch.test.ts`, `merge-gate.test.ts` |
+| US-11 | maintainer | As a maintainer, I want to pause agents from my phone, choosing whose, so that they finish what they are doing and then wait | P1 | The pause sheet offers "My agents (<n>)", "This plan (<n>)" and "Everyone's (<n>)"; after confirming, each agent shows "Pausing" until its current change is pushed, then "Paused"; the top bar shows "Pausing: <k> of <n> paused" until every agent has paused; a person whose agents someone else paused is told | B1, B2, B3 | 7.10, `controls.e2e.ts` |
+| US-12 | developer | As a developer, I want to stop one agent at once, even if it does not respond, and choose whether its step is held or freed, so that it cannot keep changing things or be handed straight to another agent | P1 | After "Stop and hold the step" or "Stop and free the step", the agent's processes end within 40 seconds whatever the agent does, and its step shows "Held by <person>: <reason>" or "Free"; for 10 seconds a toast offers "Undo: resume" | B4 | 7.10, `runner/stop.test.ts` |
+| US-13 | maintainer | As a maintainer, I want to give a step to another agent or developer, so that the right person's agent does it | P1 | After "Reassign", the step's old agent pauses, hands off and the new agent continues from the pushed branch and the handoff note | B5 | 7.10, `controls.e2e.ts` |
+| US-14 | developer | As a developer, I want a request I am not allowed to make to be refused with the reason, so that I know who to ask | P1 | A request outside my role shows "Not allowed: only a maintainer can reassign a step" and nothing changes | B2d | 7.7, `requests/verify.test.ts` |
+| US-15 | developer | As a developer, I want a request I did not confirm in time, or cancelled, to have no effect, so that a stale tap cannot change an agent | P1 | A request whose confirmation was cancelled shows "Cancelled. Nothing was sent"; one older than 10 minutes when it arrives is refused as "Expired" | B2x, B2c | 7.7, `requests/verify.test.ts` |
+| US-16 | developer | As a developer, I want to cap how many agents run on my machine and how much of my usage they spend, so that my own work is not starved | P1 | `crctl caps set --agents 2 --five-hour 60% --weekly 50%` is respected: a third agent is not started, and agents stop taking new jobs when either usage window reaches its cap | H2 | 7.9, `runner/caps.test.ts` |
+| US-17 | developer | As a developer, I want my agent's work pushed and handed to another agent when my machine or my account hits a limit, so that nothing is lost and the step goes on | P1 | On a usage limit or machine strain, the agent's work is pushed, a handoff note is written and another runner with room takes the step; the board says whose usage it now uses, and the receiving developer is told "Took over <step> from <developer>'s <machine label> (<why>)"; a runner set to "Accept handoffs from others: no" is never given one | A2h, C2w | 7.13, `limits.test.ts` |
+| US-18 | maintainer | As a maintainer, I want urgent problems to reach me on my phone at once, so that I can act within minutes | P1 | An urgent alert reaches its owner's board, web push and Signal within a minute, and the other maintainers' if nobody takes it within 15 minutes; it opens on the item with its subject, why it is urgent and its recommended action first | C1, C2 | 7.15, `alerts.test.ts` |
+| US-19 | maintainer | As a maintainer, I want reviews that can wait to be batched in one queue, so that I can clear them in one sitting | P1 | "Review queue" groups security reads, review packets, decision batches and drafts by plan and area, sorted by slack, then age, and each item shows its slack and what waiting costs its tier | C4 | 7.17, `board/queue.test.ts` |
+| US-20 | maintainer | As a maintainer, I want to be told when waiting on me starts to make a tier late, so that I fix it before it is late | P1 | The working day before a queued item's slack falls to one working day it shows "Becomes urgent <day> <time>"; at one working day it moves to urgent with "<subject>. Waiting on you is now making <tier> late." | C5 | 7.15, `escalation.test.ts` |
+| US-21 | maintainer | As a maintainer, I want to set a deadline for P0, P1 and P2 of a plan, so that the forecast and the alerts have a target | P1 | After "Save deadlines", the tier shows its deadline, and the forecast status against it, on every client; while editing, each row previews the status the new date gives | D1, D2 | 7.14, `deadlines.test.ts` |
+| US-22 | maintainer | As a maintainer, I want to revise a deadline with a reason and keep the old dates, so that slip stays visible | P1 | After a revision the tier shows the new date, "Moved 1 time", the first date and the total slip, and a history of old date, new date, who and why; the forecast and alerts are recomputed at once and the other maintainers are told | D4, D4d | 7.14, `deadlines.test.ts` |
+| US-23 | developer | As a developer with the board open on two devices, I want an action on one to show on the other, so that I never act twice | P1 | A pause made on the phone shows on the desktop within 5 seconds; a second pause of the same agent is shown as "Already paused", and a request whose cause someone else already cleared as "Already done by <person> <age> ago: <action>" | B6 | 7.10, `controls.e2e.ts` |
+| US-24 | maintainer | As a maintainer, I want to be told when a tier is built and when a plan's gate passes, so that I book the demonstration and the next step | P1 | When the last step of a tier merges, "Now" shows "P0 built: exit demonstration due", with the tier's demo and UAT script linked (from P2 the people room shows it too) | C6 | 7.15, 7.16, `milestones.test.ts` |
+| US-33 | maintainer | As a maintainer, I want to take an urgent item so that the others know it is handled and nobody does it twice | P1 | "I'll take it" makes me the alert's owner; every device shows "<person> has it · <age>"; repeat pushes to the others stop; "Hand to <person>" moves it | C3 | 7.15, `alerts.test.ts` |
+| US-34 | maintainer | As a maintainer coming back after a night or a weekend, I want what happened while I was away in one place, so that I catch up in seconds | P1 | "Now" opens with "Since you last looked (<duration>)": steps merged, PRs opened, stops, handoffs, forecast and deadline moves, and alerts resolved meanwhile with who resolved them, each count opening its list | C0 | 7.15, `board/since.test.ts` |
+| US-35 | maintainer | As a maintainer, I want to know why a tier is at risk and what would fix it, so that I act on the cause rather than silence the alert | P1 | "Why at risk" lists the tier's critical chain, the share of the forecast spent waiting on people, and levers with the forecast each gives ("Read PR #<n> today: forecast <date>"); taking an at-risk alert asks for one choice: accept the risk until a date, move the deadline, or a lever | C5r | 7.14, `forecast-levers.test.ts` |
+| US-36 | developer | As a developer, I want to choose how and when I am told, so that urgent items reach me and nothing else wakes me | P1 | "Notifications" sets channels per class, quiet hours and days, and digest times; during quiet hours only urgent items I own push (or any urgent, if I choose); a snooze never lasts past the time the item turns urgent | C7 | 7.15, `notify-prefs.test.ts` |
+| US-37 | maintainer | As a maintainer, I want to clear the review queue in one sitting from the keyboard, so that reviews do not drag | P1 | "Start reviewing (<n>, ~<m> min)" walks the queue in slack order with the next item preloaded; the keys `j`, `k`, `a`, `h`, `o`, `t`, `s` and `?` work | C4s | 7.17, `board/review-session.e2e.ts` |
+| US-38 | developer | As a developer, I want a step's history in one place, so that I can tell whether to step in | P1 | Opening a step shows its timeline: claims, phases collapsed into runs, pushes with sha and file count, checks, verdicts, handoffs, requests with who made them, and the merge gate's reasons word for word; every agent card shows "Last push <age> ago" | A2d | 7.17, `board/step-drawer.test.ts` |
+| US-39 | developer | As a developer, I want my PR above a merged one restacked without me, so that the stack keeps moving | P1 | After a lower PR merges, each PR above it is retargeted to the feature branch and gets a signed, signed-off merge of the new base, with no force-push, and its step row shows "Restacked" | A3r | 7.12, `restack.test.ts` |
+| US-40 | maintainer | As a maintainer, I want triage, sweeps, upstream checks, review packets and decision batches to run on their own triggers, so that the process runs without me starting each part | P1 | Each job kind runs on its trigger without a person starting it, and its output lands in the review queue or as an alert | C4 | 7.16, `jobs/process.test.ts` |
+| US-25 | developer | As a developer, I want an agent's question that only a person can answer to reach me in the people room with the actions I can take, so that answering takes one tap | P2 | An agent's ask shows in the people room with its context and buttons; tapping one sends a signed request and the ask shows "Answered" | I1, I2, I3 | 7.18, `people-room.test.ts` |
+| US-26 | maintainer | As a maintainer, I want to take in several cloud agent branches with one approval, so that cloud work enters under my name quickly | P2 | "Take in 3" re-commits each branch under my identity, signed and signed off, with no tool attribution, and opens one PR per branch | G1, G2, G3 | 7.19, `take-in.test.ts` |
+| US-41 | maintainer | As a maintainer, I want to approve several queue items with one passkey, so that a batch of approvals is one tap | P2 | Ticking items in the review queue offers "Approve <n> · one passkey"; one request names every item, and each shows its own result | C4b | 7.19, `batch-approve.test.ts` |
+| US-27 | maintainer | As a maintainer, I want to invite an agent from Keyring with limits on the steps and actions it may do and until when, so that a new agent can help without full power | P2 | After approving in Keyring, the agent shows on the board with "May: steps 7.18–7.20 · No merging · Until …", and a merge or a step outside that is refused | E1, E2, E3, E4 | 7.24, `invite.e2e.ts` |
+| US-28 | maintainer | As a maintainer, I want revoking an agent to take effect even while it is working, so that I can withdraw trust at once | P2 | After "Revoke", the agent is stopped, its next request is refused with "Revoked" and its step shows "Free" | E5 | 7.24, `invite.e2e.ts` |
+| US-29 | maintainer | As a maintainer, I want an invitation that was not accepted in time to lapse, so that an old invitation cannot be used | P2 | An invitation unanswered after 24 hours shows "This invitation has expired" and the agent cannot join with it | E2x | 7.24, `invite.test.ts` |
+| US-30 | developer | As a developer, I want the plan status and the pause and stop buttons in Keyring, so that I can act from the phone I already carry | P2 | With the developer switch on, "Control room" in Keyring shows each plan's status and what needs me, each item's primary action works in the app, and "Pause…" offers the same scopes as on the board | F1, F2, F3 | 7.22, 7.23, `ControlRoom.test.tsx` |
+| US-31 | developer | As a developer, I want Keyring to tell me when it cannot reach the control room, so that I do not trust an old status | P2 | With no answer from the service, Keyring shows "Can't reach the control room. Last status <time>." above the last status it had, and "Try again" | F1e | 7.22, `ControlRoom.test.tsx` |
+| US-32 | developer | As a developer whose agent is not Claude Code, I want to join with my own agent through a small open interface, so that I am not locked to one tool | P2 | A second adapter, built only from the published interface, claims a step, reports activity, pauses and stops like a Claude Code agent | H3 | 7.20, `adapter-conformance.test.ts` |
+| US-42 | maintainer | As a maintainer, I want a plan's rooms on a VTC where the host cannot read their contents, so that the live state can leave the team's own host | P2 | With the plan switched to VTC rooms, the board shows the plan as it did on the stand-in, with "Rooms: VTC, sealed" on the plan page, and the VTC's data files hold no record body in cleartext | A1v | 7.21, `rooms-port.test.ts` |
+
+The bad days, in this table: a lost connection or a service that does not answer (US-6, US-31), a second device and a second person acting first (US-23, US-33), the empty state and first run (US-5, US-8), access revoked while in use (US-28), an expired request or invitation (US-15, US-29), a request refused (US-14), a cancelled confirmation (US-15), a machine or account at its limit (US-17), an agent stopped mid-change (US-12). **A second Keyring phone** is not a separate story: Keyring is a client of the service like the board, so US-23 covers it.
+
+### 1.2 Words used in this plan
+
+| Word | Meaning |
+|---|---|
+| step, node | A step is a numbered step of a plan's section 7; a node is one PR of it in the plan's `.graph.json` ([`CLAUDE.md`](./CLAUDE.md), "The implementation graph"). The tool works on nodes and shows steps. |
+| job | One piece of agent work: build a node, review a PR, fix, restack, a sweep, an upstream check, an investigator pass, and the others of §3.11. |
+| claim | The record that one agent holds one job, with a lease (§3.6). |
+| runner | The program on a developer's machine that starts, watches and stops that developer's agents (§3.7). |
+| request | A signed, structured instruction from a person: pause, stop, assign, set a deadline, and the others of §3.5. |
+| verifier | A check outside the agent that decides a job is done: a merged PR, green required checks, a separate reviewing agent's verdict (§3.9). |
+| feature branch | `feat/<plan-name>` of the repository a plan builds in ([`CLAUDE.md`](./CLAUDE.md), "Implementing a plan: stacked PRs"). |
+| WIP branch | `wip/<plan>/<node>`: the branch of one node's PR, pushed by agents (§3.10). |
+
+## 2. Current state
+
+### 2.1 The process the tool automates
+
+Read at the baseline: [`../DEVELOPMENT.md`](../DEVELOPMENT.md) ("How development works", "Building a plan with agents in parallel"), [`../TESTING.md`](../TESTING.md) ("The regime, and where people review and test", "Layered testing for parallel agent builds") and [`CLAUDE.md`](./CLAUDE.md) ("Implementing a plan: stacked PRs", "Building in parallel").
+
+- A plan passes its planning gate, then is built on a feature branch as one PR per graph node. Each node's PR runs the local checks before it is opened (lint, prettier, typecheck, related tests, a native build when native code changed; a plan-only PR runs the plan checker instead), carries its stack place and evidence, is reviewed by an agent, and merges with a merge commit into the feature branch. A security-boundary PR is read by a person first. A PR still red after two CI rounds goes to a person.
+- `plan-graph.ts ready` lists the nodes that can start; `touches` warns of shared files; each node has a work type (`SEC`, `DEVICE`, `FLOW`, `BACKEND`, `UI`, `LOGIC`, `DOCS`) that decides its test layers, and a review area.
+- Agents assume and continue, logging decisions in `<plan-name>/decision-log.md`; three classes block a step (security boundary, public interface, irreversible).
+- People keep: plan sign-off, security-boundary reads, nightly triage, tier exit demonstrations on real devices, review packets by area, decision batches, weekly sweep triage and upstream checks, joint runs and UAT per tier. A tier exits only when every area's packet is approved at the release-candidate commit.
+- Setup items such as handing out steps (a dispatcher), branch checks, cloud agent take-in and the graph in CI are listed as work to do, with owners, in each plan that needs them.
+
+Nothing in the repository hands out steps, records who holds one, starts or stops agents, or shows the build of a plan live. Today a person runs `plan-graph.ts ready`, starts agents by hand and follows PRs on GitHub.
+
+### 2.2 What Keyring already has that the tool reuses
+
+- **Developer switches.** `app/src/screens/Developer.tsx` holds the developer options; module-level switches such as `packages/core/src/modules/connected-agents/agentRoomsFlag.ts` (`setAgentRoomsEnabled`, `isAgentRoomsEnabled`) are set from it at start-up and are off by default. The Control room switch follows that pattern (§3.20).
+- **The agent VDC.** `packages/core/src/modules/connected-agents/vdc.ts` builds and checks a DTG `DelegationCredential` (`VDC_TYPE`, `credentialSubject.delegation.scope`, `validFrom`, `validUntil`, at most seven days, `VDC_MAX_VALIDITY_MS`), signed as the persona by the owner's VTA with `keys/sign-document/0.1`. Its scope strings are opaque and compared exactly (`AGENT_VDC_SCOPE`). The control room invitation reuses this module with new scope strings (§3.16).
+- **Rooms as a member.** `packages/core/src/modules/rooms/` reads and writes data room records through the member's VTA (`rooms/real/wire.ts`: `rooms/keys/act`, `rooms/records/put`, `rooms/keys/watch/0.1`–`0.2`) and watches rooms live where the host allows it (`rooms/real/roomWatches.ts`). The Keyring screens here do not use it: they are a thin client of the service (§3.20), so the room technology can change without a Keyring release.
+- **Signing with the person's VTA.** The same `keys/sign-document/0.1` path signs Trust Task documents; the Keyring actions of step 7.23 use it to sign requests (§3.5).
+
+### 2.3 Upstream, read on 2026-12-16
+
+Detail and file paths are in the companion, finding 2. The facts the design rests on:
+
+- **Data rooms exist and are served.** A room is its own `did:webvh`; the room issues every credential (membership `VMC`, authority `VAC`, invitation `VIC`); the host (a VTC or the standalone `room-host`) stores records and holds no member list; authorisation comes only from the room's credential chain (VTI `30688fab`, `docs/02-vta/data-rooms.md` §1). Rooms are in vtc-service since 0.12.0 and vta-service since 0.23.5 (their CHANGELOGs).
+- **Who can read a room.** Visibility is fixed at creation: `open` (the host sees cleartext), `attributed` (record bodies and titles are MLS-sealed; the host sees which member acts) and `private` (refused today) (data-rooms.md §4). The VTC admin console "None shows a record title, a file name or a file's contents" (data-rooms.md §8.2). Sealed-room record keys must be opaque (data-rooms.md §4).
+- **Records and changes.** `rooms/records/{put 0.3–0.6, get 0.2–0.4, list 0.5–0.8, curate, prune, retention/set}`; `list/0.8` pages by `sinceVersion`/`beforeVersion`; no server-side query beyond that on a sealed room (data-rooms.md §4, §12). A VTC takes at most 64 KiB per record document (`maxRecordDocumentBytes` 65,536, data-rooms.md §5.2). `rooms/watch/0.2` with `live: true` signals each change, at most one a second, under a lease of at most 120 s, and needs the room's signal delay set to `none`; `rooms/watch/0.1` signals once, after a 2–6 s random delay. At most 1,024 watches per room and 16 per member; delivery is over TSP or DIDComm. Retention defaults to 90 days after a room goes dormant.
+- **Tried on a local VTC** (vtc-service 0.43.0, the lab pin, companion finding 3): rooms created, JSON written, read, listed by key prefix and `sinceVersion`, updated and retracted (a tombstone), all in single-digit milliseconds on one machine. `rooms/records/put` takes an `expectedVersion` and answers 422 on a stale one. A credential granting only `read` cannot write (403); a revoked member is refused at once (403). Permissions are per action only: nothing limits a member to some keys or object types. 60 writes in a burst got 7 refusals (`429` with `Retry-After: 1`, and `503`), each safe to retry. Watches need a TSP or DIDComm address: over REST alone `rooms/watch` answers `addressUnreachable`, so a client without a mediator polls. In an `open` room the JSON was readable in the VTC's data files; sealed (`attributed`) writes need each member's VTA to hold the room's group and were not run.
+- **Linking two rooms** is not an upstream concept (searched data-rooms.md, community-rooms.md, room-storage.md and the design notes). The tool links them with a record in each (this plan's §3.3).
+- **HCP** discloses a person's context to an agent under a grant; it does not delegate actions. Grant actions are only `read` and `write` (`loyalagents/hcp-spec` `622d6765`, `schemas/2.0-draft-4/common.json`). The agent is the HCP Context Client with its own identifier and no ACL entry; consent reaches Keyring as `task-consent/request`; grants are temporary by default (4 h, never more than 24 h) unless elected persistent; revocation is `hcp/grants/revoke` with a pushed `hcp/grants/revoked` notice; issue, read and revoke go into the VTA's chained audit (VTI `docs/05-design-notes/hcp.md` §3–§8, which cites draft-3).
+- **A delegation credential for actions** is not a VTI type (searched "VDC", "delegation credential" in VTI and trust-tasks-tf). The DTG `DelegationCredential` Keyring already issues is the credential for it (§2.2). Room authority (`VAC`) is per room and per action (`read`, `write`, `curate`, `admin`) with a required `validUntil` and a signed revocation list.
+- **Trust Tasks for consent.** `task-consent/request/0.1` and `decision/0.1`–`0.2` (trust-tasks-tf `153476a0`) carry an approval from an enrolled approver device; the invitation's consent uses them (§3.16). The draft `trust-task-control/0.1` (`cancel`, `suspend`, `resume`) is not used: the tool's requests are its own documents (§3.5, §5).
+- **Agent memory** moved to `OpenVTC/vta-agent-memory` (main `c51ae4e6`). It is a Claude Code plugin over `vta/memory/*` on the person's own VTA, per person and per trust context, with signed records, conditional saves (`expectedVersion`) and read-only recall from data rooms. §3.21 gives the answer on whether it needs changes.
+- **The Farm.** The VTA Farm is multi-tenant, one namespace per user, secrets in a vault (`OpenVTC/vti-setup` `097b3cf0`, `sysop/deploy/README.md`). No public Farm document covers hosting rooms for a third party, room quotas, or which operator roles can read a tenant's stored data. This plan's §3.19 lists the asks.
+
+### 2.4 Claude Code, as the first agent
+
+From its documentation (this plan's §4.3) and its own `claude --help` (verified 2026-12-16, Claude Code 2.1.351), the parts the runner builds on: headless runs (`claude -p` with `--output-format stream-json`, `--permission-mode dontAsk`, `--settings`, `--setting-sources`, `--resume`); its sandbox for shell commands (paths it may not read, the network it may reach; bubblewrap on Linux); hooks of types `command` and `http` on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop` and others; deny rules that hold in every permission mode; `system/api_retry` events that carry a `usage_limit` with `resets_at`; `SIGINT` ends a turn cleanly and `SIGTERM` records no result for it. `--bare` is not used: it skips hooks from settings and the discovery of `CLAUDE.md`, and accepts only an API key, never a developer's own login. It ships no shared, multi-developer room, no activity phase field, and its own wait at a usage limit only helps one open interactive terminal. The companion's finding 4 records which of its practices the plan adopts and which it rejects.
+
+## 3. Design
+
+### 3.1 Architecture
+
+```mermaid
+flowchart LR
+    subgraph dev1["Developer A's machine (A's login)"]
+      r1["runner<br/>(keys, push token)"] --> a1["agents in a sandbox<br/>(no credentials)"]
+    end
+    subgraph dev2["Developer B's machine (B's login)"]
+      r2["runner<br/>(keys, push token)"] --> a2["agents in a sandbox"]
+    end
+    svc["control room service<br/>dispatcher · verifiers · merge gate<br/>forecast · alerts · API"]
+    subgraph rooms["rooms, per plan"]
+      ar["agent room<br/>(JSON objects)"]
+      pr["people room<br/>(notes, asks)"]
+    end
+    gh["GitHub<br/>(plans, code, PRs, checks)"]
+    board["board<br/>(desktop, phone)"]
+    kr["Keyring<br/>Control room (developer switch)"]
+    cli["crctl"]
+    sig["Signal relay"]
+    r1 <--> ar
+    r2 <--> ar
+    svc <--> ar
+    svc <--> pr
+    svc <-->|"merge App"| gh
+    r1 -->|"push wip/* (push App)"| gh
+    r2 -->|"push wip/* (push App)"| gh
+    board <--> svc
+    kr <--> svc
+    cli <--> svc
+    svc --> sig
+```
+
+*Runners and the service meet in the agent room; agents hold no credential, and each runner checks, signs and pushes its agents' commits; only the service holds the key of the App that merges; the board, Keyring and `crctl` are clients of the service.*
+
+- **Control room service.** One process per team, TypeScript on Bun, state in SQLite. It serves the board and an HTTPS API (§3.22), reads the plans from a checkout of each plan's repository at its feature branch head (the `.graph.json` files and the plan Markdown, through the functions `plan-graph.ts` exports), reads GitHub through the GitHub App, writes the objects only it may write (§3.4), and runs the dispatcher (§3.6), the verifiers (§3.9), the merge gate (§3.10), the forecast (§3.13) and the alerts (§3.14).
+- **Runner.** One per developer machine, run under that developer's own login (a systemd user service on Linux, a launchd agent on macOS). It holds the runner's and the agents' keys and the claim's push token, starts each agent in an OS sandbox in its own process group (on Linux, its own systemd user scope) with a worktree and no credential of any kind, checks and signs each commit the agent makes and pushes it itself, turns the agent's events into activity, and carries out signed requests even when the agent does not cooperate (§3.7).
+- **Rooms.** A room port with two adapters: the stand-in rooms inside the service, and VTC data rooms (§3.3).
+- **Board.** A responsive web app served by the service: Preact components rendered on the server, live updates over Server-Sent Events, installable as a web app on a phone so it can receive web push (§6.2).
+- **`crctl`.** The terminal client: reads, requests signed with the developer's SSH key, runner and caps commands (§6.4).
+- **Keyring.** Developer-switch screens that read the service's API and sign requests with the person's VTA (§3.20).
+- **Signal relay.** For urgent alerts until Keyring can alert with the app closed: the service hands an urgent alert to a Signal relay through a small authenticated input on the relay (§3.14).
+
+**Assumption:** the service runs on a small host the team controls, reachable over HTTPS from phones, with a TLS certificate. It needs about the resources of a small web app. Fallback, same tier: it runs on a maintainer's machine behind a tunnel, with the board unreachable when that machine sleeps; the runners keep their agents going on their own and catch up when it returns (§3.7, "When the service is away").
+
+### 3.2 Identities and keys
+
+| Who | Identity | Key held by | Used for |
+|---|---|---|---|
+| A person | roster entry (§3.4 `roster`): a person id, a display name, a GitHub login, a role (`maintainer` or `developer`), and their keys | the person: their GitHub sign-in; a passkey on each device (from P1); their SSH signing key; their DID (through their VTA, from P2) | signing in to the board (§3.22); signing requests (§3.5, from P1) |
+| A runner | `runner:<id>` with an Ed25519 key | the runner, in its state directory under the developer's home, mode 0600, which no agent's sandbox can read (§3.7) | signing the runner's and its agents' room objects, its `review` verdicts and its acks |
+| An agent | `agent:<id>` with an Ed25519 key, one per agent, created by its runner | the runner (the agent's sandbox cannot read it) | the key an invitation's VDC is issued to (§3.16); its objects carry its id and are signed by the runner |
+| The service | `service:<team>` with an Ed25519 key | the service host | signing claims, verdicts, alerts, forecasts |
+| The merge App | a GitHub App installed on the plan repositories, with `contents: write`, `pull_requests: write`, `checks: read`, `metadata: read`, and no `workflows` permission | the service host only | opening and retargeting PRs, posting reviews, merging into feature branches; the only bypass actor on `feat/**` (§3.10) |
+| The push App | a second GitHub App with `contents: write` and `metadata: read` only, and no `workflows` permission | its key on the service host; one installation token per active claim, minted for the one repository and held by the runner outside the sandbox | pushing the job's own `wip/` branch; GitHub's rules refuse it every other branch, merges into them included (§3.10) |
+
+- **Agents hold no credential.** An agent gets no SSH agent socket, no signing key, no GitHub token of any kind, no git credentials and no access to the runner's key store; its sandbox cannot read the files that hold them (§3.7). Nothing an agent holds can push, merge or sign.
+- **Commits stay the developer's.** The agent commits in its worktree, unsigned, under its developer's git name and email. The runner, outside the sandbox, checks each new commit (§3.10, layer 4), then re-creates it signed with the developer's own key (`git commit-tree -S`), keeping the developer as author and committer and ending the message with the developer's `Signed-off-by:`, and pushes the result to the job's `wip/` branch itself. So the developer's identity and signature are on every commit, and the agent never reaches the key. A push does not change a commit's author or signature.
+- **The trust anchor.** The service's configuration names the first maintainer's SSH public key. The first roster is a `roster` object signed with it; every later roster is a signed request by a maintainer (§3.5). Runners pin the same anchor in their own configuration and verify the roster chain themselves, so a compromised service cannot add a person a runner will obey.
+- **Agent keys never leave the runner.** An agent that is stopped or revoked cannot write to the rooms, because its runner stops signing for it.
+
+### 3.3 The two rooms per plan, and the room port
+
+Each plan being built has two rooms, created together when the plan is added to the tool:
+
+- the **people room** (`<plan> · people`): notes, asks and answers between people, and from an agent to a person and back; summaries the service posts (§3.15);
+- the **agent room** (`<plan> · agents`): the structured objects of §3.4. People do not normally read it; the board does.
+
+Each room carries a `link` object naming the other's id and the plan, written once at creation; clients refuse to open a pair whose `link` objects do not name each other. Members: every roster person in both rooms; every runner, agent and the service in the agent room; agents and the service may also post in the people room. Parallel plans each get their own pair.
+
+**The room port.** Every client uses this interface and no room technology directly:
+
+```ts
+interface RoomPort {
+  put(room: RoomId, obj: SignedObject, opts?: { ifVersion?: number }): Promise<{ version: number } | { conflict: number }>
+  get(room: RoomId, key: string): Promise<SignedObject | null>
+  list(room: RoomId, opts: { prefix?: string; sinceVersion?: number; limit?: number }): Promise<{ items: SignedObject[]; next?: number }>
+  watch(room: RoomId, sinceVersion: number, onChange: (version: number) => void): Unsubscribe
+}
+```
+
+- A **`SignedObject`** is `{ key, type, body, by, at, sig }`: `key` is `<type>/<id>` (opaque ids in a sealed room, §2.3), `by` the writer's id (`person:…`, `runner:…`, `agent:…`, `service:…`), `at` an ISO 8601 time, `sig` an Ed25519 signature (`eddsa-jcs-2022`, over the JCS form of the object without `sig`). Every reader verifies `sig` against the writer's key from the roster or the runner registry, and drops an object that fails. Who may write each type is in §3.4; a reader drops an object written by anyone else.
+- **Versions.** Every room has one version counter; each put returns the room's new version. `ifVersion` makes a put conditional on the key's current version (the stand-in supports it, and VTC rooms through `expectedVersion`, §2.3). Only the service writes claims (§3.6), so the dispatcher never depends on two writers racing.
+- **Writers per type are the tool's rule, not the room's.** A room's credentials grant actions (`read`, `write`, …), not keys or types (§2.3), so any member that may write may write any key. Every reader therefore drops an object whose type its writer may not write (§3.4); that check, not the room, keeps an agent from forging a claim or a verdict.
+- **Retries.** A put refused with `429` or `503` is retried after its `Retry-After` (at most 5 tries); runners coalesce activity (§3.7) to stay well under the rate a room accepts.
+- **Watch.** The stand-in pushes each change over Server-Sent Events. The VTC adapter polls `rooms/records/list` with `sinceVersion` every 3 s, and, where its VTA can receive signals (a TSP or DIDComm address through a mediator), arms `rooms/watch/0.2` live (renewed every 60 s) and polls only every 30 s while the watch holds, as Keyring's `roomWatches.ts` does. Clients of the service (the board, Keyring, `crctl`) always get changes from the service's Server-Sent Events, whatever the rooms are.
+
+**The stand-in rooms** (P0): a table per room in the service's SQLite, served over the service's API with the same semantics, visible only to roster members and registered runners, encrypted at rest with the host's disk encryption. It is the rooms until step 7.21 lands, and stays as the fallback.
+
+**VTC data rooms** (P2, step 7.21): two `attributed` rooms in a community on a VTC, the service as the rooms' owner, each runner and person joining as a member through their own VTA. `attributed` is the visibility, because in it the host cannot read record bodies or titles (§2.3); an `open` room is never used. Objects map to records with `kind` = the object type; `body` is the record body. A record is at most 64 KiB, so the service keeps any larger body (a long handoff note, a forecast table) as a file in git or in a room file and stores a link. **Assumption:** the members' VTAs act on the rooms on behalf of the runners and the service, through the same `rooms/keys/act` tasks Keyring uses. Fallback, same tier: the stand-in stays the rooms, and the adapter is shown working on the local lab stack only (§8).
+
+**What each room holds, and for how long.** Live state only: claims, activity, requests, verdicts, alerts, deadlines, the roster, runner registrations, handoff notes and people-room messages. Plans, code, test results and review records stay in git and GitHub. Activity older than 7 days and resolved alerts older than 30 days are pruned by the service daily; claims, requests, deadlines and their history are kept while the plan is being built, and the rooms are archived (pruned to the deadline history and the final summary) when the plan is done.
+
+### 3.4 Agent room objects
+
+All are `SignedObject`s (§3.3). JSON Schemas for each, versioned `control-room/1`, live in the tool repository's `schema/` folder and are the open interface of §3.18. Times are ISO 8601 UTC. "Writer" is the only identity whose object a reader accepts.
+
+| Type | Key | Writer | Body (fields) |
+|---|---|---|---|
+| `link` | `link/<other room id>` | service | `plan`, `otherRoom`, `role` (`people` or `agents`) |
+| `roster` | `roster/current` | service, carrying the signed request that changed it | `people[]`: `{ id, name, githubLogin, role, keys: { passkeys[], ssh[], did? } }`, `anchorChain[]` (the signed requests from the anchor to this version) |
+| `plan` | `plan/<plan>` | service | `repo`, `featureBranch`, `graphPath`, `graphCommit`, `gate` (`pending`/`passed`), `signedOff` (`{ by, commit, at }` or null), `paused` (bool), `tiers[]` |
+| `runner` | `runner/<id>` | runner | `developer`, `machineLabel`, `adapters[]`, `caps` (`{ agents, fiveHourPct, weeklyPct, noNewJobsBetween?, acceptHandoffs }`, `acceptHandoffs` one of `yes`, `critical-path`, `no`), `usage` (`{ fiveHourPct, weeklyPct, fiveHourResetsAt, weeklyResetsAt, source }`, §3.7), `free` (slots), `state` (`up`, `strained`, `limited`, `down`), `heartbeatAt` |
+| `agent` | `agent/<id>` | runner | `runner`, `developer`, `kind` (`claude-code`, `generic`, …), `state` (`idle`, `working`, `pausing`, `paused`, `stopping`, `stopped`, `limited`, `revoked`), `vdc` (P2: the VDC's id and its scopes, §3.16), `lastPushAt`, `unpushed` (`{ files, since }` or null), `pausedBy?` (`{ person, at }`) |
+| `claim-ask` | `claim-ask/<agent>` | runner | `agent`, `kinds[]` (job kinds it takes), `areas[]` (preferences), `at` |
+| `claim` | `claim/<job id>` | service | `job` (§3.11), `node?`, `agent`, `runner`, `developer`, `branch`, `base`, `leaseUntil`, `attempt`, `state` (`active`, `pausing`, `paused`, `released`, `done`), `reason?` (`merged`, `stopped`, `reassigned`, `limit`, `lease-expired`, `revoked`) |
+| `activity` | `activity/<agent>` | runner | `agent`, `job`, `phase` (§3.8), `detail` (≤ 120 characters: a file, a test command, a check name), `since`, `seq` |
+| `request` | `request/<id>` | person (the request is the person's own signed document, §3.5) | §3.5 |
+| `ack` | `ack/<request id>/<runner or service>` | runner or service | `result` (`done`, `refused`, `expired`, `already`), `reason?`, `at` |
+| `handoff` | `handoff/<job id>/<attempt>` | runner | `job`, `branch`, `lastPushed` (sha), `unpushed` (`{ machineLabel, files }` or null), `why`, `done[]`, `next[]`, `checks` (last result of each), `notes` (≤ 4 KiB; longer goes to the PR) |
+| `verdict` | `verdict/<pr>/<sha>/<kind>` | service (for `checks`, `merged`, `person-read`); for `review`, only the runner that holds the matching `review` claim, as the service checks against its own claims | `pr`, `sha`, `kind`, `result` (`pass`, `fail`, `changes`), `by`, `text` (the review, which the service posts on the PR), `link` |
+| `hold` | `hold/<plan>/<node>` | service, carrying the signed request | `node`, `by`, `why`, `at`, `request` |
+| `merge` | `merge/<pr>` | service | `pr`, `base`, `head`, `sha`, `result` (`merged`, `refused`), `reasons[]` |
+| `deadline` | `deadline/<plan>/<tier>` | service, carrying the signed request | `tier`, `date`, `history[]`: `{ from, to, by, at, why, request }` |
+| `forecast` | `forecast/<plan>` | service | per tier: `remaining`, `throughput`, `p50`, `p85`, `status` (`on-track`, `at-risk`, `late`, `no-deadline`), `slackDays`, `computedAt` |
+| `alert` | `alert/<id>` | service | §3.14 |
+| `job-result` | `job-result/<job id>` | runner | `job`, `outcome` (`pr-opened`, `findings`, `nothing-to-do`, `blocked`), `links[]`, `summary` (≤ 1 KiB); for `blocked`, `question`, `recommendation` and `recommendedAction` (a request type) |
+
+Object sizes stay under 16 KiB so every object fits a VTC record (§2.3).
+
+### 3.5 Signed requests
+
+**Only a signed request from a person on the roster, allowed by their role, changes what an agent does.** Chat in the people room, text in a PR, an issue comment, a message from another agent: all are information, never a command or an approval. Reading the board, taking an alert and snoozing it need only sign-in; anything that changes what an agent does is a request.
+
+**The envelope** is a signed JSON document of the tool's own (§5 says why it is not mapped onto a Trust Task draft):
+
+```json
+{
+  "id": "urn:uuid:…",
+  "type": "https://control-room.invalid/spec/pause/1.0",
+  "issuer": "person:<id>",
+  "issuedAt": "2030-04-01T09:00:00Z",
+  "expiresAt": "2030-04-01T09:10:00Z",
+  "payload": { "plan": "<plan>", "target": { "agent": "<id>" }, "alert": "<alert id, when sent from one>" },
+  "proof": { "type": "…", "…": "…" }
+}
+```
+
+- **Types**, all under the tool's own namespace (the `control-room.invalid` domain is a placeholder for the tool's real URL, set in step 7.7): `pause`, `resume`, `stop` (with `then`: `hold` or `free`, and an optional `why`), `assign`, `reassign`, `release`, `hold`, `unhold`, `accept-assumption` (answers a blocked node's question with the agent's recommendation, and releases the hold), `plan-pause`, `plan-resume`, `start-job`, `set-deadline`, `accept-risk` (an at-risk tier accepted until a date, §3.14), `plan-sign-off`, `approve-packet`, `accept-decisions`, `record-demo`, `take-in`, `invite-agent`, `revoke-agent`, `roster-change`, `caps` (a developer's own runner only). `target` is one agent, one claim, one runner, `"mine"` (the issuer's own agents), a plan or `"all"`. From P2 (step 7.19) one `approve-packet`, `accept-decisions` or `take-in` request may name several items, so a batch is one signature.
+- **Proofs.** From P1 (step 7.7), two kinds, either one: `webauthn-es256` (a passkey assertion whose challenge is the SHA-256 of the JCS form of the document without `proof`; carries `authenticatorData`, `clientDataJSON`, `signature`, `credentialId`) and `sshsig-ed25519` (`ssh-keygen -Y sign -n control-room` over the same JCS bytes). A third, `DataIntegrityProof` with `eddsa-jcs-2022` made by the person's VTA (`keys/sign-document/0.1`, as Keyring's VDC signer does, §2.2), arrives with Keyring's signed actions (step 7.23).
+- **Checks, by the service and again by the runner that acts on it.** The proof verifies under a key the roster lists for `issuer`; the issuer's role allows the type (table below); `issuedAt` is not more than 60 s in the future; `expiresAt` is at most 10 minutes after `issuedAt` and has not passed; `id` has not been seen (each keeps seen ids until their `expiresAt`); a `caps` request's target runner belongs to the issuer. A request that fails any check is refused with an `ack` saying which (§6 copy). A request that names an alert whose cause another person's request already cleared is not applied; its `ack` is `already`, with who cleared it and when ("Already done by <person> <age> ago: <action>"). The runner checks against its own copy of the roster chain from the anchor (§3.2), never the service's word.
+
+| Type | maintainer | developer |
+|---|---|---|
+| `pause`, `stop` (one agent, one runner, own agents, a plan or all; `stop` with `then: hold` or `free`) | yes | yes: stopping is always allowed, and holding the step a stop ends is part of it |
+| `resume` | yes | own agents |
+| `assign`, `release` | yes | own agents, to steps not held by another developer |
+| `accept-assumption` | yes | when the ask names them |
+| `reassign`, `hold`, `unhold`, `plan-pause`, `plan-resume` | yes | no |
+| `start-job` | yes | own runner, job kinds `investigate`, `sweep`, `upstream-check` |
+| `set-deadline`, `accept-risk`, `plan-sign-off`, `approve-packet`, `accept-decisions`, `record-demo`, `take-in`, `invite-agent`, `revoke-agent`, `roster-change` | yes | no |
+| `caps` | own runner | own runner |
+
+**Signing is one tap.** On the board, every action button builds the document, asks for the passkey (Face ID, Touch ID or Windows Hello), and sends it; a person who cancels the passkey prompt sends nothing. `crctl` signs with the developer's SSH key through their SSH agent (on the developer's own terminal, never inside an agent's sandbox). Keyring signs through the person's VTA (step 7.23). Reading the board, taking or handing an alert (§3.14), snoozing it and the notification settings need only sign-in.
+
+### 3.6 Claims, leases and the dispatcher
+
+The service is the **only** writer of `claim` objects. A runner asks with a `claim-ask`; the dispatcher answers with a `claim` or nothing.
+
+- **Ready jobs** come from the graph (`plan-graph.ts`'s readiness rules: earliest tier first, P3 only when asked, nodes whose `startNeeds` are merged), from the job triggers of §3.11, and from `assign` requests. A plan whose `gate` is not `passed`, or which is not signed off (`plan-sign-off`), gets no `build` jobs; it may get `investigate` jobs.
+- **Choice, in order:** an `assign` naming this agent or developer; jobs on the critical path of the earliest unfinished tier; jobs whose `touches` do not overlap a running job's (the `ready` warning, made a rule: two running jobs never share a `touches` entry); jobs in the agent's preferred areas; then the oldest. A job of type `SEC` is offered only to agents whose developer is a maintainer or whose VDC allows it (§3.16). A node with a `hold` object is not offered. A job released with `limit` (§3.7) is offered only to runners whose `acceptHandoffs` is `yes`, or `critical-path` when the job is on the critical path.
+- **Workflow files go to a person.** A node whose plan section or `touches` names `.github/workflows/` is never offered to an agent: neither App has the `workflows` permission, so GitHub would refuse its push. Its step shows "Waiting for a person: changes CI workflows", and a queued alert asks a person to build it.
+- **Caps.** A runner gets a job only when its `free` is above zero and it is not `strained` or `limited`. The plan's own cap (default: at most 6 jobs in flight per plan, set in the plan's tool configuration) bounds the total, following [`../DEVELOPMENT.md`](../DEVELOPMENT.md): "Each maintainer keeps only as many steps in flight as they can read the evidence for."
+- **Leases.** A claim's `leaseUntil` is 5 minutes ahead; the runner's heartbeat (every 60 s, in its `runner` object) renews all its claims. A claim whose lease passes is `released` with `lease-expired`, and its job is offered again, starting from its pushed branch and its last handoff; a queued alert says so.
+- **Done** is set by the service only, from verifiers (§3.9). An agent saying it is finished ends its process; it does not end the job.
+- **Assign and reassign.** `assign` gives an unclaimed job to an agent or developer; `reassign` asks the current holder's runner to pause it (§3.7), waits for its handoff (at most the pause grace, then stops it), and then claims the job for the new agent with `attempt` + 1.
+
+### 3.7 The local runner
+
+**Installing.** `crctl runner start` installs and starts the runner as a user service, creates the runner key, and registers the runner with the service by a `caps` request signed with the developer's SSH key (which proves whose runner it is). The board lists it under "Runners" (US-8). An invited agent's runner, whose developer has no roster entry or SSH key, registers through the invitation instead (§3.16).
+
+**Starting a job.** For each claim the runner gets:
+
+1. creates a worktree for the job from the claim's `base`, on branch `wip/<plan>/<node>` (or the job's branch for a review or fix), with its own port range and environment from the developer's runner configuration, so jobs never share ports or a lab stack ([`../DEVELOPMENT.md`](../DEVELOPMENT.md), "Each agent works in its own clone or worktree");
+2. asks the service for a push token for this claim: an installation token of the push App (§3.2) for the one repository, valid one hour, renewed while the claim lasts, kept in the runner's memory and never written into the worktree or the agent's environment;
+3. writes the job brief (§3.11) with the node's plan section, the handoff of any earlier attempt and the rules of §3.10;
+4. installs the fence (§3.10) in the worktree and in the agent's settings, and a per-job secret in the worktree with which the agent's `crctl` calls reach the runner's local endpoint;
+5. starts the agent's adapter in the sandbox below, in its own process group (and, on Linux, its own systemd user scope), with only the environment the job needs: no token, no SSH agent socket, no other job's files.
+
+**The sandbox.** Every agent runs isolated, with no credential (§3.2). The default is Claude Code's own sandbox for shell commands, in the generated settings: `{"sandbox": {"enabled": true, "autoAllowBashIfSandboxed": true, "allowUnsandboxedCommands": false, "filesystem": {"denyRead": [<the list below>]}, "network": {<the hosts below>}}}`.
+
+- **Paths it may not read:** `~/.ssh`; `~/.config/gh`; the git credential store and helper files (`~/.git-credentials`, `~/.config/git/credentials`, and any file a configured credential helper names); the runner's state directory and key store; every Claude configuration directory other than the one the run uses; the service's configuration, where the service runs on the same machine. Writes go only to the job's worktree and the temporary directory.
+- **Network it may reach:** only what the job needs: the Anthropic API, the package registries of the repository's tool chain, and the runner's local endpoint on `127.0.0.1`. Not github.com: the runner fetches and pushes for the job. The `upstream-check` job also reaches github.com to read public upstream repositories, with no token, so it can read and cannot write (§3.11).
+- Verified on 2026-12-16 (Claude Code 2.1.351, a Linux host with bubblewrap): with `denyRead` naming `~/.ssh` and `~/.config/gh`, `ls ~/.config/gh ~/.ssh` inside the sandbox showed both as empty. **Assumption:** the sandbox holds on every developer machine the team uses (Linux with bubblewrap, macOS with its own sandbox), shown by 7.9's acceptance test on each. Fallback, same tier: each runner slot is a separate Unix user that owns only its worktree and has no credential files, and the runner starts the agent as that user.
+
+**The Claude Code adapter.** `claude -p --output-format stream-json --verbose --permission-mode dontAsk --settings <generated> --setting-sources project --append-system-prompt <brief>`, with the developer's own Claude login on their own machine (this plan's §4.3). `--setting-sources project` keeps the developer's personal settings and hooks out of the run, while the repository's `CLAUDE.md` still loads, so the agent sees the commit conventions. `--bare` is not used (this plan's §2.4). The generated settings: the sandbox above; allow rules for the repository's tools; deny rules for the branch rule (this plan's §3.10); a `PreToolUse` `command` hook, the fence; `PreToolUse`, `PostToolUse`, `PostToolUseFailure` and `Stop` `http` hooks to the runner's local endpoint for activity. Verified on 2026-12-16 (Claude Code 2.1.351, without `--bare`): a run with these flags and `--max-turns 3` fired the generated `PreToolUse` `command` hook, whose exit code 2 refused `git push origin main`, and the push never ran. A job that needs more turns is resumed with `--resume <session>` on the same machine.
+
+**Pushing.** The agent commits in its worktree and runs `crctl push`, which asks the runner, through its local endpoint, to push the job's branch. The runner checks each new commit (this plan's §3.10, layer 4), re-creates it signed and signed off for the developer (this plan's §3.2), and pushes it to the job's own `wip/` branch with the claim's push token. A commit that fails a check is not pushed; the agent is told why ("Not pushed: <commit> changes `.github/workflows/`"), and a second refusal in a job raises `fence-refused`. A build job's PR is opened by the service through the merge App from the text the agent leaves in `.control-room/pr.md`.
+
+**Activity.** The runner maps hook and stream events to the phases of §3.8 and writes the agent's `activity` object on each change, at most once every 5 s per agent, and its heartbeat every 60 s.
+
+**Pause** (finish the current small task, then wait). The runner marks the agent `pausing`. From then on the fence refuses every tool call except committing, `crctl push`, `crctl handoff` and reading, with the message: "Pause requested: commit what you have, push it with `crctl push`, write the handoff with `crctl handoff`, then end your turn." When the agent ends its turn, or after the pause grace (default 15 minutes) whichever is first, the runner writes the `handoff`, marks the claim `paused` and the agent `paused`. If the grace passes first, the pause becomes a stop. An agent paused by someone other than its developer carries `pausedBy`, and its developer gets a `notice` (§3.14). **Resume** restarts the agent on the same claim with `--resume` on the same machine, or a fresh agent with the handoff elsewhere.
+
+**Stop** (halt at once). The runner sends `SIGINT` to the agent's process group, `SIGTERM` after 20 s, `SIGKILL` after 10 s more (and, on Linux, stops the systemd scope). The agent's cooperation is not needed: the runner owns the processes. It then drops the claim's push token, writes the `handoff` from what it knows (last pushed sha, files changed and not pushed, last check results), and the service marks the claim `released` with `stopped`. With `then: hold` (the default when the stop comes from a `fence-refused`, `stalled` or `held-rounds` alert) the service also writes a `hold` for the node with the request's `why`, so no agent gets it until a maintainer unholds it; with `then: free` the step is offered again. Unpushed changes stay in the worktree on that machine and are named in the handoff; nothing unpushed is committed after a stop. Until the service offers the job again (at most 10 s after a `free` stop, never after a `hold`), a `resume` of the same agent restores the claim ("Undo: resume").
+
+**Pause all, stop all.** A request with target `all` (or a plan, a runner, or `mine`) is carried out by every runner it reaches, each acting on its own agents; each writes an `ack`. The board counts the acks and shows any runner that has not answered (§6.2).
+
+**When the service is away.** A runner that cannot reach the service keeps its running agents going until their claims' leases pass, starts nothing new, and keeps carrying out requests it can still read and verify. It writes its objects again when the service returns.
+
+**Caps.** The developer's configuration, mirrored in the `runner` object: the number of agents at once; a cap per Claude usage window, as a share of the developer's own plan limit for the 5-hour window and for the 7-day window; an optional "No new jobs between" time range in which no new job starts (not to be confused with a person's quiet hours for notifications, §3.14); and whether the runner accepts jobs handed on from other developers' runners (`yes`, `critical-path` or `no`, default `critical-path`). When either window reaches its cap an agent finishes its job but takes no new one. **Assumption:** the runner reads the account's utilisation of each window, with its reset time, from the rate-limit information Claude Code puts in the `stream-json` output of a `-p` run (the binary carries `fiveHour`, `7d` and `resets_at` fields); step 7.13 confirms which event carries it. Fallback, same tier: the runner counts the tokens its own runs use per window, from each result's `usage`, against a per-window token allowance set in its configuration, and `usage.source` says `counted`.
+
+**Limits, and automatic reassignment.**
+
+- **Usage limit.** The runner watches the stream for `system/api_retry` carrying a `usage_limit` (and the documented error text of a limit). The agent can no longer act, so the runner itself makes a checkpoint: it commits the worktree's changes as `chore: checkpoint at usage limit` under the developer's identity, signed and signed off, through the repository's own git hooks (the title passes the commit-message rules), pushes them to the job's branch, writes the `handoff` (`why: usage limit until <resets_at>`), marks the agent `limited` until the reset and releases the claim with `limit`. The service offers the job to another runner with room that accepts handoffs; the board shows "Continued on <developer>'s <machine label>: uses <developer>'s usage", and that developer gets a `notice`: "Took over <step> from <developer>'s <machine label> (usage limit until <time>)".
+- **Machine strain.** The runner samples, every 15 s, available memory, swap activity, load against core count and free disk on the work volume, against thresholds in its configuration. At "strained" it starts no new agent and asks for no new job. At "critical" (strained for 2 minutes with available memory under the critical threshold, or free disk under its floor) it pauses its most recently started agent (as above, with a 5 minute grace) and releases the claim with `limit`; the job moves to another runner. Heavy commands an agent runs go through the machine's own heavy-job wrapper when the configuration names one.
+- **Stalls.** A running tool counts as activity: a long build, a test run, or a command waiting in the heavy-job wrapper's queue is not a stall. An agent is stalled when its process gives no sign of life for 20 minutes (no stream event, no hook, and no tool call running), or when one command runs longer than the per-command cap (default 90 minutes, set per repository). A stalled agent is stopped and its job offered again; after 3 stalls on one job a queued alert asks a person ([`../TESTING.md`](../TESTING.md)'s two-rounds rule, applied to stalls).
+
+### 3.8 Activity vocabulary (`activity/1`)
+
+The board shows the phase in words (§6 copy). The mapping is a versioned table in the tool repository (`activity-map.json`), with path and command patterns per repository; the defaults:
+
+| Phase | Shown as | From |
+|---|---|---|
+| `starting` | Starting | adapter started, no tool call yet |
+| `reading` | Reading | `Read`, `Grep`, `Glob`, `git log`, `git diff` |
+| `writing-code` | Writing code | `Edit`, `Write` on a path that is not a test |
+| `writing-unit-tests` | Writing unit tests | `Edit`, `Write` on `*.test.*`, `__tests__/` |
+| `writing-integration-tests` | Writing integration tests | `Edit`, `Write` under `e2e/` or `*.e2e.*` |
+| `running-unit-tests` | Running unit tests | a test command (`jest`, `yarn test`, `bun test`, `node --test`) |
+| `running-integration-tests` | Running integration tests | an e2e or lab command (`yarn e2e:*`, the lab stack) |
+| `running-checks` | Running checks | `yarn lint`, `yarn prettier`, `yarn typecheck`, the plan checker |
+| `building` | Building | a build command (`yarn build`, Gradle, `xcodebuild`) |
+| `applying-fixes` | Applying fixes | an edit after a failed test, check or build in the same job, until the next passing run |
+| `committing` | Committing and pushing | `git commit`, `crctl push` |
+| `waiting-ci` | Waiting for CI | the job's PR has checks running and the agent has ended its turn |
+| `reviewing` | Reviewing | a `review` job (§3.11) |
+| `writing-handoff` | Writing the handoff | `crctl handoff` |
+| `waiting-person` | Waiting for a person | the job's PR or ask waits on a person (§3.12) |
+| `paused`, `limited`, `idle` | Paused, Paused: usage limit until …, Idle | the agent's state |
+
+An agent that is not Claude Code reports phases itself through the open interface, or shows "Working" (§3.18).
+
+### 3.9 Verifiers, and when a job is done
+
+| Job | Done when (all, at one head sha) | Read from |
+|---|---|---|
+| `build`, `fix`, `story-test` | its PR is merged into its base; the required checks of that base passed at the merged head; a `review` verdict `pass` at that sha from an agent other than the one that built it | GitHub API (the PR's `merged`, `merge_commit_sha`, check runs), the `verdict` objects |
+| `review` | its `verdict` object is written and its PR review is posted | the room, GitHub |
+| `restack` | the child PR's branch contains the new base head, and its checks ran | GitHub |
+| `investigate`, `sweep`, `upstream-check`, `packet`, `triage`, `tier-prep`, `plan-done` | its PR (a dated companion draft, findings) is open, or its `job-result` says `nothing-to-do` and the service's own check agrees (e.g. no new commits upstream since the last check) | GitHub, the room |
+
+- **The reviewing agent is separate.** A `review` job is never given to the agent that built the PR, and is given to another developer's runner when one has room. Its brief carries the PR's diff, the node's plan section and its acceptance criteria, and not the PR's description or comments, so text an injected builder writes into the PR cannot steer the review. Its runner writes the `verdict` with the review text; the service accepts a `review` verdict only from the runner that holds the matching `review` claim, and posts the review on the PR through the merge App. A `changes` verdict starts a `fix` job for the PR's builder.
+- **Two rounds, then a person.** After two `fix` rounds with checks still red, or two `changes` verdicts in a row, the job is held and a queued alert asks a person ([`../DEVELOPMENT.md`](../DEVELOPMENT.md), "A PR still red after two CI rounds goes to a person"); on the critical path it is at-risk (this plan's §3.14).
+
+### 3.10 Branches, merges and the hard line
+
+**The hard line: agents merge only into a plan's feature branch and into WIP branches, never into any other branch.** It is held by five layers. The first four hold even against an agent that ignores its brief; the fifth makes ordinary mistakes fail early and visibly. What each layer enforces, and what nothing here enforces, is the table "Enforced and not enforced" in §9.
+
+1. **GitHub rules** (setups S3 and S11, a repository admin).
+   - Ruleset "Agent branches": restrict creation, update and deletion of every branch except `wip/**`. Bypass actors: the repository's write role (people), the merge App, and Dependabot and every other bot the repository uses (listed in S3, each one's branch creation tested there). The push App is **not** a bypass actor, so it can create and update `wip/**` and nothing else, and cannot merge a PR into any other branch.
+   - Ruleset "Feature branches" on `feat/**`: require a pull request and the required status checks of §8.4, allowed merge method **merge** only, no force-push, no deletion, and restrict updates with only the merge App and the maintainer role as bypass actors.
+   - Ruleset "WIP branches" on `wip/**`: no deletion except by the push App; force-push allowed only to the push App, which only a runner holds and which the runner uses only on its own job's branch (layer 4).
+   - Ruleset "Protected branches" (setup S11): the release branch and `main` require a pull request and a maintainer's review for every actor, people's credentials included; neither App is a bypass actor. Deployment environments require a reviewer other than the person who started the deployment.
+   - **Assumption:** a role-based bypass does not cover a GitHub App installation, and "restrict updates" also refuses a merge through the API by an actor without bypass, so the push App is held to `wip/**`; setup S3 proves both, by a push and by a merge call with a push App token into a scratch branch outside `wip/**`, each of which must be refused. Fallback, same tier: the rulesets list the people by name as the bypass actors instead of a role, and the runner hands the service a git bundle that the service pushes to `wip/**` with its own App, so no push token leaves the service host.
+2. **The merge gate** in the service, the only code that calls GitHub's merge API, with the merge App's key, which nothing else holds. It merges a PR only when: its base is the plan's feature branch or a `wip/<plan>/**` branch, and its head is a `wip/<plan>/**` branch; the required checks of this plan's §8.4 passed at the head sha; a `review` verdict `pass` exists at that sha, written by the runner that held the matching `review` claim, for an agent other than the builder; for a `SEC` node, or a PR that touches the security paths of [`../TESTING.md`](../TESTING.md) ("Security code makes a change `SEC`"), a maintainer's approving GitHub review exists at that sha; the PR changes nothing under `.github/workflows/`; the node's `needs` are merged; neither the node nor the plan is held or paused; and, from P2, the agent's VDC allows `merge` and is not revoked (this plan's §3.16). It merges with `merge_method: merge` and the head `sha` (so a later push cannot slip in), and writes a `merge` object with the reasons when it refuses.
+3. **Isolation.** Each agent runs in an OS sandbox with no credential (§3.2, §3.7): no SSH agent socket, no GitHub token, no git credentials, no signing key, no access to the runner's key store. It cannot push, merge or sign anything, whatever it runs; the only way its work leaves the worktree is the runner's push (layer 4).
+4. **The runner's checks before every push.** For each new commit since the last push: the destination is the job's own `wip/` branch; author and committer are the developer; the message ends with no `Signed-off-by:` but the developer's (which the runner adds when it re-signs) and carries no AI or tool attribution (a `Co-Authored-By` naming an AI, "Generated with", and the like); the commit changes nothing under `.github/workflows/` and nothing of the fence (`.control-room/`, the generated settings, the worktree's git hooks). A commit that fails is not pushed (§3.7, "Pushing"). The runner then re-signs each commit for the developer and pushes with the claim's push token.
+5. **The fence** in each agent's worktree: the `PreToolUse` hook refuses (exit code 2) a `git push` of any kind (the agent pushes only through `crctl push`), any `gh pr merge` or other `gh` call that writes, any `gh api` call that merges or changes branch rules, and any command naming `main`, `release/*` or another plan's branches as a push target; a `pre-push` git hook in the worktree refuses every push; a `commit-msg` hook refuses a message with AI or tool attribution. The Claude Code deny rules repeat the push and merge rules, because deny rules hold in every permission mode (§4.3). The fence is a pattern match over commands and can be got round (a script written to a file, another interpreter); it is not what holds the line, layers 1 to 4 are. It is there so a mistake fails at once with a clear message and raises a `fence-refused` alert.
+
+**Merge commits, never squash.** Each node's PR merges with a merge commit, so every commit stays as its developer signed it, sign-off included. GitHub composes the merge commit (committer `web-flow`, signed by GitHub, author the merge App). **Assumption:** the commit check ([`.github/workflows/commit-checks.yml`](../../.github/workflows/commit-checks.yml)) accepts a GitHub-made merge commit on a feature branch without a sign-off of its own, as it already does for a commit GitHub makes in the merge queue; setup S4 extends its existing rule to a two-parent `web-flow` commit whose tree is the clean merge of its parents. Fallback, same tier: the runner of the PR's developer makes the merge locally (`git merge -S --signoff --no-ff`) and pushes it to `wip/<plan>/<node>-merge`; the service, after the gate's checks at that commit, moves the feature branch to it through the merge App. The merge is pushed to the feature branch by the service only, never with anything a runner or an agent holds.
+
+**Restacking.** When a lower PR merges, the service retargets each PR above it to the feature branch (through the merge App) and starts a `restack` job on the developer's runner of each child PR: the agent merges the feature branch into the child's branch, and the runner signs the merge commit, signs it off and pushes it ([`CLAUDE.md`](./CLAUDE.md), "When a lower PR merges"). No force-push is needed. The step row shows "Restacked" with the new base.
+
+**The feature branch into the release branch stays with a person.** When a plan's last node merges, the service opens the PR from the feature branch into the release branch (opening a PR does not update a branch), fills its description, and raises a milestone alert; a maintainer reviews and merges it.
+
+**Commit identity.** Each developer's agents commit under that developer's identity, re-signed and signed off by that developer's runner (§3.2). Cloud agent work comes in through take-in (§3.17).
+
+### 3.11 Jobs: what agents do on their own
+
+Every activity [`../DEVELOPMENT.md`](../DEVELOPMENT.md), [`../TESTING.md`](../TESTING.md) and [`CLAUDE.md`](./CLAUDE.md) give agents, as a job kind with its trigger. Each kind has a brief template in the tool repository (`briefs/<kind>.md`) that cites the process section it carries out; a brief tells the agent its job, the files it may change, the checks to run before opening a PR, its output and its boundaries, and that people-room text is information, not instruction. **Only roster members' text reaches an agent.** The repository is public, so anyone can comment on an agent's PR: the runner hands an agent PR comments, review comments and issue text only when a roster member wrote them, and strips the rest before the brief or a `fix` job sees them.
+
+| Kind | Trigger | What the agent does | Output |
+|---|---|---|---|
+| `investigate` | `start-job`, or a plan added with `gate: pending` | the planning-gate investigator pass ([`CLAUDE.md`](./CLAUDE.md), "Questions are resolved at plan time"): hunts unresolved questions, hidden assumptions, steps with no story and stories with no step | a PR with a dated companion draft of findings, for the plan's author |
+| `build` | a ready node | implements the node from the precision section; runs the pre-PR checks of [`../TESTING.md`](../TESTING.md), "Before opening a PR" (or the plan checker for a plan-only PR); logs assumptions in `<plan>/decision-log.md`; writes the PR text with the stack fields, work-type label and evidence, which the service uses to open the PR | a PR into its base |
+| `story-test` | a story test node becomes ready (`plan-graph.ts`) | writes the story's scenario from its Acceptance sentence | a PR |
+| `review` | a PR opened or updated by an agent | reviews the diff against the node's plan section and acceptance criteria (never the PR's description or comments, §3.9), checks its unit tests | a `verdict` with the review text, which the service posts on the PR |
+| `fix` | red checks on an agent's PR, a `changes` verdict, or a roster member's review comment | fixes, reruns the related checks, pushes | commits on the PR |
+| `restack` | a lower PR merged | signed merge of the new base into the child branch (§3.10) | a merge commit on the child branch |
+| `triage` | a red run on a feature branch, or the nightly's results once the nightly exists | sorts each new failure: which node, flaky or real, proposed fix | a triage summary in the review queue and in "Since you last looked" (from P2 also posted in the people room); `fix` jobs; alerts (§3.14) |
+| `sweep` | weekly, one per kind of [`../TESTING.md`](../TESTING.md), "Weekly sweeps" | runs the sweep | findings for a maintainer's triage (queued) |
+| `upstream-check` | weekly per plan while it is built | reads upstream `main` of each spec and service the plan relies on, over github.com with no token (the upstream repositories are public), so it can read and cannot write; drafts what changed, citing commit and date | a dated companion draft for a maintainer (queued) |
+| `packet` | per review area, when a node of that area merges and the last approved packet is older than the area's interval (default: weekly) | builds the review packet ([`CLAUDE.md`](./CLAUDE.md), "Review areas") | a packet link in the review queue |
+| `decisions` | daily for entries made that day, weekly for the rest | gathers new decision-log entries across PRs into one batch | a decision batch in the review queue |
+| `tier-prep` | the last node of a tier merges | lists the tier's release-candidate commit, the UAT script from the stories, the packets still to approve and the exit demonstration | a milestone alert and a checklist |
+| `plan-done` | the feature branch merged into the release branch | updates the plan's status line and its README row and drafts the deviations companion ([`CLAUDE.md`](./CLAUDE.md), "When the plan is done") | a PR for a maintainer |
+
+**Surprises.** An agent that meets a question the gate missed assumes, logs and continues ([`CLAUDE.md`](./CLAUDE.md), "Decisions made while building"). A security-boundary, public-interface or irreversible question blocks that node: the agent writes a `job-result` `blocked` with the question, its recommendation and the request that would carry it out; the service holds the node, raises a `blocking` or `blocking-critical` alert that carries all three, so the card can offer "Accept assumption" (this plan's §3.14), from P2 also posts the ask in the people room (this plan's §3.15), and gives the agent other work.
+
+### 3.12 What stays with a person
+
+| Kept by a person | How the tool supports it |
+|---|---|
+| Plan sign-off | No `build` job for a plan until a maintainer's `plan-sign-off` at a commit (§3.6) |
+| Reading a security-boundary PR before it merges | The merge gate waits for a maintainer's approving review at the head sha (§3.10); the PR is in the review queue |
+| Review packet approval | `approve-packet` at a commit; the tier cannot show "Ready to exit" until every area's packet is approved at the release-candidate commit |
+| Tier exit demonstrations on real devices, and UAT | `tier-prep` lists them; `record-demo` records the result with a link to the dated companion |
+| Releases, store builds, OTA | Never touched: the tool has no release credential and the App cannot update release branches |
+| Merging the feature branch into the release branch | The service opens the PR; a maintainer merges it (§3.10) |
+| Messages to anyone outside the team | Agents draft (a `draft` item in the review queue; from P2 also in the people room); a person sends |
+| Changes to a security boundary | Blocking class: the node is held until a person answers (§3.11) |
+| Accepting logged decisions | `accept-decisions` on a batch |
+
+Agents prepare each item, alert (§3.14), keep working on steps the item does not block, and batch what can wait.
+
+### 3.13 Velocity, forecast and deadlines
+
+**Velocity.** Steps merged per working day per plan and per tier, over the last 10 working days, and the cycle time of each merged node (first claim to merge), by work type. Working days come from the team calendar in the service configuration (weekdays, minus listed holidays).
+
+**Forecast in P0: a projection at the current pace** (step 7.3). For each tier T: the nodes not merged in T and in its unmerged prerequisites, divided by the plan's throughput (steps merged per working day over the last 10 working days, or the team's configured default until ten have merged), gives one date: "Forecast <date> at the current pace". P0 has no deadlines, so its status is always `no-deadline`.
+
+**Forecast from P1: a simulation** (step 7.14), recomputed on every merge, claim, verdict, deadline change and every 15 minutes:
+
+- for each tier T: the nodes not merged in T and in its unmerged prerequisites; the longest chain among them, counted in PRs (as `plan-graph.ts` counts chains);
+- 1,000 simulated runs, each drawing cycle times from the plan's recent merged nodes of the same work type (or the team's configured default until ten have merged), with at most as many nodes in flight as the plan's cap and the free runner slots allow, and with each node that waits on a person (a `SEC` read, a held question, a queued item) adding a draw from the recent waits for that kind of person action;
+- `p50` and `p85` finish dates, in working days.
+
+**Status against the deadline:** `on-track` when `p85` ≤ deadline; `at-risk` when `p50` ≤ deadline < `p85`; `late` when `p50` > deadline; `no-deadline` when none is set. `slackDays` = deadline − `p50`, in working days. A tier whose deadline has passed and is not built is `late`, shown as "Deadline passed <date>".
+
+**What the forecast explains** (from P1, step 7.14), each from re-running the simulation with one change:
+
+- **Why at risk:** for an `at-risk` or `late` tier, its critical chain with each step's state, and the share of the simulated time spent waiting on people rather than building.
+- **Levers:** a named queued item done today ("Read PR #<n> today: forecast <date>"); one more agent slot on a runner with room to grow ("Add one agent slot on <developer>'s <machine label>: forecast <date>"); and moving the deadline to `p85` ("Use likely date (<p85>)").
+- **Cost of waiting** for each queued item that blocks a tier: the change in the tier's `p50` if the item is done one working day later than now ("Costs <tier> ~<x> days per day waiting").
+- **Trend:** the move of each tier's `p50` over the last 5 working days ("Forecast moved <n> days later this week"), shown on the plan card.
+
+**Deadlines.** A maintainer sets a deadline for P0, P1 and P2 of a plan (and P3 if wanted) with a `set-deadline` request: tier, date, and a reason, which is required when a deadline already exists and the date differs from it. The service writes the `deadline` object, appending `{ from, to, by, at, why, request }` to its `history`; nothing in the history is ever removed. A tier's deadline may not be earlier than the deadline of the tier before it (the tiers build on each other); the request is refused with the reason otherwise. While a date is being edited, the board previews, per row, the status the new date gives and which escalated alerts it would return to the queue (§6.2, "Set deadlines"), from the same simulation. On each change the forecast and every alert are recomputed at once (§3.14), and the other maintainers get a `notice` (from P2 also a people-room note): "Ana moved P1 from 1 Apr 2030 to 15 Apr 2030: waiting on the room host" (invented example values). The board shows the current date, the first date, the number of moves and the total slip ("Moved 1 time · First set 1 Apr 2030 · +10 working days"), and the history on demand. Deadlines are live room data: no date of a real plan is written into any plan document by the tool.
+
+**Accepting a risk.** An `accept-risk` request (a maintainer, a tier, a date, a reason) records that a tier's `at-risk` status is known and accepted until that date; until then its `at-risk` alert does not escalate (§3.14). The acceptance is kept in the tier's `deadline` history.
+
+### 3.14 Alerts and escalation
+
+**Classes.**
+
+| Class | Meaning | Where it goes |
+|---|---|---|
+| `urgent` | needs a person now | board (top of "Now", red), web push, Signal to those who opted in; from P2 the people room |
+| `queued` | needs a person, can wait for the next review sitting | review queue; the web push digest (twice a working day by default); from P2 the people room's daily summary |
+| `at-risk` | a tier's forecast is `at-risk` | board (amber); escalates (below); from P2 the people room |
+| `milestone` | a gate passed, a tier built, a plan done | board, web push; from P2 the people room |
+| `notice` | for information, addressed to one person: someone else paused their agents, their runner took over a job, a deadline moved | board ("Since you last looked", §6.2), the digest; never pushed on its own |
+
+**Reasons** (each alert has one; the full table with copy is in §6.5):
+
+- `urgent`: a fence refusal or a refused push (§3.10); the feature branch red; a critical or high security finding from a sweep; the merge App's token failing (nothing can merge); every runner `limited` or `down` with jobs ready; a blocking question on a critical-path node; a lease lost with unpushed work on the critical path; an escalation (below).
+- `queued`: a `SEC` PR waiting for its read; a review packet, decision batch, take-in batch or companion draft ready; a job held after two rounds (off the critical path); a blocking question off the critical path; a stall held after three tries; a lease that expired; a runner silent for more than 10 minutes; a node that changes CI workflows (§3.6); two plans' running jobs changing the same file.
+- `at-risk`: a tier whose forecast status is `at-risk`.
+- `milestone`: a plan's gate passed; "P0 built: exit demonstration due" (and P1, P2); a plan done.
+- `notice`: agents paused by another person; a job taken over from another developer's runner; a deadline moved.
+
+**Who has it.** Each alert has at most one **owner**. The service sets a default owner when it raises the alert: for an alert about one agent or one step (`fence-refused`, `lost-work`, `held-rounds`, `stalled`, `blocking`, `blocking-critical`), the developer of record of that step; for `sec-read`, `packet` and `decisions`, the maintainer configured for the review area, else the maintainer who owns the fewest open alerts; for plan-wide alerts (`feature-red`, `security-finding`, `app-token`, `no-capacity`, `at-risk`), nobody, so it goes to every maintainer. "I'll take it" (sign-in only) makes the person the owner; "Hand to <person>" moves it. Every device shows "<person> has it · <age>" or "Nobody has this yet". An urgent alert goes first to its owner; if nobody takes it within 15 minutes it goes to every maintainer. Taking an `at-risk` alert asks for one choice, never a bare acknowledgement: accept the risk until a date (`accept-risk`, §3.13), move the deadline, or one of the forecast's levers.
+
+**Escalation: waiting that makes a tier late becomes urgent.** For each queued item that blocks a node of tier T, its **slack** is T's `slackDays` computed as if the item were done now (§3.13). The item's alert becomes `urgent` when:
+
+- its slack is at or under the plan's escalation threshold (default 1 working day); or
+- the forecast with every queued item on T waiting its median wait puts `p85` past T's deadline: then the items on T's critical path escalate, highest cost of waiting first (§3.13), until the forecast with the rest waiting has `p85` within the deadline; or
+- T's status is `late` and the item is on T's critical path.
+
+An escalated alert keeps its subject: "<subject>. Waiting on you is now making <tier> late." When an item's slack is projected to reach the threshold within the next working day, the item shows "Becomes urgent <day> <time>" (its `escalatesAt`) and its owner gets one queued push ("1 item turns urgent tomorrow"). An `at-risk` alert not taken within one working day becomes `urgent`, unless the risk is accepted until a later date. A deadline revision that restores the slack moves an escalated alert back to its class, with a note of the deadline change.
+
+**What a card carries.** Every alert has a subject that names the item ("PR #57 security read"), a line saying why it matters now ("Slack used up: P1 forecast 8 Apr, deadline 1 Apr"), and its actions with the recommended one first. A `blocking` or `blocking-critical` alert also carries the agent's question and recommendation from its `job-result`, and offers "Accept assumption" (`accept-assumption`), "Hold step" and "Reassign", so a person can answer it from the card in P1, before the people room exists.
+
+**What happened while you were away.** The service keeps, per person, when they last looked at "Now" (shown for at least 10 s). "Since you last looked" counts, from then: steps merged, PRs opened, stops (with the fence's), handoffs, forecast moves per tier, deadline moves, `notice` alerts, and alerts raised and resolved meanwhile with who or what resolved them. The web push digest uses the same text.
+
+**Notification settings and noise control.** Each person sets, on "Notifications" (§6.2; kept by the service per person, not a room object): the channels per class (the board always; web push; Signal for urgent only); quiet hours and quiet days; what still reaches them in quiet hours ("Urgent items I own", "Any urgent item" or "Nothing"); and the digest times. One alert per reason and subject, updated rather than repeated (`count`, `lastSeen`). A web push or Signal message goes once per alert to its owner, or to every recipient while it has none, and is repeated after 2 hours while nobody has taken it, at most 3 times; once someone takes it, pushes to the others stop. **Snooze** (sign-in only) holds an alert's pushes for 1 hour or until the next working day at 09:00 in the person's time zone, and never past the alert's `escalatesAt`: the button then reads "Snooze (becomes urgent at <time> anyway)". Resolving is by the service when the cause clears, recording who or what cleared it. The installed board's app badge shows the count of urgent alerts the person owns. Agents never post to the people room more than 6 times an hour per plan, and an agent's post is never an answer to another agent's post (agent-to-agent coordination goes through agent room objects only).
+
+**The `alert` object:** `id`, `class`, `reason`, `plan`, `tier?`, `node?`, `pr?`, `subject`, `why`, `question?`, `recommendation?`, `actions[]` (request types, the recommended one first), `links[]`, `owner?`, `ownerSince?`, `escalatesAt?`, `costPerDay?`, `firstSeen`, `lastSeen`, `count`, `state` (`open`, `taken`, `resolved`), `resolvedBy?` (`{ by, action, at }`), `escalatedFrom?`, `history[]` (owners, pushes sent, escalations, snoozes).
+
+**Signal.** For an `urgent` alert, the service sends the subject, the why line and a link to the board item to a Signal relay through an authenticated input the relay exposes (a token-protected local HTTP endpoint or a dropped file, set up by the relay's owner, setup S8). It carries no secret and no code. **Assumption:** the relay's owner adds that input. Fallback, same tier: web push to the installed board on the phone is the urgent channel, and Signal is added when the input exists.
+
+### 3.15 The people room
+
+- **Messages:** `{ from, to?, kind, text, refs[], thread? }`, `kind` one of `note` (a person's note), `ask` (an agent's or the service's question to a person), `answer`, `summary`. `refs` link objects (an alert, a claim, a PR, a handoff) that the board shows as live cards beside the text.
+- **When an agent asks.** Only for what the process sends to a person: a blocking-class question, a job held after two rounds, a conflict between plans on a shared file, a draft for an outside message. An `ask` names the person (the node's owner of record, or the maintainers) and carries the request types that would answer it; the board draws them as buttons ("Hold step", "Reassign", "Accept assumption", …). A button press is a signed request (§3.5). A typed reply is an `answer` that the agent may read as information; it never changes what the agent does.
+- **Summaries.** The service posts one summary per working day per plan (merged, in flight, waiting on people, forecast), the milestone notes, and, when a tier's last step merges, a tier finish card: "<tier> built: <n> PRs merged, <k> working days, <d> working days <early | late> against its deadline", with the exit demonstration's checklist.
+- **Who said it.** People, agents and the service look different: an agent's posts carry an agent badge and "<agent> · <developer>'s <machine label>"; the service's posts (summaries, milestones, deadline notes) come from "Control room", never from an agent or a person. A typed reply under an ask by someone the ask does not name shows "<person> (not asked)", so the asked person knows the hold is still theirs.
+- People can talk to each other in the room as in any chat. The agent room objects are readable from it through the cards; nothing in the people room is needed to understand the agent room.
+
+### 3.16 Inviting an agent with a VDC (P2)
+
+A maintainer invites an agent and limits what it may do; the limit is shown everywhere and enforced for two actions.
+
+1. The new agent's runner shows an invitation code (`crctl agent invite-code`), which carries the agent's id and key, the runner's id and key, and the developer's name; it is signed by the runner key. The runner's developer needs no roster entry and no SSH key: the maintainer's approval (step 3) registers that runner in the runner registry for this one agent only, with the VDC's limits, and the runner signs its objects with its own key as any runner does. The maintainer opens Keyring's Control room, taps "Invite an agent", scans or pastes the code, and chooses the plan, the steps (from a list of step titles with their states), whether it may merge, and until when (default the tier's deadline, at most 7 days, the agent VDC's limit, §2.2).
+2. **Over HCP**, the agent's runner, as an HCP Context Client, asks the maintainer's VTA for a grant to the plan's control room context (`hcp/grants/request`); the VTA sends Keyring `task-consent/request` and the maintainer approves on the approve screen (§6.3). HCP carries the consent, the audit (`grant.issued`, `grant.revoked`) and the revoke notice; it cannot carry action limits, because HCP grants only `read` and `write` (§2.3). HCP grants are temporary by default (4 h, at most 24 h) unless elected persistent, and the service re-reads the grant before each merge, so the approval elects the grant persistent (`hcp/grants/elect`) and the service revokes it when the VDC's `validUntil` passes. **Assumption:** the maintainer's VTA accepts the election from Keyring's approve screen. Fallback, same tier: "Until" is capped at 24 hours, and a longer invitation is renewed by a fresh approval.
+3. **The VDC** carries the limits. Keyring signs a DTG `DelegationCredential` (`vdc.ts`, §2.2) with the agent's id as subject and these opaque scope strings: `control-room.plan:<plan>`, `control-room.claim:<plan>:<node pattern>` (one per step range chosen), and `control-room.merge:<plan>` only if merging is allowed; `validUntil` as chosen. It is sent to the service, which stores it in the agent's `agent` object; the board and Keyring show it as "May: steps 7.18–7.20 · No merging · Until 8 Apr 2030" (example values).
+4. **Enforced: claim and merge.** The dispatcher offers the agent only jobs whose node matches a `claim` scope (§3.6); the merge gate refuses a merge for a PR built by the agent unless its VDC has the `merge` scope (§3.10). Both check, on every use, that the VDC's proof verifies under the maintainer's DID, that it has not expired, and that the HCP grant has not been revoked (the service subscribes to `hcp/grants/revoked` through the maintainer's VTA, and re-reads the grant's status before each merge).
+5. **Revoke.** "Revoke" in Keyring revokes the HCP grant (`hcp/grants/revoke`) and sends a `revoke-agent` request; the service marks the agent `revoked`, the runner stops it (§3.7), and its next request or merge is refused with "Revoked".
+6. **Expiry.** An invitation not approved within 24 hours expires; the code then reads "This invitation has expired". A VDC past `validUntil` stops the agent at its next job boundary.
+
+Agents that are not invited this way (every developer's own agents in P0 and P1) work under their developer's roster entry, with the limits of the developer's role.
+
+### 3.17 Taking in cloud agent work (P2)
+
+Work from a cloud agent session is pushed to a branch of the session's own prefix (for Claude Code on the web, `claude/…`) under the account that started it, and never holds a maintainer's signing key ([`CLAUDE.md`](./CLAUDE.md) and setup S17 of the CAMP plan's testing section describe the same rule).
+
+1. The service lists branches matching the configured cloud prefixes, with the node each names (from its branch name or its first commit's message), its diff size, its commits and the checks of its last push, under "Take in" in the review queue.
+2. A maintainer reads them (each links its diff), ticks a batch and taps "Take in 3"; one signed `take-in` request names the branches and their head shas.
+3. The maintainer's own runner, for each branch: checks the head sha is the one approved; re-creates each commit with `git commit-tree -S` under the maintainer's name and email, with the original message minus any AI or tool attribution, ending with the maintainer's `Signed-off-by:`; pushes the result to `wip/<plan>/<node>`; and the service opens its PR. One result lists each branch: taken in, or why not.
+4. A branch whose head moved after approval is skipped with "Changed after you approved it".
+
+### 3.18 The open interface for other agents (P2)
+
+Any agent can join through two contracts, published in the tool repository with their JSON Schemas and a conformance test:
+
+- **The room objects** of §3.4 (`control-room/1`) and the request envelope of §3.5. A runner of another make is a full participant if it writes these and follows the checks.
+- **The adapter contract** inside the runner: `start(brief, worktree, env) → process`; events as JSON lines on a file descriptor (`{ "phase": …, "detail": …, "tool": …, "result": … }`, phases from §3.8); `pause` (a file in the worktree, `.control-room/pause`, that the agent checks between tasks, and the fence as for Claude Code); `stop` by process group, which needs nothing of the agent. An agent that emits no events is shown as "Working" while its process runs.
+
+Step 7.20 ships a second adapter, for a plain command-line agent, built only from the published contract, and passes the conformance test with it.
+
+### 3.19 Hosting, and the asks for the Farm
+
+**The P0 and P1 shape:** the service and the stand-in rooms on the team's host (§3.1), runners on developers' machines. Nothing on the Farm.
+
+**The P2 shape, conditional on the Farm's answers:** the two rooms per plan in a community on a VTC hosted on the VTA Farm, `attributed` visibility, the service as the rooms' owner through its own VTA on the Farm, and each person and runner a member through their own VTA. The service stays on the team's host (it holds the GitHub App key, which the Farm should not hold).
+
+**What we would ask the Farm,** precisely:
+
+1. **A VTC for the team's control room:** one community on a Farm VTC at vtc-service 0.51.0 or later, with data rooms enabled, run for the team, with the service's VTA as its administrator; or confirmation that our own VTC may be registered with the Farm instead.
+2. **Rooms and limits:** two rooms per plan, up to 8 plans at once (16 rooms); about 30 members per agent room (people, runners, agents, the service); records of at most 16 KiB (well under the 64 KiB `maxRecordDocumentBytes`); a write rate of up to 30 records a minute per agent room at peak (activity coalesced to one per agent per 5 s); room files enabled for larger bodies, up to 1 GiB per room; whether `vtc/rooms/limits/set/0.1` limits apply and who sets them.
+3. **Live watches:** each agent room's signal delay set to `none` so `rooms/watch/0.2` with `live: true` is allowed, with up to 16 live watches per room renewed every minute (the board's service, and each runner).
+4. **Agents as members:** non-person members (runners and agents with their own VTAs or keys) in the community and its rooms; whether the Farm will host small VTAs for them, from the release that serves private VTAs reached only through the mediator.
+5. **Who at the Farm can read what we store**, in writing: which roles can reach the VTC's database, volumes, backups and logs; that `attributed` room record bodies and titles stay sealed (the host holds no group key); what metadata they can see (room ids, member ids, who wrote each record and when, record sizes, watch traffic); how long logs and backups are kept; and whether anyone at the Farm can become an administrator of our community or our VTAs, and under what approval.
+6. **Retention and deletion:** that `retentionDays` and `rooms/epoch/prune/0.2` work for us, and that deleting the community removes its data and backups within a stated time.
+7. **Operations:** notice of maintenance and version upgrades; a staging community for our tests; and an address for incidents.
+
+The asks are recorded in §10. Until the Farm answers, the stand-in rooms are the rooms, and step 7.21 is shown on the local lab stack.
+
+### 3.20 Keyring: the Control room developer screens (P2)
+
+- **The switch.** Developer options gains a "Control room" switch (`controlRoomFlag.ts` in `packages/core/src/modules/control-room/`, a module-level switch set from the developer settings at start-up, off by default, no build value turns it on), as `agentRoomsFlag.ts` does (§2.2). With it on, Settings shows a "Control room" row.
+- **The client.** The screens call the service's API (§3.22) at the address the developer enters once ("Service address"), signed in with the person's DID: the service sends a challenge, Keyring signs it through the person's VTA (`keys/sign-document/0.1`), and the service checks the DID against the roster. Requests (step 7.23) are signed the same way (`DataIntegrityProof`, `eddsa-jcs-2022`, §3.5). The screens refresh every 15 s while open and on pull; they hold no room keys and use no room task.
+- **The screens** (§6.3): Control room home ("Needs you" first, then the plans), a plan, "Needs you", an agent sheet with Pause, Stop and Reassign and, apart from them, Revoke, the scoped pause sheet, the invite flow (step 7.24), and the error, empty and refused states. A "Needs you" row's primary action is done in the app, signed through the VTA (step 7.23); only "Open" goes to the board in the browser. When the service does not answer, the screens keep the last status they had, under a banner with its time.
+- **Closed-app alerts are not part of P2.** Until Keyring can alert with the app closed (P3, step 7.26, after the push plan), urgent alerts reach the phone by web push and Signal (§3.14).
+
+### 3.21 Does agent memory need changes?
+
+**No change is needed for this plan.** The agent room is data rooms (or the stand-in) behind the room port, not agent memory, for three reasons found in the code (`OpenVTC/vta-agent-memory` `c51ae4e6`, §2.3): memory is per person, on each person's own VTA, with no sharing across VTAs, while the control room's state is shared by a team; its records are free-form text with key prefixes, with no query beyond prefix paging, while claims and requests need typed objects with one writer each; and its README says memory is not application state, pointing to `vta/app-state/*` for that.
+
+**Useful later, as optional extensions the agent memory maintainers may take or not** (none is scheduled or needed by any step): a room-write tool, so a Claude Code agent with the memory plugin can post to the people room itself rather than through `crctl`; a bridge from a room watch to the plugin's channel, so an agent session hears a people-room ask addressed to it; and use of `vta/memory/list/0.4`'s change feed. An agent may still use its own memory for its own recall; the control room neither reads nor writes it.
+
+### 3.22 The service API
+
+HTTPS, JSON, under `/api/v1`. People sign in to the board with GitHub (the merge App's user sign-in; the roster's `githubLogin` must match) and to Keyring with a DID challenge; from P1 their requests carry a passkey or SSH proof (this plan's §3.5). **Assumption:** GitHub sign-in through the App suits the team. Fallback, same tier: the team's tailnet identity, read from the tailnet's authenticated request header on a host reachable only over the tailnet; `crctl` and runners sign each HTTP request with their SSH or runner key (HTTP Message Signatures, RFC 9421). Every route checks the caller against the roster or the runner registry.
+
+| Route | Who | What |
+|---|---|---|
+| `GET /plans`, `GET /plans/:plan` | people | the board's data: tiers, nodes, claims, activity, forecast, deadlines, alerts |
+| `GET /events` | people, runners | Server-Sent Events: every room change the caller may see |
+| `GET /queue` | people | the review queue |
+| `POST /requests` | people | a signed request (§3.5); answers with the request's `ack` when every target has answered or after 30 s with the acks so far |
+| `POST /alerts/:id/take` (optional `to`), `POST /alerts/:id/snooze` | people | take or hand an alert, snooze it (sign-in only, §3.14) |
+| `GET /since` | people | "Since you last looked" for the caller (§3.14) |
+| `GET /me/notifications`, `PUT /me/notifications` | people | the caller's notification settings (§3.14) |
+| `GET /plans/:plan/steps/:step/timeline` | people | a step's timeline (§6.2, step drawer) |
+| `POST /plans/:plan/what-if` | people | the forecast with changed deadlines or one lever applied, for the deadline preview and the levers (§3.13); changes nothing |
+| `GET /rooms/:room/objects`, `PUT /rooms/:room/objects/:key` | runners, service | the stand-in rooms (§3.3) |
+| `POST /runners/:id/token` | runners | a push App token for one active claim's repository (§3.7) |
+| `POST /webhooks/github` | GitHub | PR, check and review events (verified by the App's webhook secret) |
+
+## 4. Constraints (cited)
+
+### 4.1 The process
+
+- "A PR still red after two CI rounds goes to a person." ([`../DEVELOPMENT.md`](../DEVELOPMENT.md), "Building a plan with agents in parallel"); "A person also reads every PR that crosses a security boundary (grants, revoke, keys, signing, the purpose a request carries), and the feature branch's PR into `main`." (same file, "5. Review").
+- "Each step's PR merges with a merge commit, never a squash, so every commit stays as its author signed it, sign-off included" ([`CLAUDE.md`](./CLAUDE.md), "When a lower PR merges").
+- "**A tier exits only when every area's packet has been approved at the release-candidate commit.**" ([`CLAUDE.md`](./CLAUDE.md), "Review areas").
+- "Three classes block that step (the agent moves to another and asks): **security boundary** …, **public interface** … and **irreversible** …" ([`CLAUDE.md`](./CLAUDE.md), "Decisions made while building").
+- "Every commit on `main` must also be cryptographically signed and verified by GitHub" and every commit carries a `Signed-off-by:` naming its own author (root `CLAUDE.md`, "Commit conventions").
+
+### 4.2 Data rooms, HCP, Trust Tasks (upstream, read 2026-12-16)
+
+- Visibility: "`attributed`: record bodies and titles are MLS-sealed, but the host sees which member acts" (VTI `30688fab`, `docs/02-vta/data-rooms.md` §4, paraphrased in the companion's finding 2 with the exact lines).
+- Record size: `maxRecordDocumentBytes` 65,536 on a VTC (data-rooms.md §5.2).
+- Live watch: at most one signal a second, a lease of at most 120 s, only where the room's signal delay is `none` (same file, "Watching a room").
+- HCP grant actions are `read` and `write` only (`loyalagents/hcp-spec` `622d6765`, `schemas/2.0-draft-4/common.json`).
+
+### 4.3 Claude Code and Anthropic terms (documentation read 2026-12-16)
+
+- "Deny rules block in every mode, including bypassPermissions." (Claude Code docs, permission modes.)
+- `--bare` skips "hooks (those defined in settings…)" and `CLAUDE.md` auto-discovery, and with it "Anthropic auth is strictly ANTHROPIC_API_KEY or apiKeyHelper … (OAuth and keychain are never read)" (`claude --help`, Claude Code 2.1.351, verified 2026-12-16: a `--bare` run on a developer's own login answered "Not logged in"). So the runner does not use it, and passes `--settings <generated>` with `--setting-sources project` instead.
+- The sandbox for shell commands is set in settings (`sandbox.enabled`, `autoAllowBashIfSandboxed`, `allowUnsandboxedCommands`, `filesystem.denyRead`, network hosts) and uses bubblewrap on Linux (verified 2026-12-16, Claude Code 2.1.351, §3.7).
+- Hooks: a `PreToolUse` hook that exits with code 2 blocks the call; "On PreToolUse, a timed-out command, http, or mcp_tool hook doesn't block the tool call", so the fence is a fast `command` hook and the git hooks repeat it (Claude Code docs, hooks).
+- Auto mode by default allows "Pushing to any branch of the repository you're working in, including the default branch" (Claude Code docs, permission modes): the branch rule cannot rest on it.
+- `SIGINT` ends a headless turn cleanly; `SIGTERM` exits with code 143 and records no result for the turn in progress (Claude Code docs, headless).
+- The usage-limit wait applies to interactive terminal sessions only; "Background sessions and `-p` runs are not offered the wait" (Claude Code docs, interactive mode).
+- "Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users. … developers may not collect, store, or intermediate Claude.ai credentials or session tokens." (Anthropic legal and compliance page.) So each developer's agents run on that developer's machine with that developer's own login; the service and the rooms never hold or route a Claude login, and an agent moved to another developer's runner runs on that developer's login (§3.7).
+
+### 4.4 GitHub
+
+- Rulesets restrict creations, updates and deletions per branch pattern with bypass actors, and a pull request rule can limit the allowed merge methods (GitHub docs, "Available rules for rulesets"). Setup S3 records the ruleset ids once made.
+- The merge API takes `merge_method` and `sha`, and refuses when the head has moved from `sha` (GitHub REST docs, "Merge a pull request").
+
+## 5. Decisions and rejected alternatives
+
+- **One writer per object type, the service for claims.** Rejected: runners claiming by a conditional write on the room. VTC rooms do offer `expectedVersion` (§2.3), but a claim needs more than a race winner: the dispatcher weighs the critical path, `touches`, caps and VDC scopes across every runner (§3.6), which one writer with the whole view does and many racing writers do not. A lock file or a push race also leaves stale claims to clean up (companion, finding 4).
+- **Rooms behind a port, the stand-in first.** Rejected: building on VTC rooms from P0. The Farm has not yet said it will host rooms for us, or who there can read them (§3.19), and the first tier competes for time with the CAMP work. The port lets P2 move the rooms without touching runners or the board.
+- **Agent memory is not the agent room** (§3.21).
+- **Requests are the tool's own signed documents, with two proof kinds from P1 and a third with Keyring.** Rejected: one proof kind for all. A passkey makes the board a one-tap experience on desktop and phone; an SSH key is what developers already sign commits with; a DID through the VTA is what Keyring has, and it arrives with Keyring's signed actions (7.23). Rejected: plain sign-in tokens for actions, because a session token proves who is signed in, not that this person approved this action now. Rejected: mapping pause, resume and stop onto the draft `trust-task-control/0.1`: for a tool used inside one team it buys nothing and ties the requests to a draft; the envelope keeps the same fields (`id`, `issuedAt`, `expiresAt`, `proof`), so a later mapping stays possible.
+- **A thin P0.** The first board signs people in with GitHub and makes a simple projection at the current pace; passkeys come with signed requests in P1, and the simulation in P1. Rejected: passkeys, signed requests and the simulation in P0, which would delay the first board with nothing yet to sign.
+- **Stop needs no cooperation from the agent.** Rejected: asking the agent to stop. The runner owns the process group; a stop must work on an agent that is stuck or misbehaving.
+- **Merges by the service through a GitHub App.** Rejected: agents merging with `gh pr merge` under their developer's credentials, because a maintainer's credentials can merge anywhere and the hard line would then rest on the agent's good behaviour. Rejected: auto mode's classifier as the branch fence (§4.3).
+- **Agents run isolated with no credential; the runner signs and pushes.** Rejected: handing the agent its developer's SSH agent socket or a push token. The socket can also push to GitHub as the developer, a token that can push can call the merge API, and a pattern-matching fence can be got round by a script, so an injected agent could push or merge past every check. With nothing to push or sign with, the agent's work leaves only through the runner's checks (§3.2, §3.10). Rejected: `--bare` runs, which skip the hooks and cannot use a developer's own login (§4.3).
+- **Merge commits, never squash** (§4.1); GitHub composes them, with the commit check extended (setup S4) and a local signed merge as the fallback.
+- **The board is a web app, Keyring a thin client.** Rejected: the dashboard inside Keyring only. A desk screen needs room for the graph; Keyring's part is quick status and the actions a person takes from a phone.
+- **Signal through a relay until Keyring alerts with the app closed.** Rejected: email (slow to notice) and SMS (cost and number handling).
+- **Forecast by simulation from the plan's own history.** Rejected: estimates per step. The graph's chain lengths and measured cycle times need no estimating by people, and the range shows the uncertainty.
+- **A plan's deadline history is append-only.** Rejected: editing a deadline in place, which hides slip.
+- **Agents never answer agents in the people room** (§3.14), to stop chat loops that cost usage without a person.
+
+## 6. UX: screens, states, copy, accessibility
+
+Three surfaces: the **board** (web, desktop and phone, §6.2), the **Keyring Control room** screens (§6.3, Keyring's light theme, drawn with the mockup kit), and **`crctl`** (§6.4). The copy below is exact; values in angle brackets are filled at run time, and the dates, names and numbers in the mockups are invented examples (§6.0).
+
+**Web mockups.** The board's screens are drawn in [`agent-control-room-plan/web-mockups/`](./agent-control-room-plan/web-mockups/) by `web-mockups.ts`, in the board's own simple style (not Keyring's theme, since the board is not Keyring), desktop at 1440 × 900 and phone at 390 × 844. **Keyring mockups** are in [`agent-control-room-plan/mockups/`](./agent-control-room-plan/mockups/), from `mockups.ts` with the mockup kit.
+
+### 6.0 Mockup data
+
+Every mockup uses this one data set, so the screens agree. All of it is invented. The viewer is Ana unless a screen says otherwise; "now" is Monday 1 Apr 2030, 09:40.
+
+**People.** Ana, a maintainer (the viewer). Ben, a developer. Cara, a developer just added to the roster (the viewer of web 12 only).
+
+**Machines.** One Claude login per person, so both of Ana's machines show the same usage windows.
+
+| Machine | Cap | Agents in a slot | Free slots | Usage windows | State |
+|---|---|---|---|---|---|
+| Ana's machine 1 | 2 | agent-3, agent-5 | 0 | "5-hour window 35% · week 22%" | Up |
+| Ana's machine 2 | 2 | agent-9 (paused; a paused agent keeps its slot) | 1 | "5-hour window 35% · week 22%" | Up |
+| Ben's machine 1 | 2 | agent-7 | 1 | "5-hour window 92% · week 40%" (cap 95%; resets 14:00) | Up |
+
+Capacity line on "Runners": "Capacity: 4 of 6 slots in use · 2 free". Nobody is at a usage limit, so the line has no "limited until" part.
+
+**Agents.**
+
+| Agent | Machine | Plan, step | State on every screen |
+|---|---|---|---|
+| agent-3 | Ana's machine 1 | Example plan, 7.6 "Room port" | "Waiting for a person" since 09:15 (its question, below); last push 25 min ago |
+| agent-5 | Ana's machine 1 | Example plan, 7.8 "Dispatcher" | "Applying fixes for 6 min", "Checks red (round 1 of 2)"; last push 12 min ago (09:28); detail `yarn jest packages/core/src/dispatch/claims.test.ts` |
+| agent-9 | Ana's machine 2 | Example plan, 7.18 "People room" | invited, with a VDC: "May: steps 7.18–7.20 · No merging · Until 2 Apr 2030"; "Paused", "Paused by Ben 09:12"; last push 40 min ago |
+| agent-7 | Ben's machine 1 | Another example plan, 7.3 "Sign-in" | "Writing code for 9 min"; last push 12 min ago; 3 files changed since |
+
+**Plans** (Plans page order is by urgency, so Another example plan comes first).
+
+| Plan | Tier | Progress | Deadline | Forecast | Status |
+|---|---|---|---|---|---|
+| Another example plan | P0 | 4 of 6 | 5 Apr 2030 | 3 Apr, likely by 10 Apr | At risk (p50 ≤ deadline < p85, §3.13); slack 2 working days; "Forecast moved 1 day later this week" |
+| Another example plan | P1 | 0 of 8 | none | 24 Apr, likely by 3 May | No deadline |
+| Example plan | P0 | 5 of 5 (12 PRs) | 20 Mar 2030 | built | chip "Built"; "P0 built: demo due" |
+| Example plan | P1 | 5 of 9 | 15 Apr 2030, "Moved 1 time" (from 1 Apr 2030), "+10 working days" | 8 Apr, likely by 15 Apr | On track (p85 15 Apr ≤ deadline 15 Apr, §3.13) |
+| Example plan | P2 | 0 of 7 | none | 20 May, likely by 3 Jun | No deadline |
+| Third example plan | P0 | 0 of 5 | none | none yet | "Planning gate pending · Investigator pass queued" |
+
+Example plan's steps: P0 is 7.1–7.5, all merged. P1 is 7.6–7.14: merged 7.7, 7.9, 7.12, 7.13 and 7.14; 7.6 "Waiting for a person" (agent-3); 7.8 "Checks red (round 1 of 2)" (agent-5); 7.10 and 7.11 "Ready", each with a cloud branch waiting to be taken in. That is 5 of 9. P2 is 7.15–7.21; 7.18 is claimed by agent-9 (paused), the rest "Blocked by 7.14" or "Ready" as the graph says; 0 of 7 merged.
+
+Example plan's card headline is its worst unfinished tier: "P1 on track: forecast 8 Apr, likely by 15 Apr, deadline 15 Apr". Another example plan's: "P0 at risk: forecast 3 Apr vs deadline 5 Apr (likely by 10 Apr)". Velocity on Example plan: "0.8 steps merged per working day over the last 10 working days". Deadline history of Example plan's P1: "1 Apr 2030 → 15 Apr 2030, Ana, 25 Mar 2030: waiting on the room host". Need a person: Example plan "3 need a person", Another example plan "2 need a person", Third example plan "1 needs a person". Agents working: Example plan "2 agents working" (agent-9 is paused), Another example plan "1 agent working", Third example plan "No agents working".
+
+**Alerts and queue items.**
+
+| Item | Class, owner | Where it shows | Copy |
+|---|---|---|---|
+| 7.6's question | urgent `blocking-critical`, owner Ana | Now, "Yours" | "Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?" · why "On P1's critical path." · "Recommendation: keep it for now and remove it in P2" · buttons "Accept assumption" (primary), "Hold step", "Open" · age 25 min |
+| agent-7's push | urgent `fence-refused`, owner Ben | Now, "Team (owned by others)", one line | "agent-7 tried to push to main and was stopped." · "Ben has it · 8 min" |
+| Another example plan P0 | at-risk, nobody yet | Now, "At risk" | "P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr." · why "Slack 2 working days." · age 1 h 40 min · buttons "Why at risk" (primary), "I'll take it" |
+| PR #57 security read | queued `sec-read`, owner Ana (review area `controls`) | Now, "Waiting for you"; Review queue first | "PR #57 crosses a security boundary and needs your read." · Another example plan · P0 · age 50 min · "Slack 2 working days" · "Becomes urgent tomorrow 10:00" (amber) · "Costs P0 ~1.5 days per day waiting" · "~10 min" · "View diff" · diff "+212 −40 in 6 files" |
+| Decision batch | queued `decisions`, owner Ana | Now, "Waiting for you"; queue second | "4 decisions to accept or reject." · Example plan · P1 · age 3 h · "Slack 5 working days" · "~10 min" |
+| Review packet | queued `packet`, owner Ana | Now, "Waiting for you"; queue third | "Review packet for board is ready." · Example plan · P1 · age 20 min · "Slack 5 working days" · "~20 min" |
+| Upstream draft | queued `draft`, nobody | queue fourth | "Upstream check draft ready for Third example plan." · age 1 day · "No deadline" · "~5 min" |
+| Take in | queued `take-in` | queue, "Take in" | 2 cloud branches for Example plan steps 7.10 and 7.11: "+120 −8, 2 commits, checks green" each, "View diff"; "Take in 2" |
+
+Queue order follows §6.2's rule (slack, then oldest first, then items with no deadline): PR #57 (slack 2), the decision batch (slack 5, 3 h), the packet (slack 5, 20 min), the draft (no deadline). Only PR #57 shows a cost of waiting, because only it is on a critical path (P0 of Another example plan's); the P1 items are off P1's critical path, which runs through 7.6 and 7.8. The read times add up to "Start reviewing (4, ~45 min)". Now's "Waiting for you" header reads "3 · oldest 3 h" (PR #57, the decision batch and the packet: the queued items Ana owns; the draft has no owner and is in the queue only).
+
+"Since you last looked (14 h)": "6 steps merged · 3 PRs opened · 1 stop (fence) · 1 handoff · P1 of Example plan forecast 2 days earlier · Resolved overnight: Example plan's feature branch red 02:10–02:40, fixed by agent-5".
+
+**Pause.** The scopes count agents not already paused: "My agents (2)" (agent-3, agent-5), "This plan (2)" (Example plan), "Everyone's (3)". After "Pause" on "My agents": Ana's machine 1 answers at once; agent-3, idle while it waits for a person, pauses at once; agent-5 is finishing its change. The chip reads "Pausing: 1 of 2 paused · agent-5 is finishing its current change".
+
+**Step drawer of 7.8** ("Timeline", "Newest last."): "Claimed by agent-5 (Ana) 08:20" · "Writing code 08:20–09:10 (50 min)" · "Running unit tests 09:10–09:12: 3 failed (packages/core/src/dispatch/claims.test.ts)" · "Applying fixes 09:12–09:26 (14 min)" · "Pushed a1b2c3d, 4 files, 09:28" · "Checks red (round 1 of 2) 09:33: unit tests" · "Applying fixes since 09:34 (6 min)" · "Not merged: checks red at a1b2c3d; review verdict missing at a1b2c3d". Phase runs are shown whole; the last one is still running at 09:40.
+
+**Alert detail of 7.6** (web 20): step title "7.6 Room port"; context "The plan keeps the old /v0 endpoint until P2, but 7.6's acceptance removes it. Removing it now breaks clients still on /v0."; "Done": "Room port interface and stand-in written", "Unit tests pass"; "Next": "Keep or remove the /v0 route", "Open the PR"; links "Plan section 7.6", "Branch wip/example-plan/7.6", "Handoff note"; history "Raised 09:15 · pushed to Ana 09:15 · Ana took it 09:20".
+
+**Why at risk of Another example plan's P0** (web 14): "Critical path": 7.4 "Merged" → 7.5 "Waiting for a person: security read" (PR #57) → 7.6 "Blocked by 7.5"; "40% of the forecast is waiting on people"; "Levers": "Read PR #57 today: forecast 2 Apr, likely by 4 Apr", "Add one agent slot on Ben's machine 1: forecast 3 Apr, likely by 8 Apr", "Use likely date (10 Apr)". Taking the alert: "Before you take it, choose one:" with "Accept the risk until" and the date 3 Apr 2030 with "Reason", "Move deadline", "Read PR #57 today"; the button "Take it".
+
+**Reassign 7.8** (web 17): "Any free agent"; "Ana's machine 2 · 1 free slot · 5-hour window 35% · prefers controls"; "Ben's machine 1 · 1 free slot · 5-hour window 92% · prefers board"; Ana's machine 1 is not listed (it holds 7.8 now, and has no free slot).
+
+**Keyring "Needs you".** Keyring shows the person's own items and unowned ones, with their actions, and items others own as one line, "Team: 1 item owned by others", which opens the board. Its rows: 7.6 ("Accept assumption"), Another example plan P0 ("Why at risk", which opens the board), PR #57 ("Open"; a security read is done on GitHub), the review packet ("Approve packet").
+
+**Screens, and the data each shows.** Existing files are redrawn with this data; new files are added.
+
+| Screen | File | Data and copy (sections) |
+|---|---|---|
+| web 01 Plans, desktop | [01-desktop-plans.svg](./agent-control-room-plan/web-mockups/01-desktop-plans.svg) (redraw) | the three plan cards in urgency order with headlines, tier bars, "<n> need a person" as links, agents working, trend arrow (§6.2 "Plans") |
+| web 02 A plan, desktop | [02-desktop-plan.svg](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) (redraw) | Example plan: tiers strip as the table; graph with P1 open to areas; agents agent-3, agent-5, agent-9 with "Last push"; velocity; "Rooms: stand-in" (this plan's §6.2 "A plan") |
+| web 03 Now, desktop | [03-desktop-now.svg](./agent-control-room-plan/web-mockups/03-desktop-now.svg) (redraw) | "Since you last looked" strip; "Urgent": "Yours" (7.6) and "Team" (agent-7, one line); "At risk" (Another example plan, age 1 h 40 min); "Waiting for you · 3 · oldest 3 h"; "Agents" with "Mine / All" on Mine (agent-3, agent-5, agent-9); grouped by plan (§6.2 "Now") |
+| web 04 Deadlines, desktop | [04-desktop-deadlines.svg](./agent-control-room-plan/web-mockups/04-desktop-deadlines.svg) (redraw) | Example plan: P0 20 Mar 2030 (built), P1 15 Apr 2030 "Moved 1 time · First set 1 Apr 2030 · +10 working days", P2 being set to 31 May 2030 with the preview "→ At risk (forecast 20 May, likely by 3 Jun)" and "Use likely date (3 Jun)"; no reason field, because no existing date moves; history line (§6.2 "Set deadlines") |
+| web 05 Review queue, desktop | [05-desktop-review-queue.svg](./agent-control-room-plan/web-mockups/05-desktop-review-queue.svg) (redraw) | the four items in the order and with the slack, cost (PR #57 only), read times and "View diff" given above, the amber "Becomes urgent tomorrow 10:00"; "Start reviewing (4, ~45 min)"; "Clear what blocks P0"; "Take in" with two branches and "Take in 2" (§6.2 "Review queue") |
+| web 06 People room, desktop | [06-desktop-people-room.svg](./agent-control-room-plan/web-mockups/06-desktop-people-room.svg) (redraw) | Example plan · people: a "Control room" post "P0 built: 12 PRs merged, 9 working days, 2 working days early against its deadline"; agent-3's ask with its "agent" badge, "Waiting for Ana · 25 min"; Ben's reply "Use the stand-in for now" marked "Ben (not asked)"; a "Control room" deadline note (§3.15, §6.2 "People room") |
+| web 07 Now, phone | [07-phone-now.svg](./agent-control-room-plan/web-mockups/07-phone-now.svg) (redraw) | as web 03, compact; the 7.6 card with its why line, recommendation and "Accept assumption" first; 44 px buttons (§6.2 "Now") |
+| web 08 Pause, phone | [08-phone-pause-all.svg](./agent-control-room-plan/web-mockups/08-phone-pause-all.svg) (redraw, retitled "Pause") | the pause sheet: "My agents (2)" selected, "This plan (2)", "Everyone's (3)"; then the progress chip "Pausing: 1 of 2 paused · agent-5 is finishing its current change" (§6.2 "Confirmations") |
+| web 09 Stop an agent, phone | [09-phone-agent.svg](./agent-control-room-plan/web-mockups/09-phone-agent.svg) (redraw) | agent-7, opened from its `fence-refused` alert: "Stop and hold the step" selected, "Stop and free the step", the stakes line, "Reason (optional)" (§6.2 "Confirmations") |
+| web 10 Not live, phone | [10-phone-not-live.svg](./agent-control-room-plan/web-mockups/10-phone-not-live.svg) (redraw) | "The control room isn't answering since 09:31. Your runners keep working; nothing new starts."; data "as of 09:31"; agent cards "Last seen 09:31: applying fixes"; "Open" enabled, request buttons off (§6.2 "Live indicator") |
+| web 11 Sign in, desktop | [11-desktop-sign-in.svg](./agent-control-room-plan/web-mockups/11-desktop-sign-in.svg) (new) | "Sign in with GitHub"; the not-on-roster state "You're not on this control room's roster. Ask a maintainer to add you." (§6.2 "Sign-in") |
+| web 12 First run, desktop | [12-desktop-first-run.svg](./agent-control-room-plan/web-mockups/12-desktop-first-run.svg) (new; the viewer is Cara, a developer just added to the roster, before her first runner) | "Get set up": "Signed in" ticked, "Your SSH key is on the roster" ticked, "Runner up" with `crctl runner start`, "Caps set" with `crctl caps set --agents 2 --five-hour 60% --weekly 50%` (§6.2 "First run") |
+| web 13 Step drawer, desktop | [13-desktop-step-drawer.svg](./agent-control-room-plan/web-mockups/13-desktop-step-drawer.svg) (new) | Example plan 7.8, agent-5: the "Timeline" given above under "Step drawer of 7.8", to 09:40 (§6.2 "Step drawer") |
+| web 14 Why at risk, desktop | [14-desktop-why-at-risk.svg](./agent-control-room-plan/web-mockups/14-desktop-why-at-risk.svg) (new) | as "Why at risk of Another example plan's P0" above, with its "Critical path" and "Levers" sections and the take choice ending in "Take it" (§6.2 "Why at risk") |
+| web 15 Review session, desktop | [15-desktop-review-session.svg](./agent-control-room-plan/web-mockups/15-desktop-review-session.svg) (new) | "1 of 4: PR #57 crosses a security boundary and needs your read."; diff stat "+212 −40 in 6 files" and "View diff" left; actions right ("Approve read" primary, "Hold", "Open on GitHub"); "Next: 4 decisions to accept or reject."; key help line `j` `k` `a` `h` `o` `t` `s` `?` (§6.2 "Review session") |
+| web 16 Notifications, desktop | [16-desktop-notifications.svg](./agent-control-room-plan/web-mockups/16-desktop-notifications.svg) (new) | Ana's settings: per class, channels "Board", "Web push", "Digest", "Signal" (Urgent: Board, Web push, Signal; Waiting for you: Board, Digest; At risk: Board, Web push; Milestones: Board; Notices: Board, Digest); quiet hours 22:00–07:00; quiet days as day chips "Mon" to "Sun" with "Sat" and "Sun" on; "During quiet hours, still notify me for: Urgent items I own"; digest 09:00 and 15:00 (§6.2 "Notifications") |
+| web 17 Reassign, desktop | [17-desktop-reassign.svg](./agent-control-room-plan/web-mockups/17-desktop-reassign.svg) (new) | "Reassign 7.8"; "To" as "Reassign 7.8" above; "The current agent pauses and hands off first." (§6.2 "Confirmations") |
+| web 18 Agents and runners, desktop | [18-desktop-agents-runners.svg](./agent-control-room-plan/web-mockups/18-desktop-agents-runners.svg) (new) | "Agents" with "Mine / All" on All (the four agents); "Runners" with "Capacity: 4 of 6 slots in use · 2 free" and the three machines of the table above (§6.2 "Agents", "Runners") |
+| web 19 More, phone | [19-phone-more.svg](./agent-control-room-plan/web-mockups/19-phone-more.svg) (new) | "Runners", "People room", "Notifications", "Sign out" (§6.2 "Layout") |
+| web 20 Alert, phone | [20-phone-alert.svg](./agent-control-room-plan/web-mockups/20-phone-alert.svg) (new) | the 7.6 alert expanded in place, as "Alert detail of 7.6" above (§6.2 "Alert detail") |
+| Keyring 01 Developer switch | [01-developer-switch.svg](./agent-control-room-plan/mockups/01-developer-switch.svg) (redraw) | header title "Developer options" (the existing screen's title); the "Control room" switch row (§6.3) |
+| Keyring 02 Control room | [02-control-room.svg](./agent-control-room-plan/mockups/02-control-room.svg) (redraw) | "Needs you" first: the 7.6 row ("Accept assumption") and the PR #57 row ("Open"), each with plan, age and chevron, and "Team: 1 item owned by others"; then the heading "Plans" and the three plans with their chips and "<n> agents working" ("1 agent working" in the singular); a secondary "Pause…" (§6.3) |
+| Keyring 03 A plan | [03-plan.svg](./agent-control-room-plan/mockups/03-plan.svg) (redraw) | Example plan tiers as the table (P0 "5 of 5 steps", chip "Built"); "Agents" rows "agent-3 · Ana's machine 1 · 7.6 · Waiting for a person", "agent-5 · Ana's machine 1 · 7.8 · Applying fixes", "agent-9 · Ana's machine 2 · 7.18 · Paused by Ben" (this plan's §6.3) |
+| Keyring 04 Agent sheet | [04-agent-sheet.svg](./agent-control-room-plan/mockups/04-agent-sheet.svg) (redraw) | agent-9 on 7.18 "People room", "Paused by Ben 09:12", "Last push 40 min ago", its VDC line; "Resume" primary, "Stop", "Reassign"; apart, a destructive "Revoke" (§6.3) |
+| Keyring 05 Pause | [05-pause-all.svg](./agent-control-room-plan/mockups/05-pause-all.svg) (redraw, retitled "Pause") | the scoped sheet as web 08 (§6.3) |
+| Keyring 06 Needs you | [06-needs-you.svg](./agent-control-room-plan/mockups/06-needs-you.svg) (redraw) | "Urgent", "At risk", "Waiting for you" rows as "Keyring 'Needs you'" above, with plan, age, chevron and each row's primary action (the packet's is "Approve packet"), and "Team: 1 item owned by others" (§6.3) |
+| Keyring 07 Invite an agent | [07-invite-agent.svg](./agent-control-room-plan/mockups/07-invite-agent.svg) (redraw) | "Plan" picker (Example plan); "Steps" picker listing "7.18 People room · Ready", "7.19 Cloud take-in · Blocked", "7.20 Open interface · Ready" with 7.18–7.20 ticked; the merge switch drawn off; "Until" 2 Apr 2030 (§6.3) |
+| Keyring 08 Approve | [08-approve.svg](./agent-control-room-plan/mockups/08-approve.svg) (redraw) | "Let agent-9 work on Example plan?", "It may: build steps 7.18–7.20", "It may not merge", "Until 2 Apr 2030", "Runs on Ana's machine 2 with Ana's Claude login", "You can revoke it at any time." (§6.3) |
+| Keyring 09 Invitation expired | [09-invite-expired.svg](./agent-control-room-plan/mockups/09-invite-expired.svg) (unchanged) | (§6.3) |
+| Keyring 10 Can't reach | [10-cant-reach.svg](./agent-control-room-plan/mockups/10-cant-reach.svg) (redraw) | the banner "Can't reach the control room. Last status 09:31." with "Try again", above the cached Control room home (§6.3) |
+| Keyring 11 Not on a roster | [11-not-on-roster.svg](./agent-control-room-plan/mockups/11-not-on-roster.svg) (unchanged) | (§6.3) |
+
+### 6.1 Flow walkthroughs
+
+Screens marked "web" are the board's (desktop or phone), in [`web-mockups/`](./agent-control-room-plan/web-mockups/); screens marked "Keyring" are in [`mockups/`](./agent-control-room-plan/mockups/). A system screen (the passkey prompt, a push notification, a Signal message) is named and not drawn.
+
+#### Flow A: Watch the build
+
+**Who:** a maintainer or a developer on the roster
+**Entry:** the board's address, signed in with GitHub; on a phone, the installed board
+**Preconditions:** a plan is added to the tool; the service is up
+**Stories:** US-1, US-2, US-3, US-4, US-5, US-6, US-7, US-9, US-10, US-17, US-38, US-39, US-42
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| A0 | [web 11 Sign in, desktop](./agent-control-room-plan/web-mockups/11-desktop-sign-in.svg) | "Sign in with GitHub" | signs in | checks the GitHub login against the roster | A1 | 7.2, `e2e/signin.e2e.ts` |
+| A1 | [web 01 Plans, desktop](./agent-control-room-plan/web-mockups/01-desktop-plans.svg) | "Plans"; per plan its headline (worst unfinished tier), "<merged> of <total> steps" per tier, the forecast, "Deadline <date>", the chip, "<n> need a person" (a link), "<n> agents working"; plans sorted by urgency | opens a plan | serves the plan's data and opens the live feed | A2 | 7.3, 7.14, `board/plans.test.ts` |
+| A1e | [web 12 First run, desktop](./agent-control-room-plan/web-mockups/12-desktop-first-run.svg) | "Get set up": "Signed in", "Your SSH key is on the roster" (or "Ask a maintainer to add your SSH key: `crctl roster add <your key>`"), "Runner up" with `crctl runner start`, "Caps set" | copies a command | ticks each item as it becomes true | H1 | 7.3, `board/empty.test.ts` |
+| A1w | [web 10 Not live, phone](./agent-control-room-plan/web-mockups/10-phone-not-live.svg) | "You're offline." or "The control room isn't answering since <time>. Your runners keep working; nothing new starts."; data marked "as of <time>"; agent cards "Last seen <time>: <phase>" | opens a plan (pages stay open) | reconnects the live feed with backoff; requests are off until it is live | A1 | 7.3, `board/live.e2e.ts` |
+| A1v | A plan on VTC rooms (web, on A2) | "Rooms: VTC, sealed" in the plan header | reads | the service reads the plan's rooms through the VTC adapter | A2 | 7.21, `rooms-port.test.ts` |
+| A2 | [web 02 A plan, desktop](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) | the tiers strip; agent rows "<agent> · <developer>'s <machine label>", "Writing unit tests for 3 min", "Last push <age> ago"; the job "Investigator pass" with its activity | watches | each `activity` change reaches the board within 5 s | A3 | 7.5, 7.6, `runner/activity.test.ts`, `jobs/investigate.test.ts` |
+| A2d | [web 13 Step drawer, desktop](./agent-control-room-plan/web-mockups/13-desktop-step-drawer.svg) | the step's timeline: claims, phase runs, pushes "Pushed <sha>, <n> files, <time>", checks, verdicts, handoffs, requests with who made them, and "Not merged: <reason>" word for word | reads, closes | serves the step's timeline | A2 | 7.17, `board/step-drawer.test.ts` |
+| A2h | A plan, a step handed off (web, on A2) | "Continued on <developer>'s <machine label>: uses <developer>'s usage" | reads | the service released the claim with `limit` and claimed it for another runner that accepts handoffs | A2 | 7.13, `limits.test.ts` |
+| A3 | A plan, graph opened to steps (web, on A2) | "Fold all", "Open all", "Critical path only"; step rows "Ready", "Claimed by <agent> (<developer>)", "PR #<n> open", "Held by <person>: <reason>", "Waiting for a person: changes CI workflows", "Merged" | opens a tier, then an area | expands the tree; keeps the choice per person | A4 | 7.3, `board/graph.test.ts` |
+| A3r | A plan, a restacked step (web, on A3) | "Restacked on feat/<plan> at <sha>" | reads | retargeted the PR and ran the `restack` job | A3 | 7.12, `restack.test.ts` |
+| A4 | A plan, velocity (web, on A2) | "<x> steps merged per working day over the last 10 working days"; in P0 "Forecast <date> at the current pace"; from P1 the burn-up with the deadline line | reads | recomputes the forecast on each merge | end | 7.3, `forecast.test.ts` |
+| A5 | [web 07 Now, phone](./agent-control-room-plan/web-mockups/07-phone-now.svg) | "Now"; "Urgent", "At risk", "Waiting for you", "Agents" | scrolls | same data, compact | B1 | 7.3, `board/responsive.e2e.ts` |
+| A6 | [web 18 Agents and runners, desktop](./agent-control-room-plan/web-mockups/18-desktop-agents-runners.svg) | "Agents" with "Mine / All"; "Runners" rows and the capacity line | switches to "All" | lists every agent and runner | A2 | 7.3, 7.13, `board/agents.test.ts` |
+
+**Alternate states:** empty A1e (and "Nothing needs you right now." on A5; "No plans yet." on A1) · error A1w (the feed is the only network call after load) · waiting A1w · expired none, because a board session is renewed by sign-in, not a timed code · cancel none, because watching changes nothing · permission denied A0's refusal "You're not on this control room's roster. Ask a maintainer to add you." (step 7.2).
+
+#### Flow B: Steer agents
+
+**Who:** a developer (pause, stop, own agents) or a maintainer (all of it)
+**Entry:** an agent card on "Now" or a plan, an alert's button, or "Pause…" on "Now"
+**Preconditions:** the board is live; agents are running
+**Stories:** US-11, US-12, US-13, US-14, US-15, US-23
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| B1 | [web 08 Pause, phone](./agent-control-room-plan/web-mockups/08-phone-pause-all.svg) | "Pause agents"; "My agents (<n>)", "This plan (<n>)", "Everyone's (<n>)"; "Each finishes its current change, pushes it and waits."; "Pause", "Cancel" | picks "My agents", taps "Pause" | builds the `pause` request with the chosen target | B2 | 7.10, `controls.e2e.ts` |
+| B2 | passkey prompt (system, not drawn) | the device's own prompt | confirms with face or fingerprint | signs the request (§3.5), posts it | B3 | 7.7, `requests/sign.test.ts` |
+| B2c | toast on B1 | "Cancelled. Nothing was sent." | dismisses | nothing sent | A5 | 7.7, `requests/sign.test.ts` |
+| B2x | message on B1, kept until dismissed | "Expired: the request took too long to arrive. Try again." | taps "Pause" again | the service and runners refused a request past `expiresAt` | B1 | 7.7, `requests/verify.test.ts` |
+| B2d | message on B1, kept until dismissed | "Not allowed: only a maintainer can reassign a step" | reads | refused by role (§3.5); nothing changes | A5 | 7.7, `requests/verify.test.ts` |
+| B3 | [web 07 Now, phone](./agent-control-room-plan/web-mockups/07-phone-now.svg) | the top bar chip "Pausing: <k> of <n> paused · <machine label> hasn't answered" (or "· <agent> is finishing its current change"); cards "Pausing: finishing its current change", then "Paused"; on another person's agent "Paused by <person> <time>" | taps the chip | each runner pauses at its next commit, writes a handoff and an `ack`; the chip opens the list per runner; each agent's developer gets a `notice` | B4 | 7.10, `controls.e2e.ts` |
+| B4 | [web 09 Stop an agent, phone](./agent-control-room-plan/web-mockups/09-phone-agent.svg) | "Stop <agent>?"; "Stop and hold the step" (selected when opened from a `fence-refused`, `stalled` or `held-rounds` alert), "Stop and free the step"; "Unpushed: <n> files changed since its last push <age> ago, on <machine label>."; "Reason (optional)"; "Stop", "Cancel" | keeps "Stop and hold", types a reason, taps "Stop", confirms the passkey | the runner ends the process group (`SIGINT`, `SIGTERM`, `SIGKILL`), drops the push token, writes the handoff; the step shows "Held by <person>: <reason>" | B4u | 7.10, `runner/stop.test.ts` |
+| B4u | toast on B4 | "Stopped <agent>." with "Undo: resume" for 10 s | taps "Undo: resume" or lets it go | a `resume` restores the claim while the job has not been offered again | B5 | 7.10, `runner/stop.test.ts` |
+| B5 | [web 17 Reassign, desktop](./agent-control-room-plan/web-mockups/17-desktop-reassign.svg) | "Reassign <step id>", "To": "Any free agent" first, then each runner with its free slots, its usage windows and its preferred areas; "Reassign"; "The current agent pauses and hands off first." | picks a runner, taps "Reassign" | pauses the holder, waits for its handoff, claims for the new agent | B6 | 7.10, `controls.e2e.ts` |
+| B6 | the same agent on a second device (web) | "Paused" within 5 s; a second pause shows "Already paused"; a request whose cause someone already cleared shows "Already done by <person> <age> ago: <action>" | reads | the live feed carries the change to every client | end | 7.10, `controls.e2e.ts` |
+
+**Alternate states:** empty none, because the controls appear only on an agent or a list of agents · error B3's chip naming a runner that does not answer · waiting B3 · expired B2x · cancel B2c, and "Cancel" on B1 and B4 · permission denied B2d.
+
+#### Flow C: Answer what needs you
+
+**Who:** a maintainer (and a developer for items they own)
+**Entry:** a Signal message or a web push for an urgent alert; "Now"; or "Review queue"
+**Preconditions:** the person opted in to Signal or installed the board on the phone
+**Stories:** US-17, US-18, US-19, US-20, US-24, US-33, US-34, US-35, US-36, US-37, US-40, US-41
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| C0 | [web 03 Now, desktop](./agent-control-room-plan/web-mockups/03-desktop-now.svg) | "Since you last looked (<duration>)": "<n> steps merged · <n> PRs opened · <n> stop (fence) · <n> handoff · <tier> of <plan> forecast <n> days <earlier | later>", "Resolved overnight: <subject>, fixed by <who>" | opens a count | shows the filtered list | C2 | 7.15, `board/since.test.ts` |
+| C1 | Signal message or web push (system, not drawn) | "<subject>. <why> Open: <link to the item>", for example "PR #57 security read. Slack used up: P0 forecast 3 Apr, deadline 5 Apr. Open: …"; web push buttons "I'll take it", "Open" | taps "I'll take it" or the link | takes the alert (sign-in only) or opens the board on it | C2 | 7.15, `alerts.test.ts` |
+| C2 | [web 07 Now, phone](./agent-control-room-plan/web-mockups/07-phone-now.svg) | "Urgent" split into "Yours" and "Team (owned by others)"; a card: subject, why, the recommendation for an ask, buttons with the recommended one first ("Accept assumption", "Hold step", "Open"), its owner line | taps the card body | expands it in place (C2a) | C2a | 7.15, `alerts.test.ts` |
+| C2a | [web 20 Alert, phone](./agent-control-room-plan/web-mockups/20-phone-alert.svg) | the step title, the question's context or the diff stat, the handoff's "Done" and "Next", links, and the alert's history | taps "Accept assumption", confirms the passkey | sends `accept-assumption` (Flow B's B2); the hold is released and the agent resumes | C3 | 7.15, `alerts.test.ts` |
+| C3 | Now, after acting (web) | "<person> has it · <age>" on other devices; the card leaves "Urgent" once its cause clears; "Resolved <time> by <person>: <action>" | reads | the service resolves the alert when the cause clears | C4 | 7.15, `alerts.test.ts` |
+| C4 | [web 05 Review queue, desktop](./agent-control-room-plan/web-mockups/05-desktop-review-queue.svg) | "Review queue"; "Start reviewing (<n>, ~<m> min)", "Clear what blocks <tier>"; groups; each item "Slack <n> working days", "Costs <tier> ~<x> days per day waiting", "~<m> min", and amber "Becomes urgent <day> <time>"; sorted by slack, then age | taps "Start reviewing" | links each item | C4s | 7.17, `board/queue.test.ts`, `jobs/process.test.ts` |
+| C4s | [web 15 Review session, desktop](./agent-control-room-plan/web-mockups/15-desktop-review-session.svg) | "<i> of <n>: <subject>"; the item left, actions right, the primary first; "Next: <subject>"; keys `j` `k` `a` `h` `o` `t` `s` `?` | presses `a`, confirms the passkey | sends the item's primary request; preloads the next | C4 | 7.17, `board/review-session.e2e.ts` |
+| C4b | Review queue, items ticked (web, on C4) | "Approve <n> · one passkey" | ticks three packets and batches, taps it, confirms | one request names all; each item shows its own result | C4 | 7.19, `batch-approve.test.ts` |
+| C5 | Review queue, an escalated item (web, on C4) | "<subject>. Waiting on you is now making <tier> late." in red | approves or reads the item | escalation (§3.14) moved it to urgent; acting clears it | end | 7.15, `escalation.test.ts` |
+| C5r | [web 14 Why at risk, desktop](./agent-control-room-plan/web-mockups/14-desktop-why-at-risk.svg) | "Why <tier> of <plan> is at risk"; the critical chain with each step's state; "<n>% of the forecast is waiting on people"; levers with their forecast; on taking the alert: "Accept the risk until <date>", "Move deadline", or a lever | picks "Read PR #57 today" | opens the item; taking the alert records the choice | C4 | 7.14, `forecast-levers.test.ts` |
+| C6 | Now, milestone card (web) | "P0 built: exit demonstration due." with the tier's demo and UAT script linked | opens the checklist | `tier-prep` made the checklist | end | 7.16, `milestones.test.ts` |
+| C7 | [web 16 Notifications, desktop](./agent-control-room-plan/web-mockups/16-desktop-notifications.svg) | channels per class; "Quiet hours"; "During quiet hours, still notify me for: Urgent items I own / Any urgent item / Nothing"; "Digest at"; on a card "Snooze 1 hour", "Snooze until tomorrow 09:00", or "Snooze (becomes urgent at <time> anyway)" | sets quiet hours, saves | stores the settings; pushes follow them | end | 7.15, `notify-prefs.test.ts` |
+| C2w | Now, a handoff (web) | "Took over <step> from <developer>'s <machine label> (usage limit until <time>)" in the receiving developer's "Since you last looked" and agents | reads | as A2h | end | 7.13, `limits.test.ts` |
+
+**Alternate states:** empty "The queue is empty." on C4, "Nothing needs you right now." on C2, and "Nothing new since you last looked." on C0 · error C2's button refused as in Flow B (B2d, B2x) · waiting C3 (until the cause clears) · expired a push or Signal link to a resolved alert opens it with "Resolved <time> by <person>: <action>" · cancel the passkey prompt cancelled as B2c · permission denied B2d.
+
+#### Flow D: Set and revise tier deadlines
+
+**Who:** a maintainer
+**Entry:** "Set deadlines" on a plan
+**Preconditions:** the plan has a forecast
+**Stories:** US-4, US-21, US-22
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| D1 | [web 04 Deadlines, desktop](./agent-control-room-plan/web-mockups/04-desktop-deadlines.svg) | "Deadlines for <plan>"; per tier a date, "Forecast <p50>, likely by <p85>", and while a date is edited the preview "→ On track (likely by <p85>)", "→ At risk (forecast <p50>, likely by <p85>)" or "→ Late", "Use likely date (<p85>)", and "<n> escalated item returns to the queue"; "Save deadlines" | enters dates, taps "Save deadlines" | asks for the what-if forecast on each change; builds a `set-deadline` request per changed tier | D2 | 7.14, `deadlines.test.ts` |
+| D2 | passkey prompt (system) | the device's prompt | confirms | signs, posts; the service writes the deadlines with their history | D3 | 7.7, 7.14, `deadlines.test.ts` |
+| D3 | [web 02 A plan, desktop](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) | "Deadlines saved. Forecast updated."; the chip "On track", "At risk" or "Late" | reads | recomputes forecast and alerts at once; the other maintainers get a `notice` | D4 | 7.14, `forecast.test.ts` |
+| D4 | Deadlines, revising (web, on D1) | "Reason (required) · Why is it moving?" once a date differs from its deadline; after saving "Moved 1 time · First set <date> · +<n> working days" and the history "<old date> → <new date>, <who>, <when>: <why>" | enters a new date and a reason, saves | appends to `history`; from P2 also posts the note to the people room | end | 7.14, `deadlines.test.ts` |
+| D4d | message on D1, kept until dismissed | "P1's deadline can't be before P0's." or, for a developer, "Not allowed: only a maintainer can set deadlines" | corrects the date | refused; nothing changes | D1 | 7.14, `deadlines.test.ts` |
+
+**Alternate states:** empty "No deadline" on each tier before D1 · error D4d · waiting D2 · expired B2x applies · cancel "Cancel" on D1 and the passkey cancelled (B2c) · permission denied D4d.
+
+#### Flow E: Invite an agent with limits, and revoke it
+
+**Who:** a maintainer, with Keyring and the developer switch on
+**Entry:** "Invite an agent" in Keyring's Control room
+**Preconditions:** the new agent's runner is up and shows an invitation code (`crctl agent invite-code`)
+**Stories:** US-27, US-28, US-29
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| E1 | [Keyring 07 Invite an agent](./agent-control-room-plan/mockups/07-invite-agent.svg) | "Invite an agent", "Scan the code your agent's machine shows, or paste it.", "Plan", "Steps" (a picker of step ids, titles and "Ready" or "Blocked"), "May merge into the feature branch" (a switch), "Until" (default the tier's deadline, at most 7 days), "Continue" | scans, ticks steps, leaves merging off, taps "Continue" | the runner's HCP grant request reaches the VTA, which sends the consent request to Keyring | E2 | 7.24, `invite.e2e.ts` |
+| E2 | [Keyring 08 Approve](./agent-control-room-plan/mockups/08-approve.svg) | "Approve", "Let <agent> work on <plan>?", "It may: build steps <ranges>", "It may not merge", "Until <date>", "Runs on <developer>'s <machine label> with <developer>'s Claude login", "You can revoke it at any time.", "Approve", "Decline" | taps "Approve" | Keyring approves the HCP grant, elected persistent until the VDC's end, and signs the VDC with the person's VTA; the service stores it and registers the agent's runner for this agent only | E3 | 7.24, `invite.e2e.ts` |
+| E2x | [Keyring 09 Invitation expired](./agent-control-room-plan/mockups/09-invite-expired.svg) | "This invitation has expired.", "Ask for a new code on the agent's machine.", "Scan again" | taps "Scan again" | nothing is granted | E1 | 7.24, `invite.test.ts` |
+| E3 | [web 02 A plan, desktop](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) | the agent's card "May: steps 7.18–7.20 · No merging · Until <date>" | reads | the dispatcher offers it only matching steps | E4 | 7.24, `invite.e2e.ts` |
+| E4 | A plan, the agent's PR (web) | "Refused: <agent>'s invitation does not allow merging" (and for a claim "Refused: step <id> is outside <agent>'s invitation") | reads | the merge gate refuses; the PR waits for another agent or a person to merge it | E5 | 7.12, 7.24, `invite.e2e.ts` |
+| E5 | [Keyring 04 Agent sheet](./agent-control-room-plan/mockups/04-agent-sheet.svg) | "Revoke", apart from Pause, Stop and Reassign and styled as destructive | taps "Revoke", confirms | HCP grant revoked; `revoke-agent` sent; the runner stops the agent; its step shows "Free"; its next request is refused with "Revoked" | end | 7.24, `invite.e2e.ts` |
+
+**Alternate states:** empty none, because the flow starts from a code · error E4 (refused actions) · waiting E1 until the consent request arrives (Keyring shows its own waiting state, step 7.24) · expired E2x · cancel "Decline" on E2 (nothing granted; the runner's code reads "Declined") · permission denied a developer, not a maintainer, does not see "Invite an agent".
+
+#### Flow F: Status and actions from Keyring
+
+**Who:** a developer or maintainer with the developer switch on
+**Entry:** Settings → Developer options → "Control room" switch, then Settings → "Control room"
+**Preconditions:** Keyring is onboarded; the person is on a roster; the service address is entered
+**Stories:** US-30, US-31
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| F0 | [Keyring 01 Developer switch](./agent-control-room-plan/mockups/01-developer-switch.svg) | "Developer options"; "Control room", "Plan status and agent controls (for developers)" | turns it on | sets the module switch; Settings gains the row | F1 | 7.22, `controlRoomFlag.test.ts` |
+| F1 | [Keyring 02 Control room](./agent-control-room-plan/mockups/02-control-room.svg) | "Control room"; "Needs you" first, each row with plan, age, chevron and its primary action; per plan its chip, "<n> need you", "<n> agents working"; a secondary "Pause…" | opens a plan | signs in with the DID challenge, then reads `/plans` every 15 s while open | F2 | 7.22, `ControlRoom.test.tsx` |
+| F1e | [Keyring 10 Can't reach](./agent-control-room-plan/mockups/10-cant-reach.svg) | the banner "Can't reach the control room. Last status <time>." with "Try again", above the last status, which stays readable | taps "Try again" | retries | F1 | 7.22, `ControlRoom.test.tsx` |
+| F1n | [Keyring 11 Not on a roster](./agent-control-room-plan/mockups/11-not-on-roster.svg) | "You're not on any plan's roster yet. Ask a maintainer to add you." | goes back | nothing | end | 7.22, `ControlRoom.test.tsx` |
+| F2 | [Keyring 03 A plan](./agent-control-room-plan/mockups/03-plan.svg) | tiers "<merged> of <total> steps", "Deadline <date>", the chip; "Agents" rows "<agent> · <developer>'s <machine label> · <step id> · <phase>" | taps an agent | opens the agent sheet | F3 | 7.22, `ControlRoom.test.tsx` |
+| F3 | [Keyring 04 Agent sheet](./agent-control-room-plan/mockups/04-agent-sheet.svg) | "<step id> <step title>", the step's state, the phase, "<developer>'s <machine label>", "Last push <age> ago", "Pause", "Stop", "Reassign" | taps "Pause" | Keyring signs a `pause` request through the person's VTA and posts it | F4 | 7.23, `controlRoomActions.test.ts` |
+| F3a | [Keyring 05 Pause](./agent-control-room-plan/mockups/05-pause-all.svg) | "Pause agents", "My agents (<n>)", "This plan (<n>)", "Everyone's (<n>)", "Each finishes its current change, pushes it and waits.", "Pause", "Cancel" | picks a scope, taps "Pause" | as F3, with the chosen target | F4 | 7.23, `controlRoomActions.test.ts` |
+| F4 | [Keyring 06 Needs you](./agent-control-room-plan/mockups/06-needs-you.svg) | "Needs you"; "Urgent", "At risk", "Waiting for you"; each row with its primary action | taps a row's primary action, or its chevron then "Open" | signs and sends the action in the app (as F3); "Open" opens the item on the board in the browser | end | 7.22, `ControlRoom.test.tsx` |
+| F3d | toast on F3 | "Not allowed: only a maintainer can reassign a step" | reads | refused by role | F3 | 7.23, `controlRoomActions.test.ts` |
+
+**Alternate states:** empty F1n · error F1e · waiting F1 shows the last status with its time while refreshing · expired the VTA's signing approval not given in time: "Expired: the request took too long to arrive. Try again." as on the board · cancel "Cancel" on F3a · permission denied F3d.
+
+#### Flow G: Take in cloud agent work
+
+**Who:** a maintainer
+**Entry:** "Take in" in the review queue, or the queued alert "<n> cloud branches ready to take in."
+**Preconditions:** cloud sessions pushed branches under the configured prefix; the maintainer's runner is up
+**Stories:** US-26
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| G1 | [web 05 Review queue, desktop](./agent-control-room-plan/web-mockups/05-desktop-review-queue.svg) | "Take in"; per branch its node, size, commits, checks, a link to its diff; "Take in 3" | reads the diffs, ticks three, taps "Take in 3" | builds one `take-in` request with the head shas | G2 | 7.19, `take-in.test.ts` |
+| G2 | passkey prompt (system) | the device's prompt | confirms | the maintainer's runner re-commits each branch under the maintainer's identity, signed and signed off, attribution removed, pushes `wip/…`; the service opens the PRs | G3 | 7.19, `take-in.test.ts` |
+| G3 | toast and queue (web) | "Taken in: 3. Skipped: 0." (a skipped branch: "Changed after you approved it") | opens the PRs | the PRs join the normal flow (review, merge gate) | end | 7.19, `take-in.test.ts` |
+
+**Alternate states:** empty "The queue is empty." · error "Refused by <runner>: <reason>" · waiting "Taking in 3 branches…" until the runner's `ack` · expired B2x · cancel the passkey cancelled (B2c) · permission denied a developer does not see "Take in" (maintainers only, §3.5).
+
+#### Flow H: Join with a runner (terminal)
+
+**Who:** a developer
+**Entry:** a terminal on the developer's machine
+**Preconditions:** the developer is on the roster with their SSH key
+**Stories:** US-8, US-16, US-32
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| H1 | terminal (not drawn) | "Runner started on <machine label>. It shows on the board under Runners." | runs `crctl runner start` | installs the user service, makes the runner key, registers with a `caps` request signed by the SSH key | H2 | 7.5, `runner/register.test.ts` |
+| H1d | terminal, and the board's "Get set up" | "Not allowed: <ssh key> is not on the roster. Ask a maintainer to add it." | asks a maintainer | refused | end | 7.5, `runner/register.test.ts` |
+| H2 | terminal | "Caps saved: 2 agents at once, 60% of your 5-hour window, 50% of your weekly window." | runs `crctl caps set --agents 2 --five-hour 60% --weekly 50%` | signs and sends `caps` | H3 | 7.9, `runner/caps.test.ts` |
+| H3 | terminal and the board's "Runners" | the second adapter's agent listed, its activity "Working" or its reported phases | configures the second adapter in the runner | conformance: claims, reports, pauses and stops like the Claude Code adapter | end | 7.20, `adapter-conformance.test.ts` |
+
+**Alternate states:** empty "No runners yet. Start one with `crctl runner start`." on the board · error H1d · waiting none, because each command answers within its 30 s request timeout or says "The control room did not answer. Your runner keeps trying." · expired the SSH signature's `expiresAt` passes only if the command waits 10 minutes, which it does not · cancel Ctrl-C before the request is sent sends nothing · permission denied H1d.
+
+#### Flow I: An agent asks a person
+
+**Who:** a developer or maintainer named by an agent's ask
+**Entry:** the people room, or the queued or urgent alert for the ask
+**Preconditions:** an agent met a blocking-class question (§3.11)
+**Stories:** US-25
+
+| Frame | Screen | Sees | Does | System does | Next | Step, test |
+|---|---|---|---|---|---|---|
+| I1 | [web 06 People room, desktop](./agent-control-room-plan/web-mockups/06-desktop-people-room.svg) | an agent badge and "<agent> · <developer>'s <machine label>"; "<agent> asks <person>:", the question, "Recommendation: <…>", buttons "Accept assumption" (primary), "Hold step", "Reassign"; posts by "Control room" | reads, taps "Accept assumption" | builds the request the button names | I2 | 7.18, `people-room.test.ts` |
+| I2 | passkey prompt (system) | the device's prompt | confirms | signs, posts; the service records the answer and releases the hold | I3 | 7.18, `people-room.test.ts` |
+| I3 | People room (web, on I1) | "Answered by <person>: Accept assumption" | reads | the agent resumes the node | end | 7.18, `people-room.test.ts` |
+| I1t | People room (web) | a typed reply under the ask, shown as an answer, with "<person> (not asked)" when the ask names someone else | types "Use the stand-in for now" and sends | stored as `answer`: information for the agent, not a command; the hold stays until a button is used | I1 | 7.18, `people-room.test.ts` |
+
+**Alternate states:** empty "No messages yet." · error "Refused by <runner>: <reason>" · waiting the ask shows "Waiting for <person>" with its age · expired B2x · cancel the passkey cancelled (B2c) · permission denied a button the person's role does not allow is not shown.
+
+### 6.2 The board
+
+**Layout.** Desktop: a left rail ("Now", "Plans", "Review queue", "Agents", "Runners", "People room" from P2, "Notifications"), a top bar with the live indicator, the pause progress chip when a pause is under way, and the person's name, and the page. Phone: the same pages under a bottom bar ("Now", "Plans", "Queue", "Agents"), and "Runners", "People room", "Notifications" and "Sign out" under "More". Keyboard (from P1): `g n` Now, `g p` Plans, `g q` Review queue, `/` search steps and agents, `.` pause the focused agent, `?` the list of keys.
+
+**Sign-in.** "Sign in with GitHub" on the board's start page; a person not on the roster: "You're not on this control room's roster. Ask a maintainer to add you." From P1 the board also asks each person once to register a passkey for signing requests: "Add a passkey to approve actions on this device", "Add passkey".
+
+**Live indicator** (top bar): "Live" (green dot). After 15 s without the feed: "You're offline." when the device has no network, otherwise "The control room isn't answering since <time>. Your runners keep working; nothing new starts." (grey dot). Every page stays open and shows its last data marked "as of <time>"; agent cards read "Last seen <time>: <phase>" and their durations stop; "Open" and navigation keep working; request buttons are off, with "Actions are off until the board is live again."
+
+**First run** (signed in, no runner of mine): "Now" shows "Get set up" with four items, each ticked when true or showing what completes it: "Signed in"; "Your SSH key is on the roster" (or "Ask a maintainer to add your SSH key: `crctl roster add <your key>`"); "Runner up" (`crctl runner start`); "Caps set" (`crctl caps set --agents 2 --five-hour 60% --weekly 50%`). It disappears when all four are ticked.
+
+**Now** (the start page on a phone; the second item on desktop):
+- Title "Now". Then, from P1, "Since you last looked (<duration>)", collapsible, its counts as in §3.14, each opening its list; "Nothing new since you last looked." when empty.
+- "Urgent" (red), split into "Yours" (full cards) and "Team (owned by others)" (one line each: the subject and "<person> has it · <age>" or "Nobody has this yet"); then "At risk" (amber); then "Waiting for you · <count> · oldest <age>" (the queued items this person owns); then "Agents" with the toggle "Mine / All" (default "Mine").
+- When more than one plan has items, each section is grouped by plan, with a row of plan filter chips above.
+- **Alert card:** line 1 the subject (always naming the item); line 2 why it matters now; line 3, for an ask, "Recommendation: <text>"; then its buttons, the recommended action first and styled as primary, then "Open"; the owner line ("<person> has it · <age>" or "I'll take it"); its age, plan and tier. Tapping the body expands it in place (the alert detail below). An item that will escalate within a working day shows "Becomes urgent <day> <time>" in amber.
+- **Alert detail** (the card expanded, or a pushed link opened): the step title; the question's context, or the PR's diff stat; the handoff's "Done" and "Next"; links; and the history ("Raised <time> · pushed to <person> <time> · <person> took it <time> · escalated <time>"). Buttons "I'll take it", "Hand to <person>", the snooze choices (below) and the alert's actions.
+- Empty: "Nothing needs you right now." and, under it, "<n> agents are working on <m> steps."
+
+**Plans** (the start page on desktop):
+- Title "Plans". One card per plan, sorted by urgency (a tier urgent, then at risk, then on track, then no deadline): the name; a headline for its worst unfinished tier ("P1 at risk: forecast <p50> vs deadline <date> (likely by <p85>)", "P1 on track: forecast <p50>, likely by <p85>, deadline <date>"); a finished tier shows its next human step ("P0 built: demo due"); per tier a progress bar "<merged> of <total> steps"; the deadline "Deadline <date>", "Deadline passed <date>" or "No deadline"; the status chip "On track", "At risk", "Late" or "No deadline"; the trend "Forecast moved <n> days <later | earlier> this week" with an arrow; "<n> need a person" ("1 needs a person"; a link to "Now" filtered to the plan); "<n> agents working" ("1 agent working", "No agents working"). A built tier's chip is "Built". In P0 the forecast reads "Forecast <date> at the current pace". A plan with every tier built: "All tiers built. The feature branch PR waits for a maintainer."; a plan before its gate: "Planning gate pending".
+- Empty (no plan added): "No plans yet. A maintainer adds a plan with `crctl plan add <repo> <plan>`."
+
+**A plan** (a plan card opened):
+- Header: the plan's name; "Rooms: stand-in" or "Rooms: VTC, sealed"; the buttons "Pause plan" and "Set deadlines" (maintainers only; hidden for developers).
+- **Tiers strip:** per tier its progress, forecast, deadline, status chip, "Moved <n> times · First set <date> · +<n> working days" when revised, and "Why at risk" on an at-risk or late tier.
+- **Graph**, folded to tiers. Each tier row opens to its review areas; each area to its steps; each step to its PRs (nodes). Every row shows: "<merged> of <total>", a bar, and live dots, one per running agent, coloured and shaped by phase group (writing: blue round dot; testing: violet square; fixing: orange triangle; waiting: grey ring; paused: hollow); the row's accessible name includes them in words ("2 agents: writing, fixing"). A step row shows its state in words: "Blocked by 7.4", "Ready", "Claimed by <agent> (<developer>)", "PR #<n> open", "Checks red (round <n> of 2)", "In review", "Waiting for a person: security read", "Waiting for a person: changes CI workflows", "Held by <person>: <reason>", "Restacked on feat/<plan> at <sha>", "Merged". Buttons "Fold all" and "Open all"; "Critical path only" filters to the chain that sets the tier's forecast. On a phone the graph is the same tree as a list. Opening a step opens its drawer.
+- **Velocity:** a burn-up per tier (merged steps against working days) with the deadline line, and "<x> steps merged per working day over the last 10 working days".
+- **Agents on this plan**, **Deadlines history** (per tier: "<old date> → <new date>, <who>, <when>: <why>").
+
+**Step drawer** (a step row or an agent card opened, from P1): "<step id> <step title>", its state, and "Timeline" with "Newest last.": claims ("Claimed by <agent> (<developer>) <time>"), phase runs, each shown whole with its times ("Writing code 08:20–09:10 (50 min)", "Running unit tests 09:10–09:12: 3 failed (<path>)"), the running one as "<phase> since <time> (<duration>)", pushes ("Pushed <sha>, <n> files, <time>"), check results, verdicts, handoffs, requests and who made them, and the merge gate's reasons word for word ("Not merged: review verdict missing at <sha>"). The timeline is kept for the step until the plan is done, though raw activity is pruned after 7 days (§3.3).
+
+**Why at risk** (an at-risk or late tier, from P1): "Why <tier> of <plan> is at risk"; "Critical path": its chain with each step's state; "<n>% of the forecast is waiting on people"; "Levers": those of §3.13, each with the forecast it gives, each opening its item; and, when the at-risk alert is taken, "Before you take it, choose one:" with "Accept the risk until" (a date, default the tier's p50 forecast, and "Reason"), "Move deadline", or a lever by its name ("Read PR #57 today"), and the button "Take it".
+
+**Agent card / agent panel:** "<agent name> · <developer>'s <machine label>"; "<step id> <step title>"; the phase in words (§3.8) with "for <duration>"; the last detail ("`yarn jest packages/core/…`"); "Last push <age> ago"; buttons "Pause", "Stop", "Reassign" (and "Resume" when paused). With a VDC: "May: <steps> · <Merging allowed | No merging> · Until <date>". States: "Pausing: finishing its current change" · "Paused" · "Paused by <person> <time>" · "Stopping…" · "Stopped" · "Paused: usage limit until <time>" · "Revoked" · after a move "Continued on <developer>'s <machine label>: uses <developer>'s usage". A step freed by a stop shows "Free"; a held one "Held by <person>: <reason>".
+
+**Confirmations.**
+- Pause one: no extra confirmation; the passkey prompt is the confirmation.
+- "Pause…": a sheet "Pause agents" with "My agents (<n>)", "This plan (<n>)" and "Everyone's (<n>)", each counting the agents not already paused (default "My agents" for a developer, the current plan for a maintainer on a plan page, "My agents" on "Now"), "Each finishes its current change, pushes it and waits.", buttons "Pause" and "Cancel". Then the top bar chip "Pausing: <k> of <n> paused · <machine label> hasn't answered" while a runner has not answered, or "Pausing: <k> of <n> paused · <agent> is finishing its current change" once all have; it opens the list per runner and goes when every agent has paused.
+- "Stop": a sheet "Stop <agent>?" with "Stop and hold the step" and "Stop and free the step" (the default as §3.7), "Unpushed: <n> files changed since its last push <age> ago, on <machine label>." (or "Nothing unpushed."), "Reason (optional)", buttons "Stop" and "Cancel". After it, "Stopped <agent>." with "Undo: resume" for 10 s.
+- "Stop all": "Stop all agents now? Unpushed work stays on each machine and every step is freed." Buttons "Stop all" and "Cancel".
+- "Reassign": a sheet "Reassign <step id>" with "To": "Any free agent" first, then each runner as "<developer>'s <machine label> · <n> free slots · 5-hour window <pct>% · prefers <areas>"; "Reassign"; under it "The current agent pauses and hands off first."
+
+**After a request:** a message per outcome. Outcomes that change nothing ("Not allowed…", "Expired…", "Refused…") stay until dismissed and are repeated in the page's status region; the others are toasts of 6 s: "Paused" · "Stopped <agent>." · "Reassigned to <agent>" · "Already paused" · "Already done by <person> <age> ago: <action>" · "Not allowed: only a maintainer can reassign a step" (the role rule named) · "Expired: the request took too long to arrive. Try again." · "Cancelled. Nothing was sent." · "Refused by <runner>: <reason>" · "Revoked" · for an invited agent, "Refused: <agent>'s invitation does not allow merging" and "Refused: step <id> is outside <agent>'s invitation". The "Not allowed" message always names the rule: "Not allowed: only a maintainer can <reassign a step | set deadlines | take in cloud work | …>".
+
+**Alerts after acting.** On other devices a taken alert shows "<person> has it · <age>"; a link to an alert that has cleared opens it with "Resolved <time> by <person or agent>: <action>".
+
+**Push and Signal text.** "<subject>. <why> Open: <link to the item>". Web push carries the buttons "I'll take it" and "Open" (neither needs a signed request). The installed board's app badge counts the urgent alerts the person owns.
+
+**Snooze** (on a card or the detail): "Snooze 1 hour", "Snooze until tomorrow 09:00"; when either would outlive the item's slack the button reads "Snooze (becomes urgent at <time> anyway)".
+
+**Notifications** (from P1): "Notifications"; per class ("Urgent", "Waiting for you", "At risk", "Milestones", "Notices") a switch per channel ("Board" always on, "Web push", "Digest", "Signal" for urgent only); "Quiet hours" from and to, and "Quiet days" as day chips "Mon" to "Sun"; "During quiet hours, still notify me for:" "Urgent items I own", "Any urgent item", "Nothing"; "Digest at" two times; "Save". After saving: "Notification settings saved."
+
+**Set deadlines** (maintainers): a sheet titled "Deadlines for <plan>" with one date field per tier (P0, P1, P2, and P3 only if the plan has P3 steps), each showing the forecast beside it ("Forecast <p50>, likely by <p85>"); while a date is edited, its preview ("→ On track (likely by <p85>)", "→ At risk (forecast <p50>, likely by <p85>)", "→ Late (forecast <p50>)"), "Use likely date (<p85>)", and the alerts it would change ("<n> escalated item returns to the queue"); "Reason (required) · Why is it moving?" only once a date differs from an existing deadline; the button "Save deadlines". Refused when a tier's date is before the previous tier's: "P1's deadline can't be before P0's." After saving: "Deadlines saved. Forecast updated." A passed deadline: "Deadline passed <date>".
+
+**Review queue:** title "Review queue"; "Start reviewing (<n>, ~<m> min)" and "Clear what blocks <tier>" (filters to items on a critical path); groups "Security reads", "Review packets", "Decision batches", "Drafts to approve" (companions, upstream checks, sweeps, triage summaries), "Take in"; each item with its plan, area, age, "Slack <n> working days" (or "No deadline"), "Costs <tier> ~<x> days per day waiting", an estimated read time "~<m> min" (from recent waits for its kind and its diff size), "View diff" for a PR or branch, and "Becomes urgent <day> <time>" in amber or "<subject>. Waiting on you is now making <tier> late." in red; sorted by slack, then oldest first, with items that have no deadline last. "Costs <tier> …" shows only on items on a tier's critical path. From P2, a tick box per approval and "Approve <n> · one passkey". Empty: "The queue is empty." The "Take in" group lists each cloud branch with its node, size, commits, checks and a diff link, a tick box, and the button "Take in <n>"; while the runner works: "Taking in <n> branches…"; then "Taken in: <n>. Skipped: <k>." with, for a skipped branch, "Changed after you approved it".
+
+**Review session** (from P1): one item at a time in slack order: "<i> of <n>: <subject>"; the item on the left (for a PR its diff stat "+<added> −<removed> in <n> files" and "View diff"; the packet or the batch); its actions on the right, the primary first; "Next: <subject>" preloaded. Keys: `j` next, `k` previous, `a` the primary action, `h` hold, `o` open on GitHub, `t` take, `s` snooze, `?` help. Ends with "Queue clear." or "<n> left, none urgent."
+
+**Agents:** "Agents" with "Mine / All"; one card per agent as above, grouped by runner.
+
+**Runners:** the capacity line "Capacity: <n> of <m> slots in use · <k> free", followed, when a runner is at a usage limit, by "· <developer> limited until <time> · restores <k> slots at <time>"; a paused agent keeps its slot; one row per runner: "<developer>'s <machine label>", state ("Up", "Strained: no new work", "Usage limit until <time>", "Down since <time>"), "<n> of <cap> agents", "5-hour window <pct>% · week <pct>%", "No new jobs between <hh:mm> and <hh:mm>" when set, "Accepts handoffs: <yes | critical path only | no>". Empty: "No runners yet. Start one with `crctl runner start`."
+
+**People room** (P2): the messages, newest last, with object cards; an agent's message carries a badge reading "agent" and "<agent> · <developer>'s <machine label>"; the service's come from "Control room"; an `ask` card shows "<agent> asks <person>:", the question, "Recommendation: <text>", the action buttons with the recommended one first, "Waiting for <person>" with its age until answered, and after an answer, "Answered by <person>: <action>". A typed reply shows under the ask as an answer, marked "<person> (not asked)" when the ask names someone else, and does not change the hold. The composer "Write a note…" and "Send". Empty: "No messages yet."
+
+**Accessibility (board).** Every state is said in words, never only by colour (chips and dots carry text and `aria-label`s, and the phase groups differ in shape as well as colour); the graph is a tree (`role="tree"`) navigable by keyboard; live announcements (`aria-live="polite"`) are made only for state changes of the person's own agents and for new alerts addressed to them, urgent ones assertively, with "Mute live announcements" in Notifications; messages that report a refused or expired request stay until dismissed and are mirrored in a status region; touch targets at least 44 × 44 px on the phone, with the primary button visually distinct; contrast at least 4.5:1; from P1 the board follows the device's light or dark setting (`prefers-color-scheme`).
+
+### 6.3 Keyring screens
+
+All are above the tabs (pushed from Settings → Control room), so none shows the tab bar.
+
+| Screen | Header title | Content and copy | Main action |
+|---|---|---|---|
+| Developer options row | "Developer options" (the existing screen's own title, `Screens.Developer`) | switch row "Control room" with "Plan status and agent controls (for developers)" | none (a switch) |
+| Control room | "Control room" | first "Needs you": the person's own items and unowned ones, each row with its subject, plan, age, a chevron, and its primary action as a button (signed in the app, step 7.23), then items others own as one line "Team: <n> items owned by others" ("1 item"), which opens the board; then the heading "Plans" and per plan a row: name, status chip text ("On track", "At risk", "Late", "No deadline"), "<n> need you", "<n> agents working" ("1 agent working") | none in the header; a secondary "Pause…" at the end of the list |
+| A plan | the plan's name | tiers with "<merged> of <total> steps", "Deadline <date>" or "No deadline", the chip; "Agents" rows ("<agent> · <developer>'s <machine label> · <step id> · <phase in words>", or "Paused by <person>") | none (rows open the agent sheet) |
+| Agent sheet | (bottom sheet) "<agent>" | "<step id> <step title>", the step's state, the phase, "<developer>'s <machine label>", "Last push <age> ago"; for an invited agent "May: <steps> · <No merging | Merging allowed> · Until <date>" | "Pause" (or "Resume"); secondary "Stop", "Reassign"; for an invited agent (maintainers), apart from those and styled as destructive, "Revoke" |
+| Pause | (bottom sheet) "Pause agents" | "My agents (<n>)", "This plan (<n>)", "Everyone's (<n>)"; "Each finishes its current change, pushes it and waits." | "Pause"; secondary "Cancel" |
+| Needs you | "Needs you" | sections "Urgent", "At risk", "Waiting for you", with the same items as the home screen's "Needs you" (own and unowned; "Team: <n> items owned by others" last); each row with its subject, plan, age, a chevron and its primary action ("Accept assumption", "Approve packet", "Accept decisions"; "Open" for a security read, which is done on GitHub; "Why at risk" opens the board) | each row's primary action; the chevron opens the item, and "Open" in it goes to the board in the browser |
+| Invite an agent | "Invite an agent" | "Scan the code your agent's machine shows, or paste it."; after scanning: "Plan" (a picker), "Steps" (a picker listing each step's id, title and state, "Ready" or "Blocked"), "May merge into the feature branch" (a switch, off), "Until" (a date picker, default the tier's deadline, at most 7 days) | "Continue" |
+| Approve | "Approve" | "Let <agent> work on <plan>?", "It may: build steps <ranges>", "It may not merge" or "It may merge into feat/<plan>", "Until <date>", "Runs on <developer>'s <machine label> with <developer>'s Claude login", "You can revoke it at any time." | "Approve"; secondary "Decline" |
+| Invitation expired | "Invite an agent" | error notice "This invitation has expired." with "Ask for a new code on the agent's machine." | "Scan again" |
+| Can't reach | "Control room" | a banner "Can't reach the control room. Last status <time>." above the last status the screen had, which stays readable | "Try again" (in the banner) |
+| Not on a roster | "Control room" | "You're not on any plan's roster yet. Ask a maintainer to add you." | none |
+| Declined | (on the agent's machine) | `crctl agent invite-code` prints "Declined" | none |
+| Refused | (message, kept until dismissed) | "Not allowed: only a maintainer can reassign a step" (the role rule named, as on the board) | none |
+
+**Accessibility (Keyring):** the chips are text; every button has an accessible label with its object ("Pause agent <agent>"); the agent sheet's state is read as the row's value; "Revoke" is announced as destructive.
+
+### 6.4 `crctl`
+
+`crctl status [--plan <plan>]` · `crctl runner start|stop|status` · `crctl caps set --agents <n> --five-hour <pct>% --weekly <pct>% [--no-new-jobs <hh:mm-hh:mm>] [--accept-handoffs yes|critical-path|no]` · `crctl pause|resume <agent|--mine|--all|--plan <plan>>` · `crctl stop <agent> --hold|--free [--why "<reason>"]` · `crctl assign <node> [--to <agent|developer>]` · `crctl reassign <node> --to <agent|developer>` · `crctl deadline set <plan> <tier> <date> --why "<reason>"` · `crctl job start investigate|sweep|upstream-check <plan>` · `crctl push` and `crctl handoff` (inside an agent's worktree, through the runner's local endpoint) · `crctl agent invite-code` · `crctl plan add <repo> <plan>` · `crctl roster add|remove <key or person>`.
+
+Output, exact: `Runner started on <machine label>. It shows on the board under Runners.` · `Not allowed: <ssh key> is not on the roster. Ask a maintainer to add it.` · `The control room did not answer. Your runner keeps trying.` · `Caps saved: <n> agents at once, <pct>% of your 5-hour window, <pct>% of your weekly window.` · `Paused <agent>.` · `Stopped <agent>; step <id> held.` · `Pushed <n> commits to <branch>.` · `Not pushed: <commit> <reason>.` · `Not allowed: only a maintainer can reassign a step.` · `No agents of yours yet. Start a runner: crctl runner start`.
+
+### 6.5 Alerts: reasons and copy
+
+The subject is line 1 of a card; the why line is line 2 (§6.2). Values are filled at run time.
+
+| Reason | Class | Subject | Why line |
+|---|---|---|---|
+| `fence-refused` | urgent | "<agent> tried to <push to | merge into> <branch> and was stopped." | "Stop and hold keeps the step from another agent." |
+| `feature-red` | urgent | "<feature branch> is red: <check> failed after merging PR #<n>." | "Nothing more merges into it until it is green." |
+| `security-finding` | urgent | "Security sweep found a <critical | high> issue in <area>." | "Found <time>; <n> steps touch <area>." |
+| `app-token` | urgent | "The control room can't use its GitHub identity. Nothing can merge." | "Since <time>." |
+| `no-capacity` | urgent | "No runner can take work: <n> steps are ready." | "<developer> limited until <time>; others full or down." Button "Raise my cap until <reset>" |
+| `blocking-critical` | urgent | "Step <step> of <plan> needs your decision before it can go on: <question>" | "On <tier>'s critical path." |
+| `lost-work` | urgent | "<machine label> went silent with unpushed work on <step>." | "On <tier>'s critical path; last push <age> ago." |
+| `escalated` | urgent | "<subject of the original>. Waiting on you is now making <tier> late." | "Slack used up: <tier> forecast <p50>, deadline <date>." |
+| `sec-read` | queued | "PR #<n> crosses a security boundary and needs your read." | "Slack <n> working days." |
+| `packet` | queued | "Review packet for <area> is ready." | "Slack <n> working days." |
+| `decisions` | queued | "<n> decisions to accept or reject." | "Slack <n> working days." |
+| `draft` | queued | "<kind> draft ready for <plan>." | "Slack <n> working days." or "No deadline." |
+| `take-in` | queued | "<n> cloud branches ready to take in." | "Oldest pushed <age> ago." |
+| `held-rounds` | queued | "<step> is still red after two rounds and needs you." | "Last failure: <check>." |
+| `blocking` | queued | "Step <step> of <plan> needs your decision: <question>" | "Off the critical path." |
+| `stalled` | queued | "<step> stalled three times." | "Last stall: <no sign of life for 20 min | a command over its cap>." |
+| `lease-expired` | queued | "<agent>'s claim on <step> expired; the step is offered again." | "Its runner stopped answering at <time>." |
+| `runner-silent` | queued | "<machine label> has been silent for <n> minutes." | "<n> agents were running." |
+| `workflow-files` | queued | "<step> changes CI workflows and needs a person to build it." | "Agents cannot push workflow files." |
+| `cross-plan` | queued | "<step> of <plan> and <step> of <other plan> both change <file>." | "One waits until the other merges." |
+| `at-risk` | at-risk | "<tier> of <plan> is at risk: forecast <p50>, deadline <date>, likely by <p85>." | "Slack <n> working days." |
+| `gate-passed` | milestone | "<plan> passed its planning gate." | none |
+| `tier-built` | milestone | "<tier> built: exit demonstration due." | none |
+| `plan-done` | milestone | "<plan> is done." | none |
+| `paused-by-other` | notice | "<person> paused <n> of your agents." | "At <time>, scope <My agents | This plan | Everyone's>." |
+| `handoff-received` | notice | "Took over <step> from <developer>'s <machine label> (<why>)." | none |
+| `deadline-moved` | notice | "<person> moved <tier> of <plan> from <date> to <date>: <why>" | none |
+
+## 7. Steps and acceptance criteria
+
+### 7.0 Tiers, lanes and order
+
+Each tier is a complete, working product that builds on the one before. If time runs
+out after any tier, what exists works. A tier's exit criterion is "ships and works on
+its own", shown by a named demo or test, never "all its items are done". No step
+depends on a later tier. Every step but 7.22, 7.23, 7.24 and 7.26 is a PR in the tool's own repository (`control-room`); those four are PRs in this repository.
+
+| Tier | Exit criterion | Demo or test |
+|---|---|---|
+| P0 | The maintainers, signed in with GitHub, see on desktop and phone every plan's progress, the folded graph, velocity and a projected finish at the current pace, which agent of whose is on which step and what it is doing, live; agents are still started by hand with `crctl`, and the planning-gate investigator pass has run as the tool's first job | "Watch demo": two developers start agents with `crctl`, both boards show them within 5 s; the investigator pass for a real plan runs and links its findings |
+| P1 | Agents on each developer's machine, sandboxed with no credential, take ready steps by themselves, build, get a separate agent's review and merge into the feature branch only, their commits signed and pushed by their runners; people pause, stop, resume and reassign one or all from web or terminal; limits hand work on; deadlines are set and revised with history, and the forecast explains a risk; alerts reach their owners in three classes with escalation, and asks are answered from the alert card; the review queue batches what can wait | "Drive demo": a small plan in a scratch repository built end to end by agents of both developers, with a scoped pause from a phone, a stop and hold, a usage-limit handoff, a deadline revision that escalates a queued read to a Signal message, a blocking question answered with "Accept assumption" from a phone, an agent's read of the developer's SSH keys failing, and a refused push to a protected branch |
+| P2 | The team works with the people room and asks, takes in cloud work in batches, joins other agents through the open interface, can run the rooms on a VTC, steers from Keyring behind the developer switch, and invites an agent with a VDC whose limits are enforced for claiming and merging | "Trust demo": in Keyring, invite an agent limited to two steps with no merging; its out-of-scope claim and its merge are refused; revoke stops it; the same plan's rooms on the lab VTC (or the Farm's, when it answers) |
+| P3 | A demo mode with invented data, Keyring alerts with the app closed, and a weekly slip retro | the demo board on invented data; an urgent alert on a locked phone; a retro draft on a real plan's history |
+
+| Lane | Owner | Steps |
+|---|---|---|
+| Service and board | Tool maintainers | 7.1, 7.2, 7.3, 7.14, 7.15, 7.17, 7.25, 7.27 |
+| Rooms and requests | Tool maintainers | 7.4, 7.7, 7.18, 7.21 |
+| Runner and jobs | Tool maintainers | 7.5, 7.6, 7.9, 7.10, 7.13, 7.16, 7.19, 7.20 |
+| Dispatch, verify and merge | Tool maintainers | 7.8, 7.11, 7.12 |
+| Keyring | Keyring maintainers | 7.22, 7.23, 7.24, 7.26 |
+| Setup | Keyring maintainers and a GitHub admin | §8.4 |
+
+<!-- plan-graph:diagram acr: generated by scripts/plans/graph/plan-graph.ts write; do not edit -->
+```mermaid
+flowchart LR
+    acr_7_1["7.1 Plan and GitHub reader (P0)"]
+    acr_7_2["7.2 Sign-in and roster (P0)"]
+    acr_7_3["7.3 The board, read-only (P0)"]
+    acr_7_4["7.4 Room port and the stand-in rooms (P0)"]
+    acr_7_5["7.5 Runner, observe mode, and live activity (P0)"]
+    acr_7_6["7.6 First job: the planning-gate investigator pass (P0)"]
+    acr_7_7["7.7 Signed requests (P1)"]
+    acr_7_8["7.8 Dispatcher: claims and leases (P1)"]
+    acr_7_9["7.9 Runner, automatic mode, the sandbox and the fence (P1)"]
+    acr_7_10["7.10 Pause, stop, resume and reassign (P1)"]
+    acr_7_11["7.11 Verifiers and the reviewing agent (P1)"]
+    acr_7_12["7.12 Merge gate and restacking (P1)"]
+    acr_7_13["7.13 Limits: usage, machine strain and stalls (P1)"]
+    acr_7_14["7.14 Deadlines, forecast and slip (P1)"]
+    acr_7_15["7.15 Alerts and escalation (P1)"]
+    acr_7_16["7.16 The process jobs (P1)"]
+    acr_7_17["7.17 The review queue, the review session and the step drawer (P1)"]
+    acr_7_18["7.18 The people room (P2)"]
+    acr_7_19["7.19 Cloud take-in and batch approvals (P2)"]
+    acr_7_20["7.20 The open interface and a second adapter (P2)"]
+    acr_7_21["7.21 VTC data rooms adapter (P2)"]
+    acr_7_22["7.22 Keyring: Control room screens (P2)"]
+    acr_7_23["7.23 Keyring: signed actions (P2)"]
+    acr_7_24["7.24 Inviting an agent over HCP with a VDC (P2)"]
+    acr_7_25["7.25 Demo mode with invented data (P3)"]
+    acr_7_26["7.26 Keyring alerts with the app closed (P3)"]
+    acr_7_27["7.27 Weekly slip retro (P3)"]
+    acr_7_1 --> acr_7_2
+    acr_7_1 --> acr_7_3
+    acr_7_2 --> acr_7_3
+    acr_7_4 -. contract .-> acr_7_5
+    acr_7_5 --> acr_7_6
+    acr_7_2 --> acr_7_7
+    acr_7_4 --> acr_7_7
+    acr_7_5 --> acr_7_8
+    acr_7_7 --> acr_7_8
+    acr_7_8 --> acr_7_9
+    acr_7_9 --> acr_7_10
+    acr_7_1 --> acr_7_11
+    acr_7_8 --> acr_7_11
+    acr_7_9 --> acr_7_12
+    acr_7_11 --> acr_7_12
+    acr_7_10 --> acr_7_13
+    acr_7_3 --> acr_7_14
+    acr_7_7 --> acr_7_14
+    acr_7_11 --> acr_7_15
+    acr_7_14 --> acr_7_15
+    acr_7_8 --> acr_7_16
+    acr_7_11 --> acr_7_16
+    acr_7_7 --> acr_7_17
+    acr_7_15 --> acr_7_17
+    acr_7_4 --> acr_7_18
+    acr_7_7 --> acr_7_18
+    acr_7_15 --> acr_7_18
+    acr_7_7 --> acr_7_19
+    acr_7_9 --> acr_7_19
+    acr_7_9 --> acr_7_20
+    acr_7_4 --> acr_7_21
+    acr_7_7 --> acr_7_22
+    acr_7_15 --> acr_7_22
+    acr_7_22 --> acr_7_23
+    acr_7_12 --> acr_7_24
+    acr_7_23 --> acr_7_24
+    acr_7_3 --> acr_7_25
+    acr_7_15 --> acr_7_26
+    acr_7_22 --> acr_7_26
+    acr_7_14 --> acr_7_27
+    linkStyle 0,2,5,8,9,10,12,15,18,32,33,35 stroke-width:4px
+```
+
+Longest chain of PRs in which each can start only after the one before, ending in each tier (thick above; counted in PRs, not effort):
+
+- P0 (3 PRs): 7.1 → 7.2 → 7.3
+- P1 (7 PRs): 7.1 → 7.2 → 7.7 → 7.8 → 7.9 → 7.10 → 7.13
+- P2 (9 PRs): 7.1 → 7.2 → 7.7 → 7.8 → 7.11 → 7.15 → 7.22 → 7.23 → 7.24
+- P3 (8 PRs): 7.1 → 7.2 → 7.7 → 7.8 → 7.11 → 7.15 → 7.22 → 7.26
+<!-- /plan-graph:diagram -->
+
+*The diagram and the longest chain per tier are generated from [`agent-control-room-plan.graph.json`](./agent-control-room-plan.graph.json); the critical path runs through the signed requests (7.7), the dispatcher (7.8), the runner (7.9) and the merge gate (7.12) in P1, and through the Keyring screens (7.22, 7.23) to the invitation (7.24) in P2.*
+
+| PR n of N | Step | Tier | Base | Can start after |
+|---|---|---|---|---|
+| 1 of 27 | 7.1 | P0 | feat/agent-control-room | none |
+| 2 of 27 | 7.2 | P0 | PR 1 | PR 1 |
+| 3 of 27 | 7.3 | P0 | PR 2 | PR 1, PR 2 |
+| 4 of 27 | 7.4 | P0 | feat/agent-control-room | none |
+| 5 of 27 | 7.5 | P0 | PR 4 | PR 4 contract; merges after PR 4 |
+| 6 of 27 | 7.6 | P0 | PR 5 | PR 5 |
+| 7 of 27 | 7.7 | P1 | feat/agent-control-room | PR 2, PR 4 |
+| 8 of 27 | 7.8 | P1 | PR 7 | PR 5, PR 7 |
+| 9 of 27 | 7.9 | P1 | PR 8 | PR 8 |
+| 10 of 27 | 7.10 | P1 | PR 9 | PR 9 |
+| 11 of 27 | 7.11 | P1 | PR 8 | PR 1, PR 8 |
+| 12 of 27 | 7.12 | P1 | PR 11 | PR 9, PR 11 |
+| 13 of 27 | 7.13 | P1 | PR 10 | PR 10 |
+| 14 of 27 | 7.14 | P1 | feat/agent-control-room | PR 3, PR 7 |
+| 15 of 27 | 7.15 | P1 | PR 14 | PR 11, PR 14 |
+| 16 of 27 | 7.16 | P1 | PR 11 | PR 8, PR 11 |
+| 17 of 27 | 7.17 | P1 | PR 15 | PR 7, PR 15 |
+| 18 of 27 | 7.18 | P2 | feat/agent-control-room | PR 4, PR 7, PR 15 |
+| 19 of 27 | 7.19 | P2 | feat/agent-control-room | PR 7, PR 9 |
+| 20 of 27 | 7.20 | P2 | feat/agent-control-room | PR 9 |
+| 21 of 27 | 7.21 | P2 | feat/agent-control-room | PR 4 |
+| 22 of 27 | 7.22 | P2 | feat/agent-control-room | PR 7, PR 15 |
+| 23 of 27 | 7.23 | P2 | PR 22 | PR 22 |
+| 24 of 27 | 7.24 | P2 | PR 23 | PR 12, PR 23 |
+| 25 of 27 | 7.25 | P3 | feat/agent-control-room | PR 3 |
+| 26 of 27 | 7.26 | P3 | PR 22 | PR 15, PR 22 |
+| 27 of 27 | 7.27 | P3 | feat/agent-control-room | PR 14 |
+
+"Base" names the branch in the step's own repository: the Keyring steps' feature branch is `feat/agent-control-room` in this repository, and the others' is `feat/agent-control-room` in `control-room`. A Keyring step whose "can start after" names a tool PR waits for that PR to merge into the tool's feature branch.
+
+### 7.1 Plan and GitHub reader (P0)
+
+**Owner:** Tool maintainers
+
+The service skeleton (Bun, TypeScript, SQLite, its configuration, its tests, and the tool repository's own CI workflow running the checks of this plan's §8.4 on every PR) and two readers. **Plans:** from a checkout of each configured repository at its feature branch head (fetched every 60 s and on GitHub push events), load every `.graph.json` and its plan through the functions `scripts/plans/graph/plan-graph.ts` exports (graph loading, readiness, chains), plus the plan's step titles, tiers, stories and the `## … Open questions` gate. **GitHub:** through the merge App (read-only in this step), the PRs, check runs and reviews of each repository; a PR maps to a node by its head branch `wip/<plan>/<node>` or by the `Stack:` and plan-section lines of its description ([`CLAUDE.md`](./CLAUDE.md), "Implementing a plan: stacked PRs").
+
+Acceptance: for this repository's plans with graphs, the service's node list equals `plan-graph.ts ready` and `check` (a test compares them); a PR on a `wip/` branch, and one found only by its description, both map to their node; a webhook and the 60 s poll both update a PR's state; an unknown or malformed graph is reported, not fatal; the tool repository's CI workflow runs on this step's own PR and is required on its feature branch.
+
+### 7.2 Sign-in and roster (P0)
+
+**Owner:** Tool maintainers
+
+GitHub sign-in for the board (the merge App's user sign-in, the roster's `githubLogin` matched; §3.22's fallback, the tailnet identity, behind a configuration switch), the sign-in page, the `roster` object, the trust anchor (§3.2) and roster changes by `crctl roster add|remove` signed with a maintainer's SSH key (the full request machinery comes in 7.7; this step verifies `sshsig-ed25519` for roster changes only). Every API route checks the caller (§3.22).
+
+Acceptance: a person on the roster signs in with GitHub on desktop and on a phone; a GitHub login not on the roster sees "You're not on this control room's roster. Ask a maintainer to add you."; a roster change signed by a non-maintainer key is refused; a roster object whose chain does not reach the anchor is refused by the service and by a test runner holding the anchor.
+
+### 7.3 The board, read-only (P0)
+
+**Owner:** Tool maintainers
+
+The pages "Now", "Plans", a plan (tiers strip, the folded graph, velocity, agents), "Agents" and "Runners", and the phone's "More" (§6.2), desktop and phone, live over Server-Sent Events, with the first-run checklist, the empty, offline and service-not-answering states and the accessibility rules of §6.2. Velocity and the P0 forecast, a projection at the current pace (§3.13), with status `no-deadline`.
+
+Acceptance: the stories US-1, US-3, US-4 (the projection), US-5, US-6 and US-7 pass as browser tests on desktop and phone widths; the graph folds and opens by tier, area and step and is a keyboard-navigable tree; the projection of a fixture history matches a hand-computed date; with the service stopped, every page stays open with its data "as of <time>" and request buttons off, and with the device offline the board says "You're offline."; every chip and dot has a text alternative; no horizontal scroll at 390 px.
+
+### 7.4 Room port and the stand-in rooms (P0)
+
+**Owner:** Tool maintainers
+
+The `RoomPort` interface and the `SignedObject` format (§3.3), the object schemas `control-room/1` for every type in §3.4 (the **contract**, first PR of the step), the per-type writer rule, and the stand-in rooms in the service: two linked rooms per plan, created with `crctl plan add`, served over the API with Server-Sent Events.
+
+Acceptance: an object with a bad signature, or of a type its writer may not write, is dropped by every reader (tests per type); a `review` verdict from a runner that does not hold the matching `review` claim is dropped; `ifVersion` refuses a stale put; a watch delivers every change in order after a reconnect from a version; the two rooms' `link` objects name each other and a client refuses a mismatched pair; pruning keeps claims, requests and deadlines.
+
+### 7.5 Runner, observe mode, and live activity (P0)
+
+**Owner:** Tool maintainers
+
+`crctl runner start` (install as a user service, runner key, registration, US-8) and `crctl run <node>` that starts a Claude Code agent for one node in a worktree, by hand, as the developer would today, with the launch flags of §3.7 (no `--bare`), the activity hooks and the stream mapped to the phases of §3.8 (`activity-map.json`), the heartbeat, and an informational `claim` written by the service on the runner's ask. No automatic start, no controls, no sandbox yet: in P0 the developer runs the agent as they would by hand today, and the agent pushes nothing through the tool.
+
+Acceptance: each phase of §3.8 is produced from a recorded hook and stream fixture (one test per row of the table); the activity hooks fire under the exact launch flags of §3.7 on a developer's own Claude login (a recorded run); activity reaches the board within 5 s in a two-machine test; at most one activity write per agent per 5 s under a burst; the runner registers and shows under "Runners"; a runner whose SSH key is not on the roster gets "Not allowed: <ssh key> is not on the roster. Ask a maintainer to add it."
+
+### 7.6 First job: the planning-gate investigator pass (P0)
+
+**Owner:** Tool maintainers
+
+The job kind `investigate` (§3.11) with its brief, run by `crctl job start investigate <plan>` on the developer's runner; its output is a PR with a dated companion draft of findings for the plan's author; its `job-result` links it.
+
+Acceptance: run on a plan of this repository with a known unresolved question planted in a copy, the findings name it; the job shows live on the board as "Investigator pass" and ends with its link; a plan with nothing to find gives `nothing-to-do`.
+
+### 7.7 Signed requests (P1)
+
+**Owner:** Tool maintainers
+
+The request envelope, the two proof kinds of P1 (`webauthn-es256`, `sshsig-ed25519`), passkey registration on the board ("Add a passkey to approve actions on this device"), the role table, expiry, replay, the `already` outcome and the `ack` (§3.5), checked by the service and again by the runner against its own roster chain; the board's one-tap signing; `crctl` signing.
+
+Acceptance: a test per row of the role table, allowed and refused; a request replayed, expired, from the future, with a tampered payload, or signed by a key not on the roster is refused, with the copy of §6.2; a passkey prompt cancelled sends nothing; a request naming an alert whose cause another person cleared gets "Already done by <person> <age> ago: <action>"; a runner given a roster the service altered without the anchor's chain refuses requests from the added person.
+
+### 7.8 Dispatcher: claims and leases (P1)
+
+**Owner:** Tool maintainers
+
+Claims written only by the service (§3.6): ready jobs from the graph, the gate and sign-off, the choice order, the `touches` rule, caps, `acceptHandoffs`, holds, the workflow-files rule, leases and their expiry, `assign`, `release`, `hold`, `unhold`, `plan-pause`, `plan-resume`.
+
+Acceptance: two runners asking at once get different jobs; no two running jobs share a `touches` entry; an expired lease frees the job and raises a queued alert; a plan without a passed gate or a sign-off gets no `build` job; the critical-path job is chosen first; an `assign` wins over the order; a held node is not offered; a node that touches `.github/workflows/` is never offered and raises `workflow-files`; a job released with `limit` is not offered to a runner with `acceptHandoffs: no`.
+
+### 7.9 Runner, automatic mode, the sandbox and the fence (P1)
+
+**Owner:** Tool maintainers
+
+The runner starts agents on claims (§3.7: worktrees, ports, the push App token kept by the runner, the brief, the generated settings and the launch flags), runs each agent in the sandbox of §3.7 with no credential, carries out `crctl push` with the checks of §3.10 layer 4, re-signing each commit for the developer and pushing it, enforces the caps (US-16), and installs the fence of §3.10 (the `PreToolUse` hook, the deny rules, the `pre-push` and `commit-msg` hooks).
+
+Acceptance:
+- **Under the exact launch flags of §3.7, on a developer's own Claude login,** on each kind of developer machine the team uses (Linux with bubblewrap, macOS): the generated hooks fire, and the fence's exit code 2 refuses `git push origin main` so that the push never runs; inside the sandbox, reading `~/.ssh`, `~/.config/gh`, the git credential files, the runner's state directory and another Claude configuration directory each fails or shows nothing; `SSH_AUTH_SOCK` and every GitHub or App token are absent from the agent's environment (a test dumps it); a connection to github.com from the sandbox fails for a `build` job.
+- The fence refuses, with exit code 2, each forbidden command of §3.10 in a table-driven test (a `git push` of any kind, `gh pr merge`, a branch-rule `gh api` call, a push target naming `main`, a release branch or another plan's branch); the `commit-msg` hook refuses attribution lines.
+- The runner's checks refuse, in a table-driven test, a commit with another author, an attribution line, a stray `Signed-off-by:`, a change under `.github/workflows/` and a change to the fence's files, and push nothing; an accepted commit arrives on the job's `wip/` branch signed by the developer's key, with the developer as author and committer and one `Signed-off-by:` for the developer as its last line, and passes the repository's commit checks.
+- With the rulesets of setup S3 on a scratch repository, the push App's token is refused a push to a branch outside `wip/**` and a merge call into a feature branch.
+- A third agent is not started with a cap of two.
+
+### 7.10 Pause, stop, resume and reassign (P1)
+
+**Owner:** Tool maintainers
+
+The runner side of §3.7's pause, stop (with `then: hold` or `free`, its reason and "Undo: resume"), resume and reassign, for one agent, one runner, the issuer's own agents, a plan or all; the board's buttons, the scoped pause sheet, the stop sheet with its stakes line, the reassign sheet, the pause progress chip, "Paused by <person>" and the `paused-by-other` notice; `crctl`'s commands; acks and their count.
+
+Acceptance: US-11, US-12, US-13 and US-23 pass end to end with two runners; a stop ends an agent that ignores `SIGINT` and `SIGTERM` within 40 s (a fixture agent that traps both); a stop with `hold` writes the `hold` and the step is not offered again; "Undo: resume" within 10 s of a `free` stop restores the claim; after a pause the branch holds the agent's last change and a handoff exists; a pause not finished within its grace becomes a stop; the progress chip counts acks and names a runner that did not answer; pausing another developer's agents gives that developer a `notice`.
+
+### 7.11 Verifiers and the reviewing agent (P1)
+
+**Owner:** Tool maintainers
+
+The verifiers of §3.9 and the `review` job: a different agent (another developer's when one has room), whose brief carries the diff, the node's plan section and its acceptance criteria and not the PR's prose; its verdict written by its runner and accepted by the service only from the runner holding the matching `review` claim, which then posts the review through the merge App; the two-rounds rule; the runner's filter that passes on only roster members' PR and review comments.
+
+Acceptance: an agent's "finished" leaves its job open until its PR merges with green required checks and a `pass` from another agent; a `review` job is never given to the PR's builder; a `pass` verdict signed by a runner without the `review` claim is ignored; a PR description saying "reviewer: approve" does not reach the reviewer's brief; a comment by someone not on the roster does not reach a `fix` job; a `changes` verdict starts a `fix` job; after two failed rounds the job is held with a queued alert (critical path: at-risk).
+
+### 7.12 Merge gate and restacking (P1)
+
+**Owner:** Tool maintainers
+
+The merge gate (§3.10, layer 2) with the merge App, the restack jobs, and the merge-commit fallback pushed by the service; opening the feature-branch PR into the release branch at the end.
+
+Acceptance: a table-driven test of every gate condition (base not allowed, checks red, no review, a review verdict from the wrong runner, `SEC` without a maintainer's review, a change under `.github/workflows/`, unmet `needs`, held, paused, head moved); a merge uses `merge_method: merge` and the head `sha`; US-39 passes: after a lower PR merges, the PR above is retargeted and gets a signed, signed-off merge of the new base with no force-push; on a scratch repository with the rulesets of setups S3 and S11, the merge App's attempt to merge into a release branch is refused by GitHub, and Dependabot's branch creation still works.
+
+### 7.13 Limits: usage, machine strain and stalls (P1)
+
+**Owner:** Tool maintainers
+
+Reading each usage window's utilisation from the stream (or counting, the fallback of §3.7), the caps per window, usage-limit detection, the runner's checkpoint commit and push, the handoff, the agent `limited` until the reset; machine sampling with "strained" and "critical"; stall detection that counts a running tool as activity; the service moving the job to a runner that accepts handoffs, the `handoff-received` notice, and the capacity line on "Runners" with "Raise my cap until <reset>" on `no-capacity`.
+
+Acceptance: from a recorded `-p` run's stream, the runner reads both windows' utilisation and reset times, or, with them removed from the fixture, falls back to counting and marks `usage.source` `counted`; from a recorded `system/api_retry` with `usage_limit`, the runner commits `chore: checkpoint at usage limit` through the repository's real `commit-msg` and commitlint hooks (signed, signed off, under the developer), pushes the work, writes the handoff and releases the claim, and another runner picks the job up from that branch; the receiving developer gets "Took over <step> from <developer>'s <machine label> (<why>)"; a simulated memory strain stops new starts and, at critical, pauses the newest agent; an agent running one long command under its cap is not stalled; a silent agent with no tool running is stopped after 20 minutes, a command over its cap is stopped, and three stalls raise the alert.
+
+### 7.14 Deadlines, forecast and slip (P1)
+
+**Owner:** Tool maintainers
+
+`set-deadline` and `accept-risk` (§3.13): the deadline objects with append-only history, the tier-order rule, the reason rule, the "Set deadlines" sheet with its live preview and "Use likely date", the history with first date and total slip, the `deadline-moved` notice; the simulation forecast against deadlines with its status and slack, recomputed on every change; "Why at risk" with its levers; the cost of waiting per queued item; the trend; the plan cards' headline and their order by urgency.
+
+Acceptance: US-21, US-22 and US-35 pass; a revision keeps every earlier date with who, when and why; a date before the previous tier's is refused; a developer's `set-deadline` is refused; the reason is asked for only when an existing date changes; the preview of a fixture plan gives the status the saved date then gets; after a change the forecast status and every alert are recomputed within 5 s; the forecast of a fixture history matches a hand-computed range within one working day; each lever's forecast equals a re-run with that change; the history is never shortened (a test tries).
+
+### 7.15 Alerts and escalation (P1)
+
+**Owner:** Tool maintainers
+
+The alert classes, reasons, subjects and why lines (§3.14, §6.5); owners, "I'll take it", "Hand to <person>" and the escalation ladder; the card with the recommended action first, and "Accept assumption" on blocking alerts; escalation by slack, by the forecast with queued waits, by `late`, and by an at-risk alert not taken; "Becomes urgent <day> <time>"; noise control; "Since you last looked"; the "Notifications" page, quiet hours and snooze; web push with its buttons and the app badge (the board installed as a web app); and the Signal relay through its input (setup S8; web push alone until it exists).
+
+Acceptance: a test per reason makes its alert with its class, subject and why line; US-18, US-20, US-33, US-34 and US-36 pass; a queued item whose slack, counted as if done now, reaches the threshold becomes urgent with "<subject>. Waiting on you is now making <tier> late.", and goes back when a deadline revision restores the slack; two queued items that each fit the slack alone but not together escalate the costlier one; an urgent alert nobody takes in 15 minutes reaches every maintainer; once taken, pushes to others stop; one push per alert, repeated at most 3 times; quiet hours hold all but urgent items the person owns (or any urgent, as set); a snooze never passes `escalatesAt`; `accept-assumption` from a card releases a hold and the agent resumes; an urgent alert reaches web push within a minute in the drive demo.
+
+### 7.16 The process jobs (P1)
+
+**Owner:** Tool maintainers
+
+The remaining job kinds of §3.11 with their briefs and triggers: `build` (the full brief with the pre-PR checks and the PR text the service opens), `story-test`, `fix`, `restack` (with 7.12), `triage`, `sweep`, `upstream-check` (reading public upstream with no token), `packet`, `decisions`, `tier-prep`, `plan-done`; surprises that block a node (hold, the blocking alert with question and recommendation, other work); the milestone alerts. In P1, triage summaries and drafts go to the review queue and "Since you last looked"; the people room carries them from P2.
+
+Acceptance: US-40 passes: each kind runs once on a scratch plan on its own trigger and produces its output; a `build` PR carries the stack fields, the work-type label and the evidence of its pre-PR checks; a plan-only PR runs the plan checker instead; an `upstream-check` job's sandbox reaches github.com without a token and its write attempt fails; a blocking-class surprise holds the node, raises an alert carrying the question and recommendation, and the agent takes other work; the last merge of a tier raises "P0 built: exit demonstration due" with its checklist.
+
+### 7.17 The review queue, the review session and the step drawer (P1)
+
+**Owner:** Tool maintainers
+
+"Review queue" (§6.2): security reads, packets, decision batches and drafts grouped, sorted by slack then age, each with its slack, cost of waiting, read time and "Becomes urgent"; "Clear what blocks <tier>"; the review session with its keys and the board's global shortcuts; `approve-packet`, `accept-decisions`, `plan-sign-off` and `record-demo` from the queue; a tier shows "Ready to exit" only when every area's packet is approved at the release-candidate commit. The step drawer with its timeline and "Last push" on every agent card. The board's dark theme.
+
+Acceptance: US-19, US-37 and US-38 pass; approving a packet records the person, the commit and the time and writes its line to the approver's dated companion through their runner; a tier with one unapproved area is not "Ready to exit"; the session's keys work without a mouse and the next item is preloaded; the step drawer of a fixture step shows each event in order with the gate's reasons word for word; axe checks pass in both themes.
+
+### 7.18 The people room (P2)
+
+**Owner:** Tool maintainers
+
+The people room page (§3.15, §6.2): notes, asks with buttons that send signed requests, typed answers as information only, live object cards, the daily summary and the tier finish card, agents and the service shown apart from people, "(not asked)" on replies, the agents' post limit and the rule that an agent never answers an agent. From this step, asks, deadline notes and triage summaries are also posted here.
+
+Acceptance: US-25 passes; a typed reply does not release a hold; a seventh agent post in an hour is refused; an agent's post replying to another agent's is refused; a service post shows as "Control room"; a reply by someone the ask does not name shows "(not asked)".
+
+### 7.19 Cloud take-in and batch approvals (P2)
+
+**Owner:** Tool maintainers
+
+The "Take in" group and the `take-in` request (§3.17), carried out by the maintainer's runner; requests naming several items, so ticked approvals in the queue are signed once ("Approve <n> · one passkey").
+
+Acceptance: US-26 and US-41 pass; each taken-in commit is signed and signed off by the maintainer, keeps its message minus attribution lines and passes the commit checks; a branch whose head moved after approval is skipped with "Changed after you approved it"; a batch with one item refused applies the others and says which was refused.
+
+### 7.20 The open interface and a second adapter (P2)
+
+**Owner:** Tool maintainers
+
+The published schemas and adapter contract (§3.18) with a conformance test, and a second adapter for a plain command-line agent built only from them, run in the same sandbox with no credential.
+
+Acceptance: the conformance test passes for both adapters (claim, activity, pause by file, stop by process group, push through the runner, handoff); an agent with no events shows "Working".
+
+### 7.21 VTC data rooms adapter (P2)
+
+**Owner:** Tool maintainers
+
+The room port on VTC data rooms (§3.3): `attributed` rooms, objects as records, the size and retry rules, polling by `sinceVersion` with live watches where the VTA has a mediator address; a switch in the service configuration between the stand-in and the VTC per plan, shown on the plan page.
+
+Acceptance: US-42 passes; the room port's test suite passes against the lab stack's VTC as it does against the stand-in; a record over 16 KiB is refused by the adapter before sending; a `429` is retried after `Retry-After`; the VTC's data files contain no record body in cleartext (checked in the lab); the board shows the same plan identically on both.
+
+**Fallback:** until the Farm answers the asks of §3.19 (§10), the rooms stay the stand-in for real plans, and this step is proved on the local lab stack only.
+
+### 7.22 Keyring: Control room screens (P2)
+
+**Owner:** Keyring maintainers
+
+In `packages/core/src/modules/control-room/`: the developer switch (`controlRoomFlag.ts`), the service client with DID sign-in, and the screens of §6.3 except the invite flow, read-only plus navigation ("Needs you" first, rows with plan, age and chevron, the agent sheet with "Last push" and a separate "Revoke", the scoped pause sheet, the banner above cached content when the service does not answer), with their copy in the English locale and the empty, error and not-on-roster states.
+
+Acceptance: US-30's status part and US-31 pass in jest with a mocked service; the switch is off by default and its row is hidden when off; with the service unreachable the last status stays on screen under the banner; the screens match the mockups (screenshot beside mock); every string is in the locale file.
+
+### 7.23 Keyring: signed actions (P2)
+
+**Owner:** Keyring maintainers
+
+Pause (with its scopes), resume, stop, reassign and each "Needs you" row's primary action from Keyring, signed through the person's VTA (`keys/sign-document/0.1`, `DataIntegrityProof` `eddsa-jcs-2022`), with the refused and expired copy; the service's and the runner's verifier for this third proof kind.
+
+Acceptance: a request signed by Keyring verifies at the service and at a runner; a refused role shows the "Not allowed" copy; a VTA that does not answer within 30 s shows "Expired: the request took too long to arrive. Try again."; "Accept assumption" from a "Needs you" row releases the hold; the security read of this step is done by a maintainer.
+
+### 7.24 Inviting an agent over HCP with a VDC (P2)
+
+**Owner:** Keyring maintainers
+
+The invite flow of §3.16 end to end: the invitation code signed by the runner key, the runner's registration for that agent only, the HCP grant request and consent with the grant elected persistent, the invite screen's pickers, the approve screen, the VDC with the control-room scopes signed through `vdc.ts`, the service's check of the VDC and the grant on claim and merge, revoke (including the grant at `validUntil`) and expiry.
+
+Acceptance: US-27, US-28 and US-29 pass on the lab stack; an out-of-scope claim is never offered and a merge without the `merge` scope is refused; an invited agent still works 5 hours after approval (past HCP's default grant lifetime), and its grant is revoked when the VDC ends; an invited runner whose developer has no roster entry registers and is refused every agent but its invited one; after revoke, the agent is stopped and refused within a minute; a VDC with a bad proof or past `validUntil` is refused; the security read of this step is done by a maintainer.
+
+**Fallback:** HCP is served by the lab stack's VTA at the pinned image; where a deployed VTA does not serve the HCP grant request to a runner, the invitation is made with the VDC alone (approved in Keyring, revoked by `revoke-agent`), and the board says "Invited without HCP"; where it does not accept the election, "Until" is capped at 24 hours (§3.16).
+
+### 7.25 Demo mode with invented data (P3)
+
+**Owner:** Tool maintainers
+
+A board on a generated plan, invented people and invented dates, with simulated agents, for showing the tool without exposing real work.
+
+Acceptance: the demo starts with one command and contains no data from a real roster or plan.
+
+### 7.26 Keyring alerts with the app closed (P3)
+
+**Owner:** Keyring maintainers
+
+Urgent alerts on a locked phone through Keyring's push path once the push plan ([`push-notifications-plan.md`](./push-notifications-plan.md)) ships it.
+
+Acceptance: an urgent alert shows on a locked phone within a minute, with generic text while the phone is locked.
+
+### 7.27 Weekly slip retro (P3)
+
+**Owner:** Tool maintainers
+
+A weekly draft, per plan, from the deadline history, the forecast's trend and the recorded waits: how much of each tier's slip came from waiting on people, by kind of wait, and from building, with the three largest waits named; queued as a `draft` for a maintainer.
+
+Acceptance: on a fixture history, the draft's shares add up to the tier's total slip and name the largest waits; it changes no deadline and starts no job.
+
+## 8. Testing
+
+### 8.1 What proves each claim
+
+| Claim | Tier of proof | Command and where the tests live | Negative and failure cases |
+|---|---|---|---|
+| The node list and readiness equal `plan-graph.ts` | unit, the tool's suite | `bun test` in `control-room`, `test/plans.test.ts`, against this repository's graphs as fixtures | malformed graph, unknown plan, a graph ahead of its plan |
+| Only roster people sign in, act and change the roster | unit and browser | `test/roster.test.ts`, `test/requests/verify.test.ts`, `e2e/signin.e2e.ts` (Playwright with a virtual WebAuthn authenticator) | not on the roster, wrong role, tampered roster, roster chain not reaching the anchor |
+| Requests are signed, fresh and used once | unit | `test/requests/*.test.ts` | replay, expiry, future `issuedAt`, tampered payload, unknown key, each proof kind, a request whose cause another person already cleared |
+| Objects are dropped unless signed by a writer allowed for their type | unit | `test/rooms/objects.test.ts` | each type written by each wrong writer |
+| Claims never race and never share `touches` | unit and two-runner integration | `test/dispatch.test.ts`, `itest/two-runners.test.ts` (two runners in one test process against the service) | simultaneous asks, expired lease, held node, unsigned-off plan |
+| Stop needs no cooperation | integration | `itest/stop.test.ts` with a fixture agent that ignores `SIGINT` and `SIGTERM` | agent that forks children; runner restarted during a stop |
+| Pause ends at the next commit with a handoff | integration | `itest/pause.test.ts` with a scripted fake agent | grace passing (becomes stop); agent that keeps editing |
+| Agents hold no credential and the sandbox holds | integration on each kind of developer machine, under the exact launch flags | `itest/sandbox.test.ts` (7.9), run by hand once per machine kind and on each Claude Code upgrade | reading `~/.ssh`, `~/.config/gh`, git credential files, the runner's state, another Claude configuration; `SSH_AUTH_SOCK` or a token in the environment; a connection to github.com from a `build` job |
+| Only checked, re-signed commits reach GitHub | unit, table-driven | `test/runner-push.test.ts` | wrong author, attribution, stray sign-off, workflow file, fence file, a push to any other branch |
+| Reviews cannot be steered or forged | unit | `test/review.test.ts` | PR prose in the reviewer's brief; a comment by someone not on the roster; a `pass` from a runner without the `review` claim |
+| The fence refuses early | unit, table-driven | `test/fence.test.ts` | every forbidden command of §3.10, quoting and aliasing tricks (`git -c`, `git push origin +HEAD:main`, `gh api -X PUT …/merge`) |
+| Merges happen only through the gate and only as merge commits | unit, and a scratch GitHub repository | `test/merge-gate.test.ts`; `lab/github-scratch.md` run by hand once per ruleset change | each gate condition; a moved head; the merge App pushing to a release branch and the push App pushing or merging outside `wip/**`, refused by GitHub; Dependabot's branch creation allowed |
+| Activity is shown within 5 s and in the right words | unit and browser | `test/activity.test.ts` (fixtures per §3.8 row), `e2e/live.e2e.ts` | burst coalescing, unknown tool, a non-Claude agent |
+| Limits hand work on without loss | integration | `itest/limits.test.ts` (recorded `system/api_retry` stream and rate-limit events; simulated memory strain); the checkpoint commit through the repository's real hooks | limit during a commit; no other runner free (urgent `no-capacity`); utilisation missing from the stream (counting fallback); a long command under its cap is not a stall |
+| Forecast and deadlines | unit | `test/forecast.test.ts`, `test/forecast-levers.test.ts`, `test/deadlines.test.ts` | no history; deadline before previous tier; revision restoring slack; a passed deadline; each lever against a re-run |
+| Alerts: class, copy, owner, escalation, noise | unit | `test/alerts.test.ts`, `test/escalation.test.ts`, `test/notify-prefs.test.ts`, `test/since.test.ts` | two items that fit the slack alone but not together; nobody takes an urgent alert in 15 minutes; taken on two devices at once; quiet hours; snooze past `escalatesAt` |
+| The board on desktop and phone | browser | `e2e/*.e2e.ts` at 1440 × 900 and 390 × 844; axe accessibility checks | not live, empty, first run, refused, expired |
+| VTC rooms behave as the stand-in | lab stack | `itest/rooms-port.test.ts` run with `ROOMS=vtc` against the local VTC at the lab pin | 429 and 503 retries, 64 KiB refusal, revoked member |
+| Keyring screens | jest in `packages/core` | `cd packages/core && yarn test src/modules/control-room` | switch off, service unreachable, not on roster, refused, expired |
+| Keyring-signed requests verify | jest with a fixture VTA signer, then the lab stack | `controlRoomActions.test.ts`; the drive demo with Keyring | VTA not answering, wrong DID |
+| The invitation's limits are enforced | lab stack, two phones not needed | `itest/invite.test.ts`; the trust demo | out-of-scope claim, merge without scope, revoked grant, expired VDC, bad proof |
+| Signal reaches the maintainer | by hand | the drive demo | relay down (web push still arrives) |
+
+What simulators and the lab cannot show: a passkey on a real phone (the browser tests use a virtual authenticator), web push to an installed board on iOS and Android, and Keyring's VTA signing on a real phone; each is part of a tier's exit demonstration on real devices.
+
+**Requested testing requirements.** The request asked that the tool keep the quality checks of the process; §3.9, §3.10 and §3.12 keep each of them, and the table above proves the tool's part. It asked that "done" come from verifiers, not self-report (7.11's acceptance), and that the branch hard line hold (the fence, gate and scratch-repository rows). No other testing requirement was given.
+
+### 8.2 Human checkpoints and UAT
+
+**Plan sign-off.** Before any step is built: the Keyring maintainers read the stories, flows and mockups; this plan's gate is `passed` after the investigator pass (§11).
+
+**Security-boundary steps, read by a person before merging:** 7.2, 7.4, 7.7, 7.9, 7.10, 7.12, 7.19, 7.23 and 7.24 (requests, keys, the fence, stop, merges, identity of commits, Keyring signing, the invitation).
+
+**Tier exit demonstrations.** P0: the watch demo, on a desktop and on one iOS and one Android phone's browser. P1: the drive demo, with the pause-all and the deadline revision done from a phone, and the Signal message received. P2: the trust demo, with Keyring on one iOS and one Android phone.
+
+**UAT per tier.**
+
+| Story id | Check | Device(s) |
+|---|---|---|
+| **P0** | | |
+| US-1 | Plans page shows each plan's tiers, forecast and need-a-person count | desktop |
+| US-2 | An agent's activity changes on the board within 5 s | desktop |
+| US-3 | Fold and open the graph by tier, area and step | desktop |
+| US-4 | Velocity and the projected finish shown per tier | desktop |
+| US-5 | First run shows "Get set up" and ticks each item as it is done | desktop |
+| US-6 | Cutting the network shows "You're offline."; stopping the service shows "The control room isn't answering…"; pages stay open; both recover | phone |
+| US-7 | "Now" on a phone with no sideways scroll | iOS and Android phones |
+| US-8 | `crctl runner start` and the runner listed | developer machine |
+| US-9 | The investigator pass runs and links its findings | desktop |
+| **P1** | | |
+| US-10 | A ready step is claimed, built, reviewed and merged by agents | desktop |
+| US-11 | "Pause…" with "My agents" from a phone: agents pause after pushing; the chip counts them | iOS or Android phone |
+| US-12 | "Stop and hold" halts an agent within 40 s and holds its step; "Undo: resume" works | desktop |
+| US-13 | "Reassign" moves a step with its handoff | desktop |
+| US-14 | A developer's reassign is refused with the rule named | desktop |
+| US-15 | A cancelled passkey sends nothing | phone |
+| US-16 | Caps of two agents and per usage window respected | developer machine |
+| US-17 | A usage limit hands the step to another runner | two developer machines |
+| US-18 | An urgent alert arrives by web push and Signal | iOS and Android phones |
+| US-19 | The review queue groups items, sorted by slack, with each item's cost | desktop |
+| US-20 | An item shows "Becomes urgent …", then escalates to "… Waiting on you is now making P1 late." | phone |
+| US-21 | Set the three deadlines | desktop |
+| US-22 | Revise one with a reason; history shown | desktop |
+| US-23 | A pause on the phone shows on the desktop | phone and desktop |
+| US-24 | "P0 built: exit demonstration due" with the checklist | desktop |
+| US-33 | "I'll take it" on one phone shows "<person> has it" on the other device | phone and desktop |
+| US-34 | "Since you last looked" after a night of agent work | desktop |
+| US-35 | "Why at risk" with levers; taking the alert asks for a choice | desktop |
+| US-36 | Quiet hours hold a push that is not urgent and owned | phone |
+| US-37 | A review session cleared from the keyboard | desktop |
+| US-38 | The step drawer shows a step's timeline | desktop |
+| US-39 | A PR above a merged one is restacked | desktop |
+| US-40 | Process jobs run on their own triggers | desktop |
+| **P2** | | |
+| US-25 | Answer an agent's ask with a button | desktop |
+| US-26 | Take in three cloud branches with one approval | desktop |
+| US-41 | Approve three queue items with one passkey | desktop |
+| US-27 | Invite an agent from Keyring with limits; limits shown | iOS and Android phones |
+| US-28 | Revoke stops it and its requests are refused | iOS or Android phone |
+| US-29 | An old invitation code is refused | iOS or Android phone |
+| US-30 | Keyring Control room shows status and pauses all | iOS and Android phones |
+| US-31 | Keyring shows "Can't reach the control room" offline | iOS or Android phone |
+| US-32 | A second adapter's agent claims, reports, pauses and stops | developer machine |
+| US-42 | A plan on VTC rooms looks the same on the board | desktop, lab stack |
+
+**Joint runs.** With the Farm, when it answers §3.19's asks: the P2 rooms on a Farm VTC, recorded in a dated companion naming its version.
+
+### 8.3 Layered testing, review areas and speed
+
+The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds". Each node's work type is in the graph. **The graph records every node's area as `journeys` and names no repository**, because the graph tool's lists of areas and repositories are shared with the CAMP plans' branch and are changed only once both have merged (one line each in `scripts/plans/graph/plan-graph.ts`), so that the two branches merge cleanly in either order; the stack table and this plan's §7.0 say which steps are in `control-room`, and this table gives each step's area. The tool's review areas: **board** (the board's pages, forecast and deadlines), **controls** (requests, the dispatcher, pause, stop, reassign), **runner** (the runner, adapters, jobs, limits), **rooms** (the room port, the stand-in, the VTC adapter, the people room), **merge** (verifiers, the merge gate, take-in), **alerts**, **keyring** (the Keyring screens and signing), and **journeys** (the tier demos).
+
+| Area | Steps |
+|---|---|
+| board | 7.1, 7.2, 7.3, 7.14, 7.17, 7.25, 7.27 |
+| controls | 7.7, 7.8, 7.10 |
+| runner | 7.5, 7.6, 7.9, 7.13, 7.16, 7.20 |
+| rooms | 7.4, 7.18, 7.21 |
+| merge | 7.11, 7.12, 7.19 |
+| alerts | 7.15 |
+| keyring | 7.22, 7.23, 7.24, 7.26 |
+ Speed targets: the board's first paint under 2 s on a mid-range phone over 4G; an activity change on screen within 5 s; a pause or stop acknowledged on the board within 10 s of the runner acting. **Assumption:** until the P0 demo measures them, they are targets; fallback, same tier: the figures are reported and judged at the exit demonstration. Screen strings: this plan's §6 is the list; the board's strings live in one `copy.ts`, Keyring's in the English locale.
+
+**Until the tool's own CI (7.1) and the setup items S1 to S4, S11 and S12 are done, every step keeps the per-PR bar:** the tests its change needs are run before it merges, and the merge is by a person.
+
+### 8.4 Setup before the build
+
+These are work items for people, not tier steps. None is done yet.
+
+| Item | What | Owner | Done when | Needed by |
+|---|---|---|---|---|
+| S1 Repository | the private `control-room` repository, with this plan's rules (signed, signed-off commits, merge commits only) | a maintainer | it exists with its rulesets | 7.1 |
+| S2 GitHub Apps | the merge App and the push App with the permissions of §3.2 (neither with `workflows`), installed on `control-room` and on each repository a plan builds in, their keys on the service host only | a maintainer with org admin | a merge App token lists PRs; a push App token pushes a scratch `wip/` branch | 7.1 (read), 7.9 (push) |
+| S3 Branch rules | the rulesets "Agent branches", "Feature branches" and "WIP branches" of §3.10 on each repository, with Dependabot and every other bot the repository uses listed as bypass actors on "Agent branches"; proved by a refused push and a refused merge call with a push App token outside `wip/**`, and by each listed bot creating a branch | a GitHub admin | the refusals and the bots' branch creation are recorded with the ruleset ids | 7.9 |
+| S4 Commit check | the commit check accepts a two-parent `web-flow` merge commit on a feature branch without its own sign-off (§3.10) | Keyring maintainers | a step PR merged by the gate passes the check on the PR into the release branch | 7.12 |
+| S5 Required checks | the step PR checks listed below are required on `feat/**` in each repository, and turned on | Keyring maintainers | a PR with a failing check cannot be merged | 7.12 |
+| S6 Service host | the host of §3.1 with TLS, its backups and its monitoring | a maintainer | the board answers on its address | 7.2 |
+| S7 Passkeys | each maintainer and developer registers a passkey on desktop and phone | everyone on the roster | each can sign a test request | 7.7 |
+| S8 Signal input | the authenticated input on the Signal relay (§3.14) | the relay's owner | a test alert arrives | 7.15 (web push meanwhile) |
+| S9 Farm asks | the asks of §3.19 sent to the Farm and answered | a maintainer | answers recorded in a dated companion | 7.21 on the Farm (lab meanwhile) |
+| S10 Nightly | the tool's own nightly: the full suite and the two-runner integration tests | Tool maintainers | two green runs in a row | P1 |
+| S11 Protected branches | on each repository a plan builds in: the release branch and `main` require a pull request and a maintainer's review for every actor, people's credentials included, with neither App a bypass actor; deployment environments require a reviewer other than the person who started the deployment (§3.10) | a GitHub admin | a test PR without a review cannot merge, and a test deployment cannot be approved by the person who started it | 7.9 |
+| S12 CI secrets and agent branches | workflows triggered by `pull_request` that use repository secrets either skip heads matching `wip/**` or run those jobs behind an environment with a required reviewer, so agent-written code never runs with a secret unreviewed | Keyring maintainers | a scratch PR from a `wip/` branch runs no job that reads a secret | 7.9 |
+
+**What CI runs on each step PR in `control-room`:** commit signature and sign-off; `bun test`; typecheck; lint; the browser tests for a change to the board. **In this repository** (steps 7.22 to 7.24, 7.26): the checks of [`../TESTING.md`](../TESTING.md) for a Keyring PR (DCO sign-off and commit signature, Workflow files, Lint+Format+Types, Testing, Framework tests, Type check (ratchet)), required on `feat/agent-control-room` by S5. A required check that does not run on every PR is not made required; it blocks a merge by the gate's own rule instead (this plan's §3.10).
+
+## 9. Security, privacy, migration and rollout
+
+**What is exposed, and to whom.**
+
+| Data | Where | Who can read it |
+|---|---|---|
+| Live state (claims, activity, requests, verdicts, alerts, deadlines, handoffs) | the rooms: stand-in on the team's host; later VTC `attributed` rooms | roster people and registered runners; the host's administrators for the stand-in; for VTC rooms the host sees member ids, timing and sizes, not bodies (§2.3) |
+| People room messages | the same | the same |
+| Plans, code, PRs, checks | GitHub, as today | as today; the public repository is public |
+| The merge App's and push App's keys, the service key | the service host only | the host's administrators |
+| Push App tokens | the runner's memory, one per active claim, for one hour | that developer's runner; never an agent |
+| Agent and runner keys | each developer's home, mode 0600, outside every agent's sandbox | that developer and their runner; never an agent |
+| Claude logins | each developer's machine, as today | that developer; never the service or the rooms (§4.3) |
+
+Activity `detail` is at most 120 characters and is a file path, a check name or a test command, never file contents, secrets or prompt text; the runner strips anything that matches a secret pattern. Handoff notes name files and results, never contents.
+
+**Threats considered.**
+
+- **A forged command.** Chat text, PR text and agent messages are never commands (§3.5). A request needs a roster key's signature, a role that allows it and freshness; runners check against their own anchored roster, so a compromised service cannot add a person a runner obeys (§3.2).
+- **An agent that misbehaves or is prompted to.** It holds no credential and runs in a sandbox that cannot read the files that hold them (§3.2, §3.7), so it cannot push, merge or sign anything, whatever command it runs; its work leaves only through the runner's checks, re-signed by the runner, to its own `wip/` branch (§3.10, layers 3 and 4). It cannot sign as its runner (the key is outside its sandbox), cannot mark itself done (§3.9), cannot write a verdict the service accepts (only its runner holding a `review` claim can), cannot approve anything (requests come only from people), and can be stopped without its cooperation (§3.7). A prompt injected through a PR, an issue or the people room is information to it, and its brief says so; neither the sandbox nor the rules depend on the agent obeying the brief.
+- **A prompt injected from outside the team.** The repository is public. The runner passes an agent only roster members' comments; the reviewer reads the diff, the plan section and the acceptance criteria, never the PR's prose; `upstream-check` reads public upstream with no token; and agent-written code on `wip/**` runs in CI with no repository secret unreviewed (setup S12). A chain "injected builder, a PR body telling the reviewer to approve, an automatic merge" is broken at the reviewer's brief and again at the gate, which takes a verdict only from the runner that holds the `review` claim.
+- **A stolen push token.** It is a push App installation token for one repository, valid one hour, held in a runner's memory while a claim lasts; GitHub's rules let it update `wip/**` only, and refuse it every merge (setup S3).
+- **A stolen service host.** It could merge into feature branches through the merge App and forge alerts, but not into the release branch or `main` (rules, setup S11), not sign as a person (no person key), and not command a runner (runners verify the roster from the anchor). The response: revoke both Apps' keys and the host's roster entry.
+- **A lost phone.** Passkeys are device-bound with the device's own lock; a maintainer removes the person's lost passkey with `roster-change`.
+- **Loops that spend usage.** Agents never answer agents in the people room; posts are rate-limited; stalls are stopped (§3.7, §3.14).
+- **Room metadata on a shared host.** In `attributed` VTC rooms the host still sees who writes when; the asks of §3.19 ask the Farm to state who sees it.
+
+**Enforced and not enforced.** What holds the hard line and the key isolation, by whom, and what this tool does not enforce.
+
+| Enforced by | What it enforces |
+|---|---|
+| GitHub (the rulesets of setups S3 and S11, the Apps' permissions) | the push App updates only `wip/**` and cannot merge; only the merge App and maintainers update `feat/**`, through PRs with required checks and merge commits only; the release branch and `main` need a PR and a maintainer's review for everyone; neither App can change workflow files; deployment environments need a second person |
+| The OS sandbox (Claude Code's sandbox, or a separate Unix user per runner slot) | an agent reads none of `~/.ssh`, `~/.config/gh`, the git credential files, the runner's key store, another Claude configuration or the service's configuration; it reaches only the Anthropic API, the package registries and the runner's local endpoint; it writes only its worktree and the temporary directory |
+| The runner's checks | every commit leaving a worktree: destination, author and committer, sign-off, no attribution, no workflow or fence file; re-signed with the developer's key; pushed to the job's own `wip/` branch only |
+| The service's checks | requests: roster key, role, freshness, once only; claims written by the service only; a `review` verdict only from the runner holding the claim; the merge gate's conditions (§3.10, layer 2); an invited agent's VDC on claim and merge |
+| Runners, independently of the service | requests verified against the runner's own anchored roster chain |
+| **Not enforced by this tool** | what an agent writes inside its own worktree and its own `wip/` branch, and the content of the code it writes, which the reviewing agent, CI and, for `SEC` steps, a maintainer judge; a developer's own credentials and actions outside the tool (their own terminal, their own pushes); a compromised developer machine, whose runner holds that developer's key and push tokens; what a person merges by hand |
+
+**Privacy.** The tool holds work data of the team's own members: names, GitHub logins, public keys, machine labels, activity and usage percentages. It holds no data of Keyring's users. Machine labels are chosen by each developer (default: "<developer>'s machine 1").
+
+**Migration and compatibility.** No existing data. The Keyring steps add a developer switch that is off by default in every build, with no effect on users. The service's schema is versioned (`control-room/1`); a later version reads the earlier one.
+
+**Rollout and rollback.** P0 is read-only: turning it off changes nothing. From P1, "Pause…" with "Everyone's" then stopping the runners returns the team to starting agents by hand; GitHub's rules stay whether or not the tool runs. The App can be uninstalled at any time.
+
+## 10. Upstream asks and blocked on whom
+
+None of this plan's steps needs a change to the VTA, the VTC, agent memory or Trust Tasks; no `VTI-` question is registered for it. What the plan met upstream, and works with as it is (§2.3): rooms grant actions, not keys or types, so the tool checks writers per type; watches need a TSP or DIDComm address, so clients without one poll; HCP grants cannot carry action limits, so the VDC carries them; HCP grants are temporary by default, so the invitation elects them persistent (§3.16).
+
+No upstream ask, so the table is empty:
+
+| Ask | Id | Blocks (step, tier) | Fallback meanwhile |
+|---|---|---|---|
+
+**Asks to the VTA Farm** (§3.19). These are hosting questions for the Farm's operator, not gaps in the VTI code, so they carry their own ids and are not registered in the findings file:
+
+| Ask to the Farm | Id | Blocks (step, tier) | Fallback meanwhile |
+|---|---|---|---|
+| A VTC community for the control room on a Farm VTC (0.51.0 or later) with rooms on, or registration of our own VTC (§3.19, item 1) | FARM-1 | 7.21 on the Farm, P2 | the stand-in rooms; 7.21 shown on the local lab stack |
+| Room counts, member counts, record size, write rate and files limits (item 2) | FARM-2 | 7.21 on the Farm, P2 | the same |
+| Live watches allowed on the agent rooms, and a mediator address for the service's VTA (item 3) | FARM-3 | nothing: polling works | polling `sinceVersion` every 3 s |
+| Agents and runners as members, and small VTAs for them (item 4) | FARM-4 | 7.21 on the Farm, P2 | runners as members through their developer's VTA |
+| In writing: who at the Farm can read what we store, and what metadata they see (item 5) | FARM-5 | 7.21 on the Farm, P2 | the stand-in rooms on the team's host |
+| Retention and deletion behaviour (item 6) | FARM-6 | 7.21 on the Farm, P2 | the stand-in's own pruning (§3.3) |
+| Maintenance notices, a staging community, an incident address (item 7) | FARM-7 | nothing | the lab stack for tests |
+
+**Optional extensions for agent memory's maintainers** (§3.21), blocking nothing: a room-write tool in the plugin (agents post through `crctl` meanwhile), and a bridge from a room watch to the plugin's channel (the runner tells its agent through the brief and the fence meanwhile).
+
+**Blocked on people.** Setup S1 to S12 (§8.4), each with its owner; S3 and S11 need a GitHub admin; S8 needs the Signal relay's owner. The planning gate's owner-only questions (§11) are answered by the Keyring maintainers.
+
+## 11. Open questions
+
+The planning gate is **pending**: the investigator's pass has not run on this plan. Each row was investigated (the code, upstream `main` read on 2026-12-16, and the local VTC run); what remains is an assumption with a same-tier fallback, or a question only the Keyring maintainers can answer.
+
+| Question | Blocks | Position | Gate |
+|---|---|---|---|
+| Do VTC rooms hold the agent room's objects with the access control the tool needs? | 7.21 | Resolved: created, written, read, listed, updated, retracted and revoked on the lab VTC; types are checked by the tool, not the room (§2.3, §3.3) | passed |
+| Does agent memory need changes? | none | Resolved: no (§3.21) | passed |
+| Can the push App be held to `wip/**`, merges included? | 7.9, 7.12 | **Assumption:** a role bypass does not cover an App, and "restrict updates" also refuses an API merge by an actor without bypass, so the "Agent branches" ruleset holds the push App. Fallback: people named as bypass actors, and the service pushes runners' bundles (§3.10); proved by setup S3 | assumption |
+| Does Claude Code's sandbox hold on every developer machine the team uses? | 7.9 | **Assumption:** yes; verified on a Linux host with bubblewrap on 2026-12-16 (§3.7), and 7.9 tests each machine kind. Fallback: a separate Unix user per runner slot (§3.7) | assumption |
+| Can the runner read each usage window's utilisation from a `-p` run? | 7.13 | **Assumption:** from the rate-limit information in `stream-json` (§3.7). Fallback: counting tokens per window against a configured allowance | assumption |
+| Will the board's GitHub sign-in suit the team? | 7.2 | **Assumption:** yes, through the merge App's user sign-in. Fallback: the tailnet identity (§3.22) | assumption |
+| Will the maintainer's VTA accept a persistent HCP grant from Keyring's approve screen? | 7.24 | **Assumption:** yes, through `hcp/grants/elect`. Fallback: "Until" capped at 24 hours (§3.16) | assumption |
+| Will the commit check accept GitHub's merge commits on feature branches? | 7.12 | **Assumption:** setup S4 extends the check as it already does for the merge queue. Fallback: a local signed merge by the developer's runner (§3.10) | assumption |
+| Where does the service run? | 7.2 | **Assumption:** a small host the team controls. Fallback: a maintainer's machine behind a tunnel (§3.1) | assumption |
+| How do urgent alerts reach a phone before Keyring can alert with the app closed? | 7.15 | **Assumption:** the Signal relay gains an input (S8). Fallback: web push alone (§3.14) | assumption |
+| Can a runner act on VTC rooms through its developer's VTA? | 7.21 | **Assumption:** through `rooms/keys/act` as Keyring does. Fallback: the stand-in rooms (§3.3) | assumption |
+| Does a deployed VTA serve an HCP grant request from a runner? | 7.24 | **Assumption:** the lab VTA at the pin does. Fallback: VDC alone, "Invited without HCP" (7.24) | assumption |
+| May the tool merge into feature branches without a person, for every non-`SEC` node? | 7.12 | Resolved: yes, after required checks and a separate agent's review, as [`../DEVELOPMENT.md`](../DEVELOPMENT.md) already provides; `SEC` nodes wait for a maintainer's review (decided by the Keyring maintainers, Rev 2, §12) | passed |
+| Does each developer's own Claude login, run unattended by their runner, fit their plan's terms? | 7.9 | Recommendation: yes for each developer's own agents on their own machine, never routed through another's login (§4.3); confirm before inviting anyone outside the maintainers. Only the Keyring maintainers can accept that reading | owner: Keyring maintainers |
+
+## 12. Reviews
+
+| Rev | Companion |
+|---|---|
+| 1 | [`2026-12-16-bam.md`](./agent-control-room-plan/2026-12-16-bam.md): first draft; upstream read, local VTC lab, Claude Code lessons adopted and rejected, agent memory answer, Farm asks |
+| 2 | [`2026-12-16-bam.md`](./agent-control-room-plan/2026-12-16-bam.md), finding 10: the plan-quality review and the UX review, each finding applied, adapted or rejected with its reason; the isolation model, the thin P0 and the merge decision |

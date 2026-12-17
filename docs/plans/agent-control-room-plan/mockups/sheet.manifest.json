@@ -1,0 +1,25 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-control-room-plan/mockups",
+  "layout": 1,
+  "tokens": "082db246125f",
+  "columns": 3,
+  "width": 1968,
+  "height": 3480,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "0a82f5fbfe80ea4dbd13b3023f08420c2f9135061ac9559f0f8b2af43b85f330"
+  },
+  "svgs": {
+    "01-developer-switch.svg": "51487d6f00f8be9fea5dce5738faa1ec4dd2453d0acc7e06a5fbbc07e3dfb591",
+    "02-control-room.svg": "11c353494af2d00cfac466a3516be36acef8614f9872232d9c793c3dd732eeeb",
+    "03-plan.svg": "3314ef2a490dde00ac0b0e4394e6b25d25981309100a41d46e485f2bc878786d",
+    "04-agent-sheet.svg": "80bcf9ea7cee6cb34513222fd60e70561253cfdea87070a35bc6c7bc1eb9e02f",
+    "05-pause-all.svg": "87431e48857b5dac6de84c1b9df7c46e38337f170730e970526f6d14f81ffb98",
+    "06-needs-you.svg": "1a4c3afbc0599e0dd40661abcca1c0fd04039f6bc56cefd564126d0533ac3008",
+    "07-invite-agent.svg": "5f64abde9a9f3ab9b807ba8cfc5395068517354f54bf04f29c2aa322c38f1dfa",
+    "08-approve.svg": "7e3ac82f593efaace37e63ab54d2570bd6ad0006d4d5150255200f8d8493a03a",
+    "09-invite-expired.svg": "852555233af241d9afef488096d22335def617e8dd0f6236689422814d96eb87",
+    "10-cant-reach.svg": "2d4c7b2b5e3f917fc61e5f4c910fbf8c2c892b61ff709db05c8fff0190e11476",
+    "11-not-on-roster.svg": "c5383912ceb368d6c300313f20d9b2c50ae3750f940a5b84266e6609daa9c689"
+  }
+}
