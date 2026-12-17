@@ -284,7 +284,8 @@ export const MOCKUPS: Mockup[] = [
       y = s.body('It may: build steps 7.18–7.20', y) + 4
       y = s.body('It may not merge', y) + 4
       y = s.body('Until 2 Apr 2030', y) + 4
-      y = s.body("Runs on Ana's machine 2 with Ana's Claude login", y) + 12
+      y = s.body("Runs on Ana's machine 2 with Ana's Claude login", y) + 4
+      y = s.body('Commits as Ana <ana@example.com>', y) + 12
       s.body('You can revoke it at any time.', y)
       const b = s.primaryButton('Approve', BOTTOM - 72)
       s.secondaryButton('Decline', b + 12)

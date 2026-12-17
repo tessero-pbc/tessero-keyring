@@ -7,7 +7,7 @@
   "height": 3480,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "6250ca690d6ca24c82e8b0108ce3130c9b217460e49335cdda93e0f50cb7c8c6"
+    "sha256": "2238a79e537114493ea56178d22fc98e0a90aad8bada8f59032c22be95542399"
   },
   "svgs": {
     "01-developer-switch.svg": "51487d6f00f8be9fea5dce5738faa1ec4dd2453d0acc7e06a5fbbc07e3dfb591",
@@ -17,7 +17,7 @@
     "05-pause-all.svg": "87431e48857b5dac6de84c1b9df7c46e38337f170730e970526f6d14f81ffb98",
     "06-needs-you.svg": "867d5005b4e67a5731f0d7e7a755e51b2d21bc70bfb9fa238cff5edcc5dfa99e",
     "07-invite-agent.svg": "59987596f8d5f4b940fc010804303c24c0b005edbeff779808854409408ad693",
-    "08-approve.svg": "7e3ac82f593efaace37e63ab54d2570bd6ad0006d4d5150255200f8d8493a03a",
+    "08-approve.svg": "86f3259ce0c8832e2e6a5d2f0bf8354e04e016bdc9a164b42a2135b1457cccc8",
     "09-invite-expired.svg": "852555233af241d9afef488096d22335def617e8dd0f6236689422814d96eb87",
     "10-cant-reach.svg": "ae6cfd1cded34a202e0027b2885a1a2508ea87daaf3b6dd58055da50dc7be81e",
     "11-not-on-roster.svg": "c5383912ceb368d6c300313f20d9b2c50ae3750f940a5b84266e6609daa9c689",
