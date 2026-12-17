@@ -13,7 +13,7 @@ export const TYPES = ['SEC', 'DEVICE', 'FLOW', 'BACKEND', 'UI', 'LOGIC', 'DOCS']
 export const AREAS = ['ask-approve', 'who-can-read', 'web-space', 'activity', 'start-recover', 'demo-page', 'contacts', 'journeys']
 export const MODES = ['emulator', 'device', 'judgement']
 export const STATES = ['in-progress', 'done']
-export const REPOS = ['openvti-starter']
+export const REPOS = ['openvti-starter', 'vti-agent-control-room']
 /** `touches` entries that name security code: a node that touches one is SEC. */
 export const SECURITY_TOUCHES = ['VtaClient.ts', 'grant record', 'phone lock', 'keys', 'signing']
 const PLAN_NAMES: Record<string, string> = {access: 'access plan', pws: 'web space plan', camp: 'CAMP plan', fpc: 'sheet plan'}
