@@ -126,7 +126,7 @@ flowchart LR
 6. **`crctl`**, a terminal command for the same reads and requests;
 7. a **Control room** section in Keyring, behind a developer switch, for quick status and actions from the phone.
 
-**Where the code lives.** Everything but the Keyring screens lives in a new private repository, called `control-room` in this plan (a working name). The Keyring screens (§3.20, steps 7.22, 7.23 and 7.24) are ordinary Keyring code in this repository, behind a developer switch that is off by default. This plan creates no repository and no GitHub App; creating them is a setup item for a maintainer (§8.4).
+**Where the code lives.** Everything but the Keyring screens lives in a new private repository, `vti-agent-control-room`, in the Tessero GitHub organisation. The Keyring parts (§3.20, steps 7.22, 7.23, 7.24 and 7.26) are ordinary Keyring code in this repository, behind a developer switch that is off by default. This plan creates no repository and no GitHub App; creating them is a setup item for a maintainer (§8.4).
 
 **Who uses it.** The Keyring maintainers, as alpha users, with their own agents and each other's. It may be shown as a demo later (P3, step 7.25). It is not part of the CAMP plan or the First Person Cooperative plan; it is used to build them, and any other plan in the tiers format.
 
@@ -1183,7 +1183,7 @@ The subject is line 1 of a card; the why line is line 2 (§6.2). Values are fill
 Each tier is a complete, working product that builds on the one before. If time runs
 out after any tier, what exists works. A tier's exit criterion is "ships and works on
 its own", shown by a named demo or test, never "all its items are done". No step
-depends on a later tier. Every step but 7.22, 7.23, 7.24 and 7.26 is a PR in the tool's own repository (`control-room`); those four are PRs in this repository.
+depends on a later tier. Every step but 7.22, 7.23, 7.24 and 7.26 is a PR in the tool's own repository (`vti-agent-control-room`); those four are PRs in this repository.
 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
@@ -1314,7 +1314,7 @@ Longest chain of PRs in which each can start only after the one before, ending i
 | 26 of 27 | 7.26 | P3 | PR 22 | PR 15, PR 22 |
 | 27 of 27 | 7.27 | P3 | feat/agent-control-room | PR 14 |
 
-"Base" names the branch in the step's own repository: the Keyring steps' feature branch is `feat/agent-control-room` in this repository, and the others' is `feat/agent-control-room` in `control-room`. A Keyring step whose "can start after" names a tool PR waits for that PR to merge into the tool's feature branch.
+"Base" names the branch in the step's own repository: the Keyring steps' feature branch is `feat/agent-control-room` in this repository, and the others' is `feat/agent-control-room` in `vti-agent-control-room`. A Keyring step whose "can start after" names a tool PR waits for that PR to merge into the tool's feature branch.
 
 ### 7.1 Plan and GitHub reader (P0)
 
@@ -1547,7 +1547,7 @@ Acceptance: on a fixture history, the draft's shares add up to the tier's total 
 
 | Claim | Tier of proof | Command and where the tests live | Negative and failure cases |
 |---|---|---|---|
-| The node list and readiness equal `plan-graph.ts` | unit, the tool's suite | `bun test` in `control-room`, `test/plans.test.ts`, against this repository's graphs as fixtures | malformed graph, unknown plan, a graph ahead of its plan |
+| The node list and readiness equal `plan-graph.ts` | unit, the tool's suite | `bun test` in `vti-agent-control-room`, `test/plans.test.ts`, against this repository's graphs as fixtures | malformed graph, unknown plan, a graph ahead of its plan |
 | Only roster people sign in, act and change the roster | unit and browser | `test/roster.test.ts`, `test/requests/verify.test.ts`, `e2e/signin.e2e.ts` (Playwright with a virtual WebAuthn authenticator) | not on the roster, wrong role, tampered roster, roster chain not reaching the anchor |
 | Requests are signed, fresh and used once | unit | `test/requests/*.test.ts` | replay, expiry, future `issuedAt`, tampered payload, unknown key, each proof kind, a request whose cause another person already cleared |
 | Objects are dropped unless signed by a writer allowed for their type | unit | `test/rooms/objects.test.ts` | each type written by each wrong writer |
@@ -1636,7 +1636,7 @@ What simulators and the lab cannot show: a passkey on a real phone (the browser 
 
 ### 8.3 Layered testing, review areas and speed
 
-The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds". Each node's work type is in the graph. **The graph records every node's area as `journeys` and names no repository**, because the graph tool's lists of areas and repositories are shared with the CAMP plans' branch and are changed only once both have merged (one line each in `scripts/plans/graph/plan-graph.ts`), so that the two branches merge cleanly in either order; the stack table and this plan's §7.0 say which steps are in `control-room`, and this table gives each step's area. The tool's review areas: **board** (the board's pages, forecast and deadlines), **controls** (requests, the dispatcher, pause, stop, reassign), **runner** (the runner, adapters, jobs, limits), **rooms** (the room port, the stand-in, the VTC adapter, the people room), **merge** (verifiers, the merge gate, take-in), **alerts**, **keyring** (the Keyring screens and signing), and **journeys** (the tier demos).
+The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds". Each node's work type is in the graph. **The graph records every node's area as `journeys` and names no repository**, because the graph tool's lists of areas and repositories are shared with the CAMP plans' branch and are changed only once both have merged (one line each in `scripts/plans/graph/plan-graph.ts`), so that the two branches merge cleanly in either order; the stack table and this plan's §7.0 say which steps are in `vti-agent-control-room`, and this table gives each step's area. The tool's review areas: **board** (the board's pages, forecast and deadlines), **controls** (requests, the dispatcher, pause, stop, reassign), **runner** (the runner, adapters, jobs, limits), **rooms** (the room port, the stand-in, the VTC adapter, the people room), **merge** (verifiers, the merge gate, take-in), **alerts**, **keyring** (the Keyring screens and signing), and **journeys** (the tier demos).
 
 | Area | Steps |
 |---|---|
@@ -1657,8 +1657,8 @@ These are work items for people, not tier steps. None is done yet.
 
 | Item | What | Owner | Done when | Needed by |
 |---|---|---|---|---|
-| S1 Repository | the private `control-room` repository, with this plan's rules (signed, signed-off commits, merge commits only) | a maintainer | it exists with its rulesets | 7.1 |
-| S2 GitHub Apps | the merge App and the push App with the permissions of §3.2 (neither with `workflows`), installed on `control-room` and on each repository a plan builds in, their keys on the service host only | a maintainer with org admin | a merge App token lists PRs; a push App token pushes a scratch `wip/` branch | 7.1 (read), 7.9 (push) |
+| S1 Repository | the private `vti-agent-control-room` repository, with this plan's rules (signed, signed-off commits, merge commits only) | a maintainer | it exists with its rulesets | 7.1 |
+| S2 GitHub Apps | the merge App and the push App with the permissions of §3.2 (neither with `workflows`), installed on `vti-agent-control-room` and on each repository a plan builds in, their keys on the service host only | a maintainer with org admin | a merge App token lists PRs; a push App token pushes a scratch `wip/` branch | 7.1 (read), 7.9 (push) |
 | S3 Branch rules | the rulesets "Agent branches", "Feature branches" and "WIP branches" of §3.10 on each repository, with Dependabot and every other bot the repository uses listed as bypass actors on "Agent branches"; proved by a refused push and a refused merge call with a push App token outside `wip/**`, and by each listed bot creating a branch | a GitHub admin | the refusals and the bots' branch creation are recorded with the ruleset ids | 7.9 |
 | S4 Commit check | the commit check accepts a two-parent `web-flow` merge commit on a feature branch without its own sign-off (§3.10) | Keyring maintainers | a step PR merged by the gate passes the check on the PR into the release branch | 7.12 |
 | S5 Required checks | the step PR checks listed below are required on `feat/**` in each repository, and turned on | Keyring maintainers | a PR with a failing check cannot be merged | 7.12 |
@@ -1670,7 +1670,7 @@ These are work items for people, not tier steps. None is done yet.
 | S11 Protected branches | on each repository a plan builds in: the release branch and `main` require a pull request and a maintainer's review for every actor, people's credentials included, with neither App a bypass actor; deployment environments require a reviewer other than the person who started the deployment (§3.10) | a GitHub admin | a test PR without a review cannot merge, and a test deployment cannot be approved by the person who started it | 7.9 |
 | S12 CI secrets and agent branches | workflows triggered by `pull_request` that use repository secrets either skip heads matching `wip/**` or run those jobs behind an environment with a required reviewer, so agent-written code never runs with a secret unreviewed | Keyring maintainers | a scratch PR from a `wip/` branch runs no job that reads a secret | 7.9 |
 
-**What CI runs on each step PR in `control-room`:** commit signature and sign-off; `bun test`; typecheck; lint; the browser tests for a change to the board. **In this repository** (steps 7.22 to 7.24, 7.26): the checks of [`../TESTING.md`](../TESTING.md) for a Keyring PR (DCO sign-off and commit signature, Workflow files, Lint+Format+Types, Testing, Framework tests, Type check (ratchet)), required on `feat/agent-control-room` by S5. A required check that does not run on every PR is not made required; it blocks a merge by the gate's own rule instead (this plan's §3.10).
+**What CI runs on each step PR in `vti-agent-control-room`:** commit signature and sign-off; `bun test`; typecheck; lint; the browser tests for a change to the board. **In this repository** (steps 7.22 to 7.24, 7.26): the checks of [`../TESTING.md`](../TESTING.md) for a Keyring PR (DCO sign-off and commit signature, Workflow files, Lint+Format+Types, Testing, Framework tests, Type check (ratchet)), required on `feat/agent-control-room` by S5. A required check that does not run on every PR is not made required; it blocks a merge by the gate's own rule instead (this plan's §3.10).
 
 ## 9. Security, privacy, migration and rollout
 
