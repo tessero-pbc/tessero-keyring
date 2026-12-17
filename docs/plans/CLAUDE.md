@@ -773,9 +773,10 @@ git push origin <PR-2 branch>              # a fast-forward; no force-push
 ```
 
 Then update PR 2's `Base:` line, and do the same for each PR above it. The
-squash merge of each PR keeps the feature branch's history one commit per
-step. A force-push needs the word of every person whose commits it would
-rewrite, each named, every time ("Collaborative plan branches"), so the default
+Each step's PR merges with a merge commit, never a squash, so every commit
+stays as its author signed it, sign-off included, and the feature branch's history
+shows one merge per step. A force-push needs the word of every person whose
+commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
 path never needs one; `git rebase --onto` with `--force-with-lease` is for when
 that word has been given.
 

@@ -499,7 +499,7 @@ The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel ag
 
 | Item | What | Owner | Done when | Needed by |
 |---|---|---|---|---|
-| S1 CI | enable the workflows this repository has | Keyring maintainers | a PR into a feature branch runs them | the first step |
+| S1 CI | enable the checks listed under "What CI runs" below | Keyring maintainers | a PR into a feature branch runs them | the first step |
 | S2 Nightly | a nightly on both feature branches: Android emulator, iOS simulator on macOS, the lab stack and the two-device journeys | Keyring maintainers | two green runs in a row, including the lab stack and the two-device journeys | the first step |
 | S3 Parallel slots | a clone or worktree per agent with its own ports, environment, lab stack and emulator | Test lane | several agents run emulator flows at once without collisions | the first step |
 | S4 Emulator driver | build, launch, drive by testID, screenshot, attach the evidence to the PR | Test lane | evidence attached without a person | the first step |
@@ -514,8 +514,18 @@ The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel ag
 | S13 Security path rule | a PR that touches security code is `SEC` whatever its graph node says (`../TESTING.md`) | Test lane | such a PR is labelled `SEC` without a person | the first step |
 | S14 Graph in CI | the plan-structure workflow also runs the graph checker and its tests, so a stale diagram or a graph that disagrees with its plan fails | Keyring maintainers | a PR that breaks a graph fails | the first step |
 | S15 Handing out steps | a dispatcher that gives each ready graph node to one agent, records who holds it, and releases it when its PR merges or the agent stops | Test lane | two agents asking at once get different nodes, and an abandoned node is offered again | the first step |
-| S16 Required branch checks | branch rules on the release branch and both feature branches require the checks of `../TESTING.md` and signed, signed-off commits | Keyring maintainers | a PR with a failing check or an unsigned commit cannot be merged | the first step |
+| S16 Required branch checks | branch rules on the release branch and both feature branches require the step PR checks under "What CI runs" below, and signed, signed-off commits | Keyring maintainers | a PR with a failing check or an unsigned commit cannot be merged | the first step |
 | S17 Cloud agent commits | a take-in step for work from a cloud agent session: a maintainer reads it, then commits it under their own name, sign-off and signature, with no tool attribution; the session never holds a maintainer's signing key | Keyring maintainers | a branch taken in from a cloud session passes the commit checks | the first cloud session |
+
+**What CI runs.** The names are workflow or job names in `.github/workflows/`.
+
+| When | Checks | Blocks a merge |
+|---|---|---|
+| Every step PR | DCO sign-off and commit signature; Workflow files; Lint+Format+Types; Testing (app tests); Framework tests; Type check (ratchet) | yes, as required checks |
+| A PR that changes the files a check covers | Plan structure (with the graph checker, S14); Test builds (native); Framework VTI conformance; TSP reference | yes: a red run is not merged. These are not set as required checks, because a check that does not run would hold every other PR |
+| Nightly, on both feature branches (S2) | Framework full suite; Android emulator; iOS simulator; the lab stack and the two-device journeys, with the lab builds they need | no: a failure is triaged the next working day |
+
+Release, publish and deploy workflows are not part of this setup and stay as they are.
 
 **Fallback, any item, same tier:** the step it serves is checked by hand as §8.4 says; no tier's exit depends on the harness.
 
