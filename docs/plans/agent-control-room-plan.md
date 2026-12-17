@@ -1725,6 +1725,16 @@ No upstream ask, so the table is empty:
 | Ask | Id | Blocks (step, tier) | Fallback meanwhile |
 |---|---|---|---|
 
+**Optional asks to the VTI.** None is needed: each row has a same-tier fallback that is built into the plan, so nothing waits on the backend teams. They are what we would suggest to the VTI maintainers if the findings file allowed, and they are recorded here, not filed. When this plan's branch and the findings file are both in place, each is registered there and gets a `VTI-` id; until then they carry no id. They were seen on the lab's VTC 0.43.0; the Farm's version is unknown and 0.51.0 is the latest, so each is checked against the version in use before it is raised. Sealed (`attributed`) rooms were not tried.
+
+| Optional ask | Why | Blocks | Fallback meanwhile |
+|---|---|---|---|
+| A way to watch a room for a client that has no TSP or DIDComm address | a watch is refused with `addressUnreachable` for such a client | nothing | the service polls `sinceVersion` every 3 s (§3.3) |
+| Say in the room documentation whether the host stores `open` room records as readable text at rest | records in an `open` room could be read in the lab VTC's journal on disk | nothing; FARM-5 asks the Farm | the stand-in rooms, or an `attributed` room once tried |
+| HCP grants that carry action limits | grant actions are only `read` and `write` | nothing | the VDC carries the limits (§3.16) |
+| Persistent HCP grants as a standard option | grants last 4 hours by default and 24 at most | nothing | the invitation's "Until" capped at 24 hours (§3.16) |
+| Published write-rate and burst behaviour | a burst of 60 writes drew five 429 and two 503 answers | nothing | the runner batches and backs off (§3.7) |
+
 **Asks to the VTA Farm** (§3.19). These are hosting questions for the Farm's operator, not gaps in the VTI code, so they carry their own ids and are not registered in the findings file:
 
 | Ask to the Farm | Id | Blocks (step, tier) | Fallback meanwhile |
