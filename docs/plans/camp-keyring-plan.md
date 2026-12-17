@@ -302,7 +302,7 @@ Each tier is a complete, working product that builds on the one before. If time 
 | web space plan 7.7 signed export and import | P2 | CAMP: the deliverable "a tested way to leave" | take your web space to another host, checked on arrival |
 | access plan 7.14 recovery after the only phone is lost | P2 | CAMP: onboarding step 5; the sheet's recovery row (15) | keep control of your VTA after losing your phone |
 | access plan 7.17 fixes from observed use, gathered at each tier exit and UAT | P2 | CAMP: the ease-of-use and understanding measures | screens fixed where people stumbled |
-| access plan 7.18 fixes from the security review: security-boundary PRs read by a person, and a security read at the end of P1 | P2 | CAMP: the security measure | security findings fixed before the tier they would ship in, or accepted in writing by a maintainer |
+| access plan 7.18 fixes from the security review: security-boundary PRs read by a person, and a security read at the end of P1 | P2 | CAMP: the security measure | critical and high findings fixed before the tier they would ship in; lower security-boundary defects fixed or accepted in writing by a maintainer |
 | access plan 7.16 second model provider at our page | P2 | CAMP: step 4 and the choice measure, shown on our page (step 4 is not Keyring's) | the same permission works with a second AI provider |
 | access plan 7.15 closed-app alert | P2 | the sheet's notifications row (13) | a request reaches you even when the app is closed |
 | this plan's 7.3 Keyring's part of the replication guide and onboarding kit | P2 | CAMP: the replication guide and onboarding toolkit deliverables, and the "Repeatable" measure | a guide, a quick-start and a short video to set up and use Keyring without help |
@@ -477,11 +477,11 @@ Where people review and test the deliverable, under the regime in [`../TESTING.m
 | Tier | Access plan UAT rows (agent_access_subtask §8.6) | Web space plan UAT rows (web_space_subtask §8.5) | Then |
 |---|---|---|---|
 | P0 | US-1 to US-12 | US-1 to US-9, US-11, US-12, US-13, US-27 | the P0 exit demonstration above |
-| P1 | US-13 to US-23, US-35 to US-37 | US-10, US-14 to US-19, US-28 | the CAMP walk (7.1) |
+| P1 | US-13 to US-23, US-35 to US-38 | US-10, US-14 to US-19, US-28 | the CAMP walk (7.1) |
 | P2 | US-25 to US-28 and US-34 (US-27 not run: not claimed) | US-20 to US-23, US-29 | the CAMP walk with P2 (7.2) |
 | P3 (only if built) | US-24 and US-29 to US-33 | US-24 to US-26 | the P3 legs of the walk with P2 (7.2) |
 
-**How the deliverable ends.** Each tier's UAT runs while the next tier is built, and its fixes land through the access plan's 7.17 and 7.18. Fixes from observed use do not hold back the tier they came from; a security-boundary defect is fixed before the tier release it would ship in, or recorded as a risk a maintainer accepts in that tier's companion (access plan 7.18). Development ends with a freeze, after which only fixes land in the two feature branches. The last stretch is kept for the release candidate and the demonstration: one build of the frozen branches, on which P2's UAT, the CAMP walk with P2 (7.2) and the release gate run ([`../TESTING.md`](../TESTING.md), "How a plan ends"). The CAMP plan's own stages and their timing remain its owners' (this plan's §1.2).
+**How the deliverable ends.** Each tier's UAT runs while the next tier is built, and its fixes land through the access plan's 7.17 and 7.18. Fixes from observed use do not hold back the tier they came from; a critical or high security finding is always fixed before the tier release it would ship in, and a lower security-boundary defect is fixed before it or recorded as a risk a maintainer accepts in that tier's companion (access plan 7.18). Development ends with a freeze, after which only fixes land in the two feature branches. The last stretch is kept for the release candidate and the demonstration: one build of the frozen branches, on which P2's UAT, the CAMP walk with P2 (7.2) and the release gate run ([`../TESTING.md`](../TESTING.md), "How a plan ends"). The CAMP plan's own stages and their timing remain its owners' (this plan's §1.2).
 
 **Joint runs.** The web space against the reference host (web space plan 7.5). The CAMP walk with other implementers, in a shared test environment run by the CAMP plan when one exists (§7.0, "Could"): this plan's part is the walk of 7.1, run against their stack and recorded in a dated companion of this plan naming their commits.
 

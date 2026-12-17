@@ -257,7 +257,7 @@ export function check(loaded: Loaded[]): string[] {
     if (!AREAS.includes(n.area)) errors.push(`${n.id}: unknown review area ${n.area}`)
     if (n.state !== undefined && !STATES.includes(n.state)) errors.push(`${n.id}: unknown state ${n.state}`)
     if (n.repo !== undefined && !REPOS.includes(n.repo)) errors.push(`${n.id}: unknown repository ${n.repo}`)
-    if (n.area === 'demo-page' && (!['FLOW', 'BACKEND'].includes(n.type) || !n.repo))
+    if (n.area === 'demo-page' && ((!n.fix && !['FLOW', 'BACKEND'].includes(n.type)) || !n.repo))
       errors.push(`${n.id}: a demo-page node is FLOW or BACKEND and names its repo`)
     const security = (n.touches ?? []).filter((t) => SECURITY_TOUCHES.includes(t))
     if (security.length && n.type !== 'SEC') errors.push(`${n.id}: touches ${security.join(', ')}, so its type is SEC`)

@@ -150,7 +150,7 @@ demonstration is the first full integration run it gets.
 This applies to a plan built from an implementation graph
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Building in parallel"). Testing is a
 layered filter: **a defect is fixed before the tier release it would ship in,
-not necessarily before its PR merges.** A security-boundary defect is held to more: it is fixed before the tier release it would ship in, or recorded as a risk a maintainer explicitly accepts in that tier's companion. A data-loss defect is fixed before the tier release it would ship in. For both, the aim is before the next green nightly. Only other findings roll forward to a later tier.
+not necessarily before its PR merges.** Security is held to more. A critical or high security finding is always fixed before the tier release it would ship in. A security-boundary defect of lower severity is fixed before it too, or recorded as a risk a maintainer explicitly accepts in that tier's companion. A data-loss defect is fixed before the tier release it would ship in. For both, the aim is before the next green nightly. Only other findings roll forward to a later tier.
 
 **What is in place and what is setup work.** The CI workflows of this repository
 are mostly disabled at present; `gh workflow list --all` says which. The nightly

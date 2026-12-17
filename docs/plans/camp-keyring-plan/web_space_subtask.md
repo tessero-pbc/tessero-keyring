@@ -900,7 +900,7 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 
 ### 8.6 Work types, review areas and test marks
 
-Each step's work type and review area are in [`web_space_subtask.graph.json`](./web_space_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: web space and Activity. No story is marked `device` or `judgement` (this plan's §8.3). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged.
+Each step's work type and review area are in [`web_space_subtask.graph.json`](./web_space_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: web space and Activity. No story is marked `device` or `judgement` (this plan's §8.3). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged. A step is done when its scenarios pass **and** its own acceptance in §7 does, including its lab and reference-host runs: the scenarios add to that acceptance and replace none of it.
 
 ## 9. Security, privacy, migration and rollout
 
@@ -928,7 +928,7 @@ The reference host for 7.5 is outside our control; its fallback is in 7.5. Nothi
 1. The open decision in the Overview (copy or reference, §5). Owner: Keyring maintainers.
 2. Should a web space capability ever be issued without a request, from the person's side ("share this folder with a contact")? Recommendation: not in this plan; it needs a contact picker and a delivery path, and request-first covers tools and agents. Owner: Keyring maintainers.
 
-**Planning gate:** not yet passed (camp-keyring-plan §8.5, S8). The two questions above build on their recommendations: **Assumption:** the draft is placed by the host or the demo page (camp-keyring-plan §11), and no capability is issued without a request. Fallback, same tier: either is added as a step of its own.
+**Planning gate:** not yet passed (camp-keyring-plan §8.5, S8). The two questions above build on their recommendations: **Assumption:** copy, not reference (question 1, AS-14 in §5.1), and no capability is issued without a request (question 2). Fallback, same tier: AS-14's fallback for the first (7.6 posts a reference); a capability issued without a request would be a step of its own.
 
 ## 12. Reviews
 

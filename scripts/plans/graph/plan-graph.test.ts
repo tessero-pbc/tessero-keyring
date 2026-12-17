@@ -82,6 +82,7 @@ test('a start edge is in needs or is a contract of a needed step', () => {
 
 test('demo-page nodes name a repository, and security files make a node SEC', () => {
   assert.match(errors(withFirst({area: 'demo-page'})), /demo-page node is FLOW or BACKEND/)
+  assert.doesNotMatch(errors(withFirst({area: 'demo-page', type: 'SEC', repo: 'openvti-starter', fix: true})), /demo-page/)
   assert.match(errors(withFirst({touches: ['VtaClient.ts']})), /its type is SEC/)
 })
 
