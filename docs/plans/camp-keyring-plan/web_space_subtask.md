@@ -900,7 +900,7 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 
 ### 8.6 Work types, review areas and test marks
 
-Each step's work type and review area are in [`web_space_subtask.graph.json`](./web_space_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: web space and Activity. No story is marked `device` or `judgement` (this plan's §8.3). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged. A step is done when its scenarios pass **and** its own acceptance in §7 does, including its lab and reference-host runs: the scenarios add to that acceptance and replace none of it.
+Each step's work type and review area are in [`web_space_subtask.graph.json`](./web_space_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: web space and Activity. No story is marked `device` or `judgement` (this plan's §8.3). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged. A step is done when its scenarios pass **and** its own acceptance in this plan's §7 does, including its lab and reference-host runs: the scenarios add to that acceptance and replace none of it.
 
 ## 9. Security, privacy, migration and rollout
 
