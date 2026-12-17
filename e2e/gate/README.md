@@ -215,8 +215,8 @@ runner (the link, the push probe, the agent header) print `SKIP — no Farm in C
 - The job fails only when a ROW says FAIL or the leg broke before its rows; SKIP rows and a driver's exit 3 do not.
 
 ```sh
-gh workflow run gate-smoke.yml -R tessero-pbc/openvti-keyring --ref main -f run-id=<test-builds run id>
-gh workflow run gate-smoke.yml -R tessero-pbc/openvti-keyring --ref main -f wallet-sha=<sha> -f platform=ios
+gh workflow run gate-smoke.yml -R tessero-pbc/tessero-keyring --ref main -f run-id=<test-builds run id>
+gh workflow run gate-smoke.yml -R tessero-pbc/tessero-keyring --ref main -f wallet-sha=<sha> -f platform=ios
 ```
 
 It also runs by itself after every green push test build of main (a push-on build the watcher dispatches carries

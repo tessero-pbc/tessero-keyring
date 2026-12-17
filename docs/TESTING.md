@@ -95,7 +95,7 @@ That covers workflows, scripts, package files, lockfiles, agent instruction file
 test reads (`docs/plans/agent-connect-plan.md`). Workflow files, DCO sign-off, Plan structure and the TSP reference
 tests still run on a docs-only change.
 
-## CI: openvti-keyring (`.github/workflows/`)
+## CI: tessero-keyring (`.github/workflows/`)
 
 | Workflow (file) · jobs | Trigger | What it checks or does | Secrets / environment |
 |---|---|---|---|
@@ -165,7 +165,7 @@ repository ruleset on `main`, not classic branch protection.
 
 | Repo | Ruleset | Required |
 |---|---|---|
-| `tessero-pbc/openvti-keyring` | 15135312 | Signed commits; no force-push; no deletion. Status checks: **DCO sign-off and commit signature**, **Workflow files**, **Lint+Format+Types**, **Testing**, **Framework tests**, **Type check (ratchet)** (the last two added on 2026-11-22, after the fold). Not strict (a PR need not be up to date with `main`). No required-review rule |
+| `tessero-pbc/tessero-keyring` | 15135312 | Signed commits; no force-push; no deletion. Status checks: **DCO sign-off and commit signature**, **Workflow files**, **Lint+Format+Types**, **Testing**, **Framework tests**, **Type check (ratchet)** (the last two added on 2026-11-22, after the fold). Not strict (a PR need not be up to date with `main`). No required-review rule |
 
 `keyring-bifold` (ruleset 15135301) is frozen since the fold and archived after
 store build 282; its rules no longer gate anything that ships from `main`.
@@ -176,7 +176,7 @@ framework file). Organisation rulesets could not be listed (needs the
 `admin:org` scope), but the `rules/branches/main` endpoint returns every rule
 that applies, and showed only the repository ruleset.
 
-Re-check: `gh api repos/tessero-pbc/openvti-keyring/rules/branches/main`
+Re-check: `gh api repos/tessero-pbc/tessero-keyring/rules/branches/main`
 (look for `required_status_checks`). The required check names are job `name:`
 values: renaming one of those jobs needs the ruleset changed with it.
 

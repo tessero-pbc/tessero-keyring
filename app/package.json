@@ -14,13 +14,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tessero-pbc/openvti-keyring.git"
+    "url": "git+https://github.com/tessero-pbc/tessero-keyring.git"
   },
   "author": "",
   "bugs": {
-    "url": "https://github.com/tessero-pbc/openvti-keyring/issues"
+    "url": "https://github.com/tessero-pbc/tessero-keyring/issues"
   },
-  "homepage": "https://github.com/tessero-pbc/openvti-keyring#readme",
+  "homepage": "https://github.com/tessero-pbc/tessero-keyring#readme",
   "scripts": {
     "postinstall": "patch-package",
     "android": "react-native run-android --active-arch-only",
