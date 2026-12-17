@@ -263,11 +263,12 @@ while doing it, so a reviewer is not judging a wireframe that the real screen
 will contradict.
 
 - **The mechanism.** `scripts/plans/mockup-kit/tokens.ts` holds the theme values
-  the app renders (palette, Source Sans 3 sizes, spacing, the gradient header,
-  `Button` tiers, `ContactCard`, `RelationshipLayers` rows, the bottom sheet,
-  `InfoBox`, the tab bar and its labels), each with an anchor into the real
-  source (`app/src/keyring-theme/theme.ts`, `GradientHeaderBackground.tsx`, the
-  bifold components and the English strings). Its test fails when
+  the app renders (palette, IBM Plex Sans and Newsreader sizes, spacing, the ink
+  header, `Button` tiers, `ContactCard`, `RelationshipLayers` rows, the bottom
+  sheet, `InfoBox`, the tab bar and its labels), each with anchors into the real
+  source (`packages/core/src/brand-tokens.ts`, `app/src/tessero-theme/theme.ts`
+  and the Keyring theme it is built from, the framework components and the
+  English strings). Its test fails when
   the source no longer says what the token says. `kit.ts` draws screens from
   fragments named after the components they imitate (`header`, which includes
   the status bar, `tabBar`, `primaryButton`, `secondaryButton`,
@@ -276,7 +277,7 @@ will contradict.
   legend are wrapped for the widest likely system font, and the kit refuses notes
   that would run into the legend or past the canvas.
 - **The app's chrome, or a declared reason.** What makes a screen read as
-  Keyring is its header title (centred, white, bold, on the gradient), a filled
+  Keyring is its header title (centred, cream, semibold, on ink), a filled
   primary button with its shadow for the main action, and the dark tab bar. Each
   mockup accounts for each of the three, and the SVG records how
   (`<!-- mockup-chrome: title=… tabBar=… primary=… -->`):
@@ -294,10 +295,10 @@ will contradict.
   is not `<…>`, and the checker flags a linked SVG without the record.
 - **The contact sheet is what reviewers see; the SVGs are source.** An SVG alone
   may not render correctly in some viewers: in VS Code the mockups were reported
-  with no purple at all (header gradient and primary buttons), while the same
+  with none of its header or primary button colour, while the same
   files render correctly in Chromium. So every plan with mockups commits
   `mockups/sheet.png`, one PNG of all its screens side by side with their notes
-  and file-name captions in the app's real Source Sans 3 (about 2000 px wide,
+  and file-name captions in the app's real fonts (about 2000 px wide,
   three to a row), and embeds that, not the SVGs:
   `node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet
   docs/plans/<plan-name>/mockups` (needs Chromium; `CHROMIUM=` overrides its
@@ -322,9 +323,9 @@ will contradict.
   shows it and says so in its legend. If a dark theme is ever added, the kit
   gains a second token set and each plan states which theme its mockups show, or
   draws both for screens where the difference matters.
-- **Fonts.** The SVGs ask for Source Sans 3 and fall back to `system-ui`, since an
-  SVG on GitHub cannot load the app's font. The contact sheet (`kit.ts sheet`)
-  loads the real font from `app/src/assets/fonts/`.
+- **Fonts.** The SVGs ask for IBM Plex Sans (Newsreader for large titles) and fall
+  back to `system-ui`, since an SVG on GitHub cannot load the app's fonts. The
+  contact sheet (`kit.ts sheet`) loads the real fonts from `app/src/assets/fonts/`.
 - **Words.** Every visible string is copied verbatim from the precision section's
   copy for that screen; a mockup never introduces wording. A screen whose copy is
   not defined is not drawn: list it under the mockups as "not drawn, because its
