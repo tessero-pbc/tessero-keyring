@@ -704,10 +704,10 @@ and `main` takes the feature in one merge. This applies once the one-codebase
 fold has landed on `main` (see [`../DEVELOPMENT.md`](../DEVELOPMENT.md), "When
 this applies").
 
-- **One PR per step.** Each PR implements one reviewable step of the plan's
-  steps section (§7 in [`PLAN_TEMPLATE.md`](./PLAN_TEMPLATE.md)), in the plan's
-  order. Keep it small; a step too big to review splits into sub-steps, and the
-  plan says so.
+- **One PR per step,** or the several the plan's split table lists for it. Each
+  PR implements one reviewable step of the plan's steps section (§7 in
+  [`PLAN_TEMPLATE.md`](./PLAN_TEMPLATE.md)), or one listed part of it, in the
+  plan's order. Keep it small.
 - **Each PR is based on the previous PR's branch**; the first is based on the
   feature branch. A PR's diff is then its own step only. When every step has
   merged into the feature branch, one PR merges the feature branch into `main`.
@@ -840,7 +840,8 @@ P1, P2, and P3 when the plan holds stretch work); the lanes table `| Lane | Owne
 as UI/UX, core, plugin or another repo, upstream, test); a ` ```mermaid `
 dependency graph with the critical path marked; and the stack table
 `| PR n of N | Step | Tier | Base | Can start after |`, one row per step, cells
-like `3 of 7`, `7.3`, `P1`, and `PR 1, PR 2` or `none`. Two steps can proceed
+like `3 of 7`, `7.3`, `P1`, and `PR 1, PR 2` or `none` (with contract and
+"merges after" forms for a plan with a graph: "Building in parallel"). Two steps can proceed
 in parallel when neither is in the other's "can start after". Every other
 `###` heading in §7 is a step ending in its tier, `### 7.3 Step title (P1)`,
 and has a `**Owner:** <name or role>` line. The stack table's tier must agree
@@ -876,7 +877,11 @@ steps with no story and stories with no step; the author closes each item with
 evidence), the graph checker, and a named person who answers the owner-only
 questions. The result is recorded in the plan's `## … Open questions` section as
 a table `| Question | Blocks | Position | Gate |`, and the graph's `gate` field
-moves from `pending` to `passed`. During the build, each surprise is logged with
+moves from `pending` to `passed`. A row's Gate is `passed`; `assumption` (its
+Position has an **Assumption:** and a same-tier Fallback, and it blocks nothing);
+or `owner: <who>` (only that person can answer, and it blocks the nodes that
+name it in `blockedBy`, not the rest). The gate is not marked passed until the
+investigator's pass has run. During the build, each surprise is logged with
 the step it hit, and the weekly review asks whether the gate could have caught
 it.
 
@@ -904,27 +909,43 @@ node --experimental-strip-types scripts/plans/graph/plan-graph.ts ready         
 node --experimental-strip-types scripts/plans/graph/plan-graph.ts mermaid access # one plan's diagram
 ```
 
-- **A node is one PR.** `id` (`<plan>:<step>`, with `:contract` for a contract PR),
-  `step`, `tier`, `type` (the work type), `area` (the review area), `title`.
-- **`needs`** is merge order and agrees with the plan's stack table.
-  **`startNeeds`**, when present, is what must be done to start: edges are
-  **contract first**, so a node that only uses a type, a message or a fixture
-  starts when that contract is merged, not when the code behind it is. Without
-  it, a node starts when its `needs` are done.
-- A step too big for one agent splits into more PRs under its step id; the plan
-  says so.
-- `needs` may name another plan's node, or a whole tier (`access:tier:P1`).
+- **A node is one PR.** `id` (`<plan>:<step>`, then `:<part>` when a step is
+  several PRs, or `:contract` for a contract PR), `step`, `tier`, `type` (the work
+  type), `area` (the review area), `title`, and `repo` when the PR is in another
+  repository. A demo-page node is `FLOW` or `BACKEND` and names its repo. A node
+  that touches security code is `SEC`.
+- **A step too big for one agent splits** into several nodes under its step id,
+  and the plan lists them in a table after its stack table. The step keeps one
+  heading and one stack row; a reference to the step means all its PRs.
+- **A step that gathers fixes** has one node per tier and review area, marked
+  `fix`. Such a node may sit in an earlier tier than the step's heading.
+- **Start order and merge order** are both in the stack table's "Can start
+  after" column, which is authoritative: `PR 1, PR 4 contract; merges after PR 3,
+  PR 4`. What comes before "merges after" must be done to start (`startNeeds`);
+  `needs` is the merge order: the whole PRs named before it and after it. Edges
+  are **contract first** only where a step builds on the contract alone, and the
+  plan says why. `needs` may name another plan's step, or a whole tier
+  (`access:tier:P1`).
 - `touches` lists shared files (the VTA client, locale files, navigation, the DI
   container); `ready` warns when two open nodes share one.
-- `state` is `in-progress` or `done`.
+- `state` is `in-progress` or `done`; `blockedBy` names the owner-only question
+  that holds a node back.
 - `storyModes` marks the stories that are not proved on an emulator. Story test
   nodes are derived from the plan's stories table, never listed by hand.
+- **Diagrams are generated.** A plan's §7.0 carries `<!-- plan-graph:diagram
+  <plan> -->` and `<!-- /plan-graph:diagram -->`; `plan-graph.ts write` fills the
+  diagram and the longest chain per tier between them, and `check` fails when
+  they are stale. Chains are counted in PRs, not effort.
 
-The checker fails on a cycle, an unknown or later-tier dependency, a step with no
-node or a node with no step, a tier or stack table that disagrees with the plan,
-a claimed story no step builds, and a passed gate on a plan that still says TBD.
-The graph is the order of work; the precision section still says what each step
-does, and wins any disagreement.
+The checker fails on a cycle; an unknown or later-tier dependency or a bad tier
+reference; a step with no node or a node with no step; a tier or stack table that
+disagrees with the plan; a start edge that is neither in `needs` nor a contract
+of a needed step; an unknown state, or a node `done` before what it needs; a
+story that names a later tier's step or that no step builds; a badly formed gate
+row; a passed gate on a plan that still says TBD; and a stale diagram. `ready`
+lists the earliest tier first and leaves P3 out unless asked (`--p3`). The graph
+is the order of work; the precision section still says what each step does, and
+wins any disagreement.
 
 ### Review areas
 
@@ -936,7 +957,8 @@ across areas, read from their run records. For each area an agent builds a
 recording, the speed trend, new and changed screen text, the decisions logged
 since the last packet and the open flags. A person approves a packet at a commit;
 the next one shows only what changed. The security read is done the same way,
-area by area, and is finished before the tier release.
+area by area, and is finished before the tier release. **A tier exits only when
+every area's packet has been approved at the release-candidate commit.**
 
 ### The readable plan
 

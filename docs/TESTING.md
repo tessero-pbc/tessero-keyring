@@ -150,9 +150,7 @@ demonstration is the first full integration run it gets.
 This applies to a plan built from an implementation graph
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Building in parallel"). Testing is a
 layered filter: **a defect is fixed before the tier release it would ship in,
-not necessarily before its PR merges.** A security-boundary defect or a data-loss
-defect is the exception: it is fixed before the next nightly run is green and
-never crosses a tier release.
+not necessarily before its PR merges.** A security-boundary defect is held to more: it is fixed before the tier release it would ship in, or recorded as a risk a maintainer explicitly accepts in that tier's companion. A data-loss defect is fixed before the tier release it would ship in. For both, the aim is before the next green nightly. Only other findings roll forward to a later tier.
 
 **What is in place and what is setup work.** The CI workflows of this repository
 are mostly disabled at present; `gh workflow list --all` says which. The nightly
@@ -161,7 +159,7 @@ timing, the wording check and the weekly sweeps do not exist yet. Each is a setu
 item of the plan that needs it (for the CAMP plans,
 `plans/camp-keyring-plan.md` §8.5). Until an item is done, the rules above apply
 to what it would have covered, and a tier's exit demonstration is the check that
-catches it.
+catches it. **Until a plan's CI workflows and its nightly are both set up, its `SEC`, `FLOW` and `BACKEND` work keeps today's per-PR bar:** the tests a change needs are run before it merges.
 
 ### Work types
 
@@ -172,11 +170,17 @@ runs. A change that spans types takes the strictest.
 |---|---|---|---|---|---|
 | `SEC` | grants, approval, revoke, keys, signing, sign-in, recovery, export signing | unit and contract tests; agent review against the plan's precision section | lab e2e of grant and revoke | exit journey on real devices; security read complete | reads the diff before it merges |
 | `DEVICE` | attestation, push, camera, biometrics, native code | native build, unit tests, emulator smoke | Android emulator and iOS simulator | run on real devices | runs the device check |
-| `FLOW` | journeys across the wallet and services | unit tests, one emulator flow with screenshots | two-device lab journeys | the journey three times in a row | reads the run record |
-| `BACKEND` | integration with the VTA, VTC or a host | contract tests against the stand-in | lab stack at the pinned images | the real pin, or the named fallback, recorded | by review area |
+| `FLOW` | journeys across the wallet and services, and demo-page flows | unit tests, one emulator flow with screenshots | two-device lab journeys | the journey three times in a row | reads the run record |
+| `BACKEND` | integration with the VTA, VTC or a host, including the demo page's clients | contract tests against the stand-in | lab stack at the pinned images | the real pin, or the named fallback, recorded | by review area |
 | `UI` | screens, states, copy, locales | jest; emulator screenshot beside the mock | screenshots against mocks for changed screens | UX pass | by review area |
 | `LOGIC` | pure modules, tooling, harness | unit tests, typecheck, lint | full suites | nothing extra | samples |
-| `DOCS` | documents, guides, the demo page | lint and its own tests | page smoke | cold read where the plan names one | by review area |
+| `DOCS` | documents and guides | lint and its own tests | link and page checks | cold read where the plan names one | by review area |
+
+**Security code makes a change `SEC`,** whatever its graph node says: approval, revoke, grants, keys and signing, the phone lock and the calls that reach the VTA (`modules/connected-agents`, `modules/grants`, `modules/trust-tasks`, `hardware-signing` and `contexts/biometric-confirmation` in `packages/core/src`). A CI rule on those paths is a setup item; until it exists the reviewing agent applies it.
+
+**Two CI rounds, then a person looks.** A PR still red after two rounds of agent fixes goes to a maintainer, who unblocks it or re-scopes the step.
+
+**A tier exits** only when every review area's packet has been approved at the release-candidate commit, besides its exit demonstration.
 
 A layer that lets too much through is tightened: when more than two escaped
 defects of one type are found at a tier release, a security or data-loss defect
@@ -225,7 +229,7 @@ read beside the plan's mocks and flow walkthrough.
 Agents run these and a maintainer triages the results: security (the week's
 `SEC` changes against each plan's §9, and dependency advisories); screens against
 mocks across every screen; flaky tests; upstream and dependency changes;
-duplicated and dead code; and **test gaps** (interactions across review areas,
+duplicated and dead code; a **mutation run** over the security code (a change no test notices is a gap); and **test gaps** (interactions across review areas,
 two-phone and concurrency cases, a lost connection or a killed app mid-action,
 an upgrade with real data, functions no journey touches, slow or duplicate
 tests). A gap becomes a proposed test or story, and an accepted one becomes a

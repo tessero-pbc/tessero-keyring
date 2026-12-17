@@ -212,7 +212,7 @@ Anything else this plan is blocked on, and on whom (people, decisions, devices),
 
 | Question | Blocks | Position | Gate |
 |---|---|---|---|
-| <question, with the evidence read> | <steps> | <resolved: … / **Assumption:** … Fallback: …> | <passed, or waiting on <name>> |
+| <question, with the evidence read> | <steps> | <resolved: … / **Assumption:** … Fallback: …> | <passed, assumption, or owner: <name>> |
 ## 12. Reviews
 
 | Rev | Companion |

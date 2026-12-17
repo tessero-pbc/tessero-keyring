@@ -103,12 +103,14 @@ What talks to what. Solid arrows exist today or are built here; the dotted one i
 
 **Two levels of control.** *Standard control* is this plan's scope and needs nothing outside it: on every request the VTA checks the grant, a revoke makes the tool's tokens stop working at once, the VTA writes the revoke to its audit log, and the tool is sent the HCP revocation notice. *Extended control* is optional: someone else may supply an enforcement extension that acts outside the VTA, for example inside the tool's own host. It connects only as a client or subscriber of the VTA, through HCP or Trust Task contracts we define; our product is complete without it, and we make no claim about what it would block. The screens therefore always say what is not enforced: settings a tool is asked to follow are "asked, not enforced", and work a tool already started is not guaranteed to stop (§1.5, §6.4, §6.5).
 
+**How it is built and reviewed.** Agents work on several steps at once, in the order this plan's implementation graph gives. Quick checks run on each change, full journeys and screen comparisons each night, and real phones at each tier release. A person reads the security-related changes before they merge and reviews everything else by area of the app. Open questions are settled before the work starts. Much of this testing is still to be set up ([CAMP plan](../camp-keyring-plan.md), §8.5); until it is, changes are tested before they merge, as now.
+
 **How we'll know it works**
 
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
 | An approval names who, what for, what and how long (for an action: what it will do, to whom, what it sends, when), and fails closed on expiry | jest, `approveFlow` and screen tests (§8.1) | CI | Planned |
-| An answer whose confirmation is lost is never called "not shared" and never re-sent before Keyring asks the VTA where the request stands | jest, `approveFlow.test.ts` with a spy on the VTA port (7.3, 7.12) | CI | Planned |
+| An answer whose confirmation is lost is never called "not shared" and never re-sent before Keyring asks the VTA where the request stands | jest, `approveFlow.test.ts` with a spy on the VTA port (7.3) | CI | Planned |
 | "Revoked." appears only after the VTA's full listing confirms, and once | jest, `revoke.test.ts` (7.4) | CI | Planned |
 | A second linked phone shows a request answered and a grant revoked on the first, and sends nothing for them | jest with a fake VTA; the emulator and simulator as two phones (7.23) | CI, lab | Planned |
 | A revoked tool's next request is refused and its tokens no longer work | lab run, demo client against the VTA (§8.2) | Lab stack | Planned |
@@ -235,15 +237,15 @@ Written before the flows; each flow of §6.1 names the stories it walks through 
 | US-1 | Person | As a person, I want to see who is asking, what for, what it can read and for how long before I approve a tool's request, so that I share only what I mean to | P0 | The approve screen shows the four rows; after the phone lock, "Approved." appears only once the VTA confirms the grant | A3, A3w, A4 | 7.3; `approveView.test.ts`, `approveFlow.test.ts`; lab P0 journey |
 | US-2 | Person | As a person, I want to connect a tool by scanning the code on its page, giving it only my VTA's address, so that the tool never gets a channel to my phone | P0 | After "Continue" the page receives only the VTA's address and its request then appears on the phone | A1, A2, A2s | 7.5; `VtaAskScreen.test.tsx`, `vtaAskSend.test.ts` (existing) |
 | US-3 | Person | As a person, I want a request I leave unanswered to expire with nothing shared, so that silence never means yes | P0 | An expired request reads "This request has expired." and "Nothing was shared.", and nothing is sent to the VTA | B2 | 7.2, 7.3; `approveFlow.test.ts` (expired sends nothing) |
-| US-4 | Person | As a person, I want to decline a request, so that a tool I do not trust gets nothing | P0 | "Decline" shows "Declined." and "Nothing was shared."; an undelivered decline is retried and the request fails closed at expiry | B3, B3e | 7.3, 7.12; `approveFlow.test.ts` |
+| US-4 | Person | As a person, I want to decline a request, so that a tool I do not trust gets nothing | P0 | "Decline" shows "Declined." and "Nothing was shared."; an undelivered decline is retried and the request fails closed at expiry | B3, B3e | 7.3; `approveFlow.test.ts` |
 | US-5 | Person | As a person, I want an action request to show what the tool will do, who it says it sends to, what it sends and when, so that I approve the action and not a read | P0 | The action rows show, the recipient reads "as the tool states it. Not checked." or "Not stated by the tool", and the read notice never shows | B1a, B1n, B1s | 7.2; `approveView.test.ts`; lab P0 journey action leg |
-| US-6 | Person | As a person, I want to be told when Keyring could not confirm my answer after a lost connection, so that I never believe nothing was shared when my VTA may have my approval, and never answer twice | P0 | After 30 seconds with no confirmation the screen reads "We couldn't confirm your answer." with "Check again", which asks the VTA where the request stands and shows that outcome before anything is sent again | A3e, A3k, B3e | 7.3, 7.12; `approveFlow.test.ts` (lost confirmation re-reads before any resend; lost connection during decline) |
+| US-6 | Person | As a person, I want to be told when Keyring could not confirm my answer after a lost connection, so that I never believe nothing was shared when my VTA may have my approval, and never answer twice | P0 | After 30 seconds with no confirmation the screen reads "We couldn't confirm your answer." with "Check again", which asks the VTA where the request stands and shows that outcome before anything is sent again | A3e, A3k, B3e | 7.3; `approveFlow.test.ts` (lost confirmation re-reads before any resend; lost connection during decline) |
 | US-7 | Person | As a person, I want one screen listing every tool and sub-agent that can read my context, so that I can see and end access in one place | P0 | "Who can read it" lists each grant with what it reads and until when, a sub-agent indented under its tool | D0, D0l | 7.19; `WhoCanReadIt.test.tsx`, `useGrants.test.ts` |
 | US-8 | Person | As a person, I want to see plainly when no tool can read my context, so that the empty state is not mistaken for an error | P0 | The empty section reads "No tool can read your context." | D0n | 7.19; `WhoCanReadIt.test.tsx` (empty section) |
 | US-9 | Person | As a person, I want to revoke a tool and know its next request is refused, so that I can end access I no longer want | P0 | After "Revoke" the sheet reads "Revoking "<client>"…" until a full listing confirms, then "Revoked. Its next request will be refused." once, "Work it already started is not guaranteed to stop." and whether the tool was told | D1, D2w, D3, D3n | 7.4; `revoke.test.ts`; lab refusal after revoke |
 | US-10 | Person | As a person, I want to be told when a revoke is incomplete because a sub-agent still has access, so that I never believe access ended when it did not | P0 | A remaining sub-agent entry shows "Revoke incomplete" with its name, "Try again" and "Close", and "Revoked." is never shown, neither while the sweep runs nor after | D2w, D4 | 7.4; `revoke.test.ts` (remaining sub-agent entry; no "Revoked." before the full listing) |
-| US-11 | Person | As a person, I want a revoke made while my VTA cannot be reached to keep trying, so that a lost connection does not leave a tool connected unnoticed | P0 | The row reads "Revoking…" and the revoke is retried at app start, on opening the list and on "Try again" | D2e | 7.4, 7.12; `revoke.test.ts` (offline revoke, restart resumes) |
-| US-12 | Person | As a person, I want a revoke made while an approved action is in flight to stop that action's use of the grant, so that revoking during an action still counts | P0 | An action approved and then revoked before use is refused at its use, and Activity shows the approval and the revoke with no read | B1s, D3 | 7.12; jest revoke during an action in flight; lab P0 journey action leg |
+| US-11 | Person | As a person, I want a revoke made while my VTA cannot be reached to keep trying, so that a lost connection does not leave a tool connected unnoticed | P0 | The row reads "Revoking…" and the revoke is retried at app start, on opening the list and on "Try again" | D2e | 7.4; `revoke.test.ts` (offline revoke, restart resumes) |
+| US-12 | Person | As a person, I want a revoke made while an approved action is in flight to stop that action's use of the grant, so that revoking during an action still counts | P0 | An action approved and then revoked before use is refused at its use | B1s, D3 | 7.4; jest revoke during an action in flight; lab P0 journey action leg |
 | US-13 | Person | As a person, I want to set safety settings once for every tool, split by who enforces them, so that I know which rules are enforced and which are only asked | P1 | "Safety settings" shows "Your VTA enforces these" and "Connected tools are asked to follow these", and saved values are the ones the VTA lists back | C1, C2, C2w, C3 | 7.7; `safetySettings.test.tsx`; lab standing rule refusal |
 | US-14 | Person | As a person, I want to start from simple example limits on first run or a tool's first approval, so that I do not have to design rules from nothing | P1 | "Choose simple limits" offers three examples with "Ask me first" selected; "Not now" writes nothing | C0, A4f, H1b | 7.7, 7.10; `safetySettings.test.tsx`, `approveView.test.ts`, `guidedStart.test.tsx` |
 | US-15 | Person | As a person, I want a guided first run that explains what Keyring protects and lets me practise a revoke, so that I learn the controls before I need them | P1 | A fresh install shows "What Keyring protects", a first request and a practice revoke ending "Revoked. Its next request will be refused." | H1, H2, H3 | 7.10; `guidedStart.test.tsx`; smoke nightly leg |
@@ -825,61 +827,105 @@ Each tier is a complete, working product that builds on the one before. If time 
 | Test | Test lane | 7.12, 7.13, 7.21 |
 | VTI upstream | VTI team (asks only, §10) | none |
 
+<!-- plan-graph:diagram access: generated by scripts/plans/graph/plan-graph.ts write; do not edit -->
 ```mermaid
 flowchart LR
-    s1["7.1 HCP on"] --> s19["7.19 grant record and screen"]
-    s19 --> s4["7.4 revoke sweep"]
-    s1 --> s2["7.2 action framing"]
-    s2 --> s3["7.3 approve rows"]
-    s3 --> s7["7.7 settings"]
-    s7 --> s10["7.10 guided start"]
-    s10 --> s13["7.13 P1 journey"]
-    s13 --> s20a["7.20a demo page writes (P3)"]
-    s20a --> s20["7.20 notes a tool adds (P3)"]
-    s3 --> s4
-    s4 --> s12["7.12 behaviour tests"]
-    s12 --> s13
-    s5["7.5 demo page"] --> s4
-    s1 --> s6["7.6 sign-in"]
-    s5 --> s6
-    s1 --> s7
-    s1 --> s8["7.8 activity"]
-    s5 --> s9["7.9 declaring client"]
-    s3 --> s10
-    s6 --> s13
-    s8 --> s13
-    s9 --> s13
-    s4 --> s22["7.22 reconnect refused"]
-    s1 --> s11["7.11 key view (P3)"]
-    s13 --> s14["7.14 recovery"]
-    s13 --> s15["7.15 alert"]
-    s13 --> s16["7.16 second provider"]
-    s4 --> s17["7.17 fixes from use"]
-    s5 --> s17
-    s1 --> s18["7.18 review fixes"]
-    s19 --> s20
-    s13 --> s21["7.21 contract stubs (P3)"]
-    s4 --> s23["7.23 second linked phone"]
-    s19 --> s24["7.24 revoke from the list"]
-    s4 --> s24
-    linkStyle 0,1,2,3,4,5,6,24 stroke-width:4px
+    access_7_1["7.1 HCP on behind the release gate (P0)"]
+    access_7_2["7.2 Action requests on the consent request, shown as one use (P0)"]
+    access_7_3["7.3 Approve rows, timeout copy, three locales (P0)"]
+    access_7_19["7.19 Generic grant record and the 'Who can read it' screen (P0, 2 PRs)"]
+    access_7_5["7.5 Demo assistant page as an HCP client (P0)"]
+    access_7_4["7.4 Revoke: refuse next, sweep, incomplete (P0)"]
+    access_7_6["7.6 Sign in with Keyring at a client, through a VTC (P1, 2 PRs)"]
+    access_7_7["7.7 Safety settings (P1, 2 PRs)"]
+    access_7_8["7.8 Activity with the log check (P1, 2 PRs)"]
+    access_7_9["7.9 A client that follows directives (P1)"]
+    access_7_10["7.10 Guided start (P1, 2 PRs)"]
+    access_7_12["7.12 Behaviour tests (P1)"]
+    access_7_13["7.13 P1 journey on our own stack (P1, 2 PRs)"]
+    access_7_22["7.22 Reconnect refused after revoke (P1)"]
+    access_7_23["7.23 A second linked phone: answered and revoked elsewhere (P1)"]
+    access_7_24["7.24 Revoke from a 'Who can read it' row (P1)"]
+    access_7_14["7.14 Recover after the only phone is lost (P2, 2 PRs)"]
+    access_7_15["7.15 Approval alert with the app closed (P2)"]
+    access_7_16["7.16 Second model provider at the demo page (P2)"]
+    access_7_17["7.17 Fixes from observed use (P2, per tier and area)"]
+    access_7_18["7.18 Fixes from the security review (P2, per tier and area)"]
+    access_7_20a["7.20a The demo page writes a note under a write grant (P3)"]
+    access_7_20["7.20 Notes a tool adds: write grants and review (P3)"]
+    access_7_11["7.11 Key view (P3)"]
+    access_7_21["7.21 Extension contract stubs X-1 to X-4 (P3)"]
+    access_7_1 --> access_7_2
+    access_7_1 --> access_7_3
+    access_7_2 -. contract .-> access_7_3
+    access_7_1 --> access_7_19
+    access_7_1 --> access_7_4
+    access_7_19 -. contract .-> access_7_4
+    access_7_5 --> access_7_4
+    access_7_1 --> access_7_6
+    access_7_5 --> access_7_6
+    access_7_1 --> access_7_7
+    access_7_3 --> access_7_7
+    access_7_1 --> access_7_8
+    access_7_5 --> access_7_9
+    access_7_3 --> access_7_10
+    access_7_7 --> access_7_10
+    access_7_4 --> access_7_12
+    access_7_8 --> access_7_12
+    access_7_6 --> access_7_13
+    access_7_7 --> access_7_13
+    access_7_8 --> access_7_13
+    access_7_9 --> access_7_13
+    access_7_10 --> access_7_13
+    access_7_12 --> access_7_13
+    access_7_4 --> access_7_22
+    access_7_4 --> access_7_23
+    access_7_19 --> access_7_24
+    access_7_4 --> access_7_24
+    access_7_13 --> access_7_14
+    access_7_13 --> access_7_15
+    access_7_13 --> access_7_16
+    access_7_4 --> access_7_17
+    access_7_5 --> access_7_17
+    access_7_13 --> access_7_17
+    access_7_1 --> access_7_18
+    access_7_4 --> access_7_18
+    access_7_13 --> access_7_18
+    access_7_13 --> access_7_20a
+    access_7_19 --> access_7_20
+    access_7_13 --> access_7_20
+    access_7_20a --> access_7_20
+    access_7_1 --> access_7_11
+    access_7_13 --> access_7_21
+    linkStyle 0,1,10,14,21,27 stroke-width:4px
 ```
-Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) is on the P0 path, and 7.2 and 7.3 run beside it and also join at 7.4. P1: 7.1, 7.2, 7.3, 7.7, 7.10, 7.13; 7.10 waits for 7.7 because the guided start's limits page is the settings presets (§6.7). P2 tail: 7.13, 7.14, with 7.15 and 7.16 beside it. P3 (stretch) follows 7.13 and holds up no requested tier: 7.20a then 7.20, with 7.11 and 7.21 on no path. The demo client lane (7.5, 7.9), 7.6, 7.8 and 7.12 run beside the P1 path. 7.22 follows 7.4 and is on no path; so do 7.23 (a second linked phone) and 7.24 (revoke from the list row), which follow 7.4 (7.24 also 7.19); the P1 exit shows them in their own checks after the journey, so the journey does not wait for them. 7.11 is P3, so the P1 exit is the CAMP path only. 7.21 starts after 7.13. 7.17 starts after the P0 exit (7.4 and 7.5) and 7.18 after 7.1: both run across the tier exits, so their fixes land while later tiers are built (§8.6), and neither is on a path.
+
+Longest chain of PRs in which each can start only after the one before, ending in each tier (thick above; counted in PRs, not effort):
+
+- P0 (2 PRs): 7.1 → 7.2
+- P1 (8 PRs): 7.1 → 7.3 → 7.7 settings → 7.7 limits → 7.10 pages → 7.10 practice → 7.13 journey → 7.13 second
+- P2 (10 PRs): 7.1 → 7.3 → 7.7 settings → 7.7 limits → 7.10 pages → 7.10 practice → 7.13 journey → 7.13 second → 7.14 rotate → 7.14 onlyphone
+- P3 (10 PRs): 7.1 → 7.3 → 7.7 settings → 7.7 limits → 7.10 pages → 7.10 practice → 7.13 journey → 7.13 second → 7.20a → 7.20
+<!-- /plan-graph:diagram -->
+
+P3 is stretch and holds up no requested tier. 7.10 builds its limits page from the settings presets (§6.7), so it follows 7.7. 7.22, 7.23 and 7.24 are shown at the P1 exit in their own checks after the journey, so the journey does not wait for them. 7.17 and 7.18 are one PR per tier and review area, and are left out of the chains.
+
+**Can start after** is what must be done to start a step, and it is authoritative: "contract" means only that step's small contract PR (a type, a message or a fixture schema), and "merges after" gives the rest of the merge order. The graph is checked against this column.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 25 | 7.1 | P0 | feat/delegated-agent-access | none |
 | 2 of 25 | 7.2 | P0 | PR 1 | PR 1 |
-| 3 of 25 | 7.3 | P0 | PR 2 | PR 2 |
+| 3 of 25 | 7.3 | P0 | PR 2 | PR 1, PR 2 contract; merges after PR 2 |
 | 4 of 25 | 7.19 | P0 | PR 1 | PR 1 |
-| 5 of 25 | 7.4 | P0 | PR 3 | PR 3, PR 4, PR 6 |
+| 5 of 25 | 7.4 | P0 | PR 3 | PR 1, PR 4 contract, PR 6; merges after PR 3, PR 4 |
 | 6 of 25 | 7.5 | P0 | openvti-starter `feat/delegated-agent-access-demo` | none |
 | 7 of 25 | 7.6 | P1 | feat/delegated-agent-access | PR 1, PR 6 |
 | 8 of 25 | 7.7 | P1 | feat/delegated-agent-access | PR 1, PR 3 |
 | 9 of 25 | 7.8 | P1 | feat/delegated-agent-access | PR 1 |
 | 10 of 25 | 7.9 | P1 | PR 6 (openvti-starter) | PR 6 |
 | 11 of 25 | 7.10 | P1 | feat/delegated-agent-access | PR 3, PR 8 |
-| 12 of 25 | 7.12 | P1 | PR 5 | PR 5 |
+| 12 of 25 | 7.12 | P1 | PR 5 | PR 5, PR 9 |
 | 13 of 25 | 7.13 | P1 | PR 12 | PR 7, PR 8, PR 9, PR 10, PR 11, PR 12 |
 | 14 of 25 | 7.22 | P1 | feat/delegated-agent-access | PR 5 |
 | 15 of 25 | 7.23 | P1 | feat/delegated-agent-access | PR 5 |
@@ -893,6 +939,19 @@ Critical paths (thick), by step id. P0: 7.1, 7.19, 7.4; the grant layer (7.19) i
 | 23 of 25 | 7.20 | P3 | feat/delegated-agent-access | PR 4, PR 13, PR 22 |
 | 24 of 25 | 7.11 | P3 | feat/delegated-agent-access | PR 1 |
 | 25 of 25 | 7.21 | P3 | feat/delegated-agent-access | PR 13 |
+
+**Steps built as more than one PR.** Each keeps its step id and its one stack row; its PRs merge in this order.
+
+| Step | PRs |
+|---|---|
+| 7.6 | the approval in Keyring; the page's side (openvti-starter), which needs only 7.5 |
+| 7.7 | the settings screen; simple limits and the standing rules |
+| 7.8 | the Activity view; the log check |
+| 7.10 | the two guided pages; the first request and practice revoke |
+| 7.13 | the journey; the second client and sub-agent legs |
+| 7.14 | remove-then-rotate from a second phone; the only-phone card |
+| 7.19 | the grant record, adapter and `useGrants()`; the screen, which can be written from the record type |
+| 7.17, 7.18 | one PR per tier and review area that has findings; one with none is closed |
 
 **Tiers and the CAMP plan's steps.** P0 gives step 2 (a request with a purpose and a time) and step 3 (the approval), step 6 as an action approval (shown as one use under an assumption, this plan's §3.2), and step 8's refusal of the next request with the audit event, on our own stack. P1 adds step 1 (sign-in, through the lab community), safety settings for step 3, activity for step 8, and step 7 only as a second instance of our demo page bound by the same settings. The P1 journey omits step 4 (a second model provider, P2, 7.16), step 5 (the rooms plan's) and step 7's verification of agents (X-4, proposed). A joint run with other implementers is outside these tiers, and its timing is set by its owners. `web_space_subtask` §7.0 maps its own tiers.
 
@@ -922,11 +981,15 @@ Render the action variant of the VTA's consent request for an HCP grant (§3.2, 
 
 The §6.2 copy and states, frames A3 to A4 (A3e and A3k included), B2, B3 and B3e of §6.1. Acceptance: screen tests for each row and for the sending (both actions disabled), approved, declined, expired and not-confirmed states; a dismissed phone lock sends nothing; "Approved." appears only after the VTA confirms the grant, and with no confirmation in 30 seconds the not-confirmed state appears, reading "We couldn't confirm your answer." and never "Nothing was shared."; "Check again" reads the request's state from the VTA before anything is sent, and leads to the approve screen (still pending), the approved state (a grant issued), the declined state, the expired state, or the not-confirmed state again (not reached), with a spy on the VTA port showing no second approval without that read; an undelivered decline is retried at app start; the three locale files carry every key; accessibility labels read "label, value".
 
+Behaviour tests, each a jest test that fails on the pre-change code: an approval that times out; an undelivered decline is retried and the request fails closed at expiry; a confirmation lost after the approval reached the VTA is checked there ("Check again" shows "Approved.") before anything is sent again, and no second approval is sent.
+
 ### 7.4 Revoke: refuse next, sweep, incomplete (P0)
 
 **Owner:** Keyring app team
 
 §3.5 in full. Acceptance: with a fake VTA, a remaining sub-agent entry yields `incomplete` with its name and never `revoked`; the in-progress sheet reads "Revoking "<client>"…" and no "Revoked." appears before the full listing confirms; the done outcome shows "Revoked." once (the told and not-told lines lose their leading "Revoked."); "Try again" re-sweeps and "Close" leaves the record `incomplete`; restart reconcile resumes `revoking`; lab run: the demo client's next query after revoke is refused with the VTA's `hcp:invalidToken` error (HCP's code is `invalid-token`, `HCP 2.0-draft-3` §5.5) and the audit event appears within 60 s; the done outcome shows the §6.5 line that work already started is not guaranteed to stop, and so does the incomplete outcome; the not-told line replaces the told line when `revocation.notified` is `abandoned` (frames D1 to D4 of §6.1). Depends on VTI-Q55.
+
+Behaviour tests, each a jest test that fails on the pre-change code: a revoke during a pending request removes it; an action approved and then revoked before use is refused at its use with `hcp:invalidToken` (also run as the lab P0 journey's action leg, §8.2); a read in flight when the revoke lands may complete and the next request is refused; a connection lost during a revoke keeps it queued and a restart resumes it.
 
 **Fallback:** sweep by `subtree` listing as specified (VTI-ACL-081); if the VTA lists no lineage, revoke only the agent's own entry and show "Revoke incomplete" whenever any `ai-agent` entry created after the agent's remains.
 
@@ -988,7 +1051,7 @@ The demo client declares `directives/2.0` and refuses a use a `deny` covers. Acc
 
 **Owner:** Test lane
 
-Keyring's tests against VTA and HCP fixtures: approval timeout; revoke during a pending request; revoke during an action in flight (an action approved, then revoked before the tool uses it: its use is refused with `hcp:invalidToken`, and Activity shows the approval and the revoke with no read); revoke while a read is in flight (the read that started may complete; the next request is refused); lost connection during approve (the confirmation lost after the approval reached the VTA: "Check again" finds the grant and shows "Approved." with no second approval sent) and during revoke. Acceptance: each case has a jest test that fails on the pre-change code; the lab P0 journey's action leg (§8.2) also revokes one approved action before use and records the refusal.
+What the interrupted cases leave in Activity (7.8). The cases themselves are tested in the P0 steps that build them (7.3, 7.4). Against VTA and HCP fixtures: an action approved and then revoked before use shows the approval and the revoke with no read; a lost and re-checked approval shows once; a revoke queued offline shows when it lands. Acceptance: each has a jest test that fails on the pre-change code, and the lab P0 journey's action leg is read back in Activity.
 
 ### 7.13 P1 journey on our own stack (P1)
 
@@ -1024,13 +1087,13 @@ A selector between two providers; re-running under the same grant. Acceptance: b
 
 **Owner:** Keyring app team
 
-Copy, flow and accessibility fixes from what people saw: the tier exit demonstrations and the UAT of each tier (this plan's §8.6), and observed user sessions. It runs across the tier exits, not as one block at the end: the findings of a tier are dispositioned when its UAT ends, and their fixes land as PRs of this step while the next tier is built, so a fix never holds back the tier it came from. The findings of P2's own UAT land as fixes after the freeze (`docs/TESTING.md`, "How a plan ends"). Acceptance: each finding has a disposition in a dated companion that names the tier and the check where it was found; each fix has a test or a screenshot; no P0 or P1 finding is left without a disposition at P2's exit.
+Copy, flow and accessibility fixes from what people saw: the tier exit demonstrations and the UAT of each tier (this plan's §8.6), and observed user sessions. It runs across the tier exits, not as one block at the end: the findings of a tier are dispositioned when its UAT ends, and their fixes land as PRs of this step while the next tier is built, so a fix never holds back the tier it came from. A security finding is not a finding of this step: 7.18's rule applies to it. The work is one PR per tier and review area. The findings of P2's own UAT land as fixes after the freeze (`docs/TESTING.md`, "How a plan ends"). Acceptance: each finding has a disposition in a dated companion that names the tier and the check where it was found; each fix has a test or a screenshot; no P0 or P1 finding is left without a disposition at P2's exit.
 
 ### 7.18 Fixes from the security review (P2)
 
 **Owner:** Keyring app team
 
-The security review runs in two parts, not as one block at the end: a person's read of each security-boundary PR as it is reviewed (§8.6 names the steps), and a security read of the whole P1 product at the end of P1 (the grant record and screen, approve and the one-use action, revoke and the sweep, sign-in through the VTC, settings writes, Activity's log check and reconnect refused). Fixes for findings from either land as PRs of this step while later tiers are built, so a fix never holds back the tier it came from; a finding that makes a tier's stated claim false is fixed in the step that made the claim, in its own tier, and its disposition points there. Acceptance: each finding has a disposition in a dated companion naming the PR or the read it came from; each fix has a regression test; the end-of-P1 security read is recorded in a dated companion before P2's exit.
+The security review runs in two parts, not as one block at the end: a person's read of each security-boundary PR as it is reviewed (§8.6 names the steps), and a security read of the whole P1 product at the end of P1 (the grant record and screen, approve and the one-use action, revoke and the sweep, sign-in through the VTC, settings writes, Activity's log check and reconnect refused). Fixes from either land as PRs of this step, one per tier and review area; the step closes at P2, and each tier's fixes ship with that tier. **A security-boundary defect is fixed before the tier release it would ship in, or recorded as a risk that a maintainer explicitly accepts in that tier's companion. Only findings that are not security findings roll forward to a later tier.** In the same way, a finding that makes a tier's stated claim false is fixed in the step that made the claim, in its own tier, and its disposition points there. Acceptance: each finding has a disposition in a dated companion naming the PR or the read it came from; each fix has a regression test; the end-of-P1 security read is recorded in a dated companion before P2's exit.
 
 ### 7.19 Generic grant record and the "Who can read it" screen (P0)
 
@@ -1118,11 +1181,11 @@ The CAMP plan's shared tests name edge cases, and its success measures ask for a
 
 | CAMP edge case | Where it is tested |
 |---|---|
-| An approval that times out | 7.12; frame B2; `approveFlow.test.ts` (expired sends nothing) |
-| A revoke during an action | 7.12: an action approved and then revoked before use is refused at its use (jest, and the lab action leg); a read in flight when the revoke lands may complete, and the next request is refused; a revoke during a pending request removes the record (`hcp/reconcile.ts`). An action already taken is not undone and running work is not guaranteed to stop (§1.2, frame D3) |
+| An approval that times out | 7.3; frame B2; `approveFlow.test.ts` (expired sends nothing) |
+| A revoke during an action | 7.4: an action approved and then revoked before use is refused at its use (jest, and the lab action leg); a read in flight when the revoke lands may complete, and the next request is refused; a revoke during a pending request removes the record (`hcp/reconcile.ts`). An action already taken is not undone and running work is not guaranteed to stop (§1.2, frame D3); its Activity record, 7.12 |
 | A revoked agent connecting again | 7.22, Flow L: refused with `subjectRevoked` on a VTA with revocation records (jest); not on the lab pin |
 | Stopping sub-agents | the sweep of 7.4 (frame D4): a sub-agent's entries are removed and its next request is refused; stopping the sub-agent's running work is not claimed |
-| A lost connection | 7.12; frames A3e, A3k, B3e and D2e; `approveFlow.test.ts` (a lost confirmation is checked at the VTA before anything is sent again), `revoke.test.ts` (offline, restart resumes) |
+| A lost connection | 7.3, 7.4; frames A3e, A3k, B3e and D2e; `approveFlow.test.ts` (a lost confirmation is checked at the VTA before anything is sent again), `revoke.test.ts` (offline, restart resumes) |
 | Authorize, revoke and reconstruct | the P1 journey (7.13); reconstruct is Activity built from the VTA and HCP audit logs with the log check (7.8, Flow E) |
 
 ### 8.6 Human checkpoints and UAT
@@ -1156,7 +1219,7 @@ Where people review and test this plan, under the regime in [`docs/TESTING.md`](
 | US-9 | After "Revoke": "Revoking "<client>"…", then "Revoked. Its next request will be refused." (once), "Work it already started is not guaranteed to stop." and whether the tool was told; the page's next request is refused | Any device |
 | US-10 | With a sub-agent entry left, the sheet shows "Revoke incomplete" with its name, "Try again" and "Close", and "Revoked." never appears, not even while it is revoking | Any device |
 | US-11 | A revoke made offline reads "Revoking…" and completes after the app restarts online | Any device |
-| US-12 | An action approved and then revoked before use is refused at its use; Activity shows the approval and the revoke with no read | Any device |
+| US-12 | An action approved and then revoked before use is refused at its use | Any device |
 | **P1** | | |
 | US-13 | "Safety settings" shows "Your VTA enforces these" and "Connected tools are asked to follow these"; a saved value is the one listed back | Any device |
 | US-14 | "Choose simple limits" offers three examples with "Ask me first" selected; "Not now" writes nothing | Any device |
@@ -1194,7 +1257,7 @@ Hardware attestation is not involved in this plan's stories; the phone lock befo
 
 ### 8.7 Work types, review areas and test marks
 
-Each step's work type and review area are in [`agent_access_subtask.graph.json`](./agent_access_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: asking and approving, "Who can read it", Activity, getting started and recovery, and the demo page. Marked `device`: US-25, US-26 and US-28 (a second physical phone, the closed-app alert). Marked `judgement`: US-15 (whether the guided start makes sense to a first-time reader). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged.
+Each step's work type and review area are in [`agent_access_subtask.graph.json`](./agent_access_subtask.graph.json), which also gives the start order ([`../CLAUDE.md`](../CLAUDE.md), "Building in parallel"; the layers are [`../../TESTING.md`](../../TESTING.md), "Layered testing for parallel agent builds"). Review areas: asking and approving, "Who can read it", Activity, getting started and recovery, the demo page, and, for some 7.17 and 7.18 fixes, the web space. The demo page steps are `BACKEND` work (the sign-in page `FLOW`) in openvti-starter. Marked `device`: US-25, US-26 and US-28 (a second physical phone, the closed-app alert). Marked `judgement`: US-15 (whether the guided start makes sense to a first-time reader). Every other story is proved on an emulator by a scenario written from its Acceptance sentence; a step is done when those pass. The security-boundary reads and tier demonstrations above are unchanged.
 
 ## 9. Security, privacy, migration and rollout
 

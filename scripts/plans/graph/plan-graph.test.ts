@@ -3,7 +3,21 @@ import {dirname, resolve} from 'node:path'
 import {test} from 'node:test'
 import {fileURLToPath} from 'node:url'
 
-import {check, load, mermaid, ready, stackDeps, stories, testNodes, type Loaded, type Node} from './plan-graph.ts'
+import {
+  check,
+  diagramBlock,
+  load,
+  longestChains,
+  mermaid,
+  ready,
+  stackDeps,
+  staleDiagrams,
+  stories,
+  testNodes,
+  type Graph,
+  type Loaded,
+  type Node,
+} from './plan-graph.ts'
 
 const node = (id: string, extra: Partial<Node> = {}): Node => ({
   id,
@@ -15,8 +29,8 @@ const node = (id: string, extra: Partial<Node> = {}): Node => ({
   needs: [],
   ...extra,
 })
-const plan = (nodes: Node[], text: string, gate: 'pending' | 'passed' = 'passed'): Loaded => ({
-  graph: {plan: 'a', doc: 'a.md', gate, nodes},
+const plan = (nodes: Node[], text: string, extra: Partial<Graph> = {}): Loaded => ({
+  graph: {plan: 'a', doc: 'a.md', gate: 'passed', nodes, ...extra},
   path: '/x/a.graph.json',
   text,
 })
@@ -27,6 +41,8 @@ const doc = `### 7.1 One (P0)
 | US-2 | M | As a | P1 | sees | A2 | not claimed, because |
 `
 const good = () => [node('a:7.1'), node('a:7.2', {tier: 'P1', needs: ['a:7.1']})]
+const errors = (nodes: Node[], text = doc, extra: Partial<Graph> = {}) => check([plan(nodes, text, extra)]).join('\n')
+const withFirst = (extra: Partial<Node>) => [node('a:7.1', extra), good()[1]]
 
 test('a matching graph passes and derives one test node per claimed story', () => {
   const l = [plan(good(), doc)]
@@ -35,32 +51,114 @@ test('a matching graph passes and derives one test node per claimed story', () =
 })
 
 test('cycles, unknown and later-tier dependencies, missing steps are errors', () => {
-  const errors = (nodes: Node[]) => check([plan(nodes, doc)]).join('\n')
   assert.match(errors([node('a:7.1', {needs: ['a:7.2']}), node('a:7.2', {tier: 'P1', needs: ['a:7.1']})]), /cycle/)
   assert.match(errors([node('a:7.1', {needs: ['a:7.2']}), node('a:7.2', {tier: 'P1'})]), /later-tier/)
-  assert.match(errors([node('a:7.1', {needs: ['b:7.9']}), good()[1]]), /unknown dependency/)
+  assert.match(errors(withFirst({needs: ['b:7.9']})), /unknown dependency/)
   assert.match(errors([good()[0]]), /step 7.2 has no node/)
 })
 
-test('ready waits for the planning gate and for start dependencies, and warns on shared files', () => {
+test('a tier reference must name a tier and a plan that has nodes', () => {
+  assert.match(errors(withFirst({needs: ['a:tier:P9']})), /bad tier reference/)
+  assert.match(errors(withFirst({needs: ['zz:tier:P1']})), /bad tier reference/)
+})
+
+test('a story may not name a step of a later tier', () => {
+  const text = doc.replace('| 7.1, `x.test.ts` |', '| 7.1, 7.2; `x.test.ts` |').replace('sees | A1 | 7.1, 7.2;', 'sees | A1 | 7.1, 7.2,')
+  assert.match(errors(good(), text), /a P0 story names step 7.2, which is P1/)
+})
+
+test('state is known, and a done node has its dependencies done', () => {
+  assert.match(errors(withFirst({state: 'finished'})), /unknown state/)
+  assert.match(errors([node('a:7.1'), node('a:7.2', {tier: 'P1', needs: ['a:7.1'], state: 'done'})]), /done, but a:7.1 is not/)
+})
+
+test('a start edge is in needs or is a contract of a needed step', () => {
+  const contract = node('a:7.1:contract', {contract: true})
+  const second = (startNeeds: string[]) => node('a:7.2', {tier: 'P1', needs: ['a:7.1'], startNeeds})
+  assert.deepEqual(check([plan([contract, node('a:7.1'), second(['a:7.1:contract'])], doc)]), [])
+  const other = node('a:7.1b', {step: '7.1'})
+  assert.match(errors([node('a:7.1'), other, node('a:7.2', {tier: 'P1', needs: [], startNeeds: ['a:7.1b']})]), /neither in needs nor a contract/)
+})
+
+test('demo-page nodes name a repository, and security files make a node SEC', () => {
+  assert.match(errors(withFirst({area: 'demo-page'})), /demo-page node is FLOW or BACKEND/)
+  assert.match(errors(withFirst({touches: ['VtaClient.ts']})), /its type is SEC/)
+})
+
+test('fix nodes may sit below their step tier, one must be in it', () => {
+  const fix = (id: string, tier: string) => node(id, {step: '7.2', tier, fix: true})
+  assert.deepEqual(check([plan([node('a:7.1'), fix('a:7.2:P0', 'P0'), fix('a:7.2:P1', 'P1')], doc)]), [])
+  assert.match(errors([node('a:7.1'), fix('a:7.2:P0', 'P0')]), /no node in its tier P1/)
+})
+
+const table = (first: string, second: string) => `${doc}| 1 of 2 | 7.1 | P0 | x | ${first} |
+| 2 of 2 | 7.2 | P1 | PR 1 | ${second} |
+`
+
+test('the stack table agrees with needs and with start order', () => {
+  const contract = node('a:7.1:contract', {contract: true})
+  const nodes = [contract, node('a:7.1'), node('a:7.2', {tier: 'P1', needs: ['a:7.1'], startNeeds: ['a:7.1:contract']})]
+  const ok = {checkStack: true}
+  assert.deepEqual(check([plan(nodes, table('none', 'PR 1 contract; merges after PR 1'), ok)]), [])
+  assert.match(errors(nodes, table('none', 'PR 1'), ok), /starts after/)
+  assert.match(errors(nodes, table('none', 'PR 1 contract'), ok), /needs \[a:7.1\], the stack table says \[\]/)
+})
+
+test('stack rows name other plans, their contracts and whole tiers', () => {
+  const rows = stackDeps(
+    '| 1 of 2 | access plan P0 | P0 | x | none |\n| 2 of 2 | 7.1 | P1 | x | PR 1; b_subtask step 7.8 contract; merges after b_subtask steps 7.3, 7.4 and 7.8 |',
+    'camp',
+    {b_subtask: 'pws'}
+  )
+  assert.deepEqual(rows.get('7.1'), {
+    start: ['access:tier:P0', 'pws:7.8:contract'],
+    needs: ['access:tier:P0', 'pws:7.3', 'pws:7.4', 'pws:7.8'],
+  })
+  assert.deepEqual(stories(doc)[0].steps, ['7.1'])
+})
+
+test('gate rows are passed, assumptions with a fallback, or owner-only and blocking a node', () => {
+  const gate = (position: string, state: string) => `${doc}
+| Question | Blocks | Position | Gate |
+|---|---|---|---|
+| Why? | 7.2 | ${position} | ${state} |
+`
+  assert.deepEqual(check([plan(good(), gate('**Assumption:** yes. Fallback: no', 'assumption'))]), [])
+  assert.match(errors(good(), gate('yes', 'waiting')), /use passed, assumption or owner/)
+  assert.match(errors(good(), gate('**Assumption:** yes', 'assumption')), /same-tier Fallback/)
+  assert.match(errors(good(), gate('ask', 'owner: maintainers')), /blocks no node/)
+  const blocked = [good()[0], node('a:7.2', {tier: 'P1', needs: ['a:7.1'], startNeeds: [], blockedBy: 'a: Why?'})]
+  assert.deepEqual(check([plan(blocked, gate('ask', 'owner: maintainers'))]), [])
+  assert.deepEqual(ready([plan(blocked, doc)]).nodes.map((n) => n.id), ['a:7.1'])
+})
+
+test('ready waits for the gate and start edges, orders by tier, leaves out P3 and warns on shared files', () => {
   const nodes = [
-    node('a:7.1', {touches: ['locales']}),
     node('a:7.2', {tier: 'P1', needs: ['a:7.1'], startNeeds: [], touches: ['locales']}),
+    node('a:7.9', {tier: 'P3'}),
+    node('a:7.1', {touches: ['locales']}),
   ]
-  assert.equal(ready([plan(nodes, doc, 'pending')]).nodes.length, 0)
+  assert.equal(ready([plan(nodes, doc, {gate: 'pending'})]).nodes.length, 0)
   const r = ready([plan(nodes, doc)])
   assert.deepEqual(r.nodes.map((n) => n.id), ['a:7.1', 'a:7.2'])
   assert.equal(r.overlaps.length, 1)
+  assert.equal(ready([plan(nodes, doc)], false, true).nodes.length, 3)
 })
 
-test('stack tables and stories are read from plan text', () => {
-  assert.deepEqual(stackDeps('| 1 of 2 | 7.1 | P0 | x | none |\n| 2 of 2 | 7.2 | P0 | PR 1 | PR 1 |').get('7.2'), ['7.1'])
-  assert.deepEqual(stories(doc)[0].steps, ['7.1'])
+test('a split step is one box, a reference to it means all its PRs, and stale diagrams are reported', () => {
+  const nodes = [node('a:7.1:x', {step: '7.1'}), node('a:7.1:y', {step: '7.1', needs: ['a:7.1:x']}), node('a:7.2', {tier: 'P1', needs: ['a:7.1']})]
+  const l = [plan(nodes, doc)]
+  assert.deepEqual(check(l), [])
+  assert.match(mermaid(l, 'a'), /7\.1 One \(P0, 2 PRs\)/)
+  assert.deepEqual(longestChains(l, 'a').get('P1'), ['a:7.1:x', 'a:7.1:y', 'a:7.2'])
+  assert.match(staleDiagrams(l)[0], /no generated diagram/)
+  assert.deepEqual(staleDiagrams([plan(nodes, doc + diagramBlock(l, 'a'))]), [])
+  assert.match(staleDiagrams([plan(nodes, doc + diagramBlock(l, 'a').replace('flowchart LR', 'flowchart TD'))])[0], /stale/)
 })
 
 test('the graphs in docs/plans agree with their plans', () => {
   const loaded = load(resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/plans'))
   assert.ok(loaded.length >= 4)
   assert.deepEqual(check(loaded), [])
-  assert.match(mermaid(loaded, 'access'), /^flowchart LR/)
+  assert.deepEqual(staleDiagrams(loaded), [])
 })

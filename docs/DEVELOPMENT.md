@@ -180,7 +180,8 @@ builds". In short:
    boundary, a public interface or an irreversible action blocks.
 5. **Evidence travels with the PR:** what ran, its result and, for UI, the
    screenshots beside the mocks. An agent reviews every PR; a person reads
-   security-boundary PRs before they merge and everything else by review area.
+   security-boundary PRs before they merge and everything else by review area. A PR
+   still red after two CI rounds goes to a person.
 
 ## Hot fixes and quick fixes
 
