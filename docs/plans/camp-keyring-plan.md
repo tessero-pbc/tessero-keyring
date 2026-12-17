@@ -513,6 +513,9 @@ The regime is [`../TESTING.md`](../TESTING.md), "Layered testing for parallel ag
 | S12 Wording checks | length limits, longest-locale render, weekly copy sweep | Keyring app team | the check runs on a PR | during P0 |
 | S13 Security path rule | a PR that touches security code is `SEC` whatever its graph node says (`../TESTING.md`) | Test lane | such a PR is labelled `SEC` without a person | the first step |
 | S14 Graph in CI | the plan-structure workflow also runs the graph checker and its tests, so a stale diagram or a graph that disagrees with its plan fails | Keyring maintainers | a PR that breaks a graph fails | the first step |
+| S15 Handing out steps | a dispatcher that gives each ready graph node to one agent, records who holds it, and releases it when its PR merges or the agent stops | Test lane | two agents asking at once get different nodes, and an abandoned node is offered again | the first step |
+| S16 Required branch checks | branch rules on the release branch and both feature branches require the checks of `../TESTING.md` and signed, signed-off commits | Keyring maintainers | a PR with a failing check or an unsigned commit cannot be merged | the first step |
+| S17 Cloud agent commits | a take-in step for work from a cloud agent session: a maintainer reads it, then commits it under their own name, sign-off and signature, with no tool attribution; the session never holds a maintainer's signing key | Keyring maintainers | a branch taken in from a cloud session passes the commit checks | the first cloud session |
 
 **Fallback, any item, same tier:** the step it serves is checked by hand as §8.4 says; no tier's exit depends on the harness.
 
