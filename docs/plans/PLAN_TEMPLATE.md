@@ -196,7 +196,8 @@ that cannot be separated are one step.>
 <What changes, and the acceptance criteria, each checkable.>
 
 **Fallback:** <only when the step names a VTI-Qn or VTI-NN: what works in this tier without the upstream change>
-## 8. Testing   <!-- the tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, tier exit demonstrations on real devices, the per-tier UAT table `Story id | Check | Device(s)` (one row per §1.1 story) and joint runs (../TESTING.md, "The regime, and where people review and test") -->
+## 8. Testing   <!-- built in parallel: also say which stories are `device` or `judgement`, the review areas, the speed budget of each main flow, where the screen strings are listed, and the setup items (../TESTING.md, "Layered testing for parallel agent builds"). -->
+<!-- the tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, tier exit demonstrations on real devices, the per-tier UAT table `Story id | Check | Device(s)` (one row per §1.1 story) and joint runs (../TESTING.md, "The regime, and where people review and test") -->
 ## 9. Security, privacy, migration and rollout
 ## 10. Upstream asks and blocked on whom   <!-- every VTI-Qn / VTI-NN is registered in docs/VTI_UPSTREAM_FINDINGS.md under its feature (CLAUDE.md checklist, "Upstream gaps"). An ask is recorded here, not filed or tracked: no link, status or response columns -->
 
@@ -206,6 +207,12 @@ that cannot be separated are one step.>
 
 Anything else this plan is blocked on, and on whom (people, decisions, devices), follows the table.
 ## 11. Open questions
+
+<!-- When the plan is built in parallel (CLAUDE.md, "Building in parallel"), record the planning gate here: one row per question, each resolved or an assumption with a same-tier fallback before the work it blocks starts. Also add <plan-name>.graph.json beside this file. -->
+
+| Question | Blocks | Position | Gate |
+|---|---|---|---|
+| <question, with the evidence read> | <steps> | <resolved: … / **Assumption:** … Fallback: …> | <passed, or waiting on <name>> |
 ## 12. Reviews
 
 | Rev | Companion |

@@ -211,6 +211,11 @@ Each item is either present or explicitly marked "not applicable" with a reason.
       stack table (below, "Tiers, lanes and upstream asks").
 - [ ] **Decisions made**, a register beside the open decisions: decision, who,
       when, why.
+- [ ] **Planning gate, graph and review areas**, when the plan is built in
+      parallel ("Building in parallel"): the gate table in the open-questions
+      section, a `.graph.json` that passes its checker, each node's work type and
+      review area, the stories that need a device or a judgement, and, with UI,
+      the screen strings and the speed budgets of the main flows.
 - [ ] **Test plan** (below).
 - [ ] **Upstream asks and blocked on whom**, and **open questions** with an owner each.
 - [ ] **Upstream gaps.** Every gap in upstream (VTI, the mediator, a
@@ -845,6 +850,101 @@ with the heading's, and every step has a row.
 decisions: `| Decision | Who | When | Why |` (one row "None yet" is allowed).
 Open decisions move there when decided; the argument stays in a dated
 companion.
+
+## Building in parallel: the planning gate, the graph and review areas
+
+A plan meant to be built by agents in parallel carries `<!-- plan-format: tiers -->`
+and also the things in this section. The test layers they lead to are in
+[`../TESTING.md`](../TESTING.md), "Layered testing for parallel agent builds".
+
+### Questions are resolved at plan time
+
+**An open question is resolved when the plan is written, not during the build.**
+A plan passes its **planning gate** before any of its work is ready to start:
+
+- every open question has been investigated with evidence: the code, the spec,
+  upstream `main` (commit and date), or a small spike;
+- each is then resolved in the plan, or recorded as a flagged **Assumption:**
+  with a fallback in the same tier;
+- the questions only a maintainer or another named person can answer
+  (architecture, a security boundary, a public interface) are answered before the
+  work they block starts.
+
+Three things enforce it: a **plan investigator** (an independent agent with no
+stake in the plan, which hunts for unresolved questions, hidden assumptions,
+steps with no story and stories with no step; the author closes each item with
+evidence), the graph checker, and a named person who answers the owner-only
+questions. The result is recorded in the plan's `## … Open questions` section as
+a table `| Question | Blocks | Position | Gate |`, and the graph's `gate` field
+moves from `pending` to `passed`. During the build, each surprise is logged with
+the step it hit, and the weekly review asks whether the gate could have caught
+it.
+
+### Decisions made while building
+
+An agent that meets such a surprise makes the reasonable assumption, records it
+in `<plan-name>/decision-log.md` and continues:
+`| Step | Assumption | Recommendation, with the alternative | Blocking | Cost to reverse | Built on it |`.
+Three classes block that step (the agent moves to another and asks):
+**security boundary** (what a grant covers, what revoke reaches, keys, signing,
+consent wording), **public interface** (a protocol message, an API another party
+builds on, a stored format) and **irreversible** (a data migration, anything
+published or sent outside the team). **Assumption:** a non-blocking entry nobody
+rejects by the next weekly review is accepted; fallback: entries stay open until
+a maintainer marks each one.
+
+### The implementation graph
+
+One `<plan-name>.graph.json` beside each plan file says what can be built when.
+`scripts/plans/graph/plan-graph.ts` reads them all:
+
+```sh
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts check          # agrees with the plans
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts ready          # what can start now
+node --experimental-strip-types scripts/plans/graph/plan-graph.ts mermaid access # one plan's diagram
+```
+
+- **A node is one PR.** `id` (`<plan>:<step>`, with `:contract` for a contract PR),
+  `step`, `tier`, `type` (the work type), `area` (the review area), `title`.
+- **`needs`** is merge order and agrees with the plan's stack table.
+  **`startNeeds`**, when present, is what must be done to start: edges are
+  **contract first**, so a node that only uses a type, a message or a fixture
+  starts when that contract is merged, not when the code behind it is. Without
+  it, a node starts when its `needs` are done.
+- A step too big for one agent splits into more PRs under its step id; the plan
+  says so.
+- `needs` may name another plan's node, or a whole tier (`access:tier:P1`).
+- `touches` lists shared files (the VTA client, locale files, navigation, the DI
+  container); `ready` warns when two open nodes share one.
+- `state` is `in-progress` or `done`.
+- `storyModes` marks the stories that are not proved on an emulator. Story test
+  nodes are derived from the plan's stories table, never listed by hand.
+
+The checker fails on a cycle, an unknown or later-tier dependency, a step with no
+node or a node with no step, a tier or stack table that disagrees with the plan,
+a claimed story no step builds, and a passed gate on a plan that still says TBD.
+The graph is the order of work; the precision section still says what each step
+does, and wins any disagreement.
+
+### Review areas
+
+People review by area of the app, not by PR: **ask-approve** (asking and
+approving), **who-can-read**, **web-space**, **activity**, **start-recover**,
+**demo-page**, and **contacts** where a plan has it; **journeys** covers runs
+across areas, read from their run records. For each area an agent builds a
+**review packet**: story-test screenshots beside the mocks and flows, a short
+recording, the speed trend, new and changed screen text, the decisions logged
+since the last packet and the open flags. A person approves a packet at a commit;
+the next one shows only what changed. The security read is done the same way,
+area by area, and is finished before the tier release.
+
+### The readable plan
+
+The plan's Overview stays the one place a person starts: what each tier gives,
+the main flows, the decisions with the recommendation first, the risks, how we
+know it works and where people review. Detail is linked, not repeated: the
+precision section, the graph, the screen strings, the mockups and the
+companions.
 
 ## Checking a plan's structure
 

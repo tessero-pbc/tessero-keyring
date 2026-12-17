@@ -158,6 +158,30 @@ and then the release candidate and the demonstration on it (step 6). Each plan
 names its own checkpoints and UAT script in its §8
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "The test plan").
 
+## Building a plan with agents in parallel
+
+A plan with an implementation graph is built by several agents at once, and
+reviewed by people by area of the app, not PR by PR. The rules are in
+[`plans/CLAUDE.md`](./plans/CLAUDE.md), "Building in parallel", and the test
+layers in [`TESTING.md`](./TESTING.md), "Layered testing for parallel agent
+builds". In short:
+
+1. **Questions are settled when the plan is written.** A plan passes its planning
+   gate before any of its work is ready to start.
+2. **The graph says what is ready.** Work is taken from a shared backlog,
+   earliest tier first; a step that waits only on an agreed contract can start
+   before the code behind it merges. Each maintainer keeps only as many steps in
+   flight as they can read the evidence for.
+3. **Each agent works in its own clone or worktree,** with its own ports,
+   environment, lab stack and emulator, so agents never share a device or a
+   server.
+4. **Agents assume and continue.** A question nobody could have seen at plan time
+   gets an assumption, a log entry and more work, not a stop. Only a security
+   boundary, a public interface or an irreversible action blocks.
+5. **Evidence travels with the PR:** what ran, its result and, for UI, the
+   screenshots beside the mocks. An agent reviews every PR; a person reads
+   security-boundary PRs before they merge and everything else by review area.
+
 ## Hot fixes and quick fixes
 
 A **hot fix** (something broken for testers) and a **quick fix** (a small fix,
