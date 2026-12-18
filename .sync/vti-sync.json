@@ -1,0 +1,20 @@
+{
+  "about": "Settings for scripts/sync/vti-sync.mjs (docs/plans/vti-keyring-sync-plan.md §3.4). This file is not on a shared path, so it never syncs and is never scanned; the brand words the job needs (its branch prefix, the local-only trailer values, the hand-port trailer) live here and not in the script, which is on a shared path.",
+  "source": {
+    "repo": "tessero-pbc/tessero-keyring",
+    "branch": "release/tessero",
+    "name": "Tessero Keyring"
+  },
+  "target": {
+    "repo": "OpenVTC/openvti-keyring",
+    "url": "https://github.com/OpenVTC/openvti-keyring.git",
+    "branch": "main"
+  },
+  "syncBranchPrefix": "sync/tessero-",
+  "prTitle": "Shared changes from Tessero Keyring, {date}",
+  "localOnlyValues": ["tessero-only", "local-only"],
+  "handPortTrailer": "Tessero-Origin-RevId",
+  "reviewNote": "Both current maintainers also work on Tessero Keyring, so this PR cannot yet have a reviewer from a second organisation (sync plan §3.6). A maintainer who is not the batch's main author marks it ready, reviews it and merges it with a merge commit.",
+  "auditMaxAgeHours": 48,
+  "localOnlyCommits": {}
+}
