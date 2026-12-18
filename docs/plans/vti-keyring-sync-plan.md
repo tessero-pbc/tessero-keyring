@@ -208,8 +208,11 @@ malformed or matches no file at the commit being read.
   `ported-from <VTI sha>`, or `tessero-only: <reason>`. Trailer order: `Upstream-Status:`,
   then any `Co-authored-by:`, then `Signed-off-by:` as the last line, since commitlint
   rejects anything after it. An untagged change appears in the nightly PR under
-  "Needs decision". A commit that landed before this rule, which cannot take a trailer, is named
-  local-only in `.sync/vti-sync.json` (`localOnlyCommits`) instead; a trailer always wins.
+  "Needs decision". A commit that cannot take a trailer any more (it landed before this rule, or with a
+  mistyped value) is named local-only in `.sync/vti-sync.json` (`localOnlyCommits`)
+  instead, as is a merge from another line that is not to be proposed. A valid trailer
+  on the commit itself wins; the list wins over its PR merge's trailer. A key that names
+  no single commit stops the job.
 - **Origin record.** A synced commit in VTI Keyring carries git's own
   `(cherry picked from commit <sha>)` line, written by `cherry-pick -x`; that is the
   origin record and the job's baseline (§3.4). A hand-ported commit carries
@@ -246,9 +249,9 @@ Steps:
    After a squash merge, which loses the lines, it replaces them, and the squash is
    listed under "Needs decision". Otherwise the scan starts from the older of the
    two, so a commit one batch could not apply stays in scope. An explicit
-   `--baseline` (the `VTI_SYNC_BASELINE` variable for the first runs) is a floor: it
-   starts the scan when nothing names a baseline, and starts it earlier when the
-   newest origin line is newer.
+   `--baseline` (the `VTI_SYNC_BASELINE` variable) is a floor: it starts the scan when
+   nothing names a baseline, and starts it earlier when the newest origin line is
+   newer; it never starts it later.
 3. Walk `release/tessero`'s first-parent line from there to HEAD. A PR merge contributes
    the commits on its branch's first-parent line; a merge that only refreshes a PR
    branch is ignored; any other merge is not proposed and is listed under "Needs
@@ -277,7 +280,9 @@ The PR body has five sections: **Included** (commits, authors, original PR links
 **Conflicts** (commits not applied, and why), **Ported** (commits applied in part, or
 hand-adapted by a maintainer on the branch), **Skipped** (`tessero-only`, with
 reasons) and **Needs decision** (untagged). Its last line is `Baseline after merge:
-<sha>`: the parent of the oldest commit not applied, or HEAD when every one was. A maintainer who is not the batch's main author marks it ready, reviews it,
+<sha>`: the parent of the oldest commit still owed, or HEAD when none is. Owed are the
+commits not applied, those with an unknown `Upstream-Status:` value, and merges from another
+line; each stays owed until it is applied, ported by hand, or named in `localOnlyCommits`. A maintainer who is not the batch's main author marks it ready, reviews it,
 and merges it **with a merge commit**. The return leg is a merge commit into
 `release/tessero`, as `docs/UPSTREAM_SYNC.md` says.
 
