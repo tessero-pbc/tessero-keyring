@@ -77,7 +77,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
     stickyHeaderIndices={Array []}
     style={
       Object {
-        "backgroundColor": "#FAF7F2",
+        "backgroundColor": "#F0F0F0",
         "flex": 1,
       }
     }
@@ -122,7 +122,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#FAF7F2",
+              "backgroundColor": "#F0F0F0",
               "borderColor": "rgba(170, 170, 170, 0.4)",
               "borderRadius": 12,
               "borderWidth": 1,
@@ -148,7 +148,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
             style={
               Object {
                 "alignItems": "center",
-                "backgroundColor": "#EFE8DC",
+                "backgroundColor": "#E0E0E0",
                 "borderRadius": 18,
                 "height": 36,
                 "justifyContent": "center",
@@ -192,7 +192,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
                 Object {
                   "color": "#010B13",
                   "flex": 1,
-                  "fontFamily": "IBMPlexSans",
+                  "fontFamily": "TestSans-Regular",
                   "fontSize": 16,
                 },
               ]
@@ -249,7 +249,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#FAF7F2",
+              "backgroundColor": "#F0F0F0",
               "borderColor": "rgba(170, 170, 170, 0.4)",
               "borderRadius": 12,
               "borderWidth": 1,
@@ -275,7 +275,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
             style={
               Object {
                 "alignItems": "center",
-                "backgroundColor": "#EFE8DC",
+                "backgroundColor": "#E0E0E0",
                 "borderRadius": 18,
                 "height": 36,
                 "justifyContent": "center",
@@ -319,7 +319,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
                 Object {
                   "color": "#010B13",
                   "flex": 1,
-                  "fontFamily": "IBMPlexSans",
+                  "fontFamily": "TestSans-Regular",
                   "fontSize": 16,
                 },
               ]
@@ -376,7 +376,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#FAF7F2",
+              "backgroundColor": "#F0F0F0",
               "borderColor": "rgba(170, 170, 170, 0.4)",
               "borderRadius": 12,
               "borderWidth": 1,
@@ -402,7 +402,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
             style={
               Object {
                 "alignItems": "center",
-                "backgroundColor": "#EFE8DC",
+                "backgroundColor": "#E0E0E0",
                 "borderRadius": 18,
                 "height": 36,
                 "justifyContent": "center",
@@ -446,7 +446,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
                 Object {
                   "color": "#010B13",
                   "flex": 1,
-                  "fontFamily": "IBMPlexSans",
+                  "fontFamily": "TestSans-Regular",
                   "fontSize": 16,
                 },
               ]
@@ -470,7 +470,7 @@ exports[`the Contacts list, several relationships per person, nothing linked 1`]
               style={
                 Array [
                   Object {
-                    "color": "#1E1A16",
+                    "color": "#101010",
                     "fontSize": 18,
                   },
                   Object {

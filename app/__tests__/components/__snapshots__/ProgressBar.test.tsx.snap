@@ -4,7 +4,7 @@ exports[`ProgressBar Component renders correctly 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#FAF7F2",
+      "backgroundColor": "#F0F0F0",
       "height": 11,
       "width": "100%",
     }
@@ -14,7 +14,7 @@ exports[`ProgressBar Component renders correctly 1`] = `
     collapsable={false}
     style={
       {
-        "backgroundColor": "#E07B4C",
+        "backgroundColor": "#3060C0",
         "bottom": 0,
         "height": "100%",
         "left": 0,
@@ -53,7 +53,7 @@ exports[`ProgressBar Component renders correctly in dark mode 1`] = `
     collapsable={false}
     style={
       {
-        "backgroundColor": "#E07B4C",
+        "backgroundColor": "#3060C0",
         "bottom": 0,
         "height": "100%",
         "left": 0,

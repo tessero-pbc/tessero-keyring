@@ -12,7 +12,7 @@ exports[`Chat Screen Renders correctly 1`] = `
   }
   style={
     Object {
-      "backgroundColor": "#FAF7F2",
+      "backgroundColor": "#F0F0F0",
       "flex": 1,
     }
   }
@@ -20,7 +20,7 @@ exports[`Chat Screen Renders correctly 1`] = `
   <View
     style={
       Object {
-        "backgroundColor": "#FAF7F2",
+        "backgroundColor": "#F0F0F0",
         "flex": 1,
       }
     }
