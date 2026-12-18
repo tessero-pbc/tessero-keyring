@@ -221,9 +221,15 @@ function patchIdsOn(git, ref, notRef) {
  * a merge inside a PR that only refreshes the branch from the base is ignored. Any other merge (a merge from another
  * line of history, such as an upstream repository) is not proposed: it goes to Needs decision.
  */
-export function scanUnits(git, { start, tip, lists }) {
+export function scanUnits(git, { start, tip, lists, listed = new Map() }) {
   const units = []
   const needsDecision = []
+  const resolved = []
+  // A merge from another line stays owed, so the baseline cannot move past it, until the settings name it resolved.
+  const otherLine = (entry, reason) => {
+    if (listed.has(entry.sha)) resolved.push({ ...entry, reason: `not proposed: ${listed.get(entry.sha)}` })
+    else needsDecision.push({ ...entry, reason, owed: true })
+  }
   const firstParent = git(['rev-list', '--first-parent', '--reverse', `${start}..${tip}`]).split('\n').filter(Boolean)
   for (const landing of firstParent) {
     const c = commitInfo(git, landing)
@@ -233,7 +239,7 @@ export function scanUnits(git, { start, tip, lists }) {
     }
     const prMatch = /^Merge pull request #(\d+) from /.exec(c.subject)
     if (!prMatch) {
-      needsDecision.push({ sha: landing, subject: c.subject, author: c.author, pr: null, reason: 'a merge from another line of history; its commits are not proposed' })
+      otherLine({ sha: landing, subject: c.subject, author: c.author, pr: null, landing, landedAt: c.date }, 'a merge from another line of history; its commits are not proposed')
       continue
     }
     const [base, branch] = c.parents
@@ -243,7 +249,7 @@ export function scanUnits(git, { start, tip, lists }) {
       if (i.parents.length > 1) {
         const newcomers = git(['rev-list', i.parents[1], `^${i.parents[0]}`, `^${base}`]).trim()
         if (newcomers) {
-          needsDecision.push({ sha: inner, subject: i.subject, author: i.author, pr: Number(prMatch[1]), reason: 'a merge from another line of history inside the PR; its commits are not proposed' })
+          otherLine({ sha: inner, subject: i.subject, author: i.author, pr: Number(prMatch[1]), landing, landedAt: c.date }, 'a merge from another line of history inside the PR; its commits are not proposed')
         }
         continue
       }
@@ -254,7 +260,7 @@ export function scanUnits(git, { start, tip, lists }) {
     u.paths = changedPaths(git, u.sha)
     u.shared = u.paths.filter((p) => classify(p, lists) === 'shared')
   }
-  return { units: units.filter((u) => u.shared.length > 0), needsDecision }
+  return { units: units.filter((u) => u.shared.length > 0), needsDecision, resolved, order: firstParent }
 }
 
 function prNumber(subject) {
@@ -335,17 +341,35 @@ export function findBaseline(git, { knowledge, tip, lastMerged, targetRef, overr
   return { baseline, start, fromOrigins, fromBody, squashed, notes }
 }
 
+/**
+ * The settings' `localOnlyCommits`, resolved to full commit ids at the source. A key must be 7 to 40 lower-case hex
+ * characters naming exactly one commit; anything else stops the job, so a mistyped key cannot let its commit through.
+ */
+export function listedCommits(git, config) {
+  const listed = new Map()
+  const bad = []
+  for (const [key, reason] of Object.entries(config.localOnlyCommits ?? {})) {
+    const r = /^[0-9a-f]{7,40}$/.test(key) ? git.try(['rev-parse', '--verify', '--quiet', `${key}^{commit}`]) : { ok: false }
+    if (!r.ok || !r.stdout.trim()) bad.push(key)
+    else listed.set(r.stdout.trim(), String(reason))
+  }
+  if (bad.length) throw new Error(`localOnlyCommits: ${bad.map((k) => JSON.stringify(k)).join(', ')} name no single commit at the source`)
+  return listed
+}
+
 /** Sorts scanned units into skipped, already in the target, and to apply. */
-export function sortUnits(git, units, { knowledge, targetPatchIds, config }) {
+export function sortUnits(git, units, { knowledge, targetPatchIds, config, listed = new Map() }) {
   const toApply = []
   const skipped = []
   const inTarget = []
   const needsDecision = []
   for (const u of units) {
-    u.status = upstreamStatus(trailer(u.message, 'Upstream-Status') ?? u.mergeStatus, config.localOnlyValues)
-    // Commits that landed before the trailer rule, which cannot be retagged, are named in the settings instead.
-    const listed = Object.entries(config.localOnlyCommits ?? {}).find(([sha]) => sha.length >= 7 && u.sha.startsWith(sha))
-    if (listed && u.status.kind === 'untagged') u.status = { kind: 'local-only', detail: listed[1] }
+    // A commit's own trailer wins. A commit the settings name (one that landed before the trailer rule, or with a
+    // value nobody can fix now) is local-only, ahead of its PR merge's trailer. Otherwise the PR merge's trailer.
+    const own = upstreamStatus(trailer(u.message, 'Upstream-Status'), config.localOnlyValues)
+    if (listed.has(u.sha) && (own.kind === 'untagged' || own.kind === 'unknown')) u.status = { kind: 'local-only', detail: listed.get(u.sha) }
+    else if (own.kind !== 'untagged') u.status = own
+    else u.status = upstreamStatus(u.mergeStatus, config.localOnlyValues)
     if (isNamed(knowledge.named, u.sha) || knowledge.reachable.has(u.sha)) {
       inTarget.push({ ...u, how: 'origin' })
       continue
@@ -368,7 +392,7 @@ export function sortUnits(git, units, { knowledge, targetPatchIds, config }) {
       continue
     }
     if (u.status.kind === 'unknown') {
-      needsDecision.push({ ...u, reason: `unknown Upstream-Status value "${u.status.detail}"; not applied` })
+      needsDecision.push({ ...u, reason: `unknown Upstream-Status value "${u.status.detail}"; not applied until the settings name it or it is ported by hand`, owed: true })
       continue
     }
     if (u.status.kind === 'untagged') needsDecision.push({ ...u, reason: 'untagged: applied as a candidate; tag it' })
@@ -517,27 +541,33 @@ export async function runSync(opts) {
     if (lists.problems.length) throw new Error(`path lists at the source tip:\n${lists.problems.join('\n')}`)
     const entries = compileDenylist(JSON.parse(git(['show', `${SOURCE_REF}:${DENYLIST}`])))
 
+    const listed = listedCommits(git, config)
     const pulls = github ? await github.syncPulls(config.syncBranchPrefix) : []
-    const lastMerged = pulls.find((p) => p.mergedAt) ?? null
+    const lastMerged = pulls.filter((p) => p.mergedAt).sort((a, b) => b.mergedAt.localeCompare(a.mergedAt))[0] ?? null
     const open = pulls.filter((p) => p.state === 'open')
 
     const knowledge = targetKnowledge(git, { targetRef, config })
     const base = findBaseline(git, { knowledge, tip: sourceTip, lastMerged, targetRef, override: baselineOverride })
-    const scan = scanUnits(git, { start: base.start, tip: sourceTip, lists })
+    const scan = scanUnits(git, { start: base.start, tip: sourceTip, lists, listed })
     const shared = git.try(['merge-base', targetRef, SOURCE_REF])
     const targetPatchIds = patchIdsOn(git, targetRef, shared.ok ? shared.stdout.trim() : SOURCE_REF)
-    const sorted = sortUnits(git, scan.units, { knowledge, targetPatchIds, config })
+    const sorted = sortUnits(git, scan.units, { knowledge, targetPatchIds, config, listed })
+    const seen = new Set([...scan.units, ...scan.needsDecision, ...scan.resolved].map((u) => u.sha))
+    const unmatched = [...listed.keys()].filter((sha) => !seen.has(sha))
+    const listNote = unmatched.length ? `Note: localOnlyCommits names ${unmatched.length} commit(s) not in this scan: ${unmatched.map(short).join(', ')}.\n` : ''
 
     if (mode === 'audit') {
-      return audit({ now, config, base, scan, sorted, open, git })
+      const report = audit({ now, config, base, scan, sorted, open })
+      return { ...report, text: listNote + report.text }
     }
 
     git(['switch', '-q', '-c', 'sync-batch', targetRef])
     const applied = applyBatch(git, sorted.toApply, { lists, entries })
     const finalDiff = git(['diff', '--no-color', '--no-ext-diff', '--unified=0', '--no-renames', `${targetRef}...HEAD`])
     const finalHits = scanAdded(finalDiff, entries, lists)
-    const owed = applied.conflicts.map((u) => u.landing)
-    const firstOwed = scan.units.find((u) => owed.includes(u.landing))
+    // Owed: what a later batch must still see. Commits not applied, unknown values, and merges from another line.
+    const owed = new Set([...applied.conflicts, ...scan.needsDecision, ...sorted.needsDecision].filter((u) => u.owed || applied.conflicts.includes(u)).map((u) => u.landing))
+    const firstOwedLanding = scan.order.find((l) => owed.has(l))
     const result = {
       sourceTip,
       baseline: base.baseline,
@@ -545,10 +575,10 @@ export async function runSync(opts) {
       ported: applied.ported,
       conflicts: applied.conflicts,
       inTarget: sorted.inTarget,
-      skipped: [...sorted.skipped, ...applied.empty.map((u) => ({ ...u, reason: 'already in VTI Keyring (applies as no change)' }))],
+      skipped: [...sorted.skipped, ...scan.resolved, ...applied.empty.map((u) => ({ ...u, reason: 'already in VTI Keyring (applies as no change)' }))],
       needsDecision: [...base.notes, ...scan.needsDecision, ...sorted.needsDecision],
       leakSummary: finalHits.length ? `${finalHits.length} hit(s), see the job log` : 'clean',
-      baselineAfterMerge: firstOwed ? git(['rev-parse', `${firstOwed.landing}^1`]).trim() : sourceTip,
+      baselineAfterMerge: firstOwedLanding ? git(['rev-parse', `${firstOwedLanding}^1`]).trim() : sourceTip,
     }
     const body = prBody(result, config)
     const count = result.included.length + result.ported.length
@@ -565,28 +595,33 @@ export async function runSync(opts) {
         exitCode: 0,
         result,
         nothing,
-        text: `${summary}\n${nothing ? 'Nothing new: no PR would be opened.\n' : ''}\n${body}\n`,
+        text: `${summary}\n${listNote}${nothing ? 'Nothing new: no PR would be opened.\n' : ''}\n${body}\n`,
       }
     }
 
     // run: push a new branch (never an existing one, never forced) and open one draft PR.
     const remote = opts.pushUrl ?? targetUrl
-    const authArgs = pushToken
-      ? ['-c', `http.https://github.com/.extraheader=AUTHORIZATION: basic ${Buffer.from(`x-access-token:${pushToken}`).toString('base64')}`]
-      : []
+    // The credential goes in the environment, not on git's command line, where other processes could read it.
+    const basic = pushToken ? Buffer.from(`x-access-token:${pushToken}`).toString('base64') : null
+    const authEnv = basic
+      ? { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}` }
+      : {}
+    const redact = (text) => [pushToken, basic].filter(Boolean).reduce((t, secret) => t.replaceAll(secret, '***'), text)
     const branch = syncBranchName(makeGit(work), config.syncBranchPrefix, now, remote)
-    const pushed = git.try([...authArgs, 'push', '--quiet', remote, `HEAD:refs/heads/${branch}`])
-    if (!pushed.ok) throw new Error(`push of ${branch} failed: ${pushed.stderr.replaceAll(pushToken ?? '\0', '***').trim()}`)
+    const pushed = git.try(['push', '--quiet', remote, `HEAD:refs/heads/${branch}`], {
+      env: { ...process.env, GIT_EDITOR: 'true', GIT_COMMITTER_NAME: ident.name, GIT_COMMITTER_EMAIL: ident.email, ...authEnv },
+    })
+    if (!pushed.ok) throw new Error(`push of ${branch} failed: ${redact(pushed.stderr).trim()}`)
     const title = config.prTitle.replace('{date}', now.toISOString().slice(0, 10))
     const opened = await github.openDraft({ title, head: branch, base: targetBranch, body })
     for (const p of open) await github.closeAsSuperseded(p.number, opened.url)
-    return { mode, exitCode: 0, result, opened, branch, text: `${summary}\nOpened ${opened.url} from ${branch}.\n` }
+    return { mode, exitCode: 0, result, opened, branch, text: `${summary}\n${listNote}Opened ${opened.url} from ${branch}.\n` }
   } finally {
     if (ownWork) rmSync(work, { recursive: true, force: true })
   }
 }
 
-function audit({ now, config, base, scan, sorted, open, git }) {
+function audit({ now, config, base, scan, sorted, open }) {
   const listedIn = new Map()
   for (const p of open) {
     const m = readMarker(p.body)
@@ -601,19 +636,18 @@ function audit({ now, config, base, scan, sorted, open, git }) {
     const age = now.getTime() - new Date(u.landedAt ?? now).getTime()
     const missing = state === null
     if (missing && age > maxAgeMs) late++
-    rows.push(`${missing ? (age > maxAgeMs ? 'MISSING' : 'pending') : 'ok     '} ${short(u.sha)} ${state ?? `in none (landed ${Math.floor(age / 3600000)} h ago)`} — ${u.subject}`)
+    const mark = missing ? (age > maxAgeMs ? 'MISSING' : 'pending') : 'ok     '
+    rows.push({ u, text: `${mark} ${short(u.sha)} ${state ?? `in none (landed ${Math.floor(age / 3600000)} h ago)`} — ${u.subject}` })
   }
   for (const u of sorted.inTarget) consider(u, `in VTI Keyring (${u.how})`)
-  for (const u of sorted.skipped) consider(u, `skipped: ${u.reason}`)
-  for (const u of [...sorted.toApply, ...sorted.needsDecision.filter((n) => !sorted.toApply.includes(n))]) {
-    const seen = sorted.toApply.find((t) => t.sha === u.sha) ?? u
-    consider(seen, listedIn.get(u.sha) ?? null)
-  }
-  for (const n of scan.needsDecision) consider({ ...n, landedAt: git(['log', '-1', '--format=%cI', n.sha]).trim() }, listedIn.get(n.sha) ?? null)
-  const order = new Map(scan.units.map((u, i) => [u.sha, i]))
-  rows.sort((a, b) => (order.get(a.split(' ')[1]) ?? 0) - (order.get(b.split(' ')[1]) ?? 0))
+  for (const u of [...sorted.skipped, ...scan.resolved]) consider(u, `skipped: ${u.reason}`)
+  for (const u of sorted.toApply) consider(u, listedIn.get(u.sha) ?? null)
+  for (const n of [...sorted.needsDecision.filter((n) => n.owed), ...scan.needsDecision]) consider(n, listedIn.get(n.sha) ?? null)
+  // In the order the commits landed on the source's first-parent line.
+  const order = new Map(scan.order.map((l, i) => [l, i]))
+  rows.sort((a, b) => (order.get(a.u.landing) ?? 0) - (order.get(b.u.landing) ?? 0))
   const head = `Audit from ${short(base.start)} (baseline ${short(base.baseline)}): ${rows.length} shared commit(s); ${late} older than ${config.auditMaxAgeHours ?? 48} h are in VTI Keyring, an open sync PR, or the skipped list: ${late ? 'NO' : 'yes'}.`
-  return { mode: 'audit', exitCode: late ? 1 : 0, text: [head, ...rows, ...base.notes.map((n) => `note: ${n.reason}`)].join('\n') + '\n' }
+  return { mode: 'audit', exitCode: late ? 1 : 0, text: [head, ...rows.map((r) => r.text), ...base.notes.map((n) => `note: ${n.reason}`)].join('\n') + '\n' }
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -229,6 +229,89 @@ describe('dry-run, from a given baseline', () => {
   })
 })
 
+/** A small source: u1 candidate, u2 with a mistyped value, u3 candidate, then a merge from an unrelated history. */
+function smallFixture() {
+  const src = scratch('small')
+  const s = repo(src)
+  s(['init', '-q', '-b', 'main'])
+  mkdirSync(join(src, '.sync'))
+  copyFileSync(denylistPath, join(src, '.sync/brand-denylist.json'))
+  const base = s.commit(
+    {
+      '.sync/shared-paths.txt': 'app/src/**\n',
+      '.sync/never-sync.txt': 'app/brand/**\n',
+      '.sync/vti-sync.json': JSON.stringify(CONFIG, null, 2),
+      'app/brand/x.ts': 'x\n',
+      'app/src/a.ts': 'a\n',
+    },
+    'chore: base',
+  )
+  const targetBare = scratch('small-target')
+  execFileSync('git', ['clone', '-q', '--bare', src, targetBare])
+  const tw = scratch('small-tw')
+  execFileSync('git', ['clone', '-q', targetBare, tw])
+  const u1 = s.commit({ 'app/src/u1.ts': '1\n' }, 'feat: u1', 'candidate')
+  const u2 = s.commit({ 'app/src/u2.ts': '2\n' }, 'feat: u2', 'candiate')
+  const u3 = s.commit({ 'app/src/u3.ts': '3\n' }, 'feat: u3', 'candidate')
+  s(['switch', '-q', '--orphan', 'up'])
+  s.commit({ 'app/src/up.ts': 'up\n' }, 'feat: from another history', 'candidate')
+  s(['switch', '-q', 'main'])
+  s(['merge', '-q', '--no-ff', '--allow-unrelated-histories', '-m', "Merge remote-tracking branch 'up/main'", 'up'])
+  const up = s(['rev-parse', 'HEAD'])
+  return { src, s, targetBare, t: repo(tw, BOB), base, u1, u2, u3, up }
+}
+
+describe('nothing drops out of scope after a merged batch', () => {
+  const f = smallFixture()
+  const gh = fakeGithub()
+  let merged
+  it('keeps an unknown value and a merge from another line owed, so the next baseline stays before them', async () => {
+    const first = await runSync({ mode: 'run', sourceDir: f.src, targetUrl: f.targetBare, baselineOverride: f.base, github: gh, now: new Date(DAY), committer: BOT })
+    assert.deepEqual(shas(first.result.included), [f.u1, f.u3])
+    assert.deepEqual(first.result.needsDecision.map((n) => n.sha), [f.up, f.u2])
+    assert.equal(first.result.baselineAfterMerge, f.u1)
+    f.t(['fetch', '-q', 'origin', first.branch])
+    f.t(['merge', '-q', '--no-ff', '-m', 'Merge pull request #101 from example/sync', 'FETCH_HEAD'])
+    f.t(['push', '-q', 'origin', 'main'])
+    merged = { number: 101, state: 'closed', mergedAt: DAY, mergeCommit: f.t(['rev-parse', 'HEAD']), head: first.branch, body: gh.calls[0][1].body, url: 'https://example.invalid/pull/101' }
+  })
+  it('sees them again the next night, with no floor, and the audit fails once they are late', async () => {
+    const landed = new Date(f.s(['log', '-1', '--format=%cI', 'HEAD']))
+    const later = new Date(landed.getTime() + 72 * 3600 * 1000)
+    const night2 = await runSync({ mode: 'dry-run', sourceDir: f.src, targetUrl: f.targetBare, github: fakeGithub([merged]), now: later })
+    assert.deepEqual(night2.result.needsDecision.map((n) => n.sha), [f.up, f.u2])
+    assert.deepEqual(night2.result.included, [])
+    const audit = await runSync({ mode: 'audit', sourceDir: f.src, targetUrl: f.targetBare, github: fakeGithub([merged]), now: later })
+    assert.equal(audit.exitCode, 1, audit.text)
+    assert.match(audit.text, new RegExp(`MISSING ${f.u2.slice(0, 12)}`))
+    assert.match(audit.text, new RegExp(`MISSING ${f.up.slice(0, 12)}`))
+  })
+  it('lets the settings resolve them, after which the baseline moves on', async () => {
+    // With only u2 resolved, the merge from another line still holds the baseline before itself.
+    const onlyU2 = { ...CONFIG, localOnlyCommits: { [f.u2]: 'mistyped value; kept here' } }
+    const partial = await runSync({ mode: 'dry-run', sourceDir: f.src, targetUrl: f.targetBare, github: fakeGithub([merged]), configText: JSON.stringify(onlyU2), now: new Date(DAY) })
+    assert.deepEqual(partial.result.needsDecision.map((n) => n.sha), [f.up])
+    assert.equal(partial.result.baselineAfterMerge, f.u3)
+    const settings = { ...CONFIG, localOnlyCommits: { [f.u2.slice(0, 9)]: 'mistyped value; kept here', [f.up]: 'came from another repository' } }
+    const night3 = await runSync({ mode: 'dry-run', sourceDir: f.src, targetUrl: f.targetBare, github: fakeGithub([merged]), configText: JSON.stringify(settings), now: new Date(DAY) })
+    const skipped = new Map(night3.result.skipped.map((u) => [u.sha, u.reason]))
+    assert.equal(skipped.get(f.u2), 'local only: mistyped value; kept here')
+    assert.equal(skipped.get(f.up), 'not proposed: came from another repository')
+    assert.deepEqual(night3.result.needsDecision, [])
+    assert.equal(night3.result.baselineAfterMerge, f.up)
+  })
+  it('stops on a settings key that names no single commit', async () => {
+    for (const key of ['ABCDEF0', 'abcdef0', ' abcdef01', 'zzzzzzz']) {
+      const settings = { ...CONFIG, localOnlyCommits: { [key]: 'x' } }
+      await assert.rejects(
+        runSync({ mode: 'dry-run', sourceDir: f.src, targetUrl: f.targetBare, baselineOverride: f.base, configText: JSON.stringify(settings), now: new Date(DAY) }),
+        /localOnlyCommits: .* name no single commit/,
+        key,
+      )
+    }
+  })
+})
+
 describe('commits named local-only in the settings', () => {
   it('skips an untagged commit the settings name, and leaves a tagged one to its trailer', async () => {
     const f = fixture()
