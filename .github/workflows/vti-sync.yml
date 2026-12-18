@@ -1,0 +1,58 @@
+name: VTI Keyring sync (dry run and audit)
+
+# The nightly read-only half of the sync job (docs/plans/vti-keyring-sync-plan.md §3.4, step 7.2): `dry-run` builds
+# tonight's batch in a scratch clone of VTI Keyring `main` and prints the PR it would open; `audit` checks that every
+# shared commit since the baseline is in VTI Keyring, in the open sync PR, or skipped. Neither writes anywhere, and a
+# red result never blocks a merge here: it is reported on this run. The `run` mode, which pushes and opens the PR,
+# is not scheduled until a GitHub App is installed on VTI Keyring (assumption A1).
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Baseline commit, until VTI Keyring names one (the first runs)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vti-sync
+  cancel-in-progress: false
+
+jobs:
+  dry-run-and-audit:
+    runs-on: ubuntu-22.04
+    name: Sync dry run and audit (report-only)
+    steps:
+      # Full history: the job walks the branch's first-parent line from the baseline.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19.2"
+
+      - name: Dry run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASELINE: ${{ inputs.baseline || vars.VTI_SYNC_BASELINE }}
+        run: |
+          set -o pipefail
+          node scripts/sync/vti-sync.mjs dry-run ${BASELINE:+--baseline "$BASELINE"} --out dry-run.md | tee dry-run.txt
+          { echo '### Sync dry run'; echo; head -1 dry-run.txt; echo; echo '<details><summary>The PR it would open</summary>'; echo; cat dry-run.md; echo; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASELINE: ${{ inputs.baseline || vars.VTI_SYNC_BASELINE }}
+        run: |
+          set -o pipefail
+          node scripts/sync/vti-sync.mjs audit ${BASELINE:+--baseline "$BASELINE"} | tee audit.txt
+          { echo '### Sync audit'; echo '```'; head -300 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -43,6 +43,7 @@ scripts/bump_ios_build.sh
 CHANGELOG.md
 
 # Each repository keeps its own.
+.codegraph/**
 CODEOWNERS
 README.md
 docs/brand/**
