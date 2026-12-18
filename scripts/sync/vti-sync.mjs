@@ -342,18 +342,20 @@ export function findBaseline(git, { knowledge, tip, lastMerged, targetRef, overr
 }
 
 /**
- * The settings' `localOnlyCommits`, resolved to full commit ids at the source. A key must be 7 to 40 lower-case hex
- * characters naming exactly one commit; anything else stops the job, so a mistyped key cannot let its commit through.
+ * The settings' `localOnlyCommits`, resolved to full commit ids. A key must be 7 to 40 lower-case hex characters naming
+ * exactly one commit on the source's branch; anything else stops the job, so a mistyped key cannot let its commit through.
  */
 export function listedCommits(git, config) {
   const listed = new Map()
   const bad = []
   for (const [key, reason] of Object.entries(config.localOnlyCommits ?? {})) {
     const r = /^[0-9a-f]{7,40}$/.test(key) ? git.try(['rev-parse', '--verify', '--quiet', `${key}^{commit}`]) : { ok: false }
-    if (!r.ok || !r.stdout.trim()) bad.push(key)
-    else listed.set(r.stdout.trim(), String(reason))
+    const sha = r.ok ? r.stdout.trim() : ''
+    // The scratch clone holds the target's history too: a key must name a commit of the source's own line.
+    if (!sha || !git.ok(['merge-base', '--is-ancestor', sha, SOURCE_REF])) bad.push(key)
+    else listed.set(sha, String(reason))
   }
-  if (bad.length) throw new Error(`localOnlyCommits: ${bad.map((k) => JSON.stringify(k)).join(', ')} name no single commit at the source`)
+  if (bad.length) throw new Error(`localOnlyCommits: ${bad.map((k) => JSON.stringify(k)).join(', ')} name no single commit on the source's branch`)
   return listed
 }
 
@@ -554,7 +556,7 @@ export async function runSync(opts) {
     const sorted = sortUnits(git, scan.units, { knowledge, targetPatchIds, config, listed })
     const seen = new Set([...scan.units, ...scan.needsDecision, ...scan.resolved].map((u) => u.sha))
     const unmatched = [...listed.keys()].filter((sha) => !seen.has(sha))
-    const listNote = unmatched.length ? `Note: localOnlyCommits names ${unmatched.length} commit(s) not in this scan: ${unmatched.map(short).join(', ')}.\n` : ''
+    const listNote = unmatched.length ? `Note: localOnlyCommits names ${unmatched.length} commit(s) not among this scan's shared commits: ${unmatched.map(short).join(', ')}.\n` : ''
 
     if (mode === 'audit') {
       const report = audit({ now, config, base, scan, sorted, open })

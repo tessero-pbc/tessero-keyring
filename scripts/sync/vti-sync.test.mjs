@@ -300,12 +300,15 @@ describe('nothing drops out of scope after a merged batch', () => {
     assert.deepEqual(night3.result.needsDecision, [])
     assert.equal(night3.result.baselineAfterMerge, f.up)
   })
-  it('stops on a settings key that names no single commit', async () => {
-    for (const key of ['ABCDEF0', 'abcdef0', ' abcdef01', 'zzzzzzz']) {
+  it('stops on a settings key that names no single commit on the source', async () => {
+    // The last key is a commit only the target has: the scratch clone holds it, but it is not the source's.
+    const targetOnly = f.t(['commit', '-q', '--allow-empty', '-m', 'target only']) || f.t(['rev-parse', 'HEAD'])
+    f.t(['push', '-q', 'origin', 'main'])
+    for (const key of ['ABCDEF0', 'abcdef0', ' abcdef01', 'zzzzzzz', targetOnly]) {
       const settings = { ...CONFIG, localOnlyCommits: { [key]: 'x' } }
       await assert.rejects(
         runSync({ mode: 'dry-run', sourceDir: f.src, targetUrl: f.targetBare, baselineOverride: f.base, configText: JSON.stringify(settings), now: new Date(DAY) }),
-        /localOnlyCommits: .* name no single commit/,
+        /localOnlyCommits: .* name no single commit on the source's branch/,
         key,
       )
     }
