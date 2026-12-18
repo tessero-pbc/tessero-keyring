@@ -75,6 +75,7 @@ jobs:
             message=$(echo "$data" | jq -r '.commit.message')
             verified=$(echo "$data" | jq -r '.commit.verification.verified')
             reason=$(echo "$data" | jq -r '.commit.verification.reason')
+            parents=$(echo "$data" | jq -r '.parents | length')
 
             # Dependabot can't add a DCO sign-off, but its commits are already
             # GitHub-verified, so only the sign-off check is skipped for it. The
@@ -85,7 +86,14 @@ jobs:
             if [ "$author_login" = "dependabot[bot]" ] && { [ "$committer_login" = "web-flow" ] || [ "$committer_login" = "dependabot[bot]" ]; }; then
               is_dependabot=true
             fi
-            if [ "$is_dependabot" = true ] || { [ "$2" = queue ] && [ "$committer_login" = "web-flow" ]; }; then
+            # A merge GitHub made on another repository's pull request (committer web-flow, two parents), carried in by
+            # merging that repository's branch here: its message is GitHub's and its author pressed the button, so it
+            # can carry no sign-off. It must still be verified.
+            is_github_merge=false
+            if [ "$committer_login" = "web-flow" ] && [ "${parents:-1}" -ge 2 ]; then
+              is_github_merge=true
+            fi
+            if [ "$is_dependabot" = true ] || [ "$is_github_merge" = true ] || { [ "$2" = queue ] && [ "$committer_login" = "web-flow" ]; }; then
               if [ "$verified" != "true" ]; then
                 echo "::error::Commit $sha (${author_login:-$committer_login}) is not cryptographically verified by GitHub (reason: $reason)"
                 fail=1
