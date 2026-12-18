@@ -41,6 +41,8 @@ export const READ_BY_CODE = new Set([
   // packages/core connected-agents tests (othersReply, answersOthers, components, removedLine) and
   // e2e/lab-agent-connect/lib/walk.test.mjs quote its tables.
   'docs/plans/agent-connect-plan.md',
+  // app/__tests__/screens/Terms.test.tsx reads the demo notice the Terms screen shows.
+  'docs/legal/demo-notice.md',
 ])
 
 /** `{ docs, why }` for one repository path. */

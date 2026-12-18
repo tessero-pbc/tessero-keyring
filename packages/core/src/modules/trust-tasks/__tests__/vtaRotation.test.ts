@@ -202,7 +202,7 @@ describe('a private agent: no REST endpoint in its DID document', () => {
     const agent = { dids: { resolveDidDocument: async () => privateDoc } } as never
     const controller = new VtaAgentController()
     jest.spyOn(controller, 'agentAddress').mockReturnValue(VTA)
-    const signedIn = jest.spyOn(controller as never, 'signedIn')
+    const signedIn = jest.spyOn(controller as unknown as { signedIn: () => Promise<unknown> }, 'signedIn')
     signedIn.mockRejectedValueOnce(new Error('unreachable'))
     await expect(controller.canRotatePersonaKeys(agent)).resolves.toBe('unknown')
     signedIn.mockResolvedValueOnce({ task: async () => ({ restored: false }) } as never)
