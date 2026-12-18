@@ -1,6 +1,6 @@
 # VTI Keyring sync — contributing shared code from Tessero Keyring, keeping the brand out
 
-**Status:** Accepted, revision 2. Step 7.1 is in review (path lists, leak check, trailer rules) and its pilot waits for #32 and OpenVTC #4; decisions 1 and 2 are open.
+**Status:** Accepted, revision 2. Step 7.1 is built (#38) and its pilot is OpenVTC #7. Step 7.2 is built as a draft on the recommended answers to decisions 1 and 2, which are open.
 <!-- plan-format: tiers -->
 **Scope:** How Tessero Keyring (this repository) contributes shared code to VTI Keyring (OpenVTC/openvti-keyring) in large batches, on a nightly schedule, while each repository keeps its own name, colours, endpoints, store identity and legal text.
 **Companions:** [`vti-keyring-sync-plan/`](./vti-keyring-sync-plan/) — review index in §12
@@ -50,14 +50,15 @@ back as a merge. Each repository's brand folder stays where it is. (§3)
 |---|---|---|---|
 | No new brand name, host, app id or colour reaches VTI Keyring | brand-leak check over added lines, required on every PR to VTI `main` from 7.3 | VTI Keyring CI | Built, report-only on PRs here (7.1); not yet in VTI Keyring |
 | One contribution can be routed by hand under the rules | #32 landed in VTI Keyring with author and sign-offs kept | VTI Keyring | Not started |
-| The nightly job proposes the right set | the job's audit: every shared commit since the baseline is in VTI `main`, in the open sync PR, or listed as skipped, for three consecutive nights | Tessero Keyring CI, nightly | Not built |
-| The job still works after its first run | a scheduled dry run against a scratch clone of VTI `main`, reported, never blocking | Tessero Keyring CI, nightly | Not built |
+| The nightly job proposes the right set | the job's audit: every shared commit since the baseline is in VTI `main`, in the open sync PR, or listed as skipped, for three consecutive nights | Tessero Keyring CI, nightly | Built, in draft (7.2); not yet scheduled |
+| The job still works after its first run | a scheduled dry run against a scratch clone of VTI `main`, reported, never blocking | Tessero Keyring CI, nightly | Built, in draft (7.2); run once by hand against VTI `main` |
 | Shared files are identical | drift check: no difference on shared paths between the two tips | both | Not built |
 
-**Where it stands:** accepted after the first review (§12). Step 7.1's lists, leak
-check and trailer rules are in review; the divergence count is in the
-[2026-12-16 build companion](./vti-keyring-sync-plan/2026-12-16-al-2.md). Its pilot waits for OpenVTC #4 to merge, or runs against
-`feat/agent-connect` meanwhile (§7.1). Step 7.2 waits for both decisions below.
+**Where it stands:** step 7.1 merged (#38). Its pilot, #32, is OpenVTC #7. Step 7.2
+is built as a draft and has run read-only against VTI `main`: 49 shared commits since
+the shared base, most of them the brand, are counted in the
+[2026-12-17 companion](./vti-keyring-sync-plan/2026-12-17-al.md). It merges after
+decisions 1 and 2.
 
 **Open decisions**
 
@@ -207,7 +208,8 @@ malformed or matches no file at the commit being read.
   `ported-from <VTI sha>`, or `tessero-only: <reason>`. Trailer order: `Upstream-Status:`,
   then any `Co-authored-by:`, then `Signed-off-by:` as the last line, since commitlint
   rejects anything after it. An untagged change appears in the nightly PR under
-  "Needs decision".
+  "Needs decision". A commit that landed before this rule, which cannot take a trailer, is named
+  local-only in `.sync/vti-sync.json` (`localOnlyCommits`) instead; a trailer always wins.
 - **Origin record.** A synced commit in VTI Keyring carries git's own
   `(cherry picked from commit <sha>)` line, written by `cherry-pick -x`; that is the
   origin record and the job's baseline (§3.4). A hand-ported commit carries
@@ -240,18 +242,25 @@ Steps:
 1. Read and validate both path lists from `release/tessero` HEAD.
 2. Baseline: the newest commit on VTI `main` whose `(cherry picked from commit
    <sha>)` line names an ancestor of `release/tessero`; that `<sha>` is the
-   baseline. If the last merged sync PR was squash-merged, so the lines are lost,
-   use the `Baseline after merge:` line of that PR's body, and list the squash under
-   "Needs decision".
-3. List the commits from the baseline to HEAD that touch shared paths, oldest first.
-   Drop commits tagged `tessero-only` and commits already on VTI `main` by patch id.
+   baseline. The last merged sync PR's `Baseline after merge:` line is read too.
+   After a squash merge, which loses the lines, it replaces them, and the squash is
+   listed under "Needs decision". Otherwise the scan starts from the older of the
+   two, so a commit one batch could not apply stays in scope. An explicit
+   `--baseline` (the `VTI_SYNC_BASELINE` variable for the first runs) is a floor: it
+   starts the scan when nothing names a baseline, and starts it earlier when the
+   newest origin line is newer.
+3. Walk `release/tessero`'s first-parent line from there to HEAD. A PR merge contributes
+   the commits on its branch's first-parent line; a merge that only refreshes a PR
+   branch is ignored; any other merge is not proposed and is listed under "Needs
+   decision". Keep the commits that touch shared paths, oldest first. Drop commits
+   tagged local-only, and commits already in VTI `main` by origin line or patch id.
 4. Create a new dated branch `sync/tessero-YYYY-MM-DD` from VTI `main`. Never
    force-push, ever.
 5. For each commit, `git cherry-pick -x -s`. The commit keeps its author and the
    author's sign-off; `-s` adds the committer's sign-off. **Assumption (A4):** dco2
    passes this. A commit that touches never-sync paths too (allowed before 7.3) is
-   applied with only its shared paths, keeping its author and message
-   (`cherry-pick -n`, restore the never-sync paths, `commit -C <sha>`), and is listed
+   applied with only its shared paths, keeping its author, message and origin line
+   (the paths on no shared list are put back and the commit amended), and is listed
    under **Ported**. A commit whose added lines hit the leak check, or that does not
    apply, is skipped, together with every later commit that touches one of its
    files, and listed under **Conflicts**. The job never resolves a conflict and never
@@ -268,7 +277,7 @@ The PR body has five sections: **Included** (commits, authors, original PR links
 **Conflicts** (commits not applied, and why), **Ported** (commits applied in part, or
 hand-adapted by a maintainer on the branch), **Skipped** (`tessero-only`, with
 reasons) and **Needs decision** (untagged). Its last line is `Baseline after merge:
-<sha>`. A maintainer who is not the batch's main author marks it ready, reviews it,
+<sha>`: the parent of the oldest commit not applied, or HEAD when every one was. A maintainer who is not the batch's main author marks it ready, reviews it,
 and merges it **with a merge commit**. The return leg is a merge commit into
 `release/tessero`, as `docs/UPSTREAM_SYNC.md` says.
 
@@ -529,3 +538,4 @@ Blocked on people:
 | 1 | [2026-12-15 — research: how branded forks stay in sync](./vti-keyring-sync-plan/2026-12-15-al.md) |
 | 2 | [2026-12-16 — answers to Brendan Miller's review of revision 1](./vti-keyring-sync-plan/2026-12-16-al.md) |
 | 2 | [2026-12-16 — step 7.1 built: the path lists, the leak check, and the divergence count](./vti-keyring-sync-plan/2026-12-16-al-2.md) |
+| 2 | [2026-12-17 — step 7.2 built: the sync job, the first catch-up against VTI `main`, and the brand-pack sort for 7.4](./vti-keyring-sync-plan/2026-12-17-al.md) |
