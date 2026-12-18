@@ -108,10 +108,10 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
 | D1. How does the phone sign as the member's identity at the community? | Use the persona key the phone already borrows from the VTA each session (`vtaKeys.ts`, as VTI-Q4 describes), not a new VTA signing task: it exists, and the spec accepts any key of the member's own DID document | Brendan and Alberto | 7.2, P0 |
-| D2. Which key is the phone's payment approver? | A new Ed25519 key per community, behind Face ID, built like `uvKey.ts`; not the UV key itself, so communities and the VTA cannot link one key across them | Brendan and Alberto | 7.2, P0 |
+| D2. Which key is the phone's payment approver? | A new key per community, used for nothing else, so communities and the VTA cannot link one key across them | Brendan and Alberto | 7.2, P0 |
 | D3. Should Tessero Keyring also be a standalone Agent Pay app for a person's own card at their own VTA? | Yes, as P2 after the community flow, behind the same switch: the design and mocks are ready (companion). **Brendan's view wanted.** | Brendan | 7.7, P2 |
-| D4. Ask upstream for a `kind` hint on a payment step-up (VTI-Q80)? | Yes: the task addresses are moving, and a kind survives the move | Brendan and Alberto | 7.4 (fallback exists) |
-| D5. Take Affinidi's offer of a test community with a simulated seller (VTI-Q83)? | Yes, after our own lab case passes | Alberto | 7.5 lab run (fallback exists) |
+| D4. Ask upstream for a `kind` hint on a payment step-up (VTI-Q80)? | Yes: the task addresses are provisional, and a kind does not depend on them | Brendan and Alberto | 7.4 (fallback exists) |
+| D5. Ask for a test community with a simulated seller (VTI-Q83)? | Yes, after our own lab case passes | Alberto | 7.5 lab run (fallback exists) |
 
 **Decisions made**
 
@@ -160,8 +160,8 @@ agrees.
   administrator; a phone may receive one, and showing it is left to the P2 option.
 - Real money. Every test uses Stripe test mode or the simulated rail.
 
-**What this plan does not claim.** It does not claim the payment approver is
-hardware-backed (it is not: §9), nor that the VTI `payments` branch is stable (it
+**What this plan does not claim.** It does not claim how the approver key is protected
+(§3.3), nor that the VTI `payments` branch is stable (it
 changes daily and says its drafts may change without a version bump).
 
 **Baseline.**
@@ -223,10 +223,9 @@ part ends at K6 either way.
   `payments/community/approvers/{enrol/start,enrol/finish,list,revoke}/0.1`, signed
   with their own DID; at most five; a removed approver is never bound again
   (`vti-specs-payments/specs/payments/community/approvers/`).
-- **Where the tasks live.** The `payments/*` family is drafted under the
-  provisional authority `trust-tasks.affinidi.com` and lands in an Affinidi Trust
-  Task repository, not the official registry
-  (`docs/05-design-notes/payments-plan.md`).
+- **Where the tasks live.** The specifications "are published under an authority
+  of their own (`https://trust-tasks.affinidi.com`, provisional)"
+  (`vti-specs-payments/README.md`).
 
 ### 2.2 Tessero Keyring (at `70b905e7e`)
 
@@ -238,7 +237,6 @@ Paths are under `packages/core/src/modules/trust-tasks/module/`.
 | Step-up answer | `stepUp.ts`, `approveResponsePayload` | Builds 0.2/0.5/0.6/0.7 answers with `evidence: {kind: "didSigned"}` | An `approverSigned` answer with a statement |
 | Trigger links | `triggerLink.ts` | Reads sign-in and claim links offline; endpoints from the sender's DID document | A `step-up` flow type |
 | Persona keys | `vtaKeys.ts`, `VtiIdentityStore.ts` | A community identity is a `did:webvh` the VTA minted; the phone borrows its key each session over `keys/export-secret/0.1`, into memory only | Signing the enrolment and the answer as the member (D1) |
-| UV key | `uvKey.ts` | An Ed25519 key behind `BIOMETRY_CURRENT_SET`, not hardware-backed | The pattern for the approver key (D2) |
 | Developer switches | e.g. `confirmItsYouFlag.ts`, `roomNameWritingSwitch.ts` | A saved developer setting applied at start-up, and a release kill | The Agent payments switch (§3.1) |
 | Payments | none | Nothing calls a `payments/*` task | Everything in §3 |
 
@@ -263,12 +261,12 @@ stops and shows A3e or B3e, and nothing is sent.
 
 ### 3.3 The approver key (conditional on D2)
 
-With D2 as recommended: one Ed25519 key per community, generated on the phone,
-stored behind `BIOMETRY_CURRENT_SET` like `uvKey.ts`, its `did:key` the approver's
-DID. It is never a key of the member's DID document (the community refuses that,
-`approverNotDistinct`) and never the UV key. Its label is "Keyring — {{device name}}".
-A changed biometric set destroys it; the phone then shows K8b and offers to add the
-phone again.
+With D2 as recommended: one key per community, generated on the phone, its
+`did:key` the approver's DID, used for nothing else. It is never a key of the
+member's DID document (the community refuses that, `approverNotDistinct`). Its
+label is "Keyring — {{device name}}". How the approver key is protected on each
+platform, and the real-phone proof of it, is decided in step 7.5; until then this
+is open.
 
 ### 3.4 Enrolling this phone
 
@@ -359,8 +357,8 @@ step is 7.7.
 
 - **Answering `didSigned` with the phone's own key** is rejected by the community:
   its `accepts` lists `approverSigned` and `webauthn` only.
-- **Reusing the UV key as the approver** is rejected (D2): one key would then appear
-  at the VTA and at every community, linking them.
+- **Reusing a key the phone already uses elsewhere as the approver** is rejected
+  (D2): one key would then appear at the VTA and at every community, linking them.
 - **A new VTA task that signs for the phone** is not needed while the borrowed
   persona key exists (D1); it would keep the key in the VTA, and is the alternative
   if Brendan prefers no key leaves it.
@@ -590,7 +588,7 @@ K5–K7 and the answer (§3.6).
 - Decline sends nothing.
 - Every K5 line comes from the payment the community returned, never from the link.
 
-**Fallback:** without Affinidi's test community (VTI-Q83), the lab case runs on the repo's own VTC lab stack (`vtc-lab.yml`).
+**Fallback:** without a test community (VTI-Q83), the lab case runs on the repo's own VTC lab stack (`vtc-lab.yml`).
 
 ### 7.6 Approval devices, problem states and the same-phone link (P1)
 
@@ -629,8 +627,8 @@ card, the `payment.authorize` request card with proof, and its results (Flow D).
   VTI `payments` branch with `payments` and the simulated rail, a card opened to a
   test group, the portal's pay request, and the phone's answer: one community-pay
   case for P0. Run by hand first, then in the workflow.
-- **Physical phone:** Face ID, the key behind `BIOMETRY_CURRENT_SET`, and a changed
-  biometric set destroying the key (K8b afterwards). Simulators do not prove these.
+- **Physical phone:** Face ID on the approval and the enrolment, and the approver
+  key's protection once step 7.5 decides it. Simulators do not prove these.
 - **Not claimed:** real charges, the seller side, and anything the VTA does after
   the community records the approval.
 
@@ -638,9 +636,8 @@ card, the `payment.authorize` request card with proof, and its results (Flow D).
 
 - **What the phone signs:** an approval of one payment, bound to its digest, spent
   once by the community. Never a payment, never card data.
-- **The approver key is not hardware-backed.** `attest/0.2` is proved with
-  `eddsa-jcs-2022`, an Ed25519 suite the phones' secure hardware does not hold; like
-  the UV key, it lives in the keychain behind Face ID.
+- **The approver key:** how it is protected on each platform, and the real-phone
+  proof of it, is decided in step 7.5; until then this is open.
 - **The borrowed persona key** is already fetched into memory each session for
   sign-in and vetting (D1); this plan adds uses, not a new copy.
 - **What the community learns:** the approver's DID and label and when it was used.
@@ -660,7 +657,7 @@ Recorded here and in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md
 |---|---|---|---|
 | Is borrowing a persona's key the expected way to sign as the member (asked for vetting; this adds payments)? | VTI-Q4 | 7.2, P0 | borrow, as the reference client does |
 | A `kind` hint on an operation-bound step-up, so a wallet need not match a provisional type address | VTI-Q80 | 7.4, P0 | match the family by one constant |
-| The settled addresses of the `payments/*` family after its move to an Affinidi Trust Task repository | VTI-Q81 | 7.4, P0 | one constant, read again at each stage |
+| The settled addresses of the `payments/*` family, published under `trust-tasks.affinidi.com` and marked provisional (`vti-specs-payments/README.md`) | VTI-Q81 | 7.4, P0 | one constant, read again at each stage |
 | Wallet test vectors: a community-pay operation and its `boundTo`, and `attest/0.2` `enrol` and `stepUp` statements | VTI-Q82 | 7.2 and 7.4, P0 | the plugin's digest and captured statements |
 | A test community with a simulated seller that a phone can reach | VTI-Q83 | 7.5, P0 | the repo's VTC lab stack |
 | A notice to the approving device when the payment is paid or refused | VTI-Q84 | 7.6, P1 | K6 sends the member back to the website |
