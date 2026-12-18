@@ -11,14 +11,19 @@ on:
       - docs/plans/**
       - scripts/plans/**
       - .github/workflows/plans.yml
-      # The mockup kit's tokens are read from the app theme and the framework's theme, strings and components
-      # (scripts/plans/mockup-kit/tokens.ts): a change there re-runs the token test and flags mockups, and
-      # contact sheets, drawn with the old values.
+      # The mockup kit's tokens are read from the brand tokens, the app themes and strings, and the framework's theme,
+      # strings and components (scripts/plans/mockup-kit/tokens.ts): a change there re-runs the token test and flags
+      # mockups, and contact sheets, drawn with the old values. tokens.test.ts checks every anchored file is listed.
+      - app/src/theme.ts
+      - app/src/tessero-theme/**
       - app/src/keyring-theme/**
+      - app/src/localization/en/**
+      - packages/core/src/brand-tokens.ts
       - packages/core/src/theme.ts
       - packages/core/src/localization/en/**
       - packages/core/src/components/**
       - packages/core/src/modules/vrc/components/**
+      - packages/core/src/navigators/TabStack.tsx
 
 permissions:
   contents: read

@@ -35,7 +35,7 @@ and the reason in its place once, so the omission is a decision.
 
 - <Persona>: <who they are and what they want, in the words of §1.1's personas line>
 - <Persona>: <…>
-- Stories: <n> in P0, <n> in P1, <n> in P2<, and <n> dropped>. Or "No user-facing flow (§1.1)."
+- Stories: <n> in P0, <n> in P1, <n> in P2<, <n> in P3><, and <n> dropped>. Or "No user-facing flow (§1.1)."
 
 ```mermaid
 flowchart LR
@@ -152,7 +152,7 @@ Flow walkthroughs: not applicable, because <one-line reason>. -->
 **Unchanged from:** [<plan> Flow <x>](./<plan>.md#flow-<x>) -->
 
 ### 6.2 <Screen, state, copy and accessibility detail, one subsection per screen or group>
-## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); P0, P1, P2 are iterative MVPs (CLAUDE.md, "Tiers, lanes and upstream asks") -->
+## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); P0, P1, P2 are the requested tiers, each an iterative MVP; P3 is stretch that a plan may hold (CLAUDE.md, "Tiers, lanes and upstream asks") -->
 
 ### 7.0 Tiers, lanes and order
 
@@ -166,6 +166,7 @@ depends on a later tier.
 | P0 | <what a person can do with only this tier, and it works> | <the named demo or test> |
 | P1 | <what P0 plus this tier lets a person do> | <…> |
 | P2 | <…> | <…> |
+| P3 | <optional: stretch, valuable but not requested; delete the row if the plan holds none> | <…> |
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -195,7 +196,8 @@ that cannot be separated are one step.>
 <What changes, and the acceptance criteria, each checkable.>
 
 **Fallback:** <only when the step names a VTI-Qn or VTI-NN: what works in this tier without the upstream change>
-## 8. Testing
+## 8. Testing   <!-- built in parallel: also say which stories are `device` or `judgement`, the review areas, the speed budget of each main flow, where the screen strings are listed, and the setup items (../TESTING.md, "Layered testing for parallel agent builds"). -->
+<!-- the tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, tier exit demonstrations on real devices, the per-tier UAT table `Story id | Check | Device(s)` (one row per §1.1 story) and joint runs (../TESTING.md, "The regime, and where people review and test") -->
 ## 9. Security, privacy, migration and rollout
 ## 10. Upstream asks and blocked on whom   <!-- every VTI-Qn / VTI-NN is registered in docs/VTI_UPSTREAM_FINDINGS.md under its feature (CLAUDE.md checklist, "Upstream gaps"). An ask is recorded here, not filed or tracked: no link, status or response columns -->
 
@@ -205,6 +207,12 @@ that cannot be separated are one step.>
 
 Anything else this plan is blocked on, and on whom (people, decisions, devices), follows the table.
 ## 11. Open questions
+
+<!-- When the plan is built in parallel (CLAUDE.md, "Building in parallel"), record the planning gate here: one row per question, each resolved or an assumption with a same-tier fallback before the work it blocks starts. Also add <plan-name>.graph.json beside this file. -->
+
+| Question | Blocks | Position | Gate |
+|---|---|---|---|
+| <question, with the evidence read> | <steps> | <resolved: … / **Assumption:** … Fallback: …> | <passed, assumption, or owner: <name>> |
 ## 12. Reviews
 
 | Rev | Companion |

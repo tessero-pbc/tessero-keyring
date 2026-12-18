@@ -451,6 +451,17 @@ test('tiers: no step starts after a later-tier step; tiers must agree with the h
   assert.ok(tmsgs(tiered(missingRow)).some((m) => m.includes('step 7.2 is not in the stack table')))
 })
 
+test('tiers: P3 is an optional stretch tier; no requested tier may start after it, and P4 is not a tier', () => {
+  const p3 = STEPS.replace('| 2 of 2 | 7.2 | P1 |', '| 2 of 2 | 7.2 | P3 |').replace('Second step (P1)', 'Second step (P3)')
+  assert.deepEqual(tmsgs(tiered(p3, ASKS.replace('7.2, P1', '7.2, P3'))), [])
+  const behind = p3.replace('| 1 of 2 | 7.1 | P0 | feat/x | none |', '| 1 of 2 | 7.1 | P0 | feat/x | PR 2 |')
+  assert.ok(tmsgs(tiered(behind, ASKS.replace('7.2, P1', '7.2, P3'))).some((m) => m.includes('7.1 (P0) cannot start after PR 2 (P3)')))
+  const p4 = STEPS.replace('| 2 of 2 | 7.2 | P1 |', '| 2 of 2 | 7.2 | P4 |').replace('Second step (P1)', 'Second step (P4)')
+  const m = tmsgs(tiered(p4))
+  assert.ok(m.some((x) => x.includes('must end with its tier')))
+  assert.ok(m.some((x) => x.includes('tier "P4" must be P0, P1, P2 or P3')))
+})
+
 test('tiers: a step that names a VTI id needs a fallback, and the id must be in the asks table', () => {
   assert.ok(tmsgs(tiered(STEPS.replace('**Fallback:** do it locally.', ''))).some((m) => m.includes('no `**Fallback:**`')))
   const unlisted = ASKS.replace('VTI-Q8', 'VTI-Q9')
@@ -708,7 +719,8 @@ test('user stories: each live story has the As a / I want / so that form, a tier
   const row = (cells: string): string[] =>
     smsgs(GOOD_STORIES.replace('| US-1 | holder | As a holder, I want to connect my agent, so that it can act for me | P0 | The agent shows as connected | A | 7.1, ConnectAgent.test.tsx |', `| US-1 | ${cells} |`))
   assert.ok(row('holder | Connect my agent | P0 | Connected | A | 7.1, t').some((m) => m.includes('"As a <persona>, I want <goal>, so that <reason>"')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P3 | Connected | A | 7.1, t').some((m) => m.includes('tier "P3"')))
+  assert.ok(row('holder | As a holder, I want x, so that y | P4 | Connected | A | 7.1, t').some((m) => m.includes('tier "P4"')))
+  assert.ok(!row('holder | As a holder, I want x, so that y | P3 | Connected | A | 7.1, t').some((m) => m.includes('tier "P3"')))
   assert.ok(row('holder | As a holder, I want x, so that y | P0 | | A | 7.1, t').some((m) => m.includes('acceptance sentence')))
   assert.ok(row(' | As a holder, I want x, so that y | P0 | Connected | A | 7.1, t').some((m) => m.includes('name the persona')))
   assert.ok(row('holder | As a holder, I want x, so that y | P0 | Connected | A | TBD').some((m) => m.includes('"Step / test"')))

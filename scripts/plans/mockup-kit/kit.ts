@@ -9,7 +9,7 @@
 //
 //   node --experimental-strip-types docs/plans/<plan>/mockups/mockups.ts             → write the SVGs
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/<plan>/mockups
-//        → the contact sheet: every SVG side by side with its notes, in the app's Source Sans 3, written to
+//        → the contact sheet: every SVG side by side with its notes, in the app's fonts, written to
 //          <dir>/sheet.png with sheet.manifest.json (what it was built from); commit both (needs chromium)
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts preview <dir> <out.png> [columns]
 //        → the same render to any path, for a look before committing
@@ -55,22 +55,29 @@ export type Chrome = (typeof CHROME)[number]
 export type ChromeState = 'drawn' | 'assumed' | 'omitted'
 const CHROME_WORDS: Record<Chrome, string> = { title: 'header title', tabBar: 'tab bar', primary: 'primary button' }
 
-const FONT = `'Source Sans 3', '${tok('font.family')}', system-ui, sans-serif`
+// The app's faces by PostScript name, then the family names the sheet loads them under.
+const FONT = `'${tok('font.family')}', 'IBM Plex Sans', system-ui, sans-serif`
+const DISPLAY_FONT = `'${tok('font.display')}', 'Newsreader', serif`
+/** The weight of the theme's semiBold face (the brand has no 700): what "bold" is drawn with. */
+const BOLD = 600
 const SYSTEM_FONT = 'system-ui, sans-serif'
 
 export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /**
- * How much wider than Source Sans 3 the system font may be. Notes and the legend are set in `system-ui`, which is
+ * How much wider than the per-character estimate (made for a narrow sans) the system font may be. Notes and the legend are set in `system-ui`, which is
  * whatever the viewer's machine has: measured in Chromium at 13 px against `textWidth`, Noto Sans (Linux system-ui)
  * ran up to 1.19× and DejaVu Sans 1.26× (Arial/Liberation 1.15×). 1.3 covers all of them, so a note never clips.
  */
 export const SYSTEM_WIDTH = 1.3
 
+/** IBM Plex Sans against the per-character estimate below: measured from the TTFs' advances, at most 1.07×. */
+const APP_WIDTH = 1.07
+
 /**
- * Width of a string at `size` px. `app` is Source Sans 3, the phone's font: within 4% of the real font's advance
- * widths (measured in Chromium), enough to wrap copy the way a phone would. `system` is a conservative bound for
+ * Width of a string at `size` px. `app` is IBM Plex Sans, the phone's font, estimated a little wide so that copy
+ * wraps no later than on a phone. `system` is a conservative bound for
  * `system-ui` (SYSTEM_WIDTH), for text that must never overflow its column.
  */
 export const textWidth = (s: string, size: number, bold = false, font: 'app' | 'system' = 'app'): number => {
@@ -83,7 +90,7 @@ export const textWidth = (s: string, size: number, bold = false, font: 'app' | '
     else if (/[A-Z0-9]/.test(ch)) w += 0.58
     else w += 0.49
   }
-  return w * size * (bold ? 1.05 : 1) * (font === 'system' ? SYSTEM_WIDTH : 1)
+  return w * size * (bold ? 1.05 : 1) * (font === 'system' ? SYSTEM_WIDTH : APP_WIDTH)
 }
 
 /** Greedy word wrap to `max` px; a word too wide for `max` on its own breaks at its camel-case humps. */
@@ -165,16 +172,16 @@ export class Screen {
     const lh = o.lineHeight ?? Math.round(size * 1.3)
     const lines = wrap(s, width, size, o.bold)
     const ax = o.anchor === 'middle' ? x + width / 2 : x
-    const attrs = `font-size="${size}"${o.bold ? ' font-weight="700"' : ''} fill="${o.color ?? this.t('text.color')}"${o.anchor === 'middle' ? ' text-anchor="middle"' : ''}${o.family ? ` font-family="${o.family}"` : ''}`
+    const attrs = `font-size="${size}"${o.bold ? ` font-weight="${BOLD}"` : ''} fill="${o.color ?? this.t('text.color')}"${o.anchor === 'middle' ? ' text-anchor="middle"' : ''}${o.family ? ` font-family="${o.family}"` : ''}`
     this.parts.push(
       `<text ${attrs}>${lines.map((l, i) => `<tspan x="${ax}" ${i === 0 ? `y="${y + size}"` : `dy="${lh}"`}>${esc(l)}</tspan>`).join('')}</text>`,
     )
     return y + size + (lines.length - 1) * lh + (lh - size)
   }
 
-  /** ThemedText headingThree (26 bold). */
+  /** ThemedText headingThree (26 semiBold). */
   heading(s: string, y: number): number {
-    this.use('ThemedText headingThree', 'text.headingThree.size')
+    this.use('ThemedText headingThree', 'text.headingThree.size', 'font.semiBold')
     return this.text(s, y, { size: tok('text.headingThree.size') as number, bold: true, lineHeight: 32 })
   }
 
@@ -190,10 +197,10 @@ export class Screen {
     return this.text(s, y, { size: tok('text.labelSubtitle.size') as number, color: tok('color.mediumGrey') as string })
   }
 
-  /** A large number, ThemedText headingOne (38 bold), e.g. a confirmation code. */
+  /** A large number, ThemedText headingOne (34, Newsreader), e.g. a confirmation code. */
   display(s: string, y: number): number {
-    this.use('ThemedText headingOne', 'text.headingOne.size', 'color.text')
-    return this.text(s, y, { size: tok('text.headingOne.size') as number, bold: true, color: tok('color.text') as string, anchor: 'middle', lineHeight: 46 })
+    this.use('ThemedText headingOne', 'text.headingOne.size', 'font.display', 'color.text')
+    return this.text(s, y, { size: tok('text.headingOne.size') as number, color: tok('color.text') as string, family: DISPLAY_FONT, anchor: 'middle', lineHeight: 46 })
   }
 
   private button(kind: 'primary' | 'secondary' | 'tertiary', label: string, y: number, x = CONTENT_X, w = CONTENT_W, assumed?: string): number {
@@ -202,7 +209,7 @@ export class Screen {
     let h: number
     let fg: string
     if (kind === 'primary') {
-      this.use('Button (ButtonType.Primary)', 'button.primary.fill', 'button.primary.radius', 'button.primary.paddingVertical', 'button.primary.text', 'button.primary.textWeight', 'button.primary.shadowColor', 'button.primary.shadowOffsetY', 'button.primary.shadowOpacity', 'button.primary.shadowRadius')
+      this.use('Button (ButtonType.Primary)', 'button.primary.fill', 'button.primary.radius', 'button.primary.paddingVertical', 'button.primary.text', 'font.semiBold', 'button.primary.shadowColor', 'button.primary.shadowOffsetY', 'button.primary.shadowOpacity', 'button.primary.shadowRadius')
       this.mark('primary', assumed)
       h = 2 * (tok('button.primary.paddingVertical') as number) + lh
       fg = tok('button.primary.text') as string
@@ -226,13 +233,13 @@ export class Screen {
       fg = tok('color.primary') as string
     }
     this.parts.push(
-      `<text x="${x + w / 2}" y="${y + h / 2 + size * 0.35}" font-size="${size}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(label)}</text>`,
+      `<text x="${x + w / 2}" y="${y + h / 2 + size * 0.35}" font-size="${size}" font-weight="${BOLD}" fill="${fg}" text-anchor="middle">${esc(label)}</text>`,
     )
     return y + h
   }
 
   /**
-   * Button (ButtonType.Primary): the filled purple button with its shadow. Pass `assumed` (why) when the plan
+   * Button (ButtonType.Primary): the filled ink button with its shadow. Pass `assumed` (why) when the plan
    * defines no label for the screen's main action: draw `label` as a non-copy stand-in such as `<action>`, and the
    * button gets the "assumed" marker and a note.
    */
@@ -376,30 +383,29 @@ export class Screen {
   }
 
   /**
-   * The gradient navigation header (GradientHeaderBackground + HeaderTitle) under the status bar, with a back
-   * chevron and the centred white bold title (TextTheme headerTitle, the system font). `title` is drawn verbatim.
+   * The navigation header (GradientHeaderBackground, flat ink, + HeaderTitle) under the status bar, with a back
+   * chevron and the centred cream title (TextTheme headerTitle, Plex semiBold). `title` is drawn verbatim.
    * When the plan defines no title, pass `placeholder`, a non-copy stand-in in angle brackets (`<title>`, or
    * `<contact name>` for a name the mockup is not about), drawn in the title's style; add `assumed` (why) when it
    * stands for copy the plan has not defined, which marks it and lists it in the notes. `kebab` adds the ⋮ menu a
    * contact's screen has. With neither title nor placeholder, the mockup must declare `omits.title`.
    */
   header(title?: string, o: { placeholder?: string; assumed?: string; kebab?: boolean } = {}): void {
-    this.use('Header (GradientHeaderBackground, HeaderTitle)', 'header.gradient.0', 'header.gradient.1', 'header.gradient.2', 'header.gradient.stop1', 'header.text', 'text.headerTitle.size', 'text.headerTitle.weight', 'text.headerTitle.color')
+    this.use('Header (GradientHeaderBackground, HeaderTitle)', 'header.fill', 'header.text', 'text.headerTitle.size', 'text.headerTitle.font', 'text.headerTitle.color')
     const fg = tok('header.text') as string
-    this.parts.push(`<rect x="${PX}" y="${PY}" width="${PW}" height="${HEADER_BOTTOM - PY}" fill="url(#kr-header)"/>`)
+    this.parts.push(`<rect x="${PX}" y="${PY}" width="${PW}" height="${HEADER_BOTTOM - PY}" fill="${tok('header.fill')}"/>`)
     this.statusBar(fg)
     this.parts.push(`<path d="M${PX + 26} ${PY + 74} l-9 9 l9 9" fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`)
     if (o.placeholder !== undefined && !/^<[^<>]+>$/.test(o.placeholder)) throw new Error(`a header placeholder must be a <stand-in>, not copy: ${o.placeholder}`)
     const shown = title ?? o.placeholder
     if (shown !== undefined) {
       const size = tok('text.headerTitle.size') as number
-      const weight = tok('text.headerTitle.weight') === 'bold' ? 700 : 400
       this.mark('title', o.assumed)
       this.parts.push(
-        `<text x="${PX + PW / 2}" y="${PY + 90}" font-family="${SYSTEM_FONT}" font-size="${size}" font-weight="${weight}" fill="${tok('text.headerTitle.color')}" text-anchor="middle">${esc(shown)}</text>`,
+        `<text x="${PX + PW / 2}" y="${PY + 90}" font-size="${size}" font-weight="${BOLD}" fill="${tok('text.headerTitle.color')}" text-anchor="middle">${esc(shown)}</text>`,
       )
       if (o.assumed) {
-        const w = textWidth(shown, size, true, 'system') + 16
+        const w = textWidth(shown, size, true) + 16
         this.assumedMark(PX + PW / 2 - w / 2, PY + 70, w, 28, PX + PW / 2 + w / 2 - 20, PY + 60)
       }
     } else if (o.assumed) throw new Error('an assumed header title needs a <placeholder>')
@@ -407,12 +413,12 @@ export class Screen {
   }
 
   /**
-   * The bottom tab bar (TabStack with TabTheme): six tabs, `active` white and bold, the others grey, running under
+   * The bottom tab bar (TabStack with TabTheme): six tabs, `active` cream, the others muted (no label is bolder), running under
    * the home indicator. Content above it should end by TAB_TOP.
    */
   tabBar(active: TabName, o: { assumed?: string } = {}): void {
     this.mark('tabBar', o.assumed)
-    this.use('Tab bar (TabStack, TabTheme)', 'tab.fill', 'tab.height', 'tab.active', 'tab.inactive', 'tab.label.size', ...TABS.map((n) => `tab.label.${n}` as TokenName))
+    this.use('Tab bar (TabStack, TabTheme)', 'tab.fill', 'tab.height', 'tab.active', 'tab.inactive', 'tab.label.size', 'tab.label.font', ...TABS.map((n) => `tab.label.${n}` as TokenName))
     this.darkBottom = true
     this.parts.push(`<rect x="${PX}" y="${TAB_TOP}" width="${PW}" height="${PY + PH - TAB_TOP}" fill="${tok('tab.fill')}"/>`)
     const slot = PW / TABS.length
@@ -423,11 +429,11 @@ export class Screen {
       const label = tok(`tab.label.${name}` as TokenName) as string
       const base = tok('tab.label.size') as number
       // adjustsFontSizeToFit, minimumFontScale 0.7, inside a 2-point gap each side; measured as the widest system
-      // font, so neighbouring labels never collide in a viewer without Source Sans 3 (GitHub, VS Code)
-      const size = Math.max(base * 0.7, Math.min(base, (base * (slot - 4)) / textWidth(label, base, on, 'system')))
+      // font, so neighbouring labels never collide in a viewer without IBM Plex Sans (GitHub, VS Code)
+      const size = Math.max(base * 0.7, Math.min(base, (base * (slot - 4)) / textWidth(label, base, false, 'system')))
       this.parts.push(
         `<g fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[name](cx, TAB_TOP + 19)}</g>`,
-        `<text x="${cx}" y="${TAB_TOP + 46}" font-size="${size.toFixed(1)}"${on ? ' font-weight="700"' : ''} fill="${color}" text-anchor="middle">${esc(label)}</text>`,
+        `<text x="${cx}" y="${TAB_TOP + 46}" font-size="${size.toFixed(1)}" fill="${color}" text-anchor="middle">${esc(label)}</text>`,
       )
       if (on && o.assumed) this.assumedMark(cx - slot / 2 + 2, TAB_TOP + 3, slot - 4, 50, cx - 24, TAB_TOP - 12)
     })
@@ -482,9 +488,7 @@ export const chromeOf = (m: Mockup, s: Screen): Record<Chrome, ChromeState> => {
 }
 
 const defs = (): string =>
-  `<defs><linearGradient id="kr-header" x1="0" y1="0" x2="1" y2="0">` +
-  `<stop offset="0.00962" stop-color="${tok('header.gradient.0')}"/><stop offset="${tok('header.gradient.stop1')}" stop-color="${tok('header.gradient.1')}"/>` +
-  `<stop offset="1" stop-color="${tok('header.gradient.2')}"/></linearGradient>` +
+  `<defs>` +
   // SVG 1.1 Gaussian blurs only (no feDropShadow), applied to separate shadow shapes: see SHADOWS in kit.test.ts.
   `<filter id="kr-card-shadow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="${(tok('card.shadowRadius') as number) / 2}"/></filter>` +
   `<filter id="kr-button-shadow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="${(tok('button.primary.shadowRadius') as number) / 2}"/></filter>` +
@@ -583,12 +587,17 @@ export const svgTitle = (svg: string): string =>
  */
 export const previewHtml = (svgs: { name: string; svg: string }[], fontDir: string, columns = 4): string =>
   `<!doctype html><html><head><meta charset="utf-8"><style>` +
-  `@font-face{font-family:'Source Sans 3';font-weight:400;src:url('${pathToFileURL(path.join(fontDir, 'SourceSans3-Regular.ttf')).href}')}` +
-  `@font-face{font-family:'Source Sans 3';font-weight:700;src:url('${pathToFileURL(path.join(fontDir, 'SourceSans3-Bold.ttf')).href}')}` +
+  [
+    ['IBM Plex Sans', 400, 'IBMPlexSans'],
+    ['IBM Plex Sans', 600, 'IBMPlexSans-SmBld'],
+    ['Newsreader', 400, 'Newsreader16pt-Regular'],
+  ]
+    .map(([family, weight, file]) => `@font-face{font-family:'${family}';font-weight:${weight};src:url('${pathToFileURL(path.join(fontDir, `${file}.ttf`)).href}')}`)
+    .join('') +
   `html,body{margin:0;background:#fff}` +
   `body{padding:${SHEET_PAD}px;display:grid;grid-template-columns:repeat(${columns},${W}px);gap:${SHEET_GAP}px;width:max-content}` +
   `figure{margin:0}svg{display:block}` +
-  `figcaption{font:14px/18px 'Source Sans 3',sans-serif;color:#555;padding:0 20px;height:${CAPTION_H}px;overflow:hidden}` +
+  `figcaption{font:14px/18px 'IBM Plex Sans',sans-serif;color:#555;padding:0 20px;height:${CAPTION_H}px;overflow:hidden}` +
   `figcaption b{color:#333}</style></head><body>` +
   svgs.map((s) => `<figure>${s.svg}<figcaption><b>${esc(s.name)}</b><br>${esc(svgTitle(s.svg))}</figcaption></figure>`).join('') +
   `</body></html>`

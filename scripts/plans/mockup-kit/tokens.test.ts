@@ -35,6 +35,10 @@ test('checkAnchor: a changed value, a vanished alias and a missing block are eac
   assert.match(checkAnchor(radius, at(/borderRadius: 3/), src) ?? '', /no longer matches/)
   assert.equal(checkAnchor(radius, at(/backgroundColor: ColorPalette\.brand\.primary,/), src), null)
   assert.match(checkAnchor(radius, at(/x/, ['export const Inputs']), src) ?? '', /block "export const Inputs" not found/)
+  // An absent anchor holds only while nothing matches: a new override is reported.
+  assert.equal(checkAnchor(radius, { ...at(/fontSize:/), absent: true }, src), null)
+  assert.match(checkAnchor(radius, { ...at(/borderRadius:/), absent: true }, src) ?? '', /now matches/)
+  assert.match(checkAnchor(radius, { ...at(/x/, ['export const Inputs']), absent: true }, src) ?? '', /not found/)
   assert.equal(checkAnchor({ value: '#622c62', anchors: [] }, at(/'(#\w+)'/, []), "const A = '#622C62'"), null) // hex case-insensitive
 })
 
@@ -44,4 +48,12 @@ test('fingerprint changes with any value and is stable otherwise', () => {
   assert.match(a, /^[0-9a-f]{12}$/)
   const changed = { ...TOKENS, 'color.primary': { ...TOKENS['color.primary'], value: '#000000' } }
   assert.notEqual(fingerprint(changed), a)
+})
+
+test('the Plan structure workflow runs when any anchored file changes', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'plans.yml'), 'utf8')
+  const globs = [...workflow.matchAll(/^ {6}- (\S+)$/gm)].map((m) => m[1])
+  const covered = (file: string): boolean => globs.some((g) => (g.endsWith('/**') ? file.startsWith(g.slice(0, -2)) : file === g))
+  const files = new Set((Object.values(TOKENS) as Token[]).flatMap((token) => token.anchors.map((a) => a.file)))
+  assert.deepEqual([...files].filter((f) => !covered(f)), [])
 })
