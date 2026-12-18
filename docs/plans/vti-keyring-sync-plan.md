@@ -212,7 +212,7 @@ malformed or matches no file at the commit being read.
   mistyped value) is named local-only in `.sync/vti-sync.json` (`localOnlyCommits`)
   instead, as is a merge from another line that is not to be proposed. A valid trailer
   on the commit itself wins; the list wins over its PR merge's trailer. A key that names
-  no single commit stops the job.
+  no single commit on `release/tessero`'s history stops the job.
 - **Origin record.** A synced commit in VTI Keyring carries git's own
   `(cherry picked from commit <sha>)` line, written by `cherry-pick -x`; that is the
   origin record and the job's baseline (§3.4). A hand-ported commit carries
@@ -282,7 +282,9 @@ hand-adapted by a maintainer on the branch), **Skipped** (`tessero-only`, with
 reasons) and **Needs decision** (untagged). Its last line is `Baseline after merge:
 <sha>`: the parent of the oldest commit still owed, or HEAD when none is. Owed are the
 commits not applied, those with an unknown `Upstream-Status:` value, and merges from another
-line; each stays owed until it is applied, ported by hand, or named in `localOnlyCommits`. A maintainer who is not the batch's main author marks it ready, reviews it,
+line; each stays owed until it is applied, ported by hand, or named in `localOnlyCommits`.
+An owed commit that each night's open sync PR lists reads as accounted for in the audit, so
+it is visible in every PR until someone resolves it. A maintainer who is not the batch's main author marks it ready, reviews it,
 and merges it **with a merge commit**. The return leg is a merge commit into
 `release/tessero`, as `docs/UPSTREAM_SYNC.md` says.
 
