@@ -75,6 +75,10 @@ test('what the app never ships is none, even a manifest there', () => {
   // reads store.
   assert.equal(tierOf('packages/.prettierignore', 'packages/.gitignore', 'packages/.prettierrc', 'packages/tsconfig-base.json'), 'none');
   assert.equal(tierOf('eslint.config.mjs', 'eslint-rules/no-foo.js', 'packages/__mocks__/x.js'), 'none');
+  // The sync job's files (.sync/: path lists, the brand denylist, the job's settings) are read only by scripts/sync/.
+  assert.equal(tierOf('.sync/brand-denylist.json', '.sync/vti-sync.json', '.sync/shared-paths.txt'), 'none');
+  // The rule is the folder, not a prefix: a file merely named like it is not tooling.
+  assert.equal(tierOf('.syncrc.json'), 'store');
   assert.equal(tierOf('packages/.babelrc'), 'store');
   assert.equal(tierOf('packages/.env'), 'store');
   assert.equal(tierOf('packages/core/.prettierignore'), 'store');
