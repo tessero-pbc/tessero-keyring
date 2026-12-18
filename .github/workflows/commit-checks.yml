@@ -67,7 +67,7 @@ jobs:
           # made (committer web-flow: the queue's squash or merge commit, whose message GitHub wrote) must be verified,
           # and needs no sign-off of its own; any other is held to the full rule.
           check() {
-            local data sha author_login committer_login message verified reason
+            local data sha author_login committer_login message verified reason parents is_github_merge
             data=$(echo "$1" | base64 -d)
             sha=$(echo "$data" | jq -r '.sha')
             author_login=$(echo "$data" | jq -r '.author.login // empty')
@@ -86,11 +86,15 @@ jobs:
             if [ "$author_login" = "dependabot[bot]" ] && { [ "$committer_login" = "web-flow" ] || [ "$committer_login" = "dependabot[bot]" ]; }; then
               is_dependabot=true
             fi
-            # A merge GitHub made on another repository's pull request (committer web-flow, two parents), carried in by
-            # merging that repository's branch here: its message is GitHub's and its author pressed the button, so it
-            # can carry no sign-off. It must still be verified.
+            # A pull request's merge button, pressed on another repository and carried in by merging that repository's
+            # branch here: committer web-flow, two parents, and GitHub's own first line. Its author pressed a button, so
+            # it can carry no sign-off; it must still be verified. GitHub refuses the button on a conflicted pull request,
+            # so such a merge adds no content of its own. Other web-flow merges keep the full rule: "Update branch" and a
+            # conflict resolved in the web editor (whose resolved content nobody signed off) both write "Merge branch".
+            # The dialog lets the first line be edited, so this narrows by default, not by guarantee.
             is_github_merge=false
-            if [ "$committer_login" = "web-flow" ] && [ "${parents:-1}" -ge 2 ]; then
+            if [ "$committer_login" = "web-flow" ] && [ "${parents:-1}" -ge 2 ] \
+              && printf '%s\n' "$message" | head -n 1 | grep -qE '^Merge pull request #[0-9]+ from '; then
               is_github_merge=true
             fi
             if [ "$is_dependabot" = true ] || [ "$is_github_merge" = true ] || { [ "$2" = queue ] && [ "$committer_login" = "web-flow" ]; }; then

@@ -2,7 +2,8 @@
 // Commit Requirements' per-commit rule (.github/workflows/commit-checks.yml, check()), run as the workflow runs it:
 // its bash is read from the workflow file, so the test follows any edit there. Each case is one commit as GitHub's
 // API lists it. The case that matters for merging VTI Keyring's main: a merge GitHub made on another repository's
-// pull request (committer web-flow, two parents) carries no sign-off and must pass, while still being verified.
+// pull request (committer web-flow, two parents, GitHub's own "Merge pull request #N from" first line) carries no
+// sign-off and must pass, while still being verified.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,7 +26,7 @@ const functions = lines
 // workflow would fail, and its ::error lines.
 const run = (commit, kind = "pr") => {
   const row = Buffer.from(JSON.stringify(commit)).toString("base64");
-  const r = spawnSync("bash", ["-c", `set -uo pipefail\nfail=0\n${functions}\ncheck "$ROW" "$KIND"\necho "fail=$fail"`], {
+  const r = spawnSync("bash", ["-c", `set -euo pipefail\nfail=0\n${functions}\ncheck "$ROW" "$KIND"\necho "fail=$fail"`], {
     env: { PATH: process.env.PATH, ROW: row, KIND: kind },
     encoding: "utf8",
   });
@@ -73,6 +74,12 @@ test("an unverified GitHub-made merge still fails", () => {
   const r = run(commit({ committer: "web-flow", parents: 2, verified: false, message: "Merge pull request #9 from example/x" }));
   assert.equal(r.failed, true, r.out);
   assert.match(r.out, /not cryptographically verified/);
+});
+
+test("a merge GitHub made that is not the merge button (Update branch, a web-editor conflict fix) still fails", () => {
+  const r = run(commit({ committer: "web-flow", parents: 2, message: "Merge branch 'release/x' into feature-y" }));
+  assert.equal(r.failed, true, r.out);
+  assert.match(r.out, /missing a Signed-off-by/);
 });
 
 test("a merge a person made, with no sign-off, still fails", () => {
