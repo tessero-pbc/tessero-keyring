@@ -44,7 +44,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#EFE8DC",
+              "backgroundColor": "#E0E0E0",
               "borderRadius": 44,
               "height": 88,
               "justifyContent": "center",
@@ -95,7 +95,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
             style={
               Object {
                 "alignItems": "center",
-                "backgroundColor": "#EFE8DC",
+                "backgroundColor": "#E0E0E0",
                 "borderRadius": 12,
                 "flexDirection": "row",
                 "gap": 5,
@@ -106,7 +106,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
             testID="WitnessedBadge"
           >
             <Icon
-              color="#1E1A16"
+              color="#101010"
               name="check-decagram-outline"
               size={14}
             />
@@ -135,7 +135,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
             style={
               Object {
                 "alignItems": "center",
-                "backgroundColor": "#EFE8DC",
+                "backgroundColor": "#E0E0E0",
                 "borderRadius": 12,
                 "flexDirection": "row",
                 "gap": 5,
@@ -146,7 +146,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
             testID="LocalityConfirmedBadge"
           >
             <Icon
-              color="#1E1A16"
+              color="#101010"
               name="map-marker-check-outline"
               size={14}
             />
@@ -226,7 +226,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -301,7 +301,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -376,7 +376,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -926,7 +926,7 @@ exports[`contact details, nothing linked: Bob, witnessed 1`] = `
       <View
         style={
           Object {
-            "borderTopColor": "#E2DBCE",
+            "borderTopColor": "#C0C0C0",
             "borderTopWidth": 1,
             "marginTop": 28,
             "paddingTop": 20,
@@ -1047,7 +1047,7 @@ exports[`contact details, nothing linked: the first Alice relationship 1`] = `
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#EFE8DC",
+              "backgroundColor": "#E0E0E0",
               "borderRadius": 44,
               "height": 88,
               "justifyContent": "center",
@@ -1137,7 +1137,7 @@ exports[`contact details, nothing linked: the first Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -1212,7 +1212,7 @@ exports[`contact details, nothing linked: the first Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -1287,7 +1287,7 @@ exports[`contact details, nothing linked: the first Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -1887,7 +1887,7 @@ exports[`contact details, nothing linked: the first Alice relationship 1`] = `
       <View
         style={
           Object {
-            "borderTopColor": "#E2DBCE",
+            "borderTopColor": "#C0C0C0",
             "borderTopWidth": 1,
             "marginTop": 28,
             "paddingTop": 20,
@@ -2008,7 +2008,7 @@ exports[`contact details, nothing linked: the second Alice relationship 1`] = `
           style={
             Object {
               "alignItems": "center",
-              "backgroundColor": "#EFE8DC",
+              "backgroundColor": "#E0E0E0",
               "borderRadius": 44,
               "height": 88,
               "justifyContent": "center",
@@ -2098,7 +2098,7 @@ exports[`contact details, nothing linked: the second Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -2173,7 +2173,7 @@ exports[`contact details, nothing linked: the second Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -2248,7 +2248,7 @@ exports[`contact details, nothing linked: the second Alice relationship 1`] = `
               Object {
                 "alignItems": "center",
                 "backgroundColor": "#FFFFFF",
-                "borderColor": "#E2DBCE",
+                "borderColor": "#C0C0C0",
                 "borderRadius": 14,
                 "borderWidth": 1,
                 "flex": 1,
@@ -2772,7 +2772,7 @@ exports[`contact details, nothing linked: the second Alice relationship 1`] = `
       <View
         style={
           Object {
-            "borderTopColor": "#E2DBCE",
+            "borderTopColor": "#C0C0C0",
             "borderTopWidth": 1,
             "marginTop": 28,
             "paddingTop": 20,
