@@ -25,10 +25,13 @@ import {
   cancelSignIn,
   claimSignIn,
   httpsPost,
+  SIGN_IN_PORTAL,
   signInEndLine,
   SignInError,
   type ClaimedSignIn,
+  TRUST_TASK_HTTPS,
   type SignInDeps,
+  type SignInDidDocument,
   type SignInFailure,
 } from './oobSignIn'
 import {
@@ -47,16 +50,17 @@ import {
   ensureSignInVaultEntry,
   identifyAndProve,
   KEYRING_SIGN_IN_LABEL,
+  KEYRING_SIGN_IN_SERVICE_LABEL,
   signInAgentDeps,
   signInFailureFromAgent,
   type ProvedSignIn as AgentProvedSignIn,
   type SignInAgentDeps,
 } from './oobSignInAgent'
-import { isAgentsOwnDid } from './agentOwnIdentity'
-import { classifyDid } from './classifyDid'
+import { isAgentsOwnDid, isAgentsOwnPersona } from './agentOwnIdentity'
+import { classifyDid, classifyDidDocument, type ClassifiableDidDocument } from './classifyDid'
 import { communityNameIsStale, refreshPublishedName } from './communityNameRefresh'
 import { releaseWarn } from './releaseLog'
-import { readTrigger, triggerAction } from './triggerLink'
+import { readTrigger, serviceEndpointOfType, triggerAction } from './triggerLink'
 import type { VtaVaultEntry } from './VtaClient'
 import { vtaAgent } from './vtaAgent'
 import { GenericRecordsCommunityStore, isCurrentMembership, type VtiMembership } from './VtiCommunityStore'
@@ -135,6 +139,21 @@ export type SignInSteps = {
    * not be checked (its DID host did not answer in time, or the phone is offline), which is not a "no".
    */
   joinable?: (vtcDid: string) => Promise<boolean | undefined>
+  /**
+   * The identities this phone could add a sign-in service for (VTI-LNK-101): each persona it holds on a linked agent,
+   * once each, the current agent's first. Read from this phone's records; nothing is asked of the service or the
+   * agents. Empty when it holds none, and then a service cannot be added.
+   */
+  addableIdentities?: () => Promise<PersonaSignInIdentity[]>
+  /**
+   * Add a sign-in service to this phone's records, for the person who agreed to on the consent screen and for no one
+   * else: the code's sender is read (its DID document, from its DID host: nothing is sent to the service), must be a
+   * sign-in service (and not a community or an agent, which are joined or linked), and then `identity`'s agent makes
+   * the vault entry that is the record. Resolves with the identities now found for it, to go on with the claim. Throws
+   * a {@link SignInError} when the sender is not a sign-in service, cannot be read, or the agent makes no entry; then
+   * nothing is recorded. Only ever called after the consent screen's Add.
+   */
+  addService?: (vtcDid: string, identity: PersonaSignInIdentity) => Promise<PersonaSignInIdentity[]>
 }
 
 /** How long "Check and join" waits on the sender's DID host before saying the code can't be joined here. */
@@ -357,7 +376,9 @@ async function withMember<T>(
   agent: Agent,
   vtcDid: string,
   identity: PersonaSignInIdentity,
-  use: (deps: SignInAgentDeps, persona: { did: string; entryId: string }) => Promise<T>
+  use: (deps: SignInAgentDeps, persona: { did: string; entryId: string }) => Promise<T>,
+  /** The label a new entry is made with, when it is not Keyring's own sign-in label. */
+  label?: string
 ): Promise<T> {
   const asMember = (error: unknown): never => {
     if (error instanceof SignInError) throw error
@@ -372,7 +393,11 @@ async function withMember<T>(
       // The key as the persona's DID document names it: the form the live entry was proven with (findings G-section).
       const entryId =
         identity.entryId ??
-        (await ensureSignInVaultEntry(vtcDid, { did, contextId, signingKeyId: `${did}#key-0` }, deps))
+        (await ensureSignInVaultEntry(
+          vtcDid,
+          { did, contextId, signingKeyId: `${did}#key-0`, ...(label ? { label } : {}) },
+          deps
+        ))
       return use(deps, { did, entryId })
     })
     .catch(asMember)
@@ -502,6 +527,54 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
     // DID host. Nothing goes to the community itself, and the scanned request is never claimed; joining (VtiJoin)
     // is what first asks the community anything. A host that answered decides it (a community, or not one: none
     // found, not a DID); one that did not answer in time leaves it unchecked, so the person can try again.
+    addableIdentities: async () => {
+      const agents = await linkedAgents()
+      if (!agents?.length) return []
+      const personas = await new GenericRecordsIdentityStore(agent).listPersonas().catch(() => [])
+      const found: PersonaSignInIdentity[] = []
+      for (const a of agents) {
+        for (const p of personas) {
+          if (p.vtaDid !== a.vtaDid || isAgentsOwnPersona(p)) continue
+          if (found.some((f) => f.vtaDid === a.vtaDid && f.did === p.did)) continue
+          found.push({
+            vtaDid: a.vtaDid,
+            agentName: a.name,
+            current: a.current,
+            did: p.did,
+            contextId: p.contextId,
+            label: p.label,
+            source: 'thisPhone',
+          })
+        }
+      }
+      return found
+    },
+    addService: async (vtcDid, identity) => {
+      // The sender's DID document, from its DID host, and nothing sent to the sender (VTI-LNK-101): it must be a
+      // service that signs people in, by type, as the claim reads it.
+      let document: SignInDidDocument
+      try {
+        document = await agentDidResolver(agent)(vtcDid)
+      } catch (e) {
+        throw new SignInError('unreachable', e instanceof Error ? e.message : String(e))
+      }
+      if (document.id !== vtcDid) throw new SignInError('badAnswer', 'the DID document is for another DID')
+      if (!serviceEndpointOfType(document, TRUST_TASK_HTTPS) || !serviceEndpointOfType(document, SIGN_IN_PORTAL)) {
+        throw new SignInError('noSignIn')
+      }
+      const kind = classifyDidDocument(document as ClassifiableDidDocument, vtcDid).kind
+      if (kind === 'community' || kind === 'agent' || kind === 'ambiguous') throw new SignInError('noSignIn', kind)
+      // The record: the persona's sign-in entry for the service, on its own agent. Nothing before this was written.
+      await withMember(
+        agent,
+        vtcDid,
+        { ...identity, entryId: undefined },
+        async () => undefined,
+        `${KEYRING_SIGN_IN_SERVICE_LABEL} · ${vtcDid}`
+      )
+      identities.delete(vtcDid)
+      return identitiesFor(vtcDid)
+    },
     joinable: async (vtcDid) => {
       const kind = await classifyDid(agent, vtcDid, { timeoutMs: JOINABLE_WAIT_MS }).catch(() => undefined)
       if (!kind || (kind.kind === 'unresolvable' && kind.reason === 'offline')) return undefined

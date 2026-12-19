@@ -16,6 +16,14 @@ export const SignInIds = {
   checkAndJoin: 'SignInCheckAndJoin',
   notJoinable: 'SignInNotJoinable',
   joinUnchecked: 'SignInJoinUnchecked',
+  // A sender this phone has not met, and the consent screen that adds it to the phone's records (VTI-LNK-101).
+  addService: 'SignInAddService',
+  addConsent: 'SignInAddConsent',
+  addIdentity: 'SignInAddIdentity',
+  addNoIdentity: 'SignInAddNoIdentity',
+  addConfirm: 'SignInAddConfirm',
+  addDecline: 'SignInAddDecline',
+  adding: 'SignInAdding',
   // 1b. Several identities hold a membership (IN-296): which one signs in. An option is `SignInIdentity-<n>`, n from 0.
   choose: 'SignInChoose',
   identityOption: 'SignInIdentity',

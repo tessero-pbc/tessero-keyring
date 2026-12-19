@@ -51,7 +51,7 @@ import { useTheme } from '../../../contexts/theme'
 import { registerOtaApplyBlocker } from '../../../utils/otaApply'
 import { Screens, type MyAgentStackParams } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
-import type { ClaimedSignIn } from '../module/oobSignIn'
+import { SignInError, type ClaimedSignIn } from '../module/oobSignIn'
 import { GRANT_LIFETIME_SECONDS } from '../module/oobSignInAgent'
 import {
   agentSignInSteps,
@@ -91,6 +91,14 @@ type Step =
   /** `olderAgents`: the phone holds an agent that kept no sign-in key for its host, which cannot sign in there yet. */
   /** `name`: only a name on record. A sender with none is shown by its address: nothing was looked up (VTI-LNK-050). */
   | { kind: 'notMember'; name?: string; vtcDid: string; olderAgents?: boolean }
+  /**
+   * The consent screen of a sender this phone has not met (VTI-LNK-101): add it to the phone's records, or not.
+   * `identities`: whom it can be added for, undefined until the phone's records are read. Nothing has been sent to the
+   * sender, and nothing is until Add.
+   */
+  | { kind: 'addService'; vtcDid: string; name?: string; identities?: PersonaSignInIdentity[] }
+  /** Adding it: the sender's DID document is read, and the agent makes the record. */
+  | { kind: 'adding' }
   | { kind: 'choose'; identities: SignInIdentity[] }
   | { kind: 'claiming' }
   | { kind: 'number'; claimed: ClaimedSignIn }
@@ -107,7 +115,7 @@ const WATCHED: Step['kind'][] = ['number', 'checking', 'review']
  * Steps of a request under way: from Continue to its end. An update must not reload the app over one (the
  * claim, the number and the answer live only in this screen), so it holds the update back while it lasts.
  */
-const IN_REQUEST: Step['kind'][] = ['claiming', 'number', 'checking', 'review', 'approving', 'declining']
+const IN_REQUEST: Step['kind'][] = ['adding', 'claiming', 'number', 'checking', 'review', 'approving', 'declining']
 
 /**
  * What a browser may sign as the person, in words, by the task family a community offers (`signingScope`): the short
@@ -185,6 +193,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   // not checked (no answer in time: the offer stays, to try again).
   const [joinCheck, setJoinCheck] = useState<'idle' | 'checking' | 'notJoinable' | 'unchecked'>('idle')
   // The review's two Details: who is signing in, and all the browser may do.
+  // Whom the consent screen adds the sender for: the person's pick, the first when none was made.
+  const [addFor, setAddFor] = useState(0)
   const [identityOpen, setIdentityOpen] = useState(false)
   const [scopeOpen, setScopeOpen] = useState(false)
 
@@ -304,6 +314,38 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
       setDeadline(claimed.decisionDeadline)
       setClock(now())
       advance({ kind: 'number', claimed })
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  /** The consent screen, from "Add this service": the phone's records are read for whom to add it for. Nothing is sent. */
+  const onOfferAdd = (vtcDid: string, name?: string) => {
+    setAddFor(0)
+    setStep({ kind: 'addService', vtcDid, ...(name ? { name } : {}) })
+    stepsRef.current
+      .addableIdentities?.()
+      .catch(() => [] as PersonaSignInIdentity[])
+      .then((identities = []) => {
+        setStep((current) => (current.kind === 'addService' ? { ...current, identities } : current))
+      })
+  }
+
+  /**
+   * The person agreed: the service is added to the phone's records, for the identity they picked, and only then is
+   * the code claimed. A failure records nothing and says why; it never goes on to the claim.
+   */
+  const onAdd = async (vtcDid: string, identity: PersonaSignInIdentity) => {
+    setStep({ kind: 'adding' })
+    try {
+      const found = await steps.addService?.(vtcDid, identity)
+      if (!found) throw new SignInError('noSignIn')
+      const added = found.find((i) => i.vtaDid === identity.vtaDid && i.did === identity.did)
+      if (!added) throw new SignInError('noVaultEntry', 'the agent lists no entry for the service')
+      identitiesRef.current = found
+      chosenRef.current = added
+      setCommunityName(didDomainPath(vtcDid) ?? unnamedCommunityLabel(vtcDid, t))
+      await onContinue(found)
     } catch (e) {
       fail(e)
     }
@@ -574,6 +616,17 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
                 </>
               )
             ) : null}
+            {steps.addService && steps.addableIdentities ? (
+              <>
+                <ThemedText>{t('SignIn.AddHint')}</ThemedText>
+                <Button
+                  title={t('SignIn.AddService')}
+                  buttonType={ButtonType.Secondary}
+                  onPress={() => onOfferAdd(step.vtcDid, step.name)}
+                  testID={id(SignInIds.addService)}
+                />
+              </>
+            ) : null}
             <Button
               title={t('SignIn.Done')}
               buttonType={ButtonType.Primary}
@@ -582,6 +635,71 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
             />
           </View>
         )
+      case 'addService': {
+        const { identities } = step
+        const picked = identities?.[Math.min(addFor, (identities?.length ?? 1) - 1)]
+        return (
+          <View style={{ gap: 16 }} testID={id(SignInIds.addConsent)}>
+            <ThemedText variant="headingThree" accessibilityRole="header">
+              {t('SignIn.AddTitle')}
+            </ThemedText>
+            <ThemedText>{t('SignIn.AddBody')}</ThemedText>
+            <View style={styles.card}>
+              {row(t('SignIn.Service.HostLabel'), didDomainPath(step.vtcDid) ?? t('SignIn.NoDomain'), SignInIds.host)}
+              <ThemedText style={styles.muted} testID={id(SignInIds.unverified)}>
+                {t('SignIn.AddUnverified')}
+              </ThemedText>
+              <DidDetails did={step.vtcDid} testIdStem={SignInIds.communityDid} />
+            </View>
+            {identities === undefined ? (
+              busyNote(t('SignIn.ReadingCommunity'), SignInIds.claiming)
+            ) : identities.length === 0 ? (
+              <ThemedText testID={id(SignInIds.addNoIdentity)}>{t('SignIn.AddNoIdentity')}</ThemedText>
+            ) : (
+              <>
+                <ThemedText variant="bold">
+                  {t(identities.length > 1 ? 'SignIn.AddWhichIdentity' : 'SignIn.AddIdentity')}
+                </ThemedText>
+                {identities.map((identity, n) => (
+                  <Pressable
+                    key={`${identity.vtaDid} ${identity.did}`}
+                    style={[styles.card, styles.choice]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: identity === picked }}
+                    accessibilityLabel={identityLabel(identity, t)}
+                    onPress={() => setAddFor(n)}
+                    testID={id(`${SignInIds.addIdentity}-${n}`)}
+                  >
+                    <SignInIdentityBlock identity={identity} agentTestID={id(`${SignInIds.identityAgent}-${n}`)} />
+                    <Icon
+                      name={identity === picked ? 'radiobox-marked' : 'radiobox-blank'}
+                      size={24}
+                      color={ColorPalette.brand.primary}
+                    />
+                  </Pressable>
+                ))}
+              </>
+            )}
+            <View style={styles.actions}>
+              <Button
+                title={t('SignIn.AddConfirm')}
+                buttonType={ButtonType.Primary}
+                onPress={() => picked && void onAdd(step.vtcDid, picked)}
+                disabled={!picked}
+                testID={id(SignInIds.addConfirm)}
+              />
+              <Button
+                title={t('SignIn.AddDecline')}
+                buttonType={ButtonType.Secondary}
+                onPress={onClose}
+                testID={id(SignInIds.addDecline)}
+              />
+            </View>
+          </View>
+        )
+      }
+      case 'adding':
+        return busyNote(t('SignIn.Adding'), SignInIds.adding)
       case 'choose':
         return (
           <View style={{ gap: 14 }} testID={id(SignInIds.choose)}>

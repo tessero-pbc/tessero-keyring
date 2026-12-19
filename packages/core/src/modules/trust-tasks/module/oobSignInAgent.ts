@@ -70,6 +70,14 @@ export const DID_SELF_ISSUED = 'did-self-issued'
 export const KEYRING_SIGN_IN_LABEL = 'Keyring sign-in'
 
 /**
+ * The label of an entry the person asked for by adding a sign-in service on the consent screen
+ * (`signInSteps.addService`): `Keyring sign-in service · <service DID>`. Deliberately not `KEYRING_SIGN_IN_LABEL`'s
+ * prefix: that one marks entries made for a persona this phone joined a community with, which are not offered when the
+ * persona is not on this phone. This one is the person's own record of a service, offered like any other record.
+ */
+export const KEYRING_SIGN_IN_SERVICE_LABEL = 'Keyring sign-in service'
+
+/**
  * How long the session the grant opens may last at most: the grant's notAfter. The VTC ends the session at the
  * earlier of this and its own refresh-token expiry (24 h by default), refreshing access silently until then, and a
  * 0.2 signing scope dies with it (maintainer, IN-280). 12 h, as the browser plugin grants; the approval screen says
