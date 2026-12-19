@@ -2654,7 +2654,7 @@
     "TestHintClosed": "Pedidos reais também chegam quando o {{appName}} está fechado.",
     "TestHeld": "Enviado. Seu agente está perguntando agora: veja em Pedidos.",
     "TestLetThrough": "Ele criou o contexto de prática, que o {{appName}} apagou em seguida.",
-    "TestLetThroughKept": "Ele criou um contexto chamado \"Keyring test request\", que o {{appName}} não conseguiu apagar.",
+    "TestLetThroughKept": "Ele criou um contexto chamado \"Tessero Keyring test request\", que o Tessero Keyring não conseguiu apagar.",
     "LetThroughTitle": "Seu agente não pediu a você",
     "LetThroughBody": "Então nada será enviado para o seu telefone, e nenhuma notificação vai chegar. Para que ele peça, verifique se a aplicação de aprovações está ativada para o seu agente onde ele está hospedado.",
     "LastTestLetThrough": "Sua última tentativa não foi enviada a você: seu agente não pediu.",

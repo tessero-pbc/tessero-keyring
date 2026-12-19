@@ -2823,7 +2823,7 @@
     "TestHintClosed": "Real requests also arrive when {{appName}} is closed.",
     "TestHeld": "Sent. Your agent is asking you now: look in Requests.",
     "TestLetThrough": "It made the practice context, which {{appName}} deleted again.",
-    "TestLetThroughKept": "It created a context called \"Keyring test request\", which {{appName}} couldn't delete.",
+    "TestLetThroughKept": "It created a context called \"Tessero Keyring test request\", which Tessero Keyring couldn't delete.",
     "LetThroughTitle": "Your agent didn't ask you",
     "LetThroughBody": "So nothing will be sent to your phone, and no notification will come. To be asked, check that approval enforcement is on for your agent where it's hosted.",
     "LastTestLetThrough": "Your last try wasn't sent to you: your agent didn't ask.",

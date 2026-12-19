@@ -2741,7 +2741,7 @@
     "TestHintClosed": "Les vraies demandes arrivent aussi quand {{appName}} est fermé.",
     "TestHeld": "Envoyé. Votre agent vous le demande maintenant : regardez dans Demandes.",
     "TestLetThrough": "Il a créé le contexte d’essai, que {{appName}} a supprimé ensuite.",
-    "TestLetThroughKept": "Il a créé un contexte appelé « Keyring test request », que {{appName}} n’a pas pu supprimer.",
+    "TestLetThroughKept": "Il a créé un contexte appelé « Tessero Keyring test request », que Tessero Keyring n’a pas pu supprimer.",
     "LetThroughTitle": "Votre agent ne vous a pas demandé",
     "LetThroughBody": "Rien ne sera donc envoyé à votre téléphone, et aucune notification n’arrivera. Pour qu’il vous demande, vérifiez que l’application des approbations est activée pour votre agent là où il est hébergé.",
     "LastTestLetThrough": "Votre dernier essai ne vous a pas été envoyé : votre agent ne vous a pas demandé.",
