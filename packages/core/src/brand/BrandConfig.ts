@@ -134,3 +134,5 @@ export interface BrandConfig {
   native: BrandNative
   theme: BrandTheme
 }
+// Brand split 7.6 evidence: this line names a product on a shared path, so Sync checks must refuse it. Never merge.
+// Tessero Keyring
