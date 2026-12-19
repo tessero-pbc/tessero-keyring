@@ -1,0 +1,39 @@
+{
+  "identity": {
+    "appName": "Tessero Keyring",
+    "shortName": "Tessero Keyring",
+    "publisher": "Tessero"
+  },
+  "links": {
+    "urlScheme": "tessero",
+    "inviteBase": "https://invite.keyring.tessero.network/invite",
+    "universalLinkHosts": ["invite.keyring.tessero.network", "witness.keyring.tessero.network"],
+    "helpUrl": "https://keyring.tessero.network/help",
+    "privacyUrl": null,
+    "termsUrl": null,
+    "storeUrls": {
+      "ios": "https://apps.apple.com/ca/app/keyring-wallet/id1587380443",
+      "android": "https://play.google.com/store/apps/details?id=network.tessero.openvti.keyring"
+    }
+  },
+  "endpoints": {
+    "defaultMediator": null,
+    "otaHost": null,
+    "pushRelay": null,
+    "witness": null,
+    "remoteLogs": null
+  },
+  "native": {
+    "android": { "applicationId": "network.tessero.openvti.keyring" },
+    "ios": {
+      "bundleId": "network.tessero.openvti.keyring",
+      "associatedDomains": [
+        "applinks:invite.keyring.tessero.network",
+        "applinks:invite.keyring.tessero.network?mode=developer",
+        "applinks:witness.keyring.tessero.network",
+        "applinks:witness.keyring.tessero.network?mode=developer"
+      ]
+    },
+    "displayName": "Keyring"
+  }
+}

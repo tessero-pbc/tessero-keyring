@@ -72,7 +72,7 @@ exports[`RenameWallet Screen Check non-onboarding rendering 1`] = `
               style={
                 Object {
                   "alignItems": "center",
-                  "backgroundColor": "#EFE8DC",
+                  "backgroundColor": "#E0E0E0",
                   "borderRadius": 70,
                   "height": 140,
                   "justifyContent": "center",

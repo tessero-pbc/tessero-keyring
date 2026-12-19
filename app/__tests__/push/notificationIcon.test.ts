@@ -30,9 +30,11 @@ describe('the Android notification icon', () => {
     expect(manifest).toMatch(/default_notification_color"\s+android:resource="@color\/primary"/)
   })
 
-  it('is tinted with the brand colour from the brand tokens', () => {
-    const tokens = fs.readFileSync(path.join(APP, '..', 'packages', 'core', 'src', 'brand-tokens.ts'), 'utf8')
-    const brand = tokens.match(/\bink: '(#[0-9A-Fa-f]{6})'/)?.[1]
+  it("is tinted with the brand colour from the active brand pack's theme", () => {
+    const brands = path.join(APP, '..', 'brands')
+    const active = JSON.parse(fs.readFileSync(path.join(brands, 'active.json'), 'utf8')).brand
+    const theme = fs.readFileSync(path.join(brands, active, 'theme.ts'), 'utf8')
+    const brand = theme.match(/\bink: '(#[0-9A-Fa-f]{6})'/)?.[1]
     expect(brand).toBeDefined()
     const colors = fs.readFileSync(path.join(RES, 'values', 'colors.xml'), 'utf8')
     expect(colors.toUpperCase()).toContain(`<COLOR NAME="PRIMARY">${brand!.toUpperCase()}</COLOR>`)
