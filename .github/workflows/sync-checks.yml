@@ -34,14 +34,21 @@ jobs:
       - name: Path lists
         run: node scripts/sync/check-paths.mjs
 
-      - name: Brand leak, added lines on shared paths (report-only)
+      - name: Brand leak, added lines on shared paths
+        # Blocking (brand split step 7.6): a line this pull request adds on a shared path must not name either product,
+        # its hosts, app ids or palette (.sync/brand-denylist.json). The summary is written before the step fails.
         # bash with pipefail, so a crash of the script fails the step even through `| tee`.
         shell: bash
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          node scripts/sync/brand-leak.mjs added --base "origin/$BASE_REF" --report-only | tee added.txt
-          { echo '### Brand leak, added lines (report-only)'; echo '```'; head -200 added.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          node scripts/sync/brand-leak.mjs added --base "origin/$BASE_REF" | tee added.txt || status=$?
+          { echo '### Brand leak, added lines'; echo '```'; head -200 added.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::a line this pull request adds on a shared path names a product (see the list above); use the brand pack (brands/<name>/) or neutral words"
+          fi
+          exit "$status"
 
       - name: Brand leak, every shared file (report-only until step 7.4)
         # bash with pipefail, so a crash of the script fails the step even through `| tee`.
