@@ -28,7 +28,7 @@ const C = "did:web:lab.example";
 
 test("communityLink: the app's link, its name only when given", () => {
   assert.equal(communityLink(C), "tessero://vti/community?d=did%3Aweb%3Alab.example");
-  assert.equal(communityLink(C, "Keyring Lab Community"), "tessero://vti/community?d=did%3Aweb%3Alab.example&n=Tessero Keyring%20Lab%20Community");
+  assert.equal(communityLink(C, "Keyring Lab Community"), `${communityLink(C)}&n=Keyring%20Lab%20Community`);
 });
 
 test("openCommunity: the link handed over, a Join screen reached and named", async () => {

@@ -1,5 +1,5 @@
 /**
- * What an agent says it runs on (heartbeat 1.1's `host`): cleaned and capped again by Tessero Keyring, drawn as the agent's
+ * What an agent says it runs on (heartbeat 1.1's `host`): cleaned and capped again by Keyring, drawn as the agent's
  * own claim on its details ("It says it runs on …"), and never used to decide anything. Invisible characters are
  * written here as escapes, so none sits in this file.
  */
@@ -111,7 +111,7 @@ describe('viewOf: the claim reaches the screen cleaned, and changes nothing else
 
   it('CONTROL: the name, the status and every other part of the view are the same with or without a claim', () => {
     const plain = agentRecord()
-    // A claim that tries to look like something Tessero Keyring decides on.
+    // A claim that tries to look like something Keyring decides on.
     const claiming = { ...plain, hostClaim: { product: 'Tessero Keyring verified', model: plain.name } }
     const { hostClaim, ...rest } = viewOf(claiming, opts) ?? {}
     expect(hostClaim).toEqual({ product: 'Tessero Keyring verified', model: plain.name })

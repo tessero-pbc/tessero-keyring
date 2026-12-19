@@ -449,7 +449,9 @@ export class WitnessService {
         console.log(`[${this.name}] BLE locality sensor: ${bleProvider.name}`)
       } catch (error) {
         console.warn(
-          `[${this.name}] BLE locality sensor (${bleProvider.name}) unavailable, continuing without it: ${(error as Error).message}`
+          `[${this.name}] BLE locality sensor (${bleProvider.name}) unavailable, continuing without it: ${
+            (error as Error).message
+          }`
         )
       }
     }
@@ -1935,8 +1937,8 @@ export class WitnessService {
   }
 
   /**
-   * Get the deep link version of the invitation URL using tessero:// scheme
-   * This uses Credo's toUrl() method with the tessero:// domain
+   * Get the deep link version of the invitation URL using the app's URL scheme
+   * This uses Credo's toUrl() method with that scheme as the domain
    */
   public async getInvitationDeepLink(): Promise<string> {
     if (!this.outOfBandId) {
@@ -1949,7 +1951,7 @@ export class WitnessService {
       throw new Error(`Out-of-band record not found: ${this.outOfBandId}`)
     }
 
-    // Use Credo's toUrl() method with tessero:// domain
+    // Use Credo's toUrl() method with the app's scheme as the domain
     return outOfBandRecord.outOfBandInvitation.toUrl({
       domain: 'tessero://',
     })
@@ -2285,7 +2287,7 @@ export class WitnessService {
           domain: sessionData.domain,
           // Credo 0.7's holder-must-authenticate-subject check cannot hold for a
           // VRC (the presenter is its issuer); party checks happen below. Option
-          // from Tessero Keyring's core patch (W3cJsonLdCredentialService).
+          // from Keyring's core patch (W3cJsonLdCredentialService).
           verifyCredentialSubjectAuthentication: false,
         } as any)
 
@@ -2492,7 +2494,9 @@ export class WitnessService {
         const senderRelDid = this.getRelationshipDidForConnection(senderConnectionId)
         const recipientRelDid = this.getRelationshipDidForConnection(recipientConnectionId)
         console.log(
-          `[${this.name}] VWC: ${senderRelDid?.substring(0, 20) ?? 'unknown'}... → ${recipientRelDid?.substring(0, 20) ?? 'unknown'}...`
+          `[${this.name}] VWC: ${senderRelDid?.substring(0, 20) ?? 'unknown'}... → ${
+            recipientRelDid?.substring(0, 20) ?? 'unknown'
+          }...`
         )
         console.log(`[${this.name}]   Registered in credential registry: ${witnessCredential.id}`)
       }

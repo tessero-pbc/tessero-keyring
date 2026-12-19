@@ -8,7 +8,7 @@
  * proof it holds it, and both screens show the same enrolment code before the
  * admin grants. The shape is deliberately small: a QR carries it comfortably.
  *
- *   tessero://vta/enrol?o=<base64url(JSON offer)>
+ *   <scheme>://vta/enrol?o=<base64url(JSON offer)>
  *
  * Platform-neutral on purpose — the page and the phone must derive the same
  * code from the same inputs, byte for byte.
