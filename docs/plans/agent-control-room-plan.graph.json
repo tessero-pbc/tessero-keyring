@@ -8,7 +8,7 @@
     {"id":"acr:7.1","step":"7.1","tier":"P0","type":"SEC","area":"journeys","title":"plan and GitHub reader","needs":[],"repo":"vti-agent-control-room"},
     {"id":"acr:7.2","step":"7.2","tier":"P0","type":"SEC","area":"journeys","title":"sign-in and roster","needs":["acr:7.1"],"repo":"vti-agent-control-room"},
     {"id":"acr:7.3","step":"7.3","tier":"P0","type":"UI","area":"journeys","title":"read-only board","needs":["acr:7.1","acr:7.2"],"repo":"vti-agent-control-room"},
-    {"id":"acr:7.4:contract","step":"7.4","contract":true,"tier":"P0","type":"SEC","area":"journeys","title":"room object schemas","needs":[],"repo":"vti-agent-control-room"},
+    {"id":"acr:7.4:contract","step":"7.4","contract":true,"tier":"P0","type":"SEC","area":"journeys","title":"room object and request specifications","needs":[],"repo":"vti-agent-control-room"},
     {"id":"acr:7.4:port","step":"7.4","tier":"P0","type":"SEC","area":"journeys","title":"room port and stand-in rooms","needs":["acr:7.4:contract"],"repo":"vti-agent-control-room"},
     {"id":"acr:7.5","step":"7.5","tier":"P0","type":"SEC","area":"journeys","title":"runner observe mode and activity","needs":["acr:7.2","acr:7.4"],"startNeeds":["acr:7.2","acr:7.4:contract"],"repo":"vti-agent-control-room"},
     {"id":"acr:7.6","step":"7.6","tier":"P0","type":"LOGIC","area":"journeys","title":"investigator pass job","needs":["acr:7.5"],"repo":"vti-agent-control-room"},
