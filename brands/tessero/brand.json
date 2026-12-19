@@ -2,7 +2,8 @@
   "identity": {
     "appName": "Tessero Keyring",
     "shortName": "Tessero Keyring",
-    "publisher": "Tessero"
+    "publisher": "Tessero",
+    "legacyWakeKeys": ["TESSERO_KEYRING_WAKE"]
   },
   "links": {
     "urlScheme": "tessero",
