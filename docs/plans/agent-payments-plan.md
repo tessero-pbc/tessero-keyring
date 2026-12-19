@@ -1,11 +1,11 @@
 # Agent payments — approving community-card payments first, behind a developer switch
 
-**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch; how Android holds the approval key (D2); and a question on Tessero as a standalone Agent Pay app (D3).
+**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan `approver-key-android-plan` brings to Android; and a question on Tessero as a standalone Agent Pay app (D3).
 <!-- plan-format: tiers -->
 <!-- plan-ui: yes -->
 **Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then, if agreed, Tessero as the owner's app for a card held by their own VTA.
 **Companions:** [`agent-payments-plan/`](./agent-payments-plan/) — review index in §11
-**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md)
+**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md); depends on the pre-plan `approver-key-android-plan` (`docs/plans/approver-key-android-plan.md` on the branch `feat/android-approver-key`, being built; plain text until both branches land, then a link)
 
 ## Overview
 <!-- plan-part: human -->
@@ -195,9 +195,11 @@ phone hardware (the community's rules rule that out, §3.3; the platform's hardw
 holds only the lock around it, on iPhone and Android alike), nor that tapping the
 website's link opens Keyring (§3.8, VTI-Q87), nor that the VTI
 `payments` branch is stable (it changes daily and says its drafts may change without
-a version bump). It does not claim anything about the Stripe Link rail or
-`payments/instruments/authorize/0.1`, which the P2 option has not been re-read
-against (§3.7).
+a version bump). It does not claim the Stripe Link rail, which upstream marks "Not
+run against Link" (`vta-payments/src/link.rs@007dd875e:1-31`); the P2 option has
+been read against it and `payments/instruments/authorize/0.1` (§3.7).
+It does not build the approver key on Android: that is the pre-plan
+`approver-key-android-plan`, which this plan depends on (this plan's §2.2, this plan's §3.3, 7.9).
 
 **Baseline.**
 
@@ -207,8 +209,11 @@ against (§3.7).
 | Tessero Keyring, re-checked at | the same branch | `4cfc25c60` (2026-12-18): no change under the paths §2.2 cites |
 | react-native-keychain | the locked version, `yarn.lock` on `release/tessero` | 10.0.0 (read in `node_modules`) |
 | VTI with payments, the plan written at | `OpenVTC/verifiable-trust-infrastructure`, branch `payments` | `f3c303394` (2026-12-18), 63 commits ahead of `main` by GitHub's compare, no pull request |
-| VTI with payments, re-checked at | the same branch | `007dd875e` (2026-12-18): 62 commits after `f3c303394`; 68 ahead and 2 behind `main` by GitHub's compare, recomputed 2026-12-18 |
+| VTI with payments, re-checked at | the same branch | `007dd875e` (2026-12-18): 62 commits after `f3c303394`; 68 ahead and 2 behind `main` by GitHub's compare, recomputed 2026-12-18; still the branch tip by `gh api …/branches/payments` at the third pass (companion 2026-12-18-bam-3), and not merged into `main` (`938536080`) |
 | Mock theme | `release/tessero` | `9228f28ad` (2026-12-16) |
+| The approver key on Android and iPhone | the pre-plan `approver-key-android-plan`, branch `feat/android-approver-key` | being built (2026-12-18); not on `release/tessero` or on `origin` yet (`git ls-remote origin` shows no such branch); this plan assumes it has landed (this plan's §3.3) |
+| VTI browser wallet (`vta-browser-plugin`) | `OpenVTC/vta-browser-plugin`, `main` and branch `payments` | `3045647` (2026-12-13) and `d964b7c` (2026-12-18): read for the A0n routes (§3.3) |
+| trust-tasks-rs | `trustoverip/dtgwg-trust-tasks-tf`, tags | `trust-tasks-rs-v0.47.0` and `v0.48.1`: `TypeUri` read in both (§3.5) |
 
 Between the two upstream commits the specifications and code this plan's P0 uses
 (`payments/community/approvers/*`, `pay`, `mine`, `payment_approvers.rs`,
@@ -250,17 +255,17 @@ counts above are GitHub's, not a local `git rev-list`.
 | US-23 | Member | As a Member who scans again after the app was closed, I want to be told why the code no longer works, so that I get a new one | P1 | B2r "This code was already opened. Go back to the website and press "I approved it — continue" to get a new code." | B2r | 7.6, `paymentStepUp.test.ts` |
 | US-24 | Member | As a Member paying a seller that is a DID rather than a web address, I want to see the seller's identity, so that I know who is paid | P1 | K5a shows the seller's name when the target is a seller DID, and its web address otherwise | B3 | 7.6, `ApprovePayment.test.tsx` |
 | US-25 | Member | As a Member whose community cannot be reached, I want to be told it is the community and not my agent, so that I try the right thing | P0 | A3g or B3g names the community, and nothing was sent | A3g, B3g | 7.3 and 7.5, `paymentEnrol.test.ts`, `ApprovePayment.test.tsx` |
-| US-26 | Member | As a Member with no session at my VTA, I want to be told to reconnect, so that I know why nothing happens | P0 | A3h or B3h says to reconnect, and nothing was sent | A3h, B3h | 7.3 and 7.5, `vtcApproverIdentity.test.ts` |
+| US-26 | Member | As a Member with no session at my VTA, I want to be told to reconnect, so that I know why nothing happens | P0 | A3h or B3h says the agent didn't answer and offers My Agent's "Try again", and nothing was sent | A3h, B3h | 7.3 and 7.5, `vtcApproverIdentity.test.ts` |
 | US-27 | Member | As a Member, I want to see which phones can approve at a community and remove one that is not this phone, so that I know where my approvals can come from | P1 | F1 lists this community's phones and F2 removes another one | F | 7.6, `ApprovalDevices.test.tsx` |
 | US-28 | Member | As a Member, I want to see what I approved and when, so that I can spot something I did not do | P2 | G1 lists each approval with community, seller, ceiling and time. **Assumption:** no source asks for it; fallback: the community's own website lists payments | G1 | not claimed, because it is an assumption with no source and no step |
 | US-29 | Member | As a Member, I want to be told when a payment is waiting, without scanning, so that I need not watch the website | P2 | G2 shows a notice "A payment at Riverside FC is waiting for your approval." **Assumption:** the community has no way to wake the phone (VTI-Q88) and the push plan's wake-ups come from the member's own agent; fallback: scan or paste as today | G2 | not claimed, because it waits on VTI-Q88 and the push plan |
 | US-30 | Member | As a Member, I want to use large text, a screen reader and my own language, so that I can approve without help | P1 | At the largest system text size and with a screen reader, every K screen reads and works, in each language the app ships. From P0 every string is in the translation files (the app's convention) and the K5 screen passes the accessibility checks of 7.5 | A, B, C, F | 7.5 (P0 checks) and 7.6, `paymentsAccessibility.test.tsx` |
-| US-31 | Member | As a Member with an Android phone, I want to add it and approve with my fingerprint or face, so that I am not left out because of the phone I own | P0 | On an Android phone with a strong biometric set up, Flows A and B work with the same screens and words as on an iPhone; the system prompt names the fingerprint or face | A, B | 7.9, `approverKeyAndroid.test.ts`, lab case on a physical Android phone |
-| US-32 | Member | As a Member with an iPhone, I want to approve with Face ID or Touch ID, so that only I can approve | P0 | On an iPhone, Flows A and B work and each approval asks for Face ID or Touch ID; a passcode alone does not approve | A, B | 7.2, `vtcApproverKey.test.ts`, lab case on a physical iPhone |
-| US-33 | Member | As a Member whose device can't hold an approval key (no Face ID or fingerprint set up, or a device the plan does not admit), I want to be told why and what to do, so that I am not stuck | P0 | A0n says which, and the next step: set up Face ID or a fingerprint in the phone's settings, or use the phone you carry or the browser plugin; nothing is sent | A0n | 7.9 and 7.3, `vtcApproverKey.test.ts`, `ApprovalDevices.test.tsx` |
-| US-34 | Member | As a Member whose Face ID or fingerprints changed, I want to be told this phone stopped approving and to add it again in one step, so that I can keep paying | P0 | The Payments section and a scan show "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again." and "Add this phone again" removes the old device at the community and adds a new one | A1l, B2l | 7.3, 7.9, `paymentEnrol.test.ts`, `approverKeyAndroid.test.ts`, lab case on both phones |
+| US-31 | Member | As a Member with an Android phone, I want to add it and approve with my fingerprint or face, so that I am not left out because of the phone I own | P0 | On an Android phone with a strong biometric set up, Flows A and B work with the same screens and words as on an iPhone; the system prompt names the fingerprint or face. The key's own behaviour on Android is the pre-plan `approver-key-android-plan`'s (7.9, moved); this story is what the member sees | A, B | 7.3 and 7.5, `ApprovalDevices.test.tsx`, `ApprovePayment.test.tsx`, lab case on a physical Android phone |
+| US-32 | Member | As a Member with an iPhone, I want to approve with Face ID or Touch ID, so that only I can approve | P0 | On an iPhone, Flows A and B work and each approval asks for Face ID or Touch ID; a passcode alone does not approve. The key's behaviour is as built (`approverKey.ts`), kept by the pre-plan | A, B | 7.3 and 7.5, `vtcApproverKey.test.ts`, lab case on a physical iPhone |
+| US-33 | Member | As a Member whose device can't hold an approval key (no strong biometric or no screen lock set up, or a device that can't keep the key safely), I want to be told why and what to do, so that I am not stuck | P0 | A0n says which, and offers the routes that really exist (this plan's §3.3): set up a biometric in Settings; add another phone of mine at the community; or add the VTI browser wallet on a computer at the community's website ("Add this browser's wallet"). Nothing is sent. Whether a device can hold the key (`notAvailable`) is the pre-plan's rule | A0n | 7.3, `ApprovalDevices.test.tsx` |
+| US-34 | Member | As a Member whose Face ID or fingerprints changed, I want to be told this phone stopped approving and to add it again in one step, so that I can keep paying | P0 | The Payments section and a scan show "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again." and "Add this phone again" removes the old device at the community and adds a new one. That a change ends the key (`lost`) is the pre-plan's guarantee on both platforms | A1l, B2l | 7.3, `paymentEnrol.test.ts`, lab case on both phones |
 | US-35 | Member | As a Member paying for the first time, when the website tells me to add a device "from your wallet app (Payments → Approval devices)", I want to find exactly that in Keyring, so that my first payment is not a dead end | P0 | My Agent → Payments opens "Approval devices", and the community's screen has a Payments section, each leading to Flow A | A0, A | 7.1 and 7.3, `ApprovalDevices.test.tsx` |
-| US-36 | Member | As a Member removed from the group or the community while a payment waits, I want to be told nothing was paid, so that I am not misled | P0 | The phone shows B3r (a refused answer) or K6; the website's refusal of the payment says why; nothing is paid. From P1, B4n "Not paid." | B3r, B4, B4n | 7.5, `ApprovePayment.test.tsx`, lab case |
+| US-36 | Member | As a Member removed from the group or the community while a payment waits, I want to be told nothing was paid, so that I am not misled | P0 | Removed from the community: the community refuses the approval with `approverNotBound` and the phone shows B3r "can't approve" (§3.6). Removed from the group only: the approval is recorded and the phone shows K6, the website's re-sent payment is refused, and nothing is paid; from P1 the status read stays B4w and ends at B4 | B3r, B4, B4w | 7.5, `ApprovePayment.test.tsx`, lab case |
 | US-37 | Member | As a Member whose agent no longer accepts this phone, I want to be told plainly, so that I reconnect it instead of retrying | P0 | A3a or B3a "Your agent no longer accepts this phone. Nothing was sent. Reconnect this phone to your agent in My Agent." | A3a, B3a | 7.3 and 7.5, `vtcApproverIdentity.test.ts`, `vtcApproverHolds.test.ts` |
 
 A second device for the same member is a state the community handles (up to five
@@ -309,6 +314,35 @@ is not set up (K8b) happens only for a member with another device already.
   carries `payment.state` (§3.6).
 - **An invited approver.** "A step-up approver or passkey an administrator invited
   you to enrol approves your payments too" (`docs/03-vtc/payments.md`).
+  `payment_factors_of` starts from the member's step-up factors and adds the payment
+  approvers (`acl/bound_step_up.rs@007dd875e:576-588`). An invited approver is not in
+  `payments/community/approvers/list` and cannot be removed by
+  `approvers/revoke` (both keep `payments_only` records only, `acl/approver.rs:219-224`,
+  `payment_approvers.rs:257-275`); it is listed and removed with
+  `auth/step-up/approver/{list,revoke}`, by the member or an administrator over the
+  member (`trust_tasks/step_up_approver_tasks.rs:23-28`). That `revoke` checks only
+  the subject, so an administrator who knows a payment approver's DID can remove it
+  there too (`step_up_approver.rs:1156-1170`), although the payments spec says "no
+  administrator is involved" (VTI-Q89).
+- **Other devices that approve.** Up to five payment approvers per member
+  (`acl/approver.rs:63`, `MAX_PER_SUBJECT`). The website offers "Add this browser's
+  wallet" when the VTI browser wallet is present (`members/Payments.tsx@007dd875e:238`):
+  the plugin's branch `payments` (`d964b7c`, 2026-12-18, not merged, in no tag) enrols
+  it as a payment approver through `window.vtaWallet.payments.enrolApprover`, signed
+  as the member, with its Ed25519 key sealed under a WebAuthn-PRF key and no PIN path,
+  and its existing `step-up-flows.ts` answers the step-up (it signs `attest/0.1`,
+  which the community accepts beside 0.2). It is a side-loaded desktop Chromium
+  extension (its README, "Load unpacked"; `"private": true`, version 0.2.0); it does
+  not run in a phone's browser. The website's own page runs no passkey ceremony for a
+  payment (`members/Payments.tsx:113-121`). A member may also pay from their own
+  agent with no step-up (`payment_tasks.rs:1118`, the step-up applies only `if
+  delegated`), which Keyring does not offer (§1).
+- **The link's host.** `link.trustoverip.org` has no DNS record: the authoritative
+  name server and a public resolver answer NXDOMAIN (checked 2026-12-18), so nothing
+  is served there, no page and no association files. The step-up link's host is a
+  constant (`admin-ui/src/lib/step-up-link.ts@007dd875e:10`, `STEP_UP_LINK_HOST`);
+  the sign-in link's host is configurable (`admin_ui.sign_in_link_host`,
+  `vtc-service/src/config.rs:1436-1443`), the step-up link's is not (VTI-Q87).
 - **Where the tasks live.** The specifications "are published under an authority
   of their own (`https://trust-tasks.affinidi.com`, provisional)"
   (`vti-specs-payments/README.md`).
@@ -330,8 +364,8 @@ screens will"). Payments reuses it; it is not rebuilt.
 |---|---|---|---|
 | Reading a community's step-up | `vtcApprover/shownStepUp.ts`, `checkShownStepUp` | Every check of §3.5 step 4 on a `requests/show` answer: issuer is the community and its proof verifies for `authentication` (:139-154); recipient and subject this phone's identity; clock within 45 s (:21-25); not expired; `sessionId` absent and `boundTo` present; `approverSigned` accepted and this phone's approver listed; exact JSON; the digest equals `boundTo`. Refusals `malformed`, `notFromCommunity`, `otherIdentity`, `clock`, `expired`, `notOneOperation`, `approverNotAccepted`, `approverNotListed`, `bindingMismatch`, `numberNotExact` (:28-47) | A test with a payments operation, including a `type` that carries `#request` (§3.5) |
 | The binding digest | `vtcApprover/stepUpDigest.ts` | `domain_digest` with `vtc/step-up/v1\0`, tested against upstream's pinned vectors and the browser plugin's (`__tests__/vtcApproverShown.test.ts:22-47`, `fixtures/vtcApproverPluginVector.json`) | nothing |
-| The approver key | `vtcApprover/approverKey.ts`, `ApproverKeys` | One software Ed25519 key per community and identity, in react-native-keychain with `BIOMETRY_CURRENT_SET` and `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` (:48-61), read for one signature and zeroed (:86-92); a changed Face ID or fingerprint set "ends a key" and it reads as `lost` (:5-6, :84-85). Header: "iPhone only." (:8) | Android (§3.3, step 7.9); words that are not "Face ID" only |
-| Where the key may live | `vtcApprover/availability.ts`, `approverKeysAvailable` | `Platform.OS === 'ios' && interfaceIdiom === 'phone'` (:8-9); the test excludes Android, iPad and Mac on purpose (`__tests__/vtcApproverKey.test.ts:236-250`); no commit gives a reason (#1592, d81c49155: "iPhone only. Nothing uses it yet.") | The rule of §3.3 for both platforms |
+| The approver key | `vtcApprover/approverKey.ts`, `ApproverKeys` | One software Ed25519 key per community and identity, in react-native-keychain with `BIOMETRY_CURRENT_SET` (:51) and `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` (`storeSecret`, :56-64), read for one signature and zeroed (:86-92); a changed Face ID or fingerprint set "ends a key" and it reads as `lost` (:5-6, :84-85). Failures `notAvailable`, `exists`, `notUsable`, `cancelled`, `lost`, `unavailable`, `held` (:22-35). Header: "iPhone only." (:8) | Nothing here: Android is the pre-plan `approver-key-android-plan`'s, which keeps these failure codes (this plan's §3.3, 7.9 moved); words that are not "Face ID" only are this plan's (this plan's §6.2) |
+| Where the key may live | `vtcApprover/availability.ts`, `approverKeysAvailable` | `Platform.OS === 'ios' && interfaceIdiom === 'phone'` (:8-9); the test excludes Android, iPad and Mac on purpose (`__tests__/vtcApproverKey.test.ts:236-250`); no commit gives a reason (#1592, d81c49155: "iPhone only. Nothing uses it yet."). Nothing else in Keyring excludes a tablet: `ownerConfirm.ts`, `uvKey.ts` and `AttestationModule.kt` have no idiom check; iPad is a build target (`app/ios/AriesBifold.xcodeproj/project.pbxproj:732`, `TARGETED_DEVICE_FAMILY = "1,2"`) | Nothing here: the rule of this plan's §3.3 for both platforms is the pre-plan's |
 | The approver statement | `vtcApprover/approverStatement.ts` | `signStepUpStatement` and `signEnrolStatement` (purpose `enrol`, `boundTo` the enrolment id, :172); payload `{purpose, subject, audience, challenge, boundTo}`; proof for `authentication`; checked locally before use; each statement bound once | It builds `attest/0.1` (`ATTEST_TYPE`, :20); payment enrolment requires `attest/0.2` (§3.4) |
 | Signing as the member | `vtcApprover/identitySignature.ts`, `signAsIdentity`, `withIdentityAgent` | The VTA signs as the identity with `vault/sign-trust-task` (0.2, else 0.1; `module/VtaClient.ts:253-254, :2651-2670`) from the persona's vault entry; `assertionMethod` for `approve-response`, `authentication` otherwise (:93-94); the returned proof is checked against the persona's DID document for that purpose (:140-153); a VTA that signs for `authentication` only is `agentNeedsUpdate` (:154-156) | The payments document types (§3.2) |
 | The answer and its check | `vtcApprover/approveFlow.ts`, `answerCheck.ts`, `communityPost.ts`, `communityReply.ts` | One answer inside one VTA session; Face ID first; decline needs none; "approved" only when the community signed `recorded` with the same `boundTo` (`answerCheck.ts:53-55`); a send that may have arrived is `mayHaveGone` | The payments refusal codes, namespaced (§3.6) |
@@ -349,7 +383,7 @@ screens will"). Payments reuses it; it is not rebuilt.
 | Trigger links | `module/triggerLink.ts`, `module/vtiLinks.ts` | `isTriggerLink` accepts any `https` or `tessero` link whose fragment has `_from`, `_id`, `_exp` or `_type`, on any host (`vtiLinks.ts:170-176`); that routing "serves a scan, a paste and a deep link alike" (:197-199); no `step-up` flow type | A `step-up` flow type (§3.5) |
 | Pasting a link | `packages/core/src/screens/PasteUrl.tsx`, from the scanner's "Paste a URL" (`packages/core/src/components/misc/QRScanner.tsx:300-323`) | Reads the clipboard (:73) and hands the text to `connectFromScanOrDeepLink` (:95) | The same-phone route (§3.8) |
 | Links the phone claims | `app/ios/AriesBifold/AriesBifold.entitlements:7-10`; `app/android/app/src/main/AndroidManifest.xml:48-91` | `invite.keyring.tessero.network` and `witness.keyring.tessero.network` only, and the schemes `tessero`, `didcomm`, `did`, `vetting-ticket`, `openid-credential-offer`, `web+interaction`; not `link.trustoverip.org` | §3.8 |
-| Community screen | `screens/VtiCommunity.tsx` (route `Screens.VtiCommunity`, in `packages/core/src/navigators/VtaStack.tsx`); reached by `openCommunityFrom` in `screens/CommunityCardDetails.tsx`; under Settings → "My VTA" when agent connect is on (`myVtaRoute`, `module/vtiLinks.ts`) | A member's screen for one community, with Polls, Badges, Rooms and Directory sections each shown `membership ? <…Section/>`, and Leave | A Payments section beside them (§6.2) |
+| Community screen | `screens/VtiCommunity.tsx` (route `Screens.VtiCommunity`, in `packages/core/src/navigators/VtaStack.tsx`); reached by `openCommunityFrom` in `screens/CommunityCardDetails.tsx`; under Settings → "My VTA" when agent connect is on (`myVtaRoute`, `module/vtiLinks.ts`) | A member's screen for one community, with Polls, Badges, Rooms and Directory sections each shown `membership ? <…Section/>` (:367-372), then the non-member block, Leave and About. `membership` comes from the phone's own store (`useCommunityJourney` → `readJoinState`, `vtiJoin.ts:330-336`), so the sections render with no VTA session. Section headings are short uppercase labels (`CommunitySection.tsx:13`), strings in `packages/core/src/localization/en/en.json` with French and Portuguese beside it | A Payments section after Directory, `membership ? <CommunityPaymentsSection/> : null` (§6.2) |
 | My Agent | `screens/MyAgent.tsx`, `packages/core/src/navigators/MyAgentStack.tsx` | The agent's own screen | A Payments row opening "Approval devices" (the website's words) |
 | Android Keystore code | `packages/react-native-attestation/android/src/main/java/com/attestation/AttestationModule.kt` | Kotlin with `androidx.biometric.BiometricPrompt` (:12), a StrongBox key falling back to the TEE (:279-307), `setInvalidatedByBiometricEnrollment(true)` (:277, :316), and `KeyPermanentlyInvalidatedException` caught (:378) | The home of the Android approver key (§3.3) |
 | Developer switches | `vtcApprover/vtcApproverFlag.ts`; `packages/core/src/modules/rooms/roomNameWritingSwitch.ts` | A switch off unless turned on, and a saved developer setting with a release kill | The Agent payments switch (§3.1) |
@@ -387,7 +421,7 @@ borrows elsewhere (`borrowKey`, `VtaClient.ts:3729`) is not used here.
 
 | Document | Proof purpose | Why |
 |---|---|---|
-| `approvers/enrol/start`, `enrol/finish`, `list`, `revoke`; `payments/community/mine`; `payments/community/status`; `vtc/groups/list/0.2` | `authentication`, signed by the VTA as the member | the spec examples carry `"proofPurpose": "authentication"`; `proofPurposeFor` (`identitySignature.ts:93-94`) |
+| `approvers/enrol/start`, `enrol/finish`, `list`, `revoke`; `payments/community/mine`; `payments/community/status`; `vtc/groups/show/0.1` | `authentication`, signed by the VTA as the member | the spec examples carry `"proofPurpose": "authentication"`; `proofPurposeFor` (`identitySignature.ts:93-94`) |
 | `requests/show` | `authentication`, by a fresh `did:key` made for the read | VTI-LNK-129 |
 | `auth/step-up/approve-response/0.7` | `assertionMethod`, signed by the VTA as the member | `step_up_response_tasks.rs:21-22`: "made for `assertionMethod`, by a key the signer lists under `assertionMethod`"; `ATTESTATION_SLUGS` |
 | The approver statement (`attest/0.2`) | `authentication`, by the approver's own `did:key` | `acl/approver.rs`, `verify_statement` |
@@ -422,42 +456,47 @@ signature only (`approverKey.ts:86-92`).
   `kSecAccessControlTouchIDCurrentSet` (`node_modules/react-native-keychain/ios/RNKeychainManager/RNKeychainManager.m:193-194`);
   `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` keeps it out of backups; a read after the set
   changes returns nothing, which `approverKey.ts:84-85` reads as `lost`.
-- **Android: react-native-keychain 10.0.0 cannot give these guarantees.** Read in
-  `node_modules/react-native-keychain` (the locked 10.0.0):
-  `BIOMETRY_CURRENT_SET` only sets "use biometry" and is treated as `BIOMETRY_ANY`
-  (`android/.../KeychainModule.kt:723-738`); the AES-GCM key is made with
-  `setUserAuthenticationParameters(5, AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL)`
-  (`cipherStorage/CipherStorageKeystoreAesGcm.kt:165-175`), so the device PIN unlocks
-  it and it stays usable for 5 seconds after any unlock; nothing in the library calls
-  `setInvalidatedByBiometricEnrollment`; with no strong biometric enrolled and no
-  `storage` given, it picks a store with no authentication at all
-  (`KeychainModule.kt:567-600`); `accessible` is iOS-only. So Android gets its own
-  key store (D2, step 7.9): a per-approver AES-256-GCM wrapping key in the Android
-  Keystore, StrongBox where the phone has it and the TEE otherwise, made with
-  `setUserAuthenticationRequired(true)`, authentication on every use for
-  `BIOMETRIC_STRONG` only (`setUserAuthenticationParameters(0, AUTH_BIOMETRIC_STRONG)`
-  from API 30; `setUserAuthenticationValidityDurationSeconds(-1)` below it), and
-  `setInvalidatedByBiometricEnrollment(true)`, opened through `BiometricPrompt` with a
-  `CryptoObject`. The Ed25519 secret is stored only sealed by it, in the app's
-  private storage (the app sets `android:allowBackup="false"`,
-  `AndroidManifest.xml:35`). `KeyPermanentlyInvalidatedException` on opening means
-  the set changed: the sealed secret is deleted and the key reads as `lost`, as on
-  iPhone. The Keystore facts above are the Android platform's documented behaviour;
-  they are proved by the physical-phone case (§8), not by reading.
-- **Where it may live (`availability.ts`).** iPhone: `Platform.OS === 'ios'`, the
-  passcode set, and Face ID or Touch ID enrolled. Android: the screen lock set, and a
-  `BIOMETRIC_STRONG` biometric enrolled (`BiometricManager.canAuthenticate`), API 24
-  and up (the app's minSdk, `app/android/build.gradle:6`). **Assumption:** tablets,
-  iPad included, are admitted when they meet the same rule. **Why:** no source gives
-  a reason to exclude them (`availability.ts` and #1592 give none), and Android has
-  no reliable "phone" idiom, so a capability rule is the only one that treats both
-  platforms alike. **Fallback, same tier:** keep iPad out (today's idiom check);
-  Android stays admitted by the capability rule; A0n's tablet words then show on an
-  iPad.
-- **When it can't (A0n).** A phone with no biometric enrolled, or no screen lock, is
-  told to set one up; a device the rule does not admit is told to use the phone the
-  member carries, or the browser plugin on a computer (the website names both:
-  `admin-ui/src/members/Payments.tsx@007dd875e:206-208`). Nothing is sent.
+- **Android, and both platforms' rule: the pre-plan `approver-key-android-plan`.**
+  **Assumption:** that pre-plan has landed before this plan's P0 exit: `ApproverKeys`
+  keeps its API and its failure codes (`notAvailable`, `exists`, `notUsable`,
+  `cancelled`, `lost`, `unavailable`, `held`, `approverKey.ts:22-35`) and gives the
+  four guarantees above on iPhone and Android alike, hardware-backed where the phone
+  has it. **Why:** Brendan's decision of 2026-12-18 makes the key's parity a workstream
+  of its own, being written and built on `feat/android-approver-key`. **Fallback, same
+  tier:** if it has not landed, P0 ships for iPhone members only, with an Android
+  phone shown A0n's "can't keep a key" words, which is the module's behaviour today
+  (`availability.ts:8-9`). Brendan does not want that fallback ("Need Android and
+  iPhone parity"); it is stated only so P0 still stands on its own. The reasons the
+  pre-plan exists, read here and kept for the record: react-native-keychain 10.0.0 on
+  Android opens its key with the device PIN, for 5 seconds after any unlock, and does
+  not end it on a new fingerprint (`KeychainModule.kt:723-738`,
+  `cipherStorage/CipherStorageKeystoreAesGcm.kt:161-175`; companion 2026-12-18-bam-2
+  §3). **Decided (D2, closed):** the Android key store is native code in
+  `packages/react-native-attestation`, beside the Keystore, StrongBox and
+  `BiometricPrompt` code it has (§5).
+- **Where it may live.** The pre-plan's rule, decided by Brendan on 2026-12-18: a
+  strong biometric enrolled and a screen lock set, on iPhone and Android; tablets of
+  both platforms are admitted when they meet it (no source gave a reason to exclude
+  them, and nothing else in Keyring does, §2.2); a device that cannot is
+  `notAvailable`, which this plan shows as A0n.
+- **When it can't (A0n): the routes that really exist.** Investigated at the tips
+  named in §1 (companion 2026-12-18-bam-3 §3). Nothing is sent from A0n.
+  1. **No biometric or no screen lock:** set one up in the phone's Settings, then come
+     back. A0n checks again on return.
+  2. **Another phone of the member's own:** add it at the community from Keyring on
+     that phone; a member may hold up to five approval devices
+     (`acl/approver.rs@007dd875e:63`), each approving on its own.
+  3. **The VTI browser wallet on a computer:** the community's website offers "Add
+     this browser's wallet" (`members/Payments.tsx@007dd875e:238`), and the wallet
+     then answers the step-up itself (§2.1). It is a side-loaded desktop extension and
+     its payments enrolment is on its unmerged `payments` branch (`d964b7c`), like the
+     VTI payments feature itself; A0n names it as "the VTI browser wallet on a
+     computer" and makes no claim beyond that.
+  Not offered: paying from the member's own agent, which needs no approval device
+  (`payment_tasks.rs:1118`) but which Keyring does not do (§1); an approval on the
+  website itself, which runs no passkey ceremony for a payment
+  (`members/Payments.tsx:113-121`); the browser wallet in a phone's browser, where it
+  does not run.
 - **When it ended (A1l, B2l).** A record whose key reads as `lost` shows "This phone
   stopped approving your Riverside FC payments on {date}, because the Face ID or
   fingerprints on it changed. Add it again." "Add this phone again" first removes the
@@ -474,7 +513,7 @@ signature only (`approverKey.ts:86-92`).
    community, show A4c at once; nothing is sent. A fresh key per enrolment means the
    community will never answer `approverAlreadyBound` for it, so this answer cannot
    come from the server (upstream defines it as "bound already, here, to anyone, or
-   was bound and removed" for a DID). If `approverKeysAvailable()` is false, A0n.
+   was bound and removed" for a DID). If `approverKeysAvailable()` (the pre-plan's rule, this plan's §3.3) is false, A0n.
 2. `payments/community/approvers/enrol/start/0.1`, payload `{}`, signed as the
    member (§3.2); the answer opens a short-lived, single-use enrolment and carries
    its id and a challenge. New request builders sit beside `enrolRequest.ts`'s
@@ -547,23 +586,31 @@ approver key.
      VTI-Q80, VTI-Q81), compared with any `#…` variant removed: `requests/show`
      returns the type "exactly as received" (`step_up_handoff_tasks.rs:10, :112-115`;
      `payment_tasks.rs:903`), and a type with a variant displays as `…#request`
-     (trust-tasks-rs 0.47 `type_uri.rs:262-264`; upstream pins 0.48, not read).
-     The digest always uses the type as returned.
+     (`type_uri.rs:262-264` at `trust-tasks-rs-v0.47.0`; the workspace pins 0.48.0,
+     `Cargo.toml:887` and `Cargo.lock:11118-11119`, whose `TypeUri` display and parse
+     are the same as 0.47.0's, the only change being its serde derive). The type
+     round-trips as sent: the website sends it bare (`members/payments-api.ts:13`),
+     and `boundTo` is the digest over `doc.type_uri.to_string()`
+     (`bound_step_up.rs:683`). The digest always uses the type as returned, never a
+     normalised one.
 
    A failed check refuses with B2b (or B2v, K8b, B2l, K8a as above), and nothing is
    sent.
 5. For display, the phone reads `payments/community/mine/0.1` as the member (label,
-   brand, last four for `cardId`), and the group's name from `vtc/groups/list/0.2`
-   (signed by the member, as the website does; the list is capped at 100 groups,
-   `groups-api.ts`: `limit: 100`). `MemberCard` carries `groupId` only. A group not
-   in the list shows as "Your group". **Assumption:** the member's group is among
-   the first 100; fallback, same tier: "Your group" always.
+   brand, last four for `cardId`), and the group's name with
+   `vtc/groups/show/0.1 {groupId}`, signed by the member, for the `groupId` in the
+   operation's payload (`group_tasks.rs@007dd875e:1127-1156`: "an active member or an
+   administrator"; an absent group and one the member cannot see are answered
+   alike). A group that cannot be read shows as "Your group". This replaces the
+   earlier read of `vtc/groups/list/0.2` and its assumption that the group is in
+   the first 100 (`list` pages by cursor, `limit` 1 to 200,
+   `group_tasks.rs:1105`). Keyring calls neither task today.
 6. The community's `reason` is signed by the community inside the `approve-request`,
    but `boundTo` does not cover it, so it is not shown: everything on K5a comes from
    the operation, which the binding covers. (The community writes the group's name
    into it, "Pay up to {money} at {target} with {card} for {group}",
    `payment_tasks.rs@007dd875e:895`; the phone takes the name from
-   `vtc/groups/list` instead.)
+   `vtc/groups/show` instead.)
 7. The seller: a web target shows its full address, host and path (so a member can
    recognise the item), with the host in bold; a seller DID
    (`did:…?surface=…&point=…`) shows its host-like label in P0 and the seller's name in
@@ -606,21 +653,31 @@ through `checkShownStepUp`, so neither weakens the other.
   `approverUnauthorized`, `acrUnsatisfied` (mapped anyway). They map to three
   screens: `challengeUnknown` and `challengeExpired` → B3r expired;
   `approverNotBound` and `approverUnauthorized` (a phone removed on the website
-  meanwhile) → B3r not set up, with "Add this phone" (the local record is dropped);
+  meanwhile, or a member removed from the community) → B3r can't approve, with "Add
+  this phone" (the local record is dropped);
   everything else → B3r invalid. A network failure is B3g (the community) or B3e (the
   agent); a send that may have arrived (`mayHaveGone`) shows K6's words with "If the
   website still shows the code, approve again." Any refusal ends that step-up: the
   community takes the pending step-up before it verifies the statement.
 - **Decline or walking away:** nothing is sent; the step-up lapses within five
   minutes; K7 on Decline.
-- **Removed from the group or the community meanwhile (US-36).** The community
-  checks group membership when it pays (18 Dec status update: "Checks group
-  membership and the step-up, then pays under the group's mandate"), so an approval
-  recorded before the removal does not pay: the website shows its refusal. The phone
-  shows what the community answered (K6 or B3r). **Assumption:** the refusal code the
-  community gives an approval from a member it has removed is one of the codes above
-  and lands on B3r invalid. **Fallback, same tier:** any unknown code also lands on
-  B3r invalid.
+- **Removed from the group or the community meanwhile (US-36).** Read in the code at
+  `007dd875e`, not run:
+  - *From the community:* the answer is refused with
+    `auth/step-up/approve-response:approverNotBound`
+    (`trust_tasks/step_up_response_tasks.rs:55-62, :173-177`, `extended_code`):
+    `verify_statement` re-reads the member's live approvers (`acl/approver.rs:750-767`),
+    which are empty for "a DID that is no longer a current member" (:252-254, :289).
+    The phone shows B3r can't approve. A later "Add this phone" by someone who is no
+    longer a member is refused at `enrol/start` and lands on A4e. Removal does not
+    end the stored approver records, so a member admitted again finds their old
+    devices counting again (an inference from the code, VTI-Q91).
+  - *From the group only:* the approve step does not check groups, so the approval is
+    `recorded` and the phone shows K6. The re-sent payment is refused at pay time:
+    `member_opening` checks the member's active groups before it spends the recorded
+    approval and answers `payments:instrumentNotFound` (`payment_tasks.rs`,
+    `member_opening`), so the approval is never spent and lapses after 300 s. The
+    website shows its refusal; from P1 the status read stays B4w and ends at B4.
 - **After the answer.** P0: K6 sends the member back to the website. P1:
   `payments/community/status/0.1`, signed as the member, with `{cardId, reference}`
   from the operation's payload (both required,
@@ -645,11 +702,32 @@ seller, amount, card and whether the seller's identity is verified; an approval 
 a `task-consent/decision` with the phone's proof, and becomes a one-payment mandate
 the agent then uses. Its full design (screens P-1 to P-14, effects, limits, budgets,
 freezing, history, proof forms, tests) is in the companion, part 3, and its first
-step is 7.7. The branch tip adds a Stripe Link rail and
-`payments/instruments/authorize/0.1`, in which the owner's application hands the
-return state and code to the VTA, and an approval for a Link card happens in Link,
-not in Keyring. The design in the companion has not been re-read against them, so
-step 7.7 starts with that reading (§7.7).
+step is 7.7. Read again at `007dd875e` (companion 2026-12-18-bam-3 §2), the design
+holds, with these changes and gaps:
+
+- **The flow at the tip.** The phone enrols the card with `instruments/enrol`
+  (`{label, railId, scope, policy, approval?, returnUrl?}`); a waiting payment brings
+  a `task-consent/request` with one `payment.authorize` effect, whose detail is
+  `instrumentId, reference, agent, seller, sellerName, sellerVerified, amount,
+  currency, expiresAt, userVerification` (`vta-service/src/trust_tasks/payments/approval.rs:78-96`);
+  the phone's `task-consent/decision/0.2`, signed for `assertionMethod`, with
+  `webauthn` evidence or the device user-verification extension where the card's
+  rules ask for proof (`approval.rs`, `check_proof`), becomes a closed one-payment
+  mandate.
+- **The Link rail is new since `f3c303394`** (`747b460c7`, `1c499f8ad`). A Link card
+  enrols by linking an account: the phone opens `ownerActionUrl` and hands `state`
+  and `code` back with `payments/instruments/authorize/0.1` (owner only,
+  `PaymentInstrumentManage`). Every Link spend is then approved a second time in
+  Link itself, "a second approval on top of the VTA's own"
+  (`docs/05-design-notes/payments-link-rail.md:47-48`); the rail is "Not run against
+  Link" (`vta-payments/src/link.rs:1-31`). The P2 option therefore starts with the
+  simulated rail; a Link card is not claimed.
+- **Gaps, registered:** the card's label and last four are only in the summary
+  (VTI-Q85, `approval.rs:66-74`); an unverified seller is refused, not held, unless
+  the operator allows it (VTI-Q86, `vta-payments/src/engine.rs:438-439`), so the
+  "NOT verified" line shows only on such a VTA; the effect kind `payment.authorize`
+  fails the task-consent schema's `kind` pattern `^[a-z][a-zA-Z0-9]*$` (VTI-Q90), so
+  the phone must not validate `kind` against that pattern.
 
 ### 3.8 Paying on the same phone
 
@@ -658,8 +736,9 @@ step 7.7 starts with that reading (§7.7).
 anchor (`vtc-service/admin-ui/src/lib/step-up-link.ts@007dd875e:10-14, :71-73`;
 `components/StepUpHandoff.tsx:40-41`). Keyring claims neither that host nor any
 `https` host but its own two (§2.2, "Links the phone claims"), and a claim needs files
-served from the host, which we do not control. On both platforms, tapping the
-anchor opens the browser, not Keyring. The page offers no "Copy link" control and
+served from the host, which we do not control. Today the host has no DNS record at
+all (NXDOMAIN, §2.1): on both platforms, tapping the anchor opens the browser on a
+"server not found" page, not Keyring. The page offers no "Copy link" control and
 does not show the link as text (`StepUpHandoff.tsx:28-42`).
 
 **The route, on iPhone and Android (P0).** Keyring already reads a pasted trigger
@@ -689,7 +768,8 @@ read.
 | **Paste (chosen)** | Works today on both platforms with code Keyring has; no upstream change; no domain to host | Three actions instead of one tap; the member must know to press and hold, so Keyring has to tell them (the hint) | P0 |
 | A page we host that forwards to Keyring (our `invite/index.html` already turns a link into `tessero://invite…`, `app/universal-link-site/invite/index.html:81-97`) | One tap, once the website links there | The website builds the `link.trustoverip.org` link itself; our page is reached only if upstream links to it; that page forwards only the query, not the `#` fragment the step-up link uses | Part of VTI-Q87 |
 | `tessero://` on the website (Keyring registers `tessero` on both platforms, and `isTriggerLink` accepts it) | One tap, no domain files | Upstream would name one wallet's scheme on a page meant for any wallet | Part of VTI-Q87 |
-| A forwarding page on `link.trustoverip.org` that hands off to a wallet's scheme or intent | One tap for every wallet | Not ours; nothing is known of what that host serves (not checked) | VTI-Q87 |
+| A forwarding page on `link.trustoverip.org` that hands off to a wallet's scheme or intent | One tap for every wallet | Not ours; the host has no DNS record today (§2.1), so there is no page to forward from | VTI-Q87 |
+| The step-up link's host made configurable, as the sign-in link's already is (`admin_ui.sign_in_link_host`), so a community can name a host a wallet claims | One tap at a community that sets it; uses a setting upstream already has for sign-in | Not ours; a host per community and per wallet; still needs a page that keeps the `#` fragment | Part of VTI-Q87 |
 | The OS share sheet into Keyring | Familiar on Android | Keyring has no share target (no `ACTION_SEND` filter, no iOS share extension); a new native surface on each platform for one link | Rejected for P0 |
 | Reading the clipboard when Keyring comes to the front | No button | iOS shows a paste banner each time and members did not ask to be read; surprises on both platforms | Rejected |
 
@@ -736,14 +816,24 @@ and paste is the same-tier route.
 - **Answering `didSigned` with the phone's own key** is rejected by the community:
   its `accepts` lists `approverSigned` and `webauthn` only.
 - **Reusing a key the phone already uses elsewhere as the approver** is rejected
-  (D2's first half, as `approverKey.ts` already decides it): one key would then
+  (as `approverKey.ts` already decides it): one key would then
   appear at the VTA and at every community, linking them.
 - **A hardware-resident approver key** is ruled out: the approver must be an Ed25519
   `did:key` (§3.3). The platform's hardware holds the lock around it instead.
-- **react-native-keychain 10.0.0 as it is, on Android** is rejected: its Android key
-  opens with the device PIN, for 5 seconds after any unlock, and survives a new
-  fingerprint (§3.3), so a person who learns the PIN could approve, which the iPhone
-  design refuses.
+- **D2, closed: the Android key store is native code in
+  `packages/react-native-attestation`.** Decided by Brendan on 2026-12-18, with the
+  key's parity moved to the pre-plan `approver-key-android-plan`. Why: it gives the
+  iPhone's guarantees with code Keyring already maintains (Keystore, StrongBox,
+  `BiometricPrompt`, `setInvalidatedByBiometricEnrollment`, in `AttestationModule.kt`)
+  and forks no library. Rejected with it: react-native-keychain 10.0.0 as it is, whose
+  Android key opens with the device PIN, for 5 seconds after any unlock, and survives
+  a new fingerprint (§3.3); and a `.yarn/patches` patch of its AES-GCM storage, a
+  patch of a library's crypto path to carry across upgrades (companion
+  2026-12-18-bam-2 §3).
+- **A0n offers routes, not a dead end** (Brendan, 2026-12-18): another phone of the
+  member's own, or the VTI browser wallet on a computer, besides setting up a
+  biometric (§3.3). Rejected: naming "the browser plugin" without saying it is a
+  desktop extension; offering "pay from your own agent", which Keyring does not do.
 - **Borrowing the persona's key to sign as the member** is not used: the phone never
   signs as the persona (`oobSignInAgent.ts:12-16`); the VTA signs every member
   document through `vault/sign-trust-task`, already built and checked in
@@ -782,16 +872,16 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
 | A0 | V1 (strip c3; the refusal not drawn) | the website's "paying from this page needs your approval on a device of yours, and you have none enrolled at this community: enrol one from your wallet app (Payments → Approval devices), or pay from your own agent" (`payment_tasks.rs@007dd875e:879-881`) | opens Keyring, then My Agent → Payments, or the community's screen | none | A1 | 7.1, `ApprovalDevices.test.tsx` |
-| A0n | not drawn | no biometric or no screen lock: "To approve payments, this phone needs Face ID or a fingerprint set up. Set one up in your phone's Settings, then come back."; a device the rule does not admit: "This device can't keep an approval key safely, so it can't approve payments. Use the phone you carry, or the browser plugin on your computer.", "Done" | taps "Done" | nothing sent | end | 7.9 and 7.3, `vtcApproverKey.test.ts`, `ApprovalDevices.test.tsx` |
-| A1 | K1b (strip c1, revised) | "Approval devices", "This phone doesn't approve payments at any community yet.", "Use this phone at a community", the paste hint and "Paste a payment link" (§3.8) | taps "Use this phone at a community" | lists the communities the member is in; A0n instead when `approverKeysAvailable()` is false | A2 | 7.3, `ApprovalDevices.test.tsx` |
+| A0n | not drawn | no biometric or no screen lock: "To approve payments, this device needs a screen lock and Face ID or a fingerprint set up. Set them up in Settings, then come back.", "Done"; a device that can't keep the key safely: "This device can't keep an approval key safely, so it can't approve payments. You can approve on another phone of yours: add it in Tessero Keyring there. Or, on a computer, add the VTI browser wallet on Riverside FC's website.", "Done" | taps "Done", or leaves for Settings | nothing sent; on return from Settings A1 checks again (`notAvailable` is the pre-plan's answer) | end, or A1 | 7.3, `ApprovalDevices.test.tsx` |
+| A1 | K1b (strip c1, revised) | "Approval devices", "This phone can approve payments you start on a community's website. It approves only your own payments with that community's cards.", "This phone doesn't approve payments at any community yet.", "Use this phone at a community", the paste hint and "Paste a payment link" (§3.8) | taps "Use this phone at a community" | lists the communities the member is in; A0n instead when the key store answers `notAvailable` | A2 | 7.3, `ApprovalDevices.test.tsx` |
 | A1l | not drawn | in the community's Payments section or on K1b: "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again.", "Add this phone again" | taps "Add this phone again" | `approvers/revoke` for the old approver ("not found" counts as removed); deletes the ended record | A3 | 7.3, `paymentEnrol.test.ts` |
-| A2 | K2 (strip c1) | "Which community?", the communities, "Cancel" | taps "Riverside FC" | none; skipped when the member is in one community or came from that community's screen | A3 | 7.3, `ApprovalDevices.test.tsx` |
+| A2 | K2 (strip c1) | "Which community?", the communities, "Cancel" | taps "Riverside FC" | none; skipped when opened from a community's screen (its `communityDid` is in the route, `VtiCommunity.tsx:71`), or when the member holds exactly one current membership with this agent (`listMemberships()` filtered by `isCurrentMembership` and `ofCurrentAgent`, `VtiCommunityStore.ts:102, :268`, as `MyAgent.tsx:147` lists them) | A3 | 7.3, `ApprovalDevices.test.tsx` |
 | A3 | K3a (strip c1, revised) | "Who answers for spending on a shared card isn't settled yet. Approve only payments you started.", "Add this phone as an approval device at Riverside FC?", "An approval device is a phone you choose to say yes to your payments.", "You'll approve payments you start on Riverside FC's website with this phone and {{biometric}}. Nothing is ever paid from this phone.", "Add this phone", "Cancel" | taps "Add this phone" | checks locally for an existing record; `enrol/start`, signed by the VTA as the member | A3f | 7.3, `paymentEnrol.test.ts` |
 | A3f | K3b (strip c1, revised) | the system prompt for {{biometric}} (on Android also when the key is made, §3.3) | looks at or touches the phone | makes the approver key; signs the statement; `enrol/finish` | A4, or A5 when started from a scan | 7.3 and 7.9, `paymentEnrol.test.ts`, `approverKeyAndroid.test.ts` |
 | A3a | not drawn | "Your agent no longer accepts this phone. Nothing was sent. Reconnect this phone to your agent in My Agent.", "Done" | taps "Done" | nothing sent; the agent is held (`holds.ts`) | end | 7.3, `vtcApproverIdentity.test.ts`, `vtcApproverHolds.test.ts` |
 | A3e | not drawn | "Tessero Keyring couldn't reach your agent. Nothing was added. Try again." | taps "Try again" | none was sent | A3 | 7.3, `vtcApproverIdentity.test.ts` |
 | A3g | not drawn | "Tessero Keyring couldn't reach Riverside FC. Nothing was added. Try again." | taps "Try again" | none was sent | A3 | 7.3, `paymentEnrol.test.ts` |
-| A3h | not drawn | "Tessero Keyring isn't connected to your agent right now. Reconnect, then try again." | taps "Done" | nothing was sent | end | 7.3, `vtcApproverIdentity.test.ts` |
+| A3h | not drawn | "Your agent didn't answer. Check your connection, then try again.", "Try again", "Done" | taps "Try again" | reopens the VTA session with `vtaAgent.tryAgainNow` (`vtaAgent.ts:3880`), as My Agent's "Try again" does (`VtaAgentHome.tsx:826-835`, `VtaLink.TryAgainNow`); nothing was sent | A3 when the session is back, else A3h | 7.3, `vtcApproverIdentity.test.ts` |
 | A4 | K4a (strip c1) | "This phone now approves your Riverside FC payments.", "Done" | taps "Done" | records the approver | end | 7.3, lab case |
 | A4b | K4b (strip c1, revised) | "You have five approval devices at Riverside FC already. Remove one on Riverside FC's website, under "Your approval devices", then add this phone." (P1: "… Remove one under Approval devices, then add this phone.", opening F1) | taps "Done" | none | end | 7.3, `paymentEnrol.test.ts` |
 | A4c | K4c (strip c1) | "This phone is already an approval device at Riverside FC." | taps "Done" | none; found from this phone's own record before `enrol/start` | end | 7.3, `paymentEnrol.test.ts` |
@@ -800,7 +890,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 
 **Alternate states:** empty A1 · error A3e, A3g, A3h, A3a, A4e, A0n · waiting A3f (the prompt, then "Adding this phone…" on the button) · expired A4e (an enrolment that lapsed) · cancel A2 or A3 "Cancel" leads back to A1 (from a community screen, back to it); cancelling the biometric prompt leaves A3 with nothing sent · permission denied: a refused biometric leaves A3 with nothing sent; a device that can't hold a key, A0n; the agent refusing this phone, A3a
 
-*Assumption (A3h):* the "Reconnect" path reuses My Agent's existing way to reopen the VTA session; this plan does not add one. **Fallback, same tier:** the words only, with "Done", as drawn above.
+*Settled (A3h):* My Agent's existing "Try again" (`vtaAgent.tryAgainNow`) is the way to reopen the session, and A3h reuses it and its words (`VtaLink.AgentDidNotAnswer`, `VtaLink.TryAgainNow`); there is no "Reconnect" button in Keyring (companion 2026-12-18-bam-3).
 
 #### Flow B: Approve a payment started on the website
 
@@ -829,9 +919,9 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 | B3a | not drawn | "Your agent no longer accepts this phone. Nothing was approved. Reconnect this phone to your agent in My Agent.", "Done" | taps "Done" | nothing sent; the agent is held | end | 7.5, `vtcApproverIdentity.test.ts` |
 | B3e | not drawn | "Tessero Keyring couldn't reach your agent. Nothing was approved. Try again." | taps "Try again" | none was sent | B3 | 7.5, `vtcApproverIdentity.test.ts` |
 | B3g | not drawn | "Tessero Keyring couldn't reach Riverside FC. Nothing was approved. Try again." | taps "Try again" | none was sent | B3 | 7.5, `ApprovePayment.test.tsx` |
-| B3h | not drawn | "Tessero Keyring isn't connected to your agent right now. Reconnect, then try again. Nothing was approved.", "Done" | taps "Done" | nothing sent | end | 7.5, `vtcApproverIdentity.test.ts` |
+| B3h | not drawn | "Your agent didn't answer. Check your connection, then try again. Nothing was approved.", "Try again", "Done" | taps "Try again" or "Done" | `vtaAgent.tryAgainNow`, as A3h; nothing sent | B3 while the code is live, else K8a; or end | 7.5, `vtcApproverIdentity.test.ts` |
 | B3u | not drawn | "Your agent needs an update before it can approve payments. Nothing was sent.", "Done" | taps "Done" | nothing sent | end | 7.5, `vtcApproverIdentity.test.ts` |
-| B3r | not drawn | the community refused as expired: "This code has expired. Go back to the website and press "I approved it — continue" to get a new code."; as not set up: "This phone isn't set up at Riverside FC any more. Add it again, then press "I approved it — continue" on the website.", "Add this phone"; as invalid: "Riverside FC didn't accept this approval. Nothing was paid. Go back to the website and press "I approved it — continue" to get a new code.", "Done" | taps "Done" or "Add this phone" | the answer's refusal code picks the words (§3.6); not set up drops the local record | end, or A3 | 7.5, `ApprovePayment.test.tsx`, the refusal-codes lab case |
+| B3r | not drawn | the community refused as expired: "This code has expired. Go back to the website and press "I approved it — continue" to get a new code."; as can't approve: "This phone can't approve at Riverside FC any more: it was removed there, or you are no longer a member. Nothing was paid. If you are still a member, add it again, then press "I approved it — continue" on the website.", "Add this phone"; as invalid: "Riverside FC didn't accept this approval. Nothing was paid. Go back to the website and press "I approved it — continue" to get a new code.", "Done" | taps "Done" or "Add this phone" | the answer's refusal code picks the words (§3.6); can't approve drops the local record | end, or A3 | 7.5, `ApprovePayment.test.tsx`, the refusal-codes lab case |
 | B4 | K6 (strip c2, revised) | "Approved. Go back to the website and press "I approved it — continue" within 5 minutes.", "Done" | goes back to the website | the community recorded the approval for 300 s | B5 | 7.5, lab case |
 | B4w | not drawn | P1: "Waiting for Riverside FC to pay…" | waits | asks `payments/community/status` with `{cardId, reference}`; `instrumentNotFound` means not yet | B4p, B4n | 7.6, `paymentStatus.test.ts` |
 | B4p | not drawn | P1: "Paid.", "Done" | taps "Done" | none | end | 7.6, `paymentStatus.test.ts` |
@@ -850,7 +940,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
 | C0 | not drawn (a line in the Payments section and on K1b) | "Lost a phone? Remove it on Riverside FC's website, under "Your approval devices"." (P1: "Lost a phone? See all your approval devices.", opening F1) | goes to the website | none; the website removes any device of the member's (`admin-ui/src/members/Payments.tsx@007dd875e:204-208`, "remove one here if you lose it") | end | 7.1, `ApprovalDevices.test.tsx` |
-| C1 | K1a (strip c1) | "Riverside FC", "This phone · added 18 Dec", "Remove" | taps "Remove" | none | C2 | 7.3, `ApprovalDevices.test.tsx` |
+| C1 | K1a (strip c1, revised) | "Approval devices", "This phone can approve payments you start on a community's website. It approves only your own payments with that community's cards.", "Riverside FC", "This phone · added 18 Dec", "Remove" (apart from the row), the paste hint, "Paste a payment link" and "Lost a phone?" (C0) | taps "Remove" | none | C2 | 7.3, `ApprovalDevices.test.tsx` |
 | C2 | K1c (strip c1) | "Remove this phone at Riverside FC?", "It will stop approving your Riverside FC payments. To approve there again, you'll add this phone as a new device.", "Remove", "Cancel" | taps "Remove" | `approvers/revoke`; deletes the key; a "not found" answer counts as removed | C3 | 7.3, `ApprovalDevices.test.tsx` |
 | C3 | K1b (strip c1) | the list without Riverside FC | none | none | end | 7.3, `ApprovalDevices.test.tsx` |
 | C2e | not drawn | "Riverside FC didn't remove this phone. Try again." | taps "Try again" | the key is kept | C2 | 7.3, `ApprovalDevices.test.tsx` |
@@ -927,29 +1017,42 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
   formatting. The P2 option's screens are o1 to o7. They were drawn before #39 moved
   the plan kit to the Tessero theme, so they are not yet kit SVGs; step 7.1 includes
   redrawing K1–K8 with the kit. Frames marked "revised" in §6.1 keep their strip's
-  number with new words: K1b (the paste hint, "Lost a phone?"), K3a and K3b (the
+  number with new words: K1a (the paste hint, "Paste a payment link" and "Lost a
+  phone?" as on K1b; "Remove" apart from the row), K1b (the paste hint, "Lost a
+  phone?"), K1a and K1b (the intro "This phone can approve payments you start on a
+  community's website. It approves only your own payments with that community's
+  cards." is kept and is now part of C1's and A1's copy), K2 (real community names,
+  not placeholders), K3a and K3b (the
   warning first, an approval device explained, the platform's biometric), K4b
   (where to remove one), K5a and K5b (the warning first, the currency's decimals,
   the time left from the request's expiry, the seller's full address, the platform's
-  biometric), K6 (within 5 minutes; P1: the status), K8a and K8b (a new code from
-  the website; "or approve on the phone you added", with Done). Frames marked "not
+  biometric; the warning's two sentences in full), K3b and K5b (the prompt titled
+  "Approve with {{biometric}}"; K3b's button reads "Adding this phone…" behind it),
+  K6 (within 5 minutes; P1: the status), K8a and K8b (a new code from the website;
+  "or approve on the phone you added", with Done). In every redrawn frame, no dashed
+  outline around Done or rows (a drawing artefact) and file names without a platform
+  word. The defects were listed frame by frame from the strips (companion
+  2026-12-18-bam-3 §5). Frames marked "not
   drawn": A0n, A1l, A3a, A3e, A3g, A3h, A4e, A5, B0p, B0e, B2b, B2l, B2r, B2v, B3a,
   B3e, B3g, B3h, B3r, B3u, B4w, B4p, B4n, C0, C2e, E1, F1, F2, F3, F2e, G1, G2; each
   is drawn when 7.1 runs, from the copy below, except E1 (the existing Developer
   options screen with one more row) and G1, G2 (P2, assumed wording, drawn only if
   claimed).
 - **Where Payments sits.** Primary: a "Payments" section on the community's own
-  screen (`VtiCommunity.tsx`), beside Polls, Badges, Rooms and Directory, shown for a
-  member (`membership ? …`) while the switch is on, with "Add this phone" (or this
+  screen (`VtiCommunity.tsx`), after Directory (:372), its heading the short
+  uppercase label the other sections use, shown for a member (`membership ? …`)
+  while the switch is on, with "Add this phone" (or this
   phone's row and "Remove" once added, or A1l when its key ended), "Paste a payment
   link", "Lost a phone?" (C0) and, from P1, "Approval devices" for Flow F. Secondary:
   My Agent → **Payments** → **Approval devices**, the list across communities (K1b),
   named as the website names it ("Payments → Approval devices",
   `payment_tasks.rs@007dd875e:879-881`; `docs/03-vtc/payments.md:138`).
-  **Assumption:** both entries are built in 7.1 and 7.3, because an approval device
-  belongs to a community while the approver key and the VTA session belong to the
-  agent. **Fallback, same tier:** My Agent → Payments → Approval devices only, with
-  K2 always shown; the website's words still lead there.
+  Both entries are built in 7.1 and 7.3, because an approval device belongs to a
+  community while the approver key and the VTA session belong to the agent. Read
+  and settled: the community screen decides membership from the phone's own store
+  and renders its sections with no VTA session (§2.2), so the section can show "Add
+  this phone" and this phone's row without one; only enrolling and removing need
+  the session.
 - **Copy** for K1–K8 and the new frames is the frames' "Sees" column in §6.1,
   verbatim. The "Done" buttons use the app's existing `Global.Done`.
 - **Platform words.** The screens and words are the same on iPhone and Android. Where
@@ -983,7 +1086,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
-| P0 | With the switch on, a member on an iPhone **and** a member on an Android phone each add their phone at a lab community (from the community screen or My Agent), approve a website payment from a scan and from a pasted link, which pays once on the simulated seller; a changed biometric set ends the key on both and "Add this phone again" recovers; a device that can't hold a key says why; a lost phone is pointed to the website; and every refusal, by the phone or by the community, sends nothing more and says why | the community-pay lab case and the refusal-codes lab case, then the physical-phone case on one iPhone and one Android phone |
+| P0 | With the approver key on Android and iPhone in place (the pre-plan `approver-key-android-plan`, a dependency) and the switch on, a member on a physical iPhone **and** a member on a physical Android phone each add their phone at a lab community (from the community screen or My Agent), approve a website payment from a scan and from a pasted link, which pays once on the simulated seller; a changed biometric set ends the key on both and "Add this phone again" recovers; a device that can't hold a key says why; a lost phone is pointed to the website; and every refusal, by the phone or by the community, sends nothing more and says why | the community-pay lab case and the refusal-codes lab case, then the physical-phone case on one iPhone and one Android phone |
 | P1 | P0, plus seeing whether it was paid, the community's other phones with removal, the re-scan explanation, seller names, and large text, screen reader and every shipped language | Flows A–C and F walked through on both phones, with the unit tests |
 | P2 | P1, plus the owner approving their agent's payment with their own card (D3) | the own-card lab case with a `vta-mcp` agent |
 
@@ -991,7 +1094,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 |---|---|---|
 | App | Alberto | 7.1, 7.3, 7.5, 7.6 |
 | Protocol and keys | Alberto, reviewed by Brendan | 7.2, 7.4, 7.8 |
-| Android key | Alberto, reviewed by Brendan | 7.9 |
+| Dependency: the approver key on Android and iPhone | the pre-plan `approver-key-android-plan` (Brendan; being built on `feat/android-approver-key`) | 7.9 (moved) |
 | Mocks | UI-UX lane | 7.1 (kit redraw) |
 | P2 option | not named until D3 | 7.7 |
 
@@ -1002,7 +1105,7 @@ flowchart LR
     S2 --> S4["7.4 read and check a payment"]
     S3 --> S5["7.5 approve and answer"]
     S4 --> S5
-    S9["7.9 Android approver key"] --> S5
+    S9["Dependency: approver key on Android and iPhone<br/>(pre-plan approver-key-android-plan, being built)"] -.-> S5
     S5 --> S8["7.8 lab confirmation"]
     S5 --> S6["7.6 status, other phones, a11y (P1)"]
     S1 --> S7["7.7 own card (P2, D3)"]
@@ -1010,16 +1113,16 @@ flowchart LR
     linkStyle 3 stroke-width:4px
     linkStyle 7 stroke-width:4px
 ```
-The critical path is 7.2 → 7.3 → 7.5 → 7.6. 7.1, 7.2 and 7.9 start together; 7.4 runs beside 7.3; 7.9 must land before the P0 exit's Android run, and 7.8 is a check after 7.5, gating nothing.
+The critical path is 7.2 → 7.3 → 7.5 → 7.6. 7.1 and 7.2 start together; 7.4 runs beside 7.3; 7.8 is a check after 7.5, gating nothing. The approver key on Android and iPhone is upstream of us: owned by the pre-plan `approver-key-android-plan`, status "being built"; it must have landed before the P0 exit's runs on the two physical phones, and no step of this plan waits on it before then (the module's iPhone key serves the jest suites and the iPhone run). Fallback, same tier, if it has not landed: P0 for iPhone members only, an Android phone shown A0n (this plan's §3.3), a fallback Brendan does not want. 7.9 keeps its id as `moved`.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 9 | 7.1 | P0 | feat/agent-payments-plan | none |
 | 2 of 9 | 7.2 | P0 | feat/agent-payments-plan | none |
-| 3 of 9 | 7.9 | P0 | feat/agent-payments-plan | none |
+| 3 of 9 | 7.9 | P0 | moved: the pre-plan `approver-key-android-plan`, not a PR of this plan | none |
 | 4 of 9 | 7.3 | P0 | PR 2 | PR 1, PR 2 |
 | 5 of 9 | 7.4 | P0 | PR 2 | PR 2 |
-| 6 of 9 | 7.5 | P0 | PR 5 | PR 3, PR 4, PR 5 |
+| 6 of 9 | 7.5 | P0 | PR 5 | PR 4, PR 5 |
 | 7 of 9 | 7.8 | P0 | PR 6 | PR 6 |
 | 8 of 9 | 7.6 | P1 | PR 6 | PR 6 |
 | 9 of 9 | 7.7 | P2 | PR 1 | PR 1 |
@@ -1050,8 +1153,8 @@ module's own are extended. `ATTEST_TYPE` to `attest/0.2` (`approverStatement.ts:
 for `enrol` and `stepUp`; `signAsIdentity` accepts the payments document types
 (§3.2); `gate.ts` and `withIdentityAgent` take the caller's switch (§3.1); the
 platform-neutral words of §6.2 replace `refusalIphoneOnly` and `refusalKeyLost`; the
-label of §3.3; `availability.ts` takes the iPhone half of the §3.3 rule (Android
-follows in 7.9).
+label of this plan's §3.3. `availability.ts` and `approverKey.ts` are the pre-plan's (this plan's §3.3):
+this step changes neither.
 
 - `vtcApproverStatement.test.ts`: `enrol` and `stepUp` statements are `attest/0.2`
   with a new `id` and `issuedAt` each time, recipient and audience the community,
@@ -1148,14 +1251,15 @@ and C0 then open; and the large-text, screen-reader and language work (US-30).
 
 **Owner:** not named until D3
 
-Conditional on D3. First, read the companion's design against the branch tip's Link
-rail and `payments/instruments/authorize/0.1` (§3.7) and record what changes. Then
-the companion's part 3, its stage 1: Payments for the owner's own card, the
-`payment.authorize` request card with proof, and its results (Flow D).
+Conditional on D3. The reading against the Link rail and
+`payments/instruments/authorize/0.1` is done (§3.7): stage 1 runs on the simulated
+rail, and a Link card is not claimed. The companion's part 3, its stage 1: Payments
+for the owner's own card, the `payment.authorize` request card with proof, and its
+results (Flow D).
 
 - The VTA accepts the decision's proof and the agent's repeated `payments/pay` pays.
 
-**Fallback:** with the card's label not in the effect (VTI-Q85), the app looks the card up; the NOT-verified line is built either way (VTI-Q86).
+**Fallback:** with the card's label not in the effect (VTI-Q85), the app looks the card up; the NOT-verified line is built either way (VTI-Q86); the effect's `kind` is not validated against the task-consent pattern (VTI-Q90).
 
 ### 7.8 Lab confirmation of the signing route (P0)
 
@@ -1171,36 +1275,25 @@ the lab VTA signs an `approve-response/0.7` for `assertionMethod` through
 
 **Fallback:** if no lab VTA is available, the lab case of 7.5 stands for it, and the record says so.
 
-### 7.9 The approver key on Android (P0)
+### 7.9 The approver key on Android and iPhone: moved to the pre-plan (P0)
 
-**Owner:** Alberto, reviewed by Brendan
+**Owner:** the pre-plan `approver-key-android-plan` (Brendan)
 
-Conditional on D2. The Android half of §3.3: a sealed-key pair of native methods in
-`packages/react-native-attestation` (Kotlin, beside `AttestationModule.kt`'s
-Keystore, StrongBox and `BiometricPrompt` code): make a wrapping key, seal a secret,
-open it with a `CryptoObject`-bound prompt, delete it; `ApproverKeys` uses them on
-Android in place of react-native-keychain; `availability.ts` takes the Android half
-of the rule; an invalidated key reads as `lost`; a cancelled prompt reads as
-`cancelled` by Android's codes 5, 10 and 13 (as `ownerConfirm.ts:34-51` reads them,
-not the English `/cancel/i`).
+**Moved** on 2026-12-18 by Brendan's decision: the approver key's parity is its own
+pre-plan and workstream, `docs/plans/approver-key-android-plan.md` on the branch
+`feat/android-approver-key`, being built (make it a link once both branches land).
+This plan assumes it has landed (§3.3): `ApproverKeys` on iPhone and Android with the
+four guarantees and the same `ApproverKeyFailure` codes; the Android key store in
+`packages/react-native-attestation` (D2, closed, §5); a strong biometric and a
+screen lock on both platforms, tablets admitted when capable, `notAvailable`
+otherwise. Its tests (`approverKeyAndroid.test.ts`, the physical-phone key cases)
+are the pre-plan's; this plan's P0 exit still runs the payment flows on a physical
+iPhone and a physical Android phone (§8).
 
-- The wrapping key is made with authentication on every use, `BIOMETRIC_STRONG` only,
-  invalidated on biometric enrolment, StrongBox where present and the TEE otherwise;
-  the native code's key spec is reviewed against these four.
-- `approverKeyAndroid.test.ts` (jest, native module mocked): the rule admits a phone
-  with a strong biometric and a screen lock and refuses one without (A0n); a
-  `KeyPermanentlyInvalidatedException` from the native side becomes `lost` and the
-  sealed secret is deleted; a cancel becomes `cancelled`; the secret is zeroed after
-  each signature; the label is the model name.
-- **Physical Android phone (lab case):** enrol and approve with a fingerprint; the
-  device PIN alone cannot open the key; adding a new fingerprint makes the next use
-  show A1l/B2l, and "Add this phone again" recovers; the key is gone after
-  uninstall. Emulators cannot prove these.
-
-**Fallback:** if the native methods cannot land in `react-native-attestation`, a
-`.yarn/patches` patch to react-native-keychain 10.0.0's AES-GCM storage sets the same
-four parameters and opens the key with a `CryptoObject`; the acceptance criteria are
-the same.
+**Fallback:** if the pre-plan has not landed by the P0 exit, P0 ships for iPhone
+members only and an Android phone is shown A0n's "can't keep a key" words (the
+module's behaviour today, `availability.ts:8-9`); Brendan does not want this
+fallback, and the Android run of the P0 exit waits for the pre-plan.
 
 ## 8. Testing
 
@@ -1210,23 +1303,29 @@ the same.
   `vtcApproverKey.test.ts`, `vtcApproverIdentity.test.ts`, `vtcApproverFlow.test.ts`,
   `vtcApproverHolds.test.ts`; new: `agentPaymentsSwitch.test.ts`,
   `paymentEnrol.test.ts`, `paymentStepUp.test.ts`, `currencyDecimals.test.ts`,
-  `paymentStatus.test.ts` (P1), `approverKeyAndroid.test.ts`,
-  `ApprovalDevices.test.tsx`, `ApprovePayment.test.tsx`,
+  `paymentStatus.test.ts` (P1), `ApprovalDevices.test.tsx`, `ApprovePayment.test.tsx`,
   `paymentsAccessibility.test.tsx` (P1). Every refusal in §3.5 and every refusal
-  screen in §3.6 has a negative case and a control that passes; each platform branch
-  of `availability.ts` and `ApproverKeys` has a case with `Platform.OS` set to `ios`
-  and to `android`. `cd packages/core && yarn jest src/modules/trust-tasks/__tests__`.
-- **Vectors:** the digest against `task_consent/mod.rs`'s pinned vectors and the
-  browser plugin's (already in `vtcApproverShown.test.ts`); the statements against
-  upstream's (VTI-Q82, if published) or captured ones.
+  screen in §3.6 has a negative case and a control that passes; the payments screens
+  have a case with `Platform.OS` set to `ios` and to `android` (the words of §6.2,
+  A0n from `notAvailable`, A1l from `lost`). The key store's own platform cases are
+  the pre-plan's (7.9, moved). `cd packages/core && yarn jest src/modules/trust-tasks/__tests__`.
+- **Vectors:** the digest against `task_consent/mod.rs`'s pinned vectors (all over
+  `acl/grant/0.1`, lines 1043-1062) and the browser plugin's
+  (`packages/core/tests/store.step-up-approver.mjs:54-89` there; already in
+  `vtcApproverShown.test.ts`); a payments operation's digest and the `attest/0.2`
+  statements against ones captured from the lab, since upstream has none (checked on
+  both VTI branches and trust-tasks `main`; VTI-Q82).
 - **Lab:** the repo's VTC lab stack (`.github/workflows/vtc-lab.yml`) built from the
-  VTI `payments` branch with `payments` and the simulated rail, a card opened to a
+  VTI `payments` branch with `payments` and the simulated rail. Today it pins
+  `VTI_REF` `2c5ecbc1…` with `FEATURES: setup,website,tsp` (:34-38), which has no
+  payments code; it can be dispatched with any full commit (`-f vti-ref=`, :15), so
+  7.5 dispatches it at the `payments` tip and adds the `payments` feature (`vtc-service/Cargo.toml@007dd875e:60`). That run has a card opened to a
   test group, the website's pay request, and the phone's answer: one community-pay
   case for P0, and a refusal-codes case (an expired step-up, a phone removed on the
   website, a corrupted statement). Run by hand first, then in the workflow. 7.8's
   record is kept in its PR.
-- **Physical phones, one iPhone and one Android phone:** enrolment and approval with
-  the phone's biometric; the paste route from the phone's own browser (Safari,
+- **Physical phones, one iPhone and one Android phone** (the Android one once the
+  pre-plan has landed): enrolment and approval with the phone's biometric; the paste route from the phone's own browser (Safari,
   Chrome); a passcode or PIN alone does not open the approver key; adding a Face ID
   appearance or a fingerprint ends the key and "Add this phone again" recovers; A0n
   on a phone with no biometric set up. What is proved is the platform's lock around a
@@ -1242,8 +1341,13 @@ the same.
   once by the community. Never a payment, never card data.
 - **The approver key:** an Ed25519 software key; on iPhone in the keychain behind
   `BIOMETRY_CURRENT_SET`, on Android sealed by a Keystore key that needs a strong
-  biometric on every use and ends on an enrolment change; never in a backup; in
-  memory for one signature (§3.3). Never a hardware-resident key.
+  biometric on every use and ends on an enrolment change (the pre-plan
+  `approver-key-android-plan`); never in a backup; in memory for one signature
+  (this plan's §3.3). Never a hardware-resident key.
+- **Not this plan: sign-in's UV key on Android.** `module/uvKey.ts:14-24` claims what
+  react-native-keychain 10.0.0 does not give on Android (a 5 s window open to the
+  device PIN, no end on a new fingerprint). Recorded as a separate follow-up in
+  companion 2026-12-18-bam-3 §4; not changed here.
 - **Signing as the member:** the member's VTA signs, through `vault/sign-trust-task`;
   the phone never holds the persona's key for this flow and checks each returned
   proof (§3.2). No extra key leaves the VTA.
@@ -1257,7 +1361,7 @@ the same.
   tell its administrators that a member enrolled one" (`enrol/finish/0.1` rule 6),
   and the label shows on the website. So the label is "Tessero Keyring — {{model}}",
   the phone's model, never the device name the person set, which often carries their
-  own name (§3.3). One key per community keeps communities from linking a phone (D2).
+  own name (§3.3). One key per community keeps communities from linking a phone.
 - **Phishing:** the phone shows only what the community returned and checks the
   binding, so a link cannot make it show one payment and approve another.
 - **Liability** is unsettled upstream, so K5a and K3a carry the warning first and
@@ -1274,19 +1378,25 @@ Recorded here and in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md
 |---|---|---|---|
 | Upstream asked whether Keyring wants a `kind` hint on the request or keys on the operation's type address: our answer is that the type address is enough (D4) | VTI-Q80 | 7.4, P0 | match the family by one constant |
 | The settled addresses of the `payments/*` family, published under `trust-tasks.affinidi.com` and marked provisional (`vti-specs-payments/README.md`) | VTI-Q81 | 7.4, P0 | one constant, read again at each stage |
-| Wallet test vectors: the operation digest has pinned vectors (`task_consent/mod.rs`); still wanted are a community-pay operation with its `boundTo` and `attest/0.2` `enrol` and `stepUp` statements | VTI-Q82 | 7.2, P0 | the pinned digest vectors and captured statements |
+| Wallet test vectors: the operation digest has pinned vectors (`task_consent/mod.rs`, all over `acl/grant/0.1`); still wanted are a community-pay operation with its `boundTo` and `attest/0.2` `enrol` and `stepUp` statements, of which none exist on either VTI branch or in trust-tasks `main` (checked 2026-12-18) | VTI-Q82 | 7.2, P0 | the pinned digest vectors and captured statements |
 | A test community with a simulated seller that a phone can reach: upstream has offered one (the 17 Dec Keyring ask) and the 18 Dec status update describes an end-to-end test with a simulated seller (D5) | VTI-Q83 | 7.5, P0 | the repo's VTC lab stack |
 | A notice to the approving device when the payment is paid or refused; the member-readable status task answers it for a member who asks | VTI-Q84 | 7.6, P1 | K6 sends the member back to the website |
 | The card's `label` and `lastFour` in the `payment.authorize` effect's detail | VTI-Q85 | 7.7, P2 | look the card up |
 | The VTA guide says an unverified seller waits for the owner; the code refuses it | VTI-Q86 | 7.7, P2 | build the NOT-verified line either way |
-| A same-phone link a wallet can open: a link on a host the wallet claims, a forwarding page, or at least a "Copy link" control beside "Open it in your wallet" | VTI-Q87 | 7.4, P0: only tapping the link to open Keyring, which is not claimed | paste the link (§3.8) |
+| A same-phone link a wallet can open: `link.trustoverip.org` has no DNS record today, so the link opens nothing; a host the wallet claims (the step-up link's host made configurable as the sign-in link's is), a forwarding page, or at least a "Copy link" control beside "Open it in your wallet" | VTI-Q87 | 7.4, P0: only tapping the link to open Keyring, which is not claimed | paste the link (§3.8) |
 | A way for the community to tell a member's approval device that a payment waits (the hand-off is pull-only) | VTI-Q88 | G2, US-29, P2 (not claimed) | scan or paste as today |
+| An administrator can remove a member's payment approver through `auth/step-up/approver/revoke` (it checks only the subject), though the payments spec says no administrator is involved: which is intended? | VTI-Q89 | 7.6, P1 (Flow F's list can change without the member) | F1 re-reads the list each time it opens |
+| `payment.authorize` fails the task-consent `kind` pattern `^[a-z][a-zA-Z0-9]*$` | VTI-Q90 | 7.7, P2 | the phone does not validate `kind` against the pattern |
+| A member removed from a community keeps their stored payment approvers, which count again if they are admitted again: intended? | VTI-Q91 | 7.5, P0 (US-36, words only) | B3r's words cover both a removed phone and a removed member |
 
 VTI-Q4 (is borrowing a persona's key the expected way to sign as the member?) no
-longer touches this plan: payments does not borrow, the VTA signs (§3.2).
+longer touches this plan: payments does not borrow, the VTA signs (§3.2), and
+`vault/sign-trust-task` picks `assertionMethod` for `approve-response` and
+`task-consent/decision` (`vta-sdk/src/trust_task_proof/purpose.rs@007dd875e:126-131`).
 
-**Blocked on whom.** P0 waits on D2 (Brendan and Alberto: how Android holds the
-key); P2 waits on D3 (Brendan). No step waits on an upstream answer: each ask has a
+**Blocked on whom.** P0's Android run waits on the pre-plan
+`approver-key-android-plan` (Brendan's workstream, being built; same-tier fallback
+in 7.9); P2 waits on D3 (Brendan). No step waits on an upstream answer: each ask has a
 fallback.
 
 ## 11. Review index
@@ -1296,3 +1406,4 @@ fallback.
 | [2026-12-18-al.md](./agent-payments-plan/2026-12-18-al.md) | How this plan was researched and checked, the mocks, and the own-card design for the P2 option |
 | [2026-12-18-bam.md](./agent-payments-plan/2026-12-18-bam.md) | The check of this plan against the VTI branch tip and the 17 and 18 Dec upstream documents, the reworked personas and stories and what follows from them, and what was not verified |
 | [2026-12-18-bam-2.md](./agent-payments-plan/2026-12-18-bam-2.md) | The second independent review and its disposition: the plan rebased on the existing `vtcApprover` module, Android and iPhone parity, the same-phone route, and the new bad-day stories |
+| [2026-12-18-bam-3.md](./agent-payments-plan/2026-12-18-bam-3.md) | The key's parity moved to the pre-plan `approver-key-android-plan` and D2 closed; the real routes for a device that can't hold a key; every open item of the plan and its companions inventoried and settled, assumed or left open; the mocks' defects frame by frame |
