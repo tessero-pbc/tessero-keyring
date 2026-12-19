@@ -18,6 +18,7 @@
  * room documents to its anonymous limit (a burst of 10, then one every 5 s), so a `429` waits as long as the host
  * says and sends the chunk again in a new document.
  */
+import { brand } from '@keyring/brand'
 import { digestBytesEqual, wireTimestamp } from '@bifold/trust-tasks'
 import { TypedArrayEncoder } from '@credo-ts/core'
 
@@ -39,7 +40,7 @@ export const UPLOAD_TASK = {
 } as const
 
 /**
- * The segment Tessero Keyring seals with for a host before VTC 0.15. Its chunk document (base64url data and the envelope)
+ * The segment Keyring seals with for a host before VTC 0.15. Its chunk document (base64url data and the envelope)
  * stays under the 64 KiB a host's HTTPS door takes from an unauthenticated caller, which the upload key is
  * (vtc-service `UNAUTH_BODY_SIZE`). From 0.15 an open upload is standing enough for the larger document upstream sends.
  */
@@ -231,7 +232,7 @@ export async function uploadFile(
     if (begun.mode !== 'proxied')
       throw new UploadRefusal(
         'directNotBuilt',
-        `the host offered a ${begun.mode} transfer, which Tessero Keyring does not do`
+        `the host offered a ${begun.mode} transfer, which ${brand.identity.appName} does not do`
       )
     // 5: the chunks the host already holds count as sent.
     const missing = new Set(begun.missing)

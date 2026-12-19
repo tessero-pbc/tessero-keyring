@@ -628,7 +628,7 @@ describe('a bare DID, scanned or pasted', () => {
 })
 
 // Alberto's iPhone on 242, 10-11: a community portal's sign-in code ended on
-// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". Tessero Keyring reads no
+// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". Keyring reads no
 // trigger-link flow yet, so it says so in the spec's words and sends nothing.
 describe('a one-scan trigger link (sign-in, agent claim)', () => {
   // The code the test community's member portal showed (request id made up).
@@ -795,7 +795,7 @@ describe("an old agent host's automatic-connection QR (the protocol is gone)", (
     const navigate = jest.fn()
     await expect(
       routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
-    ).rejects.toThrow('not a Tessero Keyring agent link')
+    ).rejects.toThrow('not a Keyring agent link')
     expect(navigate).not.toHaveBeenCalled()
     expect(vtaAgent.getState().link).not.toMatchObject({ kind: 'confirming' })
   })

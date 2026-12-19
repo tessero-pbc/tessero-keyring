@@ -41,13 +41,13 @@ const translation = {
   },
   "CameraDisclosure": {
     "AllowCameraUse": "Autoriser l'utilisation de la caméra",
-    "ToContinueUsing": "Pour continuer à utiliser la fonction de scan de Tessero Keyring, veuillez activer les autorisations de la caméra.",
+    "ToContinueUsing": "Pour continuer à utiliser la fonction de scan de {{appName}}, veuillez activer les autorisations de la caméra.",
     "Allow": "Autoriser",
     "OpenSettings": "Ouvrir les paramètres",
   },
   "Biometry": {
     "Toggle": "Activer/Désactiver la biométrie",
-    "EnabledText1": "Connectez-vous avec les données biométriques de votre téléphone plutôt que votre code PIN Tessero Keyring.",
+    "EnabledText1": "Connectez-vous avec les données biométriques de votre téléphone plutôt que votre code PIN {{appName}}.",
     "EnabledText1Bold": "vous allez devoir utiliser vos données biométriques pour accéder à votre portefeuille numérique.",
     "EnabledText2": "Cela signifie que toutes les empreintes digitales et données faciales ajoutées sur ce téléphone peuvent être utilisées pour accéder à votre portefeuille numérique.",
     "EnabledText3": "N'importe quelle personne qui a accès à votre téléphone en utilisant la biométrie peut accéder à votre portefeuille.",
@@ -63,11 +63,11 @@ const translation = {
   "Onboarding": {
     // Page 0: Demonstration app
     "DemoHeading": "Application de démonstration",
-    "DemoParagraph": "Tessero Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
+    "DemoParagraph": "Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
     // Page 1: Welcome
-    "WelcomeHeading": "Bienvenue sur Tessero Keyring",
+    "WelcomeHeading": "Bienvenue sur {{appName}}",
     "WelcomeParagraph": "Votre identité, vos contacts et vos identifiants, gardés sur votre téléphone et partagés seulement quand vous le choisissez.",
-    "LearnMoreLink": "En savoir plus sur le projet Tessero Keyring",
+    "LearnMoreLink": "En savoir plus sur le projet {{appName}}",
     // Page 2: Connections
     "ConnectionsHeading": "Créer des connexions de confiance",
     "ConnectionsParagraph": "Scannez le code QR d'un contact de confiance, ou partagez le vôtre, pour vous connecter. Vous confirmez tous les deux, et le relais qui transporte vos messages ne peut pas les lire.",
@@ -86,21 +86,21 @@ const translation = {
     "GetStarted": "Commencer",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "Un portefeuille intelligent unique",
-    "DifferentWalletParagraph": "Contrairement aux autres portefeuilles numériques, Tessero Keyring vous aide à prouver votre identité en personne ou en ligne en stockant et en utilisant des informations d'identification numériques émises par les services participants.\n\nInteragissez en toute confiance avec les individus et les organisations que vous avez confiance.",
+    "DifferentWalletParagraph": "Contrairement aux autres portefeuilles numériques, {{appName}} vous aide à prouver votre identité en personne ou en ligne en stockant et en utilisant des informations d'identification numériques émises par les services participants.\n\nInteragissez en toute confiance avec les individus et les organisations que vous avez confiance.",
     "DigitalCredentialsHeading": "Identifiants",
     "DigitalCredentialsParagraph": "Les titres numériques sont l'équivalent électronique des titres physiques tels que les certifications et les permis proposés par les services participants.\n\nLes services sont simplifiés et accélérés car les organisations et les individus peuvent confirmer leur identité à l'aide d'informations fiables provenant de titres numériques.",
     "PrivateConfidentialHeading": "Privé et confidentiel",
   },
   "Preface": {
-    "Paragraph1": "La plupart des gens n'auront pas besoin de Tessero Keyring car très peu de titres numériques sont actuellement disponibles.",
-    "Link1": "Voir où vous pouvez utiliser Tessero Keyring",
-    "Paragraph2": "Si Tessero Keyring ne correspond pas à ce que vous recherchez, mais que vous êtes curieux, consultez notre rubrique",
-    "Link2": "Présentation de Tessero Keyring",
+    "Paragraph1": "La plupart des gens n'auront pas besoin de {{appName}} car très peu de titres numériques sont actuellement disponibles.",
+    "Link1": "Voir où vous pouvez utiliser {{appName}}",
+    "Paragraph2": "Si {{appName}} ne correspond pas à ce que vous recherchez, mais que vous êtes curieux, consultez notre rubrique",
+    "Link2": "Présentation de {{appName}}",
   },
   "Screens": {
-    "Onboarding": "Tessero Keyring",
+    "Onboarding": "{{appName}}",
     "Settings": "Réglages",
-    "Preface": "Tessero Keyring",
+    "Preface": "{{appName}}",
   },
   "PINCreate": {
     "Explainer": {
@@ -134,11 +134,11 @@ const translation = {
   },
   "NetInfo": {
     "NoInternetConnectionTitle": "Aucune connection internet",
-    "NoInternetConnectionMessage": "Vous ne pouvez pas accéder aux services en utilisant Tessero Keyring ou recevoir des informations d'identification jusqu'à ce que vous soyez de nouveau en ligne.\n\nVeuillez vérifier votre connexion internet.",
+    "NoInternetConnectionMessage": "Vous ne pouvez pas accéder aux services en utilisant {{appName}} ou recevoir des informations d'identification jusqu'à ce que vous soyez de nouveau en ligne.\n\nVeuillez vérifier votre connexion internet.",
   },
   "Tour": {
-    "GuideTitle": "Bienvenue sur Tessero Keyring",
-    "WouldYouLike": "Souhaitez vous obtenir des conseils sur l'utilisation de Tessero Keyring ?",
+    "GuideTitle": "Bienvenue sur {{appName}}",
+    "WouldYouLike": "Souhaitez vous obtenir des conseils sur l'utilisation de {{appName}} ?",
     "UseAppGuides": "Utiliser les guides de l'application",
     "DoNotUseAppGuides": "Ne pas utiliser les guides de l'application",
     "AddAndShare": "Ajouter et partager des identifiants",
@@ -161,8 +161,8 @@ const translation = {
   "Settings": {
     "Help": "Aide",
     "MoreInformation": "Plus d'informations",
-    "PlayWithKeyring": "Jouer avec Tessero Keyring",
-    "HelpUsingKeyring": "Aide à l'utilisation de Tessero Keyring",
+    "PlayWithKeyring": "Jouer avec {{appName}}",
+    "HelpUsingKeyring": "Aide à l'utilisation de {{appName}}",
     "GiveFeedback": "Donner votre avis",
     "ReportAProblem": "Signaler un problème",
     "TermsOfUse": "Conditions d'utilisation",
@@ -225,7 +225,7 @@ const translation = {
   "Tips": {
     "Header": "Conseils",
     "GettingReady": "Préparation de votre portefeuille en cours...",
-    "Tip1": "Pour plus de sécurité, Tessero Keyring verrouille l'application après 5 minutes d'inactivité.",
+    "Tip1": "Pour plus de sécurité, {{appName}} verrouille l'application après 5 minutes d'inactivité.",
     "Tip2": "Contrairement à la présentation de cartes physiques, vous partagez uniquement ce qui est nécessaire à partir de vos identifiants.",
     "Tip3": "Vos identifiants et vos conversations sont conservés sur ce téléphone, et chez votre agent si vous en utilisez un. Le relais de messages ne garde que des messages chiffrés jusqu'à ce que votre téléphone les récupère.",
     "Tip4": "Les messages sont chiffrés de votre téléphone jusqu'à votre interlocuteur. Le relais ne peut pas les lire, mais il voit des données techniques, comme le moment de leur envoi.",
@@ -241,8 +241,8 @@ const translation = {
     "Tip14": "Même les identifiants révoqués ou expirés peuvent être utilisables si l'organisation ne les demande pas.",
   },
   "Init": {
-    "MessageServiceTitle": "Tessero Keyring n'a pas pu joindre son service de messagerie",
-    "MessageServiceBody": "Votre portefeuille et tout ce qu'il contient vont bien. Le service qui transporte les messages de Tessero Keyring n'a pas répondu. Vérifiez que ce téléphone est en ligne, puis réessayez. S'il l'est, le service est peut-être indisponible pour un moment.",
+    "MessageServiceTitle": "{{appName}} n'a pas pu joindre son service de messagerie",
+    "MessageServiceBody": "Votre portefeuille et tout ce qu'il contient vont bien. Le service qui transporte les messages de {{appName}} n'a pas répondu. Vérifiez que ce téléphone est en ligne, puis réessayez. S'il l'est, le service est peut-être indisponible pour un moment.",
     "Retry": "Réessayer",
     "Starting": "Démarrage...",
     "FetchingPreferences": "Récupération des préférences...",
@@ -256,18 +256,18 @@ const translation = {
   },
   "PushNotifications": {
     "HandleLimitTitle": "Les notifications ne peuvent pas encore atteindre cet agent",
-    "HandleLimitBody": "Ce téléphone est enregistré auprès du service de notifications pour autant d'agents qu'il le permet : les notifications pour cet agent pourraient ne pas arriver. Tessero Keyring continue de fonctionner, et les demandes attendent toujours dans Demandes.",
-    "NotificationsOffTitle": "Les notifications pour Tessero Keyring sont désactivées",
+    "HandleLimitBody": "Ce téléphone est enregistré auprès du service de notifications pour autant d'agents qu'il le permet : les notifications pour cet agent pourraient ne pas arriver. {{appName}} continue de fonctionner, et les demandes attendent toujours dans Demandes.",
+    "NotificationsOffTitle": "Les notifications pour {{appName}} sont désactivées",
   },
   "AddCredentialSlider": {
     "Choose": "Choisir",
     "ScanQRCode": "Scanner un code QR",
   },
   "Scan": {
-    "ScanOnySpecial": "Seuls les codes QR spéciaux peuvent être scannés par Tessero Keyring.",
-    "ScanOnlySpecial3": "Tessero Keyring lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de Tessero Keyring ou le ticket d'un vérificateur.",
-    "WhereToUseLink": "Voyez où vous pouvez utiliser Tessero Keyring.",
-    "BadQRCodeDescription": "Tessero Keyring ne peut pas utiliser ce code QR. Il lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de Tessero Keyring ou le ticket d'un vérificateur."
+    "ScanOnySpecial": "Seuls les codes QR spéciaux peuvent être scannés par {{appName}}.",
+    "ScanOnlySpecial3": "{{appName}} lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de {{appName}} ou le ticket d'un vérificateur.",
+    "WhereToUseLink": "Voyez où vous pouvez utiliser {{appName}}.",
+    "BadQRCodeDescription": "{{appName}} ne peut pas utiliser ce code QR. Il lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de {{appName}} ou le ticket d'un vérificateur."
   },
   "Services": {
     "CatalogueTitle": "Services (FR)",
@@ -303,8 +303,8 @@ const translation = {
     "Banner": "Dépannage à distance activé. ID : {{ sessionId }}",
   },
   "AppUpdate": {
-    "Heading": "Mettez Tessero Keyring à jour vers la dernière version",
-    "Body": "Tessero Keyring a été amélioré. Mettez votre application à jour pour profiter des dernières fonctionnalités et améliorations."
+    "Heading": "Mettez {{appName}} à jour vers la dernière version",
+    "Body": "{{appName}} a été amélioré. Mettez votre application à jour pour profiter des dernières fonctionnalités et améliorations."
   },
   "Help Centre": {
     "Title": "Centre d'aide",

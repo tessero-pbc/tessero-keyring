@@ -2,7 +2,7 @@
 /**
  * The welcome slides (wallet #339, 238), on a fresh install before onboarding (the first slide is the
  * demonstration-app notice; the driver taps Next past it to the welcome slide):
- *   welcome-learn-more   the welcome slide's "Learn more about the Tessero Keyring project" link (LearnMoreAboutTheKeyringProject)
+ *   welcome-learn-more   the welcome slide's "Learn more about the Keyring project" link (LearnMoreAboutTheKeyringProject)
  *                        opens https://www.tessero.network (Safari comes to the front; on
  *                        Android, a browser package takes the foreground)
  *   agent-slide-words    the agent slide's paragraph begins "Not that kind of agent —"

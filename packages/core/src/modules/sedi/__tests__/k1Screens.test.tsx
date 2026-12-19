@@ -1,6 +1,6 @@
 /**
  * The state office's entry points, each gated by itself (ac's standing ask: never a parent-only guard): the
- * tessero://guardian-card link route, the Guardian card screen, the codes screen and its entry row on Who approves.
+ * <scheme>://guardian-card link route, the Guardian card screen, the codes screen and its entry row on Who approves.
  * Each is shown with the switches on (the control) and hidden or inert with either switch off and under the SEDI/KERI
  * kill. And the words: the card's host is named for what it is, never "the state's record".
  */
@@ -61,7 +61,7 @@ afterEach(() => {
   setSediDemoSide(null)
 })
 
-describe('the tessero://guardian-card link', () => {
+describe('the <scheme>://guardian-card link', () => {
   it('L01: claimed as ours by its prefix, so it never reaches the connection flow', () => {
     expect(keyringAgentLinkKind(LINK)).toBe('guardianCard')
     expect(keyringAgentLinkKind('tessero://guardian-cards?u=x')).toBeUndefined()

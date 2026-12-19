@@ -1,10 +1,10 @@
 /**
  * @jest-environment node
  *
- * The shared-connect INVITER rungs (relationship-over-tsp plan WP9): Tessero Keyring as it ships when it shows a code
+ * The shared-connect INVITER rungs (relationship-over-tsp plan WP9): Keyring as it ships when it shows a code
  * (createSharedConnectInvite, the encounter DID, the choke point, the inverse ceremony, the consent answer through
  * respondToRelationshipProposal, on a real Askar agent) against an independent SCANNER written from trust-tasks
- * #1034 and dtgwg-vti-spec#86, which imports nothing from Tessero Keyring: its own did:peer, eddsa-jcs-2022, the registry's
+ * #1034 and dtgwg-vti-spec#86, which imports nothing from Keyring: its own did:peer, eddsa-jcs-2022, the registry's
  * schemas, and upstream's TSP 1.0 library with its relationship gate
  * (src/modules/trust-tasks/__tests__/fixtures/shared-connect/scanner.ts). The relay is a fake that hands frames
  * across in process; nothing touches a network.
@@ -55,21 +55,21 @@ import { removeStoreDir } from '../../helpers/storeDir'
 const RELAY = 'did:web:relay.example.org'
 const MEDIATOR = { did: RELAY, wsEndpoint: 'wss://relay.example.org/ws' } as unknown as VtiMediatorEndpoints
 
-/** One code shown by Tessero Keyring, and the in-process relay between it and any number of scanners. */
+/** One code shown by Keyring, and the in-process relay between it and any number of scanners. */
 type Shown = {
   inviter: SharedConnectInviter
   link: string
   key: string
-  /** Frames Tessero Keyring sent, by recipient VID. */
+  /** Frames Keyring sent, by recipient VID. */
   outbox: Map<string, Uint8Array[]>
-  /** Hand Tessero Keyring a frame as the relay would. */
+  /** Hand Keyring a frame as the relay would. */
   deliver: (bytes: Uint8Array) => Promise<void>
   /** Run a scanner against the code until nothing is left in flight between them. */
   pump: (scanner: Scanner) => Promise<void>
   relay: InviterRelay & { stopped: number }
 }
 
-// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+// Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
 beforeAll(() => {
   SHARED_CONNECT_REMOTE_OFF.invite = false
 })
@@ -114,7 +114,7 @@ describe('shared-connect inviter rungs: Tessero Keyring as shipped vs an indepen
     removeStoreDir(storeDir)
   })
 
-  /** Tessero Keyring shows a code, on a fake relay that routes each frame by the receiver its envelope names. */
+  /** Keyring shows a code, on a fake relay that routes each frame by the receiver its envelope names. */
   async function show(options: { now?: () => number; ttlSeconds?: number } = {}): Promise<Shown> {
     const outbox = new Map<string, Uint8Array[]>()
     const handlers: { onTspFrame?: (b: Uint8Array) => Promise<void> } = {}
@@ -123,7 +123,7 @@ describe('shared-connect inviter rungs: Tessero Keyring as shipped vs an indepen
       start: async () => undefined,
       stop: async () => void (relay.stopped += 1),
       sendTspFrame: async (bytes: Uint8Array) => {
-        // Every frame Tessero Keyring sends is TSP 1.0 here: upstream's 1.0 decoder throws on anything else.
+        // Every frame Keyring sends is TSP 1.0 here: upstream's 1.0 decoder throws on anything else.
         const to = decodeEnvelope(bytes).envelope.receiver
         outbox.set(to, [...(outbox.get(to) ?? []), bytes])
       },
@@ -364,7 +364,7 @@ describe('shared-connect inviter rungs: Tessero Keyring as shipped vs an indepen
       const s = await show()
       const scanner = await scanAndPropose(s, { receiptWrongDigest: true })
       await answer(s, scanner, true)
-      // The scanner's own VRC was good, so Tessero Keyring stored it and receipted it; its receipt for ours was not ours.
+      // The scanner's own VRC was good, so Keyring stored it and receipted it; its receipt for ours was not ours.
       expect(scanner.events).toEqual(['xrfa:adopted', 'response:accepted', 'issue:stored', 'receipt:matched'])
       expect(s.inviter.state).toBe('connecting')
     })
@@ -385,7 +385,7 @@ describe('shared-connect inviter rungs: Tessero Keyring as shipped vs an indepen
       const scanner = await scanAndPropose(s, { vcSubjectWrong: true })
       await answer(s, scanner, true)
       expect(scanner.events).toEqual(['xrfa:adopted', 'response:accepted', 'issue:stored', 'error:notAccepted'])
-      // Tessero Keyring's own VRC reached the scanner; the scanner's did not reach Tessero Keyring's store.
+      // Keyring's own VRC reached the scanner; the scanner's did not reach Keyring's store.
       expect(await agent.w3cCredentials.getAll()).toHaveLength(before)
       expect(s.inviter.state).toBe('failed')
     })

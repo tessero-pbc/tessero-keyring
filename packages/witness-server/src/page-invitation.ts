@@ -182,7 +182,7 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
 </head>
 <body>
   <div class="card">
-    <img src="/logo.png" alt="Tessero Keyring" class="logo" />
+    <img src="/logo.png" alt="Keyring" class="logo" />
     <img src="${qrCodeDataUrl}" alt="Scan to connect" class="qr-code" />
 
     <div class="copy-row">

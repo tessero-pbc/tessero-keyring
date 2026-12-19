@@ -1,5 +1,5 @@
 /**
- * Tessero Keyring as the inviter of a shared-connect code (relationship-over-tsp plan WP9, §2.8): the one choke point, the
+ * Keyring as the inviter of a shared-connect code (relationship-over-tsp plan WP9, §2.8): the one choke point, the
  * standing rule, the per-code bound, the relationship accept, and the teardown. Every effect is a stand-in here;
  * the codec half (a real upstream scanner's XRFI answered) is sharedConnectInviteTsp.test.ts.
  */
@@ -172,7 +172,7 @@ function expectSilent(r: ReturnType<typeof rig>, writesBefore: number) {
   for (const written of after) expect(strip(written)).toEqual(before)
 }
 
-// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+// Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
 beforeAll(() => {
   SHARED_CONNECT_REMOTE_OFF.invite = false
 })
