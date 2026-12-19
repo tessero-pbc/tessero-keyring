@@ -8,13 +8,9 @@ app/src/assets/img/tessero-*
 app/src/legal/**
 app/src/localization/*/legal.ts
 
-# Native identity: app identity config, icons, splash, Firebase files and link-site files.
+# Native identity: app identity config, the brand pack (icons, launch logos, Firebase files, strings), link-site files.
 app/app.json
-app/ios/Media.xcassets/AppIcon.appiconset/**
-app/ios/Media.xcassets/LaunchLogo.imageset/**
-app/android/app/src/main/res/mipmap-*/**
-app/android/app/google-services.json
-app/ios/GoogleService-Info.plist
+brands/tessero/**
 app/universal-link-site/**
 app/witness-link-site/**
 
