@@ -224,4 +224,57 @@ describe('brand-leak.mjs, on a scratch repository', () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  it('added mode follows renames: a pure move adds nothing, a moved and edited file adds its edit, a move onto a shared path is read whole', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sync-leak-mv-'))
+    try {
+      const g = (...args) =>
+        execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], {
+          cwd: dir,
+          encoding: 'utf8',
+        })
+      const run = (...args) =>
+        execFileSync(process.execPath, [join(here, 'brand-leak.mjs'), ...args], { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
+      const name = entries.find((e) => e.category === 'name')
+      const host = entries.find((e) => e.category === 'host')
+      const body = ['export const one = 1', 'export const two = 2', 'export const three = 3', 'export const four = 4']
+
+      g('init', '-q', '-b', 'main')
+      mkdirSync(join(dir, '.sync'))
+      mkdirSync(join(dir, 'app/src/old'), { recursive: true })
+      mkdirSync(join(dir, 'docs/own'), { recursive: true })
+      copyFileSync(denylistPath, join(dir, '.sync/brand-denylist.json'))
+      writeFileSync(join(dir, '.sync/shared-paths.txt'), 'app/src/**\n')
+      writeFileSync(join(dir, '.sync/never-sync.txt'), '')
+      writeFileSync(join(dir, 'app/src/old/a.ts'), [`// ${name.sample}`, ...body].join('\n') + '\n')
+      writeFileSync(join(dir, 'docs/own/b.ts'), [`// ${name.sample}`, ...body].join('\n') + '\n')
+      g('add', '.')
+      g('commit', '-q', '-m', 'base')
+
+      // A pure move between shared paths: nothing is added.
+      g('switch', '-q', '-c', 'move')
+      g('mv', 'app/src/old', 'app/src/new')
+      g('commit', '-q', '-m', 'move')
+      assert.match(run('added', '--base', 'main'), /0 hit\(s\)/)
+
+      // Moved, and one line edited to name a host: only that line.
+      writeFileSync(join(dir, 'app/src/new/a.ts'), [`// ${name.sample}`, ...body.slice(0, 3), `export const four = '${host.sample}'`].join('\n') + '\n')
+      g('commit', '-q', '-am', 'edit one line')
+      assert.throws(
+        () => run('added', '--base', 'main'),
+        (e) => e.status === 1 && /1 hit\(s\) in 1 file\(s\)/.test(String(e.stdout)) && String(e.stdout).includes(`app/src/new/a.ts:5: ${host.id}`),
+      )
+
+      // Moved onto a shared path from one that is not: every line is new there, so the old brand word counts.
+      g('switch', '-q', '-c', 'onto-shared', 'main')
+      g('mv', 'docs/own/b.ts', 'app/src/b.ts')
+      g('commit', '-q', '-m', 'move onto shared')
+      assert.throws(
+        () => run('added', '--base', 'main'),
+        (e) => e.status === 1 && String(e.stdout).includes(`app/src/b.ts:1: ${name.id}`),
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

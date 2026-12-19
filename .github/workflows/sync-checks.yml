@@ -50,7 +50,9 @@ jobs:
           fi
           exit "$status"
 
-      - name: Brand leak, every shared file (report-only until step 7.4)
+      - name: Brand leak, every shared file (report-only until the areas not yet neutral are done)
+        # Runs after a red added-lines step too, so a failed run still has the whole-file report.
+        if: ${{ !cancelled() }}
         # bash with pipefail, so a crash of the script fails the step even through `| tee`.
         shell: bash
         run: |
