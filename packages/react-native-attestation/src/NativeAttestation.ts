@@ -59,7 +59,8 @@ type NativeVerificationResult = {
  * On new architecture, each platform should ideally stub missing methods with a rejection.
  *
  * iOS-only: generateKey, sha256, appleKeyAttestation, attestHardwareSigningKey
- * Android-only: isPlayIntegrityAvailable, googleAttestation, getKeyAttestation
+ * Android-only: isPlayIntegrityAvailable, googleAttestation, getKeyAttestation,
+ *   approverKeyCapability, approverKeySeal, approverKeyOpen, approverKeyDelete
  * Cross-platform: all others
  */
 export interface Spec extends TurboModule {
@@ -104,6 +105,19 @@ export interface Spec extends TurboModule {
     /** Epoch ms to check the certificate chain at; 0 checks it at the current time. */
     verifyAtMs: number
   ): Promise<NativeVerificationResult>;
+
+  // Android-only: approver keys (trust-tasks/vtcApprover). iOS keeps them in the keychain.
+  /** 'ready' | 'noLock' | 'noBiometric' | 'noHardware' | 'unavailable' */
+  approverKeyCapability(): Promise<string>;
+  /** Seals a 32-byte secret under a new per-use, strong-biometric Keystore key; asks once. */
+  approverKeySeal(
+    alias: string,
+    secret: number[],
+    title: string
+  ): Promise<boolean>;
+  /** The secret, for one signature; asks for a strong biometric every time. */
+  approverKeyOpen(alias: string, title: string): Promise<number[]>;
+  approverKeyDelete(alias: string): Promise<boolean>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('Attestation');

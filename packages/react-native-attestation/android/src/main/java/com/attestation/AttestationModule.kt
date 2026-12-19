@@ -575,6 +575,35 @@ class AttestationModule : AttestationSpec {
     }
   }
 
+  // --- Approver keys (trust-tasks/vtcApprover), Android only: see ApproverKeyStore ---------------------------
+  // iOS keeps them in the keychain (react-native-keychain, BIOMETRY_CURRENT_SET) and never calls these.
+
+  private val approverKeys by lazy { ApproverKeyStore(reactContext) }
+
+  @ReactMethod
+  override fun approverKeyCapability(promise: Promise) {
+    try {
+      promise.resolve(approverKeys.capability())
+    } catch (e: Exception) {
+      promise.resolve("unavailable")
+    }
+  }
+
+  @ReactMethod
+  override fun approverKeySeal(alias: String, secret: ReadableArray, title: String, promise: Promise) {
+    approverKeys.seal(currentActivity as? FragmentActivity, alias, readableArrayToBytes(secret), title, promise)
+  }
+
+  @ReactMethod
+  override fun approverKeyOpen(alias: String, title: String, promise: Promise) {
+    approverKeys.open(currentActivity as? FragmentActivity, alias, title, promise)
+  }
+
+  @ReactMethod
+  override fun approverKeyDelete(alias: String, promise: Promise) {
+    approverKeys.delete(alias, promise)
+  }
+
   @ReactMethod
   override fun deleteHardwareSigningKey(promise: Promise) {
     try {

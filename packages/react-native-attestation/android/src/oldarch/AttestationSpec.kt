@@ -35,4 +35,9 @@ abstract class AttestationSpec internal constructor(context: ReactApplicationCon
   abstract fun getKeyAttestation(promise: Promise)
   abstract fun getCachedHardwareKeyAttestation(promise: Promise)
   abstract fun isHardwareAttestationAvailable(promise: Promise)
+  // Android-only: approver keys
+  abstract fun approverKeyCapability(promise: Promise)
+  abstract fun approverKeySeal(alias: String, secret: ReadableArray, title: String, promise: Promise)
+  abstract fun approverKeyOpen(alias: String, title: String, promise: Promise)
+  abstract fun approverKeyDelete(alias: String, promise: Promise)
 }

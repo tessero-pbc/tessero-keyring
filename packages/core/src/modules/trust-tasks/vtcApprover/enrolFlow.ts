@@ -158,7 +158,8 @@ export async function enrolApprover(
     // The invite is spent or not, unknown: nothing more is signed for it.
     if (!startSent || !enrolment) return { kind: 'mayHaveGone' }
 
-    const approverDid = await keys.toEnrol({ ...place, vtaDid: identity.vtaDid })
+    // On Android, keeping the new key asks once too (the Keystore key's first use), with the same words.
+    const approverDid = await keys.toEnrol({ ...place, vtaDid: identity.vtaDid }, prompt)
     // From here the community may have bound it: the key is kept until it is known.
     await keys.markSent(approverDid)
     const approver = await keys.signer(place, approverDid, 'enrol', prompt)
