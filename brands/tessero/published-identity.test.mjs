@@ -51,6 +51,8 @@ const PUBLISHED = {
     ],
     iconSet: 'AppIcon',
   },
+  // The Firebase project the store app's push goes through (the store build injects the same project's files).
+  firebaseProject: 'keyring-9c764',
   // The key this product's gateways sent before KEYRING_WAKE, still taken for one release.
   legacyWakeKeys: ['TESSERO_KEYRING_WAKE'],
   // The push wake's line, per language: iOS Localizable.strings, and the Android values folder it is in.
@@ -77,11 +79,13 @@ test('Android: the merged manifest names the published scheme and app links', ()
   assert.deepEqual(https, PUBLISHED.android.appLinks)
 })
 
-test("Android: the pack's Firebase config lists the application id and the push-test one", () => {
+// The push-test variant (<application id>.pushtest) is not registered in this project yet, so a push-test Android build
+// has no Firebase config until it is; when it is registered, pin it here again.
+test("Android: the pack's Firebase config is this app's project and lists the application id", () => {
   const config = JSON.parse(fs.readFileSync(path.join(PACK, 'native/android/google-services.json'), 'utf8'))
+  assert.equal(config.project_info.project_id, PUBLISHED.firebaseProject)
   const ids = config.client.map((c) => c.client_info.android_client_info.package_name)
   assert.ok(ids.includes(PUBLISHED.android.applicationId), ids.join(', '))
-  assert.ok(ids.includes(`${PUBLISHED.android.applicationId}.pushtest`), ids.join(', '))
 })
 
 test('Android: the wake line and the older keys have the published words, in every language', () => {
@@ -122,6 +126,10 @@ test('iOS: apply.mjs gives this pack the published settings, links and older key
     .readFileSync(path.join(root, OUT.googleServiceInfo), 'utf8')
     .match(/<key>BUNDLE_ID<\/key>\s*<string>([^<]*)<\/string>/)[1]
   assert.equal(listed, PUBLISHED.ios.bundleId)
+  const project = fs
+    .readFileSync(path.join(root, OUT.googleServiceInfo), 'utf8')
+    .match(/<key>PROJECT_ID<\/key>\s*<string>([^<]*)<\/string>/)[1]
+  assert.equal(project, PUBLISHED.firebaseProject)
 })
 
 test('iOS: the wake line and the older keys have the published words, in every language the Xcode project bundles', (t) => {
