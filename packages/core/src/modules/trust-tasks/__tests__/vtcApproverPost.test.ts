@@ -37,6 +37,8 @@ jest.mock('react-native-keychain', () => ({
   getGenericPassword: jest.fn(),
   setGenericPassword: jest.fn(),
   resetGenericPassword: jest.fn(),
+  // Face ID enrolled: a device that can hold an approver key.
+  getSupportedBiometryType: jest.fn(async () => 'FaceID'),
 }))
 
 const realConstants = Platform.constants
@@ -232,7 +234,7 @@ describe('what is certainly not sent', () => {
   })
 
   test('on a phone this is not for', async () => {
-    setPhone('ios', 'pad')
+    setPhone('ios', 'mac')
     expect(await notSent(signed)).toBe('notAvailable')
   })
 

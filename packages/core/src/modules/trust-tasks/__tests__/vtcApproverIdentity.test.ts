@@ -36,6 +36,8 @@ jest.mock('react-native-keychain', () => ({
   getGenericPassword: jest.fn(),
   setGenericPassword: jest.fn(),
   resetGenericPassword: jest.fn(),
+  // Face ID enrolled: a device that can hold an approver key.
+  getSupportedBiometryType: jest.fn(async () => 'FaceID'),
 }))
 jest.mock('../module/vtaAgent', () => ({
   vtaAgent: { withAgentSession: jest.fn(), getState: jest.fn(), hasAgent: jest.fn() },
@@ -231,7 +233,7 @@ describe('signAsIdentity', () => {
   })
 
   test('nor anything on another phone, made before a lock, or for an agent that is gone', async () => {
-    setPhone('ios', 'pad')
+    setPhone('ios', 'mac')
     expect(await notAsked(unsigned())).toBe('notAvailable')
     setPhone()
     const before = unsigned()

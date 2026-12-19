@@ -1,13 +1,15 @@
 /**
- * The approver keys over a faked react-native-keychain: one for each place, behind the current Face ID, used only in
- * the state it is for, never replaced or deleted by itself.
+ * The approver keys over a faked react-native-keychain (iPhone, iPad) and a faked native Keystore store (Android): one
+ * for each place, behind the current biometrics, used only in the state it is for, never replaced or deleted by itself.
  */
+import * as Attestation from '@bifold/react-native-attestation'
 import { TypedArrayEncoder } from '@credo-ts/core'
 import { ed25519 } from '@noble/curves/ed25519.js'
 import { DeviceEventEmitter, Platform } from 'react-native'
 import * as Keychain from 'react-native-keychain'
 
 import { VTA_UNLINK_BEGUN_EVENT, VTA_UNLINK_OVER_EVENT } from '../module/unlinkEvent'
+import { ed25519DidKey } from '../module/uvKey'
 import { ApproverKeys } from '../vtcApprover/approverKey'
 import { approverKeysAvailable } from '../vtcApprover/availability'
 import { GenericRecordsApproverStore, type ApproverRecord } from '../vtcApprover/approverRecords'
@@ -26,14 +28,34 @@ jest.mock('react-native-keychain', () => {
     setGenericPassword: jest.fn(),
     getGenericPassword: jest.fn(),
     resetGenericPassword: jest.fn(),
+    getSupportedBiometryType: jest.fn(),
   }
 })
+
+/** The Android store (ApproverKeyStore.kt) as its bridge answers: the sealed secrets by name. */
+jest.mock('@bifold/react-native-attestation', () => ({
+  __sealed: new Map<string, Uint8Array>(),
+  approverKeyCapability: jest.fn(),
+  sealApproverKey: jest.fn(),
+  openApproverKey: jest.fn(),
+  deleteApproverKey: jest.fn(),
+}))
+
+const android = Attestation as unknown as {
+  __sealed: Map<string, Uint8Array>
+  approverKeyCapability: jest.Mock
+  sealApproverKey: jest.Mock
+  openApproverKey: jest.Mock
+  deleteApproverKey: jest.Mock
+}
+const coded = (code: string) => Object.assign(new Error(`native: ${code}`), { code })
 
 const mock = Keychain as unknown as {
   __items: Map<string, { username: string; password: string; options: Record<string, unknown> }>
   setGenericPassword: jest.Mock
   getGenericPassword: jest.Mock
   resetGenericPassword: jest.Mock
+  getSupportedBiometryType: jest.Mock
 }
 
 /** The wallet's record store, as far as the records use it. */
@@ -107,6 +129,23 @@ beforeEach(() => {
   mock.getGenericPassword.mockImplementation(async ({ service }) => mock.__items.get(service) ?? false)
   mock.resetGenericPassword.mockImplementation(async ({ service }) => {
     mock.__items.delete(service)
+    return true
+  })
+  mock.getSupportedBiometryType.mockResolvedValue('FaceID')
+  android.__sealed.clear()
+  android.approverKeyCapability.mockResolvedValue('ready')
+  // A copy, as the bridge makes one: the caller zeroes its own.
+  android.sealApproverKey.mockImplementation(async (alias: string, secret: Uint8Array) => {
+    android.__sealed.set(alias, Uint8Array.from(secret))
+    return true
+  })
+  android.openApproverKey.mockImplementation(async (alias: string) => {
+    const sealed = android.__sealed.get(alias)
+    if (!sealed) throw coded('NOT_FOUND')
+    return Uint8Array.from(sealed)
+  })
+  android.deleteApproverKey.mockImplementation(async (alias: string) => {
+    android.__sealed.delete(alias)
     return true
   })
   agent = walletAgent()
@@ -233,21 +272,181 @@ describe('making a key', () => {
   })
 })
 
-describe('which phones', () => {
-  test.each([
-    ['android', 'phone'],
-    ['ios', 'pad'],
-    ['ios', 'mac'],
-    ['ios', 'unknown'],
-  ])('iPhone only, not %s %s: nothing is made or read', async (os, idiom) => {
-    const did = await enrolled()
-    jest.clearAllMocks()
-    setOS(os, idiom)
-    expect(approverKeysAvailable()).toBe(false)
+describe('which devices', () => {
+  const shutOut = async (did: string) => {
+    expect(await approverKeysAvailable()).toBe(false)
     expect(await reasonOf(keys.toEnrol({ ...PLACE, communityDid: 'did:web:other.example' }))).toBe('notAvailable')
     expect(await reasonOf(keys.signer(PLACE, did, 'stepUp', 'Approve'))).toBe('notAvailable')
     expect(mock.setGenericPassword).not.toHaveBeenCalled()
     expect(mock.getGenericPassword).not.toHaveBeenCalled()
+    expect(android.sealApproverKey).not.toHaveBeenCalled()
+    expect(android.openApproverKey).not.toHaveBeenCalled()
+  }
+
+  test.each([
+    ['ios', 'phone', 'FaceID'],
+    ['ios', 'phone', 'TouchID'],
+    ['ios', 'pad', 'FaceID'],
+    ['ios', 'pad', 'TouchID'],
+  ])('%s %s with %s enrolled holds one', async (os, idiom, biometry) => {
+    setOS(os, idiom)
+    mock.getSupportedBiometryType.mockResolvedValue(biometry)
+    expect(await approverKeysAvailable()).toBe(true)
+    expect(await keys.toEnrol(PLACE)).toMatch(/^did:key:z6Mk/)
+  })
+
+  test('an Android phone or tablet with a lock screen and a strong biometric holds one', async () => {
+    setOS('android')
+    expect(await approverKeysAvailable()).toBe(true)
+    expect(mock.getSupportedBiometryType).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['ios', 'mac'],
+    ['ios', 'tv'],
+    ['ios', 'unknown'],
+    ['windows', 'phone'],
+  ])('not %s %s: nothing is made or read', async (os, idiom) => {
+    const did = await enrolled()
+    jest.clearAllMocks()
+    setOS(os, idiom)
+    await shutOut(did)
+  })
+
+  test.each([
+    ['no Face ID or Touch ID enrolled', async () => null],
+    ['the question failed', async () => Promise.reject(new Error('LAContext'))],
+  ])('an iPhone with %s cannot hold one', async (_name, answer) => {
+    const did = await enrolled()
+    jest.clearAllMocks()
+    mock.getSupportedBiometryType.mockImplementation(answer)
+    await shutOut(did)
+  })
+
+  test.each(['noLock', 'noBiometric', 'noHardware', 'unavailable', 'something new'])(
+    'an Android device that answers %s cannot hold one',
+    async (capability) => {
+      setOS('android')
+      const did = await enrolled()
+      jest.clearAllMocks()
+      android.approverKeyCapability.mockResolvedValue(capability)
+      await shutOut(did)
+    }
+  )
+
+  test('an Android device whose answer failed cannot hold one', async () => {
+    setOS('android')
+    android.approverKeyCapability.mockRejectedValue(new Error('bridge'))
+    expect(await approverKeysAvailable()).toBe(false)
+  })
+})
+
+describe('on Android', () => {
+  beforeEach(() => setOS('android'))
+
+  test('a key is sealed by the native store with the words given, never in react-native-keychain', async () => {
+    const did = await keys.toEnrol(PLACE, 'Set up approvals')
+    expect(android.sealApproverKey).toHaveBeenCalledWith(serviceOf(did), expect.any(Uint8Array), 'Set up approvals')
+    expect(mock.setGenericPassword).not.toHaveBeenCalled()
+    const sealed = android.__sealed.get(serviceOf(did))!
+    expect(ed25519DidKey(ed25519.getPublicKey(sealed))).toBe(did)
+    // The secret handed over is cleared from memory once kept.
+    expect(Array.from(android.sealApproverKey.mock.calls[0][1] as Uint8Array).every((b) => b === 0)).toBe(true)
+    expect(JSON.stringify(agent.records)).not.toContain(Buffer.from(sealed).toString('hex'))
+  })
+
+  test('each signature opens it again, with the words given, and signs with the key its name promises', async () => {
+    const did = await enrolled()
+    const { sign } = await keys.signer(PLACE, did, 'stepUp', 'Approve')
+    expect(android.openApproverKey).not.toHaveBeenCalled()
+    const signature = await sign(BYTES)
+    await sign(BYTES)
+    expect(android.openApproverKey).toHaveBeenCalledTimes(2)
+    expect(android.openApproverKey).toHaveBeenCalledWith(serviceOf(did), 'Approve')
+    expect(mock.getGenericPassword).not.toHaveBeenCalled()
+    const publicKey = TypedArrayEncoder.fromBase58(did.slice('did:key:z'.length)).slice(2)
+    expect(ed25519.verify(signature, BYTES, publicKey)).toBe(true)
+  })
+
+  test.each([
+    ['done', async () => undefined, 'done'],
+    ['ended meanwhile', async (did: string) => keys.end(did, 'revoked'), 'notUsable'],
+  ])('the secret it read is cleared from memory: %s', async (_name, meanwhile, outcome) => {
+    const did = await enrolled()
+    const { sign } = await keys.signer(PLACE, did, 'stepUp', 'Approve')
+    let read: Uint8Array | undefined
+    android.openApproverKey.mockImplementation(async (alias: string) => {
+      await meanwhile(did)
+      read = Uint8Array.from(android.__sealed.get(alias)!)
+      return read
+    })
+    expect(await reasonOf(sign(BYTES))).toBe(outcome)
+    expect(read!.every((b) => b === 0)).toBe(true)
+  })
+
+  test.each([5, 10, 13])('the prompt closed with code %i is a cancel', async (code) => {
+    const { sign } = await keys.signer(PLACE, await enrolled(), 'stepUp', 'Approve')
+    android.openApproverKey.mockRejectedValue(coded(`BIOMETRIC_${code}`))
+    expect(await reasonOf(sign(BYTES))).toBe('cancelled')
+  })
+
+  test.each([
+    ['a lockout', coded('BIOMETRIC_7')],
+    ['a permanent lockout', coded('BIOMETRIC_9')],
+    ['no biometric enrolled any more', coded('BIOMETRIC_11')],
+    ['no screen to ask on', coded('NO_ACTIVITY')],
+    ['a store failure', coded('UNAVAILABLE')],
+    ['words that say cancel, with no code', new Error('User canceled the operation.')],
+    ['nothing at all', undefined],
+  ])('%s is unavailable, not a cancel', async (_name, error) => {
+    const { sign } = await keys.signer(PLACE, await enrolled(), 'stepUp', 'Approve')
+    android.openApproverKey.mockRejectedValue(error)
+    expect(await reasonOf(sign(BYTES))).toBe('unavailable')
+  })
+
+  test.each([
+    ['biometrics changed, or the lock screen was removed', 'LOST'],
+    ['no longer there', 'NOT_FOUND'],
+  ])('lost: %s. It is said, and nothing is made in its place', async (_name, code) => {
+    const did = await enrolled()
+    const { sign } = await keys.signer(PLACE, did, 'stepUp', 'Approve')
+    android.openApproverKey.mockRejectedValue(coded(code))
+    jest.clearAllMocks()
+    expect(await reasonOf(sign(BYTES))).toBe('lost')
+    expect(android.sealApproverKey).not.toHaveBeenCalled()
+    expect(await stateOf(did)).toBe('enrolled')
+  })
+
+  test('another key under its name is lost', async () => {
+    const did = await enrolled()
+    android.__sealed.set(serviceOf(did), new Uint8Array(32).fill(7))
+    const { sign } = await keys.signer(PLACE, did, 'stepUp', 'Approve')
+    expect(await reasonOf(sign(BYTES))).toBe('lost')
+  })
+
+  test.each([
+    ['cancelled', async () => Promise.reject(coded('BIOMETRIC_10')), 'cancelled'],
+    ['refused for want of secure hardware', async () => Promise.reject(coded('NOT_HARDWARE')), 'notAvailable'],
+    ['already there', async () => Promise.reject(coded('EXISTS')), 'unavailable'],
+    ['not found', async () => Promise.reject(coded('NOT_FOUND')), 'unavailable'],
+    ['answered with nothing', async () => false, 'unavailable'],
+  ])('a key whose sealing was %s leaves no record', async (_name, answer, reason) => {
+    android.sealApproverKey.mockImplementation(answer)
+    expect(await reasonOf(keys.toEnrol(PLACE))).toBe(reason)
+    expect(await store.list()).toEqual([])
+  })
+
+  test('deleting asks the native store; one it could not delete keeps its record', async () => {
+    const did = await enrolled()
+    await keys.end(did, 'left')
+    android.deleteApproverKey.mockResolvedValueOnce(false)
+    expect(await reasonOf(keys.remove(did, 'leftThere'))).toBe('unavailable')
+    expect(await stateOf(did)).toBe('ended')
+    await keys.remove(did, 'leftThere')
+    expect(android.deleteApproverKey).toHaveBeenLastCalledWith(serviceOf(did))
+    expect(android.__sealed.size).toBe(0)
+    expect(mock.resetGenericPassword).not.toHaveBeenCalled()
+    expect(await store.list()).toEqual([])
   })
 })
 
