@@ -25,10 +25,11 @@ approval device is a phone a member has told their community to trust to say yes
 their payments; nothing is ever paid from it.) Much of the machinery already exists
 in Keyring, unwired: the module that reads a community's request, checks it, keeps
 an approval key behind Face ID and has the member's agent sign the answer. This plan
-connects it to payments, adds Android, and adds the screens. A second use, Tessero
-as the owner's app for a card held by their own VTA, is drawn and planned as the
-option for P2, and is the question we would like Brendan's view on (D3). (§1, §2.2,
-§3)
+connects it to payments and adds the screens. The approval key itself working on
+Android as it does on an iPhone is a separate pre-plan, `approver-key-android-plan`,
+being built now; this plan assumes it has landed. A second use, Tessero as the
+owner's app for a card held by their own VTA, is drawn and planned as the option for
+P2, and is the question we would like Brendan's view on (D3). (§1, §2.2, §3.3, §3.7)
 
 **Who this is for** (§1.1)
 
@@ -70,7 +71,7 @@ The community's administrator console (V4–V5), also the VTC's code: how a card
 
 The mocks are PNG strips drawn by the UI-UX lane, not the plan kit's SVGs; the companion says why and how they were made, and a step regenerates them with the kit (§6.2). **The strips show the earlier words, and an iPhone only.** The screens are the same on Android, with the phone's own biometric named in the prompt. The frames marked "revised" or "not drawn" in §6.1 have their words but no new picture yet; §6.2 lists them. (§6.1, §6.2)
 
-**Walk through it.** Flow A: 1. most members start when the website refuses a first payment and says to add a device "from your wallet app (Payments → Approval devices)" (A0); 2. they open the community's screen and its Payments section, or My Agent → Payments → Approval devices (K1b); 3. tap "Add this phone" (from My Agent they first pick the community, K2, unless they are in only one); 4. confirm with Face ID or a fingerprint (K3a, K3b); 5. see "This phone now approves your Riverside FC payments." (K4a). Flow B: 1. on the website they pay with the card and see a code (V1b, V2); 2. scan it, or, paying on the phone itself, press and hold "Open it in your wallet", copy the link and tap "Paste a payment link" in Keyring (B0, B0p); 3. see the payment with the shared-card warning first (K5a); 4. approve with Face ID or a fingerprint (K5b); 5. see "Approved. Go back to the website and press "I approved it — continue" within 5 minutes." (K6); 6. press it, and the community pays once (V3). A decline (K7), an expired code (K8a), a phone not set up (K8b), a non-member (K8c), a request that can't be confirmed as the community's, an unreachable community or agent, an agent that no longer accepts this phone, or a community that refuses the approval each end with nothing paid, and say how to get a new code. A phone that can't hold an approval key says why (A0n); a phone whose Face ID or fingerprints changed says it stopped approving and adds itself again in one step (A1l); a lost phone is removed on the community's website, and from P1 in the app (Flow C, Flow F). (§6.1)
+**Walk through it.** Flow A: 1. most members start when the website refuses a first payment and says to add a device "from your wallet app (Payments → Approval devices)" (A0); 2. they open the community's screen and its Payments section, or My Agent → Payments → Approval devices (K1b); 3. tap "Add this phone" (from My Agent they first pick the community, K2, unless they are in only one); 4. confirm with Face ID or a fingerprint (K3a, K3b); 5. see "This phone now approves your Riverside FC payments." (K4a). Flow B: 1. on the website they pay with the card and see a code (V1b, V2); 2. scan it, or, paying on the phone itself, press and hold "Open it in your wallet", copy the link and tap "Paste a payment link" in Keyring (B0, B0p); 3. see the payment with the shared-card warning first (K5a); 4. approve with Face ID or a fingerprint (K5b); 5. see "Approved. Go back to the website and press "I approved it — continue" within 5 minutes." (K6); 6. press it, and the community pays once (V3). A decline (K7), an expired code (K8a), a phone not set up (K8b), a non-member (K8c), a request that can't be confirmed as the community's, an unreachable community or agent, an agent that no longer accepts this phone, or a community that refuses the approval each end with nothing paid, and say how to get a new code. A phone that can't hold an approval key says why and offers another phone of the member's, or the VTI browser wallet on a computer (A0n); a phone whose Face ID or fingerprints changed says it stopped approving and adds itself again in one step (A1l); a lost phone is removed on the community's website, and from P1 in the app (Flow C, Flow F). (§6.1)
 
 The phone never holds a card number, never pays and never signs a payment: it signs an approval of one exact payment, which the community spends once. The member's own agent (VTA) signs the answer as the member; the phone's approval key, kept behind its biometric on both platforms, signs only the approval statement. The community decides who may spend, and its VTA decides how much and where. (§3, §9)
 
@@ -109,7 +110,8 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
 | A member enrols this phone and approves a website payment, which pays once, on an iPhone and on an Android phone | the community-pay lab case, then one physical iPhone and one physical Android phone | the repo's VTC lab stack, then the phones | not run |
-| Only the member's current Face ID or fingerprints open the approval key; a passcode or PIN alone does not; a changed set ends it, and the phone says so and adds itself again | unit tests with mocks, then the physical-phone case on both platforms (emulators can't prove it) | jest, phones | not written |
+| Only the member's current Face ID or fingerprints open the approval key; a passcode or PIN alone does not; a changed set ends it | the pre-plan `approver-key-android-plan`'s tests and physical-phone cases (emulators can't prove it) | the pre-plan's | being built there |
+| A phone whose key ended says so and adds itself again; a device that can't hold a key shows its routes | unit tests on the payments screens, then the physical-phone case on both platforms | jest, phones | not written |
 | A request that is expired, not signed by the community, for another community, not offering this phone, or bound to a different payment is refused, and nothing is sent | the existing reader's tests (`vtcApproverShown.test.ts`), extended with a payment | jest, `packages/core` | partly written (the reader's) |
 | The approval is accepted by the community's own verifier, signed with the right kind of key | the existing signer's tests, the lab confirmation (7.8), and test vectors from upstream (VTI-Q82) | jest, lab | partly written (the signer's) |
 | A link copied on the phone opens the approval with no scan | a unit test and the lab case on both phones | jest, phones | not written |
@@ -117,15 +119,14 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Every refusal the community can give shows its own words and sends nothing more | a lab case for the refusal codes, and unit tests | lab, jest | not written |
 | With the switch off, nothing new appears and a step-up code gets today's answer | unit test on the switch | jest | not written |
 
-**Where it stands:** proposed. The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e` on the same day; the approval protocol P0 uses is unchanged between them (companion 2026-12-18-bam). Keyring's existing approver module settles which key signs what; what P0 still waits on is D2, how an Android phone holds the approval key. Tapping the website's link can't open Keyring on either platform until upstream offers a link a wallet can claim (VTI-Q87); pasting the link is the route meanwhile. (§1, §2, §3.8, §10)
+**Where it stands:** proposed. The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e`, still the tip at the third pass; the approval protocol P0 uses is unchanged between them (companions 2026-12-18-bam and 2026-12-18-bam-3). Keyring's existing approver module settles which key signs what. P0's run on an Android phone waits on the pre-plan `approver-key-android-plan`, being built; if it has not landed, P0 is iPhone-only, a fallback Brendan does not want. The website's link host, `link.trustoverip.org`, has no DNS record, so tapping the link opens nothing on either platform until upstream offers a link a wallet can open (VTI-Q87); pasting the link is the route meanwhile. (this plan's §1, §2.1, §3.8, §7.0 and §10)
 
 **Open decisions**
 
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
 | D1. Which key signs as the member's identity at the community? | **Settled by the existing code**, no decision needed: the member's VTA signs every member document through `vault/sign-trust-task` and the phone checks the proof (`identitySignature.ts`); the approval is signed for `assertionMethod`. 7.8 only confirms it on the lab | none (kept for its id) | nothing |
-| D2. How does an Android phone hold the approval key with the same guarantees as an iPhone (current biometrics only, a changed set ends it, never the PIN alone, never in a backup)? | A small native key store in `packages/react-native-attestation`, which already has the Android Keystore, StrongBox and biometric-prompt code: a wrapping key that needs a strong biometric on every use and ends on an enrolment change. Not react-native-keychain as it is, whose Android key opens with the PIN and survives a new fingerprint. Fallback: a patch to react-native-keychain with the same settings. (The iPhone half, one Ed25519 key per community behind Face ID, is built.) | Brendan and Alberto | 7.9, P0 |
-| D3. Should Tessero Keyring also be a standalone Agent Pay app for a person's own card at their own VTA? | Yes, as P2 after the community flow, behind the same switch: the design and mocks are ready (companion). The Owner persona is not claimed until this is agreed. **Brendan's view wanted.** | Brendan | 7.7, P2 |
+| D3. Should Tessero Keyring also be a standalone Agent Pay app for a person's own card at their own VTA? | Yes, as P2 after the community flow, behind the same switch, starting on the simulated rail: the design and mocks are ready and hold at the tip. For: one app for both of a person's roles, and the design exists. Against: a larger app (14 screens) that duplicates what an operator can do from `pnm`, and a Link card asks a second approval in Link itself. The Owner persona is not claimed until this is agreed. **Brendan's view wanted.** | Brendan | 7.7, P2 |
 | D4. Answer upstream's question on a `kind` hint on a payment step-up (VTI-Q80) | Say that keying on the operation's type address is enough for P0, as upstream's own baseline; a hint is welcome later, not needed | Brendan and Alberto | 7.4 (fallback is the baseline) |
 | D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Yes, accept it now; our own lab case still runs first | Alberto | 7.5 lab run (fallback exists) |
 
@@ -139,6 +140,9 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | The Owner persona stays in the plan but is not claimed until D3 is agreed | Brendan | 2026-12-18 | the own-card app is only an option |
 | Seeing whether a payment was paid (US-22) is P1; a history and a waiting notice (US-28, US-29) stay as stated assumptions in P2; large text, a screen reader and every shipped language (US-30) are P1, with the rule and its first checks from P0 | Brendan | 2026-12-18 | no source asks for them yet; each has a same-tier fallback (§1.1) |
 | Android and iPhone parity: every Member story works the same on both from P0 | Brendan | 2026-12-18 | "Need Android and iPhone parity." |
+| The approval key's parity is a pre-plan of its own, `approver-key-android-plan`, being built; this plan assumes it has landed, and keeps step 7.9 only as "moved" | Brendan | 2026-12-18 | the key is a workstream of its own, done now |
+| D2, closed: Android holds the approval key in native code in `packages/react-native-attestation`; a strong biometric and a screen lock on both platforms; tablets admitted when capable | Brendan | 2026-12-18 | the iPhone's guarantees, with code Keyring already maintains; react-native-keychain on Android opens the key with the PIN |
+| A device that can't hold a key offers routes, not a dead end: another phone of the member's, or the VTI browser wallet on a computer | Brendan | 2026-12-18 | both are real at the tip (§3.3) |
 
 **Not doing:** paying from the phone, holding any card data, the community's own website or console (they are the VTC's), administrators approving "waiting for a governor" payments on the phone, real money, opening Keyring by tapping the website's link (until VTI-Q87). (§1)
 
@@ -728,6 +732,12 @@ holds, with these changes and gaps:
   "NOT verified" line shows only on such a VTA; the effect kind `payment.authorize`
   fails the task-consent schema's `kind` pattern `^[a-z][a-zA-Z0-9]*$` (VTI-Q90), so
   the phone must not validate `kind` against that pattern.
+
+**D3, open, Brendan's.** Recommendation first: yes, as P2 after the community flow,
+behind the same switch, on the simulated rail. For: one app for both of a person's
+roles, and the design and mocks exist and hold at the tip. Against: it is larger (14
+screens, companion 2026-12-18-al §3) and duplicates what an operator can do from
+`pnm` today (§4 there), and a Link card asks a second approval in Link itself.
 
 ### 3.8 Paying on the same phone
 
