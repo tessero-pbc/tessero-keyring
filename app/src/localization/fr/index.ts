@@ -63,7 +63,7 @@ const translation = {
   "Onboarding": {
     // Page 0: Demonstration app
     "DemoHeading": "Application de démonstration",
-    "DemoParagraph": "Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
+    "DemoParagraph": "Tessero Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
     // Page 1: Welcome
     "WelcomeHeading": "Bienvenue sur {{appName}}",
     "WelcomeParagraph": "Votre identité, vos contacts et vos identifiants, gardés sur votre téléphone et partagés seulement quand vous le choisissez.",

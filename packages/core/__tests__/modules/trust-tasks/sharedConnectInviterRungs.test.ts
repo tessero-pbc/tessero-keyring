@@ -69,7 +69,7 @@ type Shown = {
   relay: InviterRelay & { stopped: number }
 }
 
-// Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
 beforeAll(() => {
   SHARED_CONNECT_REMOTE_OFF.invite = false
 })

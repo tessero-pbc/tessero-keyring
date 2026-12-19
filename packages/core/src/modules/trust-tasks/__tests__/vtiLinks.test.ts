@@ -795,7 +795,7 @@ describe("an old agent host's automatic-connection QR (the protocol is gone)", (
     const navigate = jest.fn()
     await expect(
       routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
-    ).rejects.toThrow('not a Keyring agent link')
+    ).rejects.toThrow('not a Tessero Keyring agent link')
     expect(navigate).not.toHaveBeenCalled()
     expect(vtaAgent.getState().link).not.toMatchObject({ kind: 'confirming' })
   })

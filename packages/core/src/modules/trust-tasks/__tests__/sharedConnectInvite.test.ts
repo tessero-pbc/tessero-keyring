@@ -172,7 +172,7 @@ function expectSilent(r: ReturnType<typeof rig>, writesBefore: number) {
   for (const written of after) expect(strip(written)).toEqual(before)
 }
 
-// Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
 beforeAll(() => {
   SHARED_CONNECT_REMOTE_OFF.invite = false
 })
