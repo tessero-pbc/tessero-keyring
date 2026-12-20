@@ -35,6 +35,7 @@
  *
  * @module trust-tasks/screens/SignIn
  */
+import Clipboard from '@react-native-clipboard/clipboard'
 import { useAgent } from '@bifold/react-hooks'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -63,6 +64,7 @@ import {
   type SignInIdentity,
   type SignInSteps,
 } from '../module/signInSteps'
+import type { CheckedService } from '../module/serviceCheck'
 import { communityTarget } from '../module/vtiCommunityLink'
 
 import { didDomainPath, unnamedCommunityLabel } from './communityName'
@@ -80,7 +82,11 @@ export type SignInEnd =
   | { kind: 'declined' }
   | { kind: 'timedOut' }
   | { kind: 'noCode' }
-  | { kind: 'failed'; reason?: SignInEndReason }
+  /**
+   * `persona`: the identity made for an app added on consent (§3.7), shown with a refusal to copy. `appKept`: the app
+   * and identity were kept, so a new code is all that is missing.
+   */
+  | { kind: 'failed'; reason?: SignInEndReason; persona?: string; appKept?: boolean }
 
 type Step =
   /**
@@ -92,12 +98,15 @@ type Step =
   /** `name`: only a name on record. A sender with none is shown by its address: nothing was looked up (VTI-LNK-050). */
   | { kind: 'notMember'; name?: string; vtcDid: string; olderAgents?: boolean }
   /**
-   * The consent screen of a sender this phone has not met (VTI-LNK-101): add it to the phone's records, or not.
-   * `identities`: whom it can be added for, undefined until the phone's records are read. Nothing has been sent to the
-   * sender, and nothing is until Add.
+   * A code from a sender this phone has no record of (§3.7). Nothing has been fetched or sent: "Check it" resolves its
+   * DID, "Not now" ends here.
    */
-  | { kind: 'addService'; vtcDid: string; name?: string; identities?: PersonaSignInIdentity[] }
-  /** Adding it: the sender's DID document is read, and the agent makes the record. */
+  | { kind: 'unchecked'; vtcDid: string; name?: string; olderAgents?: boolean }
+  /** Checking it: the sender's DID document is read and verified. Nothing is sent to it. */
+  | { kind: 'checkingApp' }
+  /** A checked sign-in service the person has not signed in to before: Continue makes the identity and adds it. */
+  | { kind: 'newApp'; vtcDid: string; checked: CheckedService }
+  /** Continue: the identity is made and the app added; then the claim. */
   | { kind: 'adding' }
   | { kind: 'choose'; identities: SignInIdentity[] }
   | { kind: 'claiming' }
@@ -193,8 +202,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   // not checked (no answer in time: the offer stays, to try again).
   const [joinCheck, setJoinCheck] = useState<'idle' | 'checking' | 'notJoinable' | 'unchecked'>('idle')
   // The review's two Details: who is signing in, and all the browser may do.
-  // Whom the consent screen adds the sender for: the person's pick, the first when none was made.
-  const [addFor, setAddFor] = useState(0)
+  // The identifier of an app's refusal was copied.
+  const [copied, setCopied] = useState(false)
   const [identityOpen, setIdentityOpen] = useState(false)
   const [scopeOpen, setScopeOpen] = useState(false)
 
@@ -204,6 +213,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const chosenRef = useRef<SignInIdentity | undefined>(undefined)
   // Everyone the phone could sign in as, kept for the review to name who the community identified.
   const identitiesRef = useRef<SignInIdentity[]>([])
+  // The service was added on consent in this screen: an end then keeps the app and its identity (§3.7).
+  const addedRef = useRef(false)
   const approveStarted = useRef(false)
   const endedRef = useRef(first.kind === 'ended')
   const stepsRef = useRef(steps)
@@ -222,7 +233,16 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const fail = useCallback(
     (error: unknown) => {
       if (endedRef.current) return
-      end({ kind: 'failed', reason: signInEndedBy(error) })
+      const reason = signInEndedBy(error)
+      const kept = addedRef.current || identitiesRef.current.some((i) => i.source !== 'farm' && i.addedApp)
+      const chosen = chosenRef.current ?? identitiesRef.current[0]
+      // An app's refusal, or a code that ran out after it was added: the app and identity are kept for the next try.
+      end({
+        kind: 'failed',
+        reason,
+        ...(kept && reason === 'appRefused' && chosen && chosen.source !== 'farm' ? { persona: chosen.did } : {}),
+        ...(kept && (reason === 'expired' || reason === 'appRefused') ? { appKept: true } : {}),
+      })
     },
     [end]
   )
@@ -251,7 +271,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
             : member
               ? { ...current, name: label, identities }
               : {
-                  kind: 'notMember',
+                  // A sender with no record: nothing is fetched or sent until "Check it" (§3.7).
+                  kind: stepsRef.current.checkService ? 'unchecked' : 'notMember',
                   ...(name?.trim() ? { name: name.trim() } : {}),
                   vtcDid,
                   ...(olderAgents ? { olderAgents } : {}),
@@ -319,31 +340,40 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
     }
   }
 
-  /** The consent screen, from "Add this service": the phone's records are read for whom to add it for. Nothing is sent. */
-  const onOfferAdd = (vtcDid: string, name?: string) => {
-    setAddFor(0)
-    setStep({ kind: 'addService', vtcDid, ...(name ? { name } : {}) })
-    stepsRef.current
-      .addableIdentities?.()
-      .catch(() => [] as PersonaSignInIdentity[])
-      .then((identities = []) => {
-        setStep((current) => (current.kind === 'addService' ? { ...current, identities } : current))
-      })
+  /** "Check it": the sender's DID is resolved and verified, and the person is shown what it is. Nothing is sent to it. */
+  const onCheck = async (current: { vtcDid: string; name?: string; olderAgents?: boolean }) => {
+    setStep({ kind: 'checkingApp' })
+    try {
+      const checked = await stepsRef.current.checkService?.(current.vtcDid)
+      if (!checked) throw new SignInError('appNotChecked', 'this build cannot check an app')
+      advance(
+        checked.kind === 'service'
+          ? { kind: 'newApp', vtcDid: current.vtcDid, checked }
+          : {
+              // A community (or an agent): the "join first" message, after "Check it".
+              kind: 'notMember',
+              vtcDid: current.vtcDid,
+              ...(current.name ? { name: current.name } : {}),
+              ...(current.olderAgents ? { olderAgents: true } : {}),
+            }
+      )
+    } catch (e) {
+      fail(e)
+    }
   }
 
   /**
-   * The person agreed: the service is added to the phone's records, for the identity they picked, and only then is
-   * the code claimed. A failure records nothing and says why; it never goes on to the claim.
+   * "Continue" on a new app: its identity is made and it is added to the phone's records, and only then is the code
+   * claimed. A failure says why and adds nothing; a code that ran out meanwhile keeps the app and identity.
    */
-  const onAdd = async (vtcDid: string, identity: PersonaSignInIdentity) => {
+  const onAdd = async (vtcDid: string) => {
     setStep({ kind: 'adding' })
     try {
-      const found = await steps.addService?.(vtcDid, identity)
-      if (!found) throw new SignInError('noSignIn')
-      const added = found.find((i) => i.vtaDid === identity.vtaDid && i.did === identity.did)
-      if (!added) throw new SignInError('noVaultEntry', 'the agent lists no entry for the service')
+      const found = await steps.addService?.(vtcDid)
+      if (!found?.length) throw new SignInError('noVaultEntry', 'the agent lists no entry for the service')
+      addedRef.current = true
       identitiesRef.current = found
-      chosenRef.current = added
+      chosenRef.current = found[0]
       setCommunityName(didDomainPath(vtcDid) ?? unnamedCommunityLabel(vtcDid, t))
       await onContinue(found)
     } catch (e) {
@@ -616,17 +646,6 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
                 </>
               )
             ) : null}
-            {steps.addService && steps.addableIdentities ? (
-              <>
-                <ThemedText>{t('SignIn.AddHint')}</ThemedText>
-                <Button
-                  title={t('SignIn.AddService')}
-                  buttonType={ButtonType.Secondary}
-                  onPress={() => onOfferAdd(step.vtcDid, step.name)}
-                  testID={id(SignInIds.addService)}
-                />
-              </>
-            ) : null}
             <Button
               title={t('SignIn.Done')}
               buttonType={ButtonType.Primary}
@@ -635,64 +654,70 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
             />
           </View>
         )
-      case 'addService': {
-        const { identities } = step
-        const picked = identities?.[Math.min(addFor, (identities?.length ?? 1) - 1)]
+      case 'unchecked':
         return (
-          <View style={{ gap: 16 }} testID={id(SignInIds.addConsent)}>
+          <View style={{ gap: 16 }} testID={id(SignInIds.unchecked)}>
             <ThemedText variant="headingThree" accessibilityRole="header">
-              {t('SignIn.AddTitle')}
+              {t('SignIn.UncheckedTitle')}
             </ThemedText>
-            <ThemedText>{t('SignIn.AddBody')}</ThemedText>
+            <ThemedText>{t('SignIn.UncheckedFrom')}</ThemedText>
             <View style={styles.card}>
-              {row(t('SignIn.Service.HostLabel'), didDomainPath(step.vtcDid) ?? t('SignIn.NoDomain'), SignInIds.host)}
-              <ThemedText style={styles.muted} testID={id(SignInIds.unverified)}>
-                {t('SignIn.AddUnverified')}
-              </ThemedText>
-              <DidDetails did={step.vtcDid} testIdStem={SignInIds.communityDid} />
+              {row(t('SignIn.HostLabel'), didDomainPath(step.vtcDid) ?? t('SignIn.NoDomain'), SignInIds.host)}
             </View>
-            {identities === undefined ? (
-              busyNote(t('SignIn.ReadingCommunity'), SignInIds.claiming)
-            ) : identities.length === 0 ? (
-              <ThemedText testID={id(SignInIds.addNoIdentity)}>{t('SignIn.AddNoIdentity')}</ThemedText>
-            ) : (
-              <>
-                <ThemedText variant="bold">
-                  {t(identities.length > 1 ? 'SignIn.AddWhichIdentity' : 'SignIn.AddIdentity')}
-                </ThemedText>
-                {identities.map((identity, n) => (
-                  <Pressable
-                    key={`${identity.vtaDid} ${identity.did}`}
-                    style={[styles.card, styles.choice]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: identity === picked }}
-                    accessibilityLabel={identityLabel(identity, t)}
-                    onPress={() => setAddFor(n)}
-                    testID={id(`${SignInIds.addIdentity}-${n}`)}
-                  >
-                    <SignInIdentityBlock identity={identity} agentTestID={id(`${SignInIds.identityAgent}-${n}`)} />
-                    <Icon
-                      name={identity === picked ? 'radiobox-marked' : 'radiobox-blank'}
-                      size={24}
-                      color={ColorPalette.brand.primary}
-                    />
-                  </Pressable>
-                ))}
-              </>
-            )}
+            <ThemedText style={styles.muted} testID={id(SignInIds.uncheckedNothing)}>
+              {t('SignIn.UncheckedNothing')}
+            </ThemedText>
             <View style={styles.actions}>
               <Button
-                title={t('SignIn.AddConfirm')}
+                title={t('SignIn.CheckIt')}
                 buttonType={ButtonType.Primary}
-                onPress={() => picked && void onAdd(step.vtcDid, picked)}
-                disabled={!picked}
-                testID={id(SignInIds.addConfirm)}
+                onPress={() => void onCheck(step)}
+                testID={id(SignInIds.checkIt)}
               />
               <Button
-                title={t('SignIn.AddDecline')}
+                title={t('SignIn.NotNow')}
                 buttonType={ButtonType.Secondary}
                 onPress={onClose}
-                testID={id(SignInIds.addDecline)}
+                testID={id(SignInIds.notNow)}
+              />
+            </View>
+          </View>
+        )
+      case 'checkingApp':
+        return busyNote(t('SignIn.CheckingApp'), SignInIds.checkingApp)
+      case 'newApp': {
+        const { checked, vtcDid } = step
+        const portal = `${checked.portalHost}${checked.portalPath}`
+        return (
+          <View style={{ gap: 16 }} testID={id(SignInIds.newApp)}>
+            <ThemedText variant="headingThree" accessibilityRole="header">
+              {t('SignIn.NewAppTitle')}
+            </ThemedText>
+            <View style={styles.card}>
+              {row(t('SignIn.NewAppLabel'), portal, SignInIds.host)}
+              {checked.identifierHostPath !== checked.portalHost ? (
+                <ThemedText style={styles.muted} testID={id(SignInIds.hostedAt)}>
+                  {t('SignIn.NewAppHosted', {
+                    host: checked.identifierHostPath,
+                    interpolation: { escapeValue: false },
+                  })}
+                </ThemedText>
+              ) : null}
+              <DidDetails did={vtcDid} testIdStem={SignInIds.communityDid} />
+            </View>
+            <ThemedText>{t('SignIn.NewAppBody')}</ThemedText>
+            <View style={styles.actions}>
+              <Button
+                title={t('SignIn.Continue')}
+                buttonType={ButtonType.Primary}
+                onPress={() => void onAdd(vtcDid)}
+                testID={id(SignInIds.newAppContinue)}
+              />
+              <Button
+                title={t('SignIn.NotNow')}
+                buttonType={ButtonType.Secondary}
+                onPress={onClose}
+                testID={id(SignInIds.notNow)}
               />
             </View>
           </View>
@@ -882,6 +907,28 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
               {t(ok ? 'SignIn.SignedInTitle' : 'SignIn.NotSignedIn')}
             </ThemedText>
             <ThemedText testID={id(SignInIds.resultMessage)}>{t(signInEndKey(step.end))}</ThemedText>
+            {step.end.kind === 'failed' && step.end.persona ? (
+              <View style={styles.card}>
+                <ThemedText style={styles.muted}>{t('SignIn.RefusedIdentifier')}</ThemedText>
+                <ThemedText style={styles.mono} selectable testID={id(SignInIds.refusedIdentifier)}>
+                  {step.end.persona}
+                </ThemedText>
+                <Button
+                  title={t(copied ? 'SignIn.IdentifierCopied' : 'SignIn.CopyIdentifier')}
+                  buttonType={ButtonType.Secondary}
+                  onPress={() => {
+                    Clipboard.setString((step.end as { persona: string }).persona)
+                    setCopied(true)
+                  }}
+                  testID={id(SignInIds.copyIdentifier)}
+                />
+              </View>
+            ) : null}
+            {step.end.kind === 'failed' && step.end.appKept ? (
+              <ThemedText style={styles.muted} testID={id(SignInIds.appKept)}>
+                {t('SignIn.AppKept')}
+              </ThemedText>
+            ) : null}
             <Button
               title={t('SignIn.Done')}
               buttonType={ButtonType.Primary}

@@ -24,6 +24,18 @@ export const SignInIds = {
   addConfirm: 'SignInAddConfirm',
   addDecline: 'SignInAddDecline',
   adding: 'SignInAdding',
+  // §3.7: a code from an app the phone has not met: unchecked, checked, then added on Continue.
+  unchecked: 'SignInUnchecked',
+  uncheckedNothing: 'SignInUncheckedNothing',
+  checkIt: 'SignInCheckIt',
+  notNow: 'SignInNotNow',
+  checkingApp: 'SignInCheckingApp',
+  newApp: 'SignInNewApp',
+  newAppContinue: 'SignInNewAppContinue',
+  hostedAt: 'SignInHostedAt',
+  refusedIdentifier: 'SignInRefusedIdentifier',
+  copyIdentifier: 'SignInCopyIdentifier',
+  appKept: 'SignInAppKept',
   // 1b. Several identities hold a membership (IN-296): which one signs in. An option is `SignInIdentity-<n>`, n from 0.
   choose: 'SignInChoose',
   identityOption: 'SignInIdentity',

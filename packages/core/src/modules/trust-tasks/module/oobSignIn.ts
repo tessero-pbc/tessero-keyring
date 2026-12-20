@@ -146,6 +146,12 @@ const LOGIN = 'login'
  *  - `farmNotLinked`: the Farm does not know the agent chosen as one got from it; the request is over;
  *  - `farmKeyMissing`: this phone no longer holds the key it got the agent with, so it cannot sign;
  *  - `contextMismatch`: the Farm says the approval does not match its request; the request is over.
+ *
+ * A sign-in service added on consent (§3.7 of the native HCP developer note):
+ *  - `appNotChecked`: its DID did not verify, or it lists no `https` sign-in portal, or a host broke the host rules
+ *    (VTI-LNK-060); nothing was sent;
+ *  - `mintFailed`: the identity made only for it could not be made; nothing was added;
+ *  - `appRefused`: it answered the identity step with a refusal; the app and identity are kept for the next try.
  */
 export type SignInFailure =
   | 'expired'
@@ -175,6 +181,9 @@ export type SignInFailure =
   | 'farmNotLinked'
   | 'farmKeyMissing'
   | 'contextMismatch'
+  | 'appNotChecked'
+  | 'mintFailed'
+  | 'appRefused'
 
 /** The words for each, in the person's terms. */
 export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
@@ -207,6 +216,9 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
     "This service doesn't know that agent as one you got from it. Refresh the sign-in page, scan the new code and pick the agent you got from this service. If you have none, get a new agent from this service, or sign in another way.",
   farmKeyMissing:
     "This phone no longer holds the key it got that agent with, so it can't sign in with it. Get a new agent from this service, or sign in another way.",
+  appNotChecked: "This app couldn't be checked, so nothing was signed in.",
+  mintFailed: "An identity for this app couldn't be made, so nothing was added.",
+  appRefused: "This app didn't let you in. If it only admits people it knows, send this identifier to whoever runs it.",
   contextMismatch: "The service didn't accept the approval for this sign-in. Refresh the sign-in page and try again.",
 }
 
@@ -552,6 +564,8 @@ export async function claimSignIn(link: string | TriggerAccept, deps: SignInDeps
   try {
     vtcDocument = await deps.resolveDid(vtcDid)
   } catch (e) {
+    // A resolver's own sign-in failure (a service whose hosts fail the host rules) is said as it is.
+    if (e instanceof SignInError) throw e
     throw new SignInError('unreachable', e instanceof Error ? e.message : String(e))
   }
   if (vtcDocument.id !== vtcDid) throw new SignInError('badAnswer', 'the DID document is for another DID')

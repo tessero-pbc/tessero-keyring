@@ -11,6 +11,7 @@ import React from 'react'
 import { PixelRatio } from 'react-native'
 
 import { useAgent } from '@bifold/react-hooks'
+import Clipboard from '@react-native-clipboard/clipboard'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import en from '../../../localization/en/en.json'
@@ -123,6 +124,7 @@ const toReview = async (steps: SignInSteps) => {
 const message = (tree: ReturnType<typeof render>) => tree.getByTestId(id(SignInIds.resultMessage))
 
 beforeEach(() => {
+  ;(Clipboard.setString as jest.Mock).mockClear()
   clock = NOW
   onClose.mockReset()
   ;(useAgent as jest.Mock).mockReturnValue({ agent: {} })
@@ -1096,159 +1098,216 @@ describe("the service that hosts the person's agents", () => {
   })
 })
 
-// VTI-LNK-101: a reader acts only for a service in its own records, and sends nothing to one that is not until the
-// person has added it. The consent screen is the one place that is decided.
-describe('1c. a sign-in service this phone has not met: added on consent, then signed in to', () => {
+// §3.7 (native HCP developer note), step 8: a code from an app the phone has not met. "Check it" resolves and verifies
+// it, "Continue" makes the identity, adds the app and goes on to the number. VTI-LNK-101: nothing is sent before.
+describe('1c. a sign-in app this phone has not met: checked, then added on Continue, then signed in to', () => {
   const persona = (over: Partial<PersonaSignInIdentity> = {}): PersonaSignInIdentity => ({
     vtaDid: 'did:webvh:QmA:dids.example:agent-a',
     agentName: 'Home agent',
     current: true,
     did: 'did:webvh:QmP:host:persona-1',
     contextId: 'ctx-1',
-    label: 'Alberto',
-    source: 'thisPhone',
+    label: 'keyring-x',
+    source: 'agent',
+    entryId: 'entry-new',
+    addedApp: true,
     ...over,
   })
-  const unmet = (over: Partial<SignInSteps> = {}) => {
-    const added = persona({ source: 'agent', entryId: 'entry-new' })
-    return fakeSteps({
+  const checkedApp = {
+    kind: 'service' as const,
+    portalHost: 'app.example.org',
+    portalPath: '',
+    identifierHostPath: 'webvh.storm.ws/test-vtc',
+  }
+  const unmet = (over: Partial<SignInSteps> = {}) =>
+    fakeSteps({
       community: jest.fn(async () => ({ member: false })),
-      addableIdentities: jest.fn(async () => [persona()]),
-      addService: jest.fn(async () => [added]),
+      checkService: jest.fn(async () => checkedApp),
+      addService: jest.fn(async () => [persona()]),
       ...over,
     })
-  }
-  const toConsent = async (steps: SignInSteps) => {
+  const toNewApp = async (steps: SignInSteps) => {
     const tree = await show(steps)
-    await press(tree, SignInIds.addService)
+    await press(tree, SignInIds.checkIt)
     return tree
   }
+  const nothingSent = (steps: jest.Mocked<SignInSteps>) => {
+    expect(steps.addService).not.toHaveBeenCalled()
+    expect(steps.claim).not.toHaveBeenCalled()
+    expect(steps.identifyAndProve).not.toHaveBeenCalled()
+  }
 
-  test('no offer to add when the steps cannot add; nothing else changes', async () => {
-    const tree = await show(fakeSteps({ community: jest.fn(async () => ({ member: false })) }))
-    expect(tree.queryByTestId(id(SignInIds.addService))).toBeNull()
-  })
-
-  test('an unmet sender is offered "Add this service", and nothing is sent or recorded by offering it', async () => {
+  test('nothing is fetched before "Check it", nothing is sent before "Continue"; host and path are shown', async () => {
     const steps = unmet()
     const tree = await show(steps)
-    expect(tree.getByTestId(id(SignInIds.notMember))).toBeTruthy()
-    expect(tree.getByTestId(id(SignInIds.addService))).toBeTruthy()
-    expect(steps.addService).not.toHaveBeenCalled()
-    expect(steps.claim).not.toHaveBeenCalled()
-  })
-
-  test('the consent screen names the sender unverified and says nothing was sent; reading it sends and records nothing', async () => {
-    const steps = unmet()
-    const tree = await toConsent(steps)
-    expect(tree.getByTestId(id(SignInIds.addConsent))).toBeTruthy()
+    // The unchecked code: its host and path as the code says them, and that nothing has been done.
+    expect(tree.getByTestId(id(SignInIds.unchecked))).toBeTruthy()
     expect(tree.getByTestId(id(SignInIds.host))).toHaveTextContent('webvh.storm.ws/test-vtc')
-    expect(tree.getByText('SignIn.AddBody')).toBeTruthy()
-    expect(tree.getByTestId(id(SignInIds.unverified))).toHaveTextContent('SignIn.AddUnverified')
-    expect(steps.addableIdentities).toHaveBeenCalled()
-    expect(steps.addService).not.toHaveBeenCalled()
-    expect(steps.claim).not.toHaveBeenCalled()
-  })
+    expect(tree.getByTestId(id(SignInIds.uncheckedNothing))).toHaveTextContent('SignIn.UncheckedNothing')
+    expect(steps.checkService).not.toHaveBeenCalled()
+    nothingSent(steps)
 
-  test("declining adds nothing, sends nothing and leaves; the sender's code is never claimed", async () => {
-    const steps = unmet()
-    const tree = await toConsent(steps)
-    await press(tree, SignInIds.addDecline)
-    expect(onClose).toHaveBeenCalled()
-    expect(steps.addService).not.toHaveBeenCalled()
-    expect(steps.claim).not.toHaveBeenCalled()
-    expect(steps.cancel).not.toHaveBeenCalled()
-  })
+    await press(tree, SignInIds.checkIt)
+    // Checked: the portal's host, and where the identifier is hosted since it differs. Still nothing sent.
+    expect(steps.checkService).toHaveBeenCalledWith(VTC)
+    expect(tree.getByTestId(id(SignInIds.newApp))).toBeTruthy()
+    expect(tree.getByTestId(id(SignInIds.host))).toHaveTextContent('app.example.org')
+    expect(tree.getByTestId(id(SignInIds.hostedAt))).toHaveTextContent('SignIn.NewAppHosted')
+    nothingSent(steps)
 
-  test('Add records the service for the identity and only then claims the code, at the number step', async () => {
-    const order: string[] = []
-    const steps = unmet({
-      addService: jest.fn(async () => {
-        order.push('add')
-        return [persona({ source: 'agent', entryId: 'entry-new' })]
-      }),
-      claim: jest.fn(async () => {
-        order.push('claim')
-        return claimed
-      }),
-    })
-    const tree = await toConsent(steps)
-    await press(tree, SignInIds.addConfirm)
-    expect(steps.addService).toHaveBeenCalledWith(VTC, persona())
+    await press(tree, SignInIds.newAppContinue)
+    expect(steps.addService).toHaveBeenCalledWith(VTC)
     expect(steps.claim).toHaveBeenCalledWith(LINK)
-    expect(order).toEqual(['add', 'claim'])
     expect(tree.getByTestId(id(SignInIds.number))).toBeTruthy()
   })
 
-  test('several identities: the person picks whom to add it for, and that one is used and signed in as', async () => {
-    const first = persona()
-    const second = persona({ did: 'did:webvh:QmP:host:persona-2', label: 'Second' })
-    const steps = unmet({
-      addableIdentities: jest.fn(async () => [first, second]),
-      addService: jest.fn(async () => [
-        persona({ source: 'agent', entryId: 'e1' }),
-        { ...second, source: 'agent' as const, entryId: 'e2' },
-      ]),
-    })
-    const tree = await toConsent(steps)
-    await press(tree, `${SignInIds.addIdentity}-1`)
-    await press(tree, SignInIds.addConfirm)
-    expect(steps.addService).toHaveBeenCalledWith(VTC, second)
-    // The choice was made on the consent screen: no second picker.
-    expect(tree.queryByTestId(id(SignInIds.choose))).toBeNull()
-    await typeNumber(tree, '42')
-    await press(tree, SignInIds.numberContinue)
-    expect(steps.identifyAndProve).toHaveBeenCalledWith(
-      claimed,
-      '42',
-      expect.objectContaining({ did: second.did, entryId: 'e2' })
-    )
+  test('"Not now" at either screen records nothing and sends nothing', async () => {
+    const first = unmet()
+    const tree = await show(first)
+    await press(tree, SignInIds.notNow)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(first.checkService).not.toHaveBeenCalled()
+    nothingSent(first)
+
+    const second = unmet()
+    const next = await toNewApp(second)
+    await press(next, SignInIds.notNow)
+    expect(onClose).toHaveBeenCalledTimes(2)
+    nothingSent(second)
   })
 
-  test('no identity on the phone: it says so, and Add is not offered to press', async () => {
-    const steps = unmet({ addableIdentities: jest.fn(async () => []) })
-    const tree = await toConsent(steps)
-    expect(tree.getByTestId(id(SignInIds.addNoIdentity))).toBeTruthy()
-    await press(tree, SignInIds.addConfirm)
-    expect(steps.addService).not.toHaveBeenCalled()
-    expect(steps.claim).not.toHaveBeenCalled()
-  })
-
-  test('a sender that is not a sign-in service: it is said, nothing is claimed', async () => {
+  test('an app whose DID or hosts fail the check ends at "not checked", and nothing is sent', async () => {
     const steps = unmet({
-      addService: jest.fn(async () => {
-        throw new SignInError('noSignIn')
+      checkService: jest.fn(async () => {
+        throw new SignInError(
+          'appNotChecked',
+          'the sign-in portal is not an https URL on a host that meets the host rules'
+        )
       }),
     })
-    const tree = await toConsent(steps)
-    await press(tree, SignInIds.addConfirm)
-    expect(message(tree)).toHaveTextContent('SignIn.Failure.noSignIn')
+    const tree = await toNewApp(steps)
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.appNotChecked')
+    expect(tree.queryByTestId(id(SignInIds.newAppContinue))).toBeNull()
+    nothingSent(steps)
+  })
+
+  test('a community the person has not joined keeps the "join first" message, after "Check it"', async () => {
+    const steps = unmet({ checkService: jest.fn(async () => ({ kind: 'notService' as const })) })
+    const tree = await toNewApp(steps)
+    expect(tree.getByTestId(id(SignInIds.notMember))).toBeTruthy()
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.notAMember')
+    nothingSent(steps)
+  })
+
+  test('a mint failure says so, adds nothing, and never reaches the claim', async () => {
+    const steps = unmet({
+      addService: jest.fn(async () => {
+        throw new SignInError('mintFailed', 'the agent refused')
+      }),
+    })
+    const tree = await toNewApp(steps)
+    await press(tree, SignInIds.newAppContinue)
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.mintFailed')
+    expect(tree.queryByTestId(id(SignInIds.appKept))).toBeNull()
     expect(steps.claim).not.toHaveBeenCalled()
   })
 
-  test('the agent lists no entry after the add: nothing is claimed', async () => {
-    const steps = unmet({ addService: jest.fn(async () => []) })
-    const tree = await toConsent(steps)
-    await press(tree, SignInIds.addConfirm)
-    expect(message(tree)).toHaveTextContent('SignIn.Failure.noVaultEntry')
-    expect(steps.claim).not.toHaveBeenCalled()
+  test('a code that ran out while the identity was made keeps the app and identity and asks for a new code', async () => {
+    const steps = unmet({
+      claim: jest.fn(async () => {
+        throw new SignInError('expired')
+      }),
+    })
+    const tree = await toNewApp(steps)
+    await press(tree, SignInIds.newAppContinue)
+    expect(steps.addService).toHaveBeenCalledTimes(1)
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.expired')
+    expect(tree.getByTestId(id(SignInIds.appKept))).toHaveTextContent('SignIn.AppKept')
+    // Not undone: nothing cancels or removes what was added.
+    expect(steps.cancel).not.toHaveBeenCalled()
   })
 
-  test('every language has the consent screen words', () => {
-    for (const lang of [en, fr, ptBr] as unknown as { SignIn: Record<string, string> }[])
+  test('a refused identity can be copied, and the next try reuses it without adding or minting again', async () => {
+    const refused = unmet({
+      identifyAndProve: jest.fn(async () => {
+        throw new SignInError('appRefused', 'auth/oob:notAuthorized')
+      }),
+    })
+    const tree = await toNewApp(refused)
+    await press(tree, SignInIds.newAppContinue)
+    await typeNumber(tree, '42')
+    await press(tree, SignInIds.numberContinue)
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.appRefused')
+    expect(tree.getByTestId(id(SignInIds.refusedIdentifier))).toHaveTextContent(persona().did)
+    await press(tree, SignInIds.copyIdentifier)
+    expect(Clipboard.setString).toHaveBeenCalledWith(persona().did)
+    expect(tree.getByTestId(id(SignInIds.appKept))).toBeTruthy()
+    tree.unmount()
+
+    // The next code from the same app: the phone holds it, so it is a plain sign-in as the same identity.
+    const again = fakeSteps({
+      community: jest.fn(async () => ({ member: true, identities: [persona()] })),
+      checkService: jest.fn(),
+      addService: jest.fn(),
+    })
+    const next = await show(again)
+    expect(next.queryByTestId(id(SignInIds.unchecked))).toBeNull()
+    await press(next, SignInIds.continue)
+    await typeNumber(next, '42')
+    await press(next, SignInIds.numberContinue)
+    expect(again.identifyAndProve).toHaveBeenCalledWith(claimed, '42', undefined)
+    expect(again.addService).not.toHaveBeenCalled()
+    expect(again.checkService).not.toHaveBeenCalled()
+  })
+
+  test('a joined community behaves exactly as before: no unchecked screen, no check, no add', async () => {
+    const steps = fakeSteps({ checkService: jest.fn(), addService: jest.fn() })
+    const tree = await show(steps)
+    expect(tree.getByTestId(id(SignInIds.confirm))).toBeTruthy()
+    expect(tree.queryByTestId(id(SignInIds.unchecked))).toBeNull()
+    await press(tree, SignInIds.continue)
+    expect(steps.claim).toHaveBeenCalledWith(LINK)
+    expect(steps.checkService).not.toHaveBeenCalled()
+    expect(steps.addService).not.toHaveBeenCalled()
+    await typeNumber(tree, '42')
+    await press(tree, SignInIds.numberContinue)
+    await press(tree, SignInIds.approve)
+    expect(message(tree)).toHaveTextContent('SignIn.SignedIn')
+  })
+
+  test('a refusal of a joined community is still the community words, with no identifier to copy', async () => {
+    const steps = fakeSteps({
+      identifyAndProve: jest.fn(async () => {
+        throw new SignInError('refused', 'auth/oob:notAuthorized')
+      }),
+    })
+    const tree = await toReview(steps)
+    expect(message(tree)).toHaveTextContent('SignIn.Failure.refused')
+    expect(tree.queryByTestId(id(SignInIds.refusedIdentifier))).toBeNull()
+  })
+
+  test('every language has the words of the new screens and endings', () => {
+    for (const lang of [en, fr, ptBr] as unknown as { SignIn: Record<string, unknown> }[]) {
       for (const key of [
-        'AddHint',
-        'AddService',
-        'AddTitle',
-        'AddBody',
-        'AddUnverified',
-        'AddIdentity',
-        'AddWhichIdentity',
-        'AddNoIdentity',
-        'AddConfirm',
-        'AddDecline',
+        'UncheckedTitle',
+        'UncheckedFrom',
+        'UncheckedNothing',
+        'CheckIt',
+        'NotNow',
+        'CheckingApp',
+        'NewAppTitle',
+        'NewAppLabel',
+        'NewAppHosted',
+        'NewAppBody',
         'Adding',
+        'AppKept',
+        'RefusedIdentifier',
+        'CopyIdentifier',
+        'IdentifierCopied',
       ])
         expect(lang.SignIn[key]).toBeTruthy()
+      for (const reason of ['appNotChecked', 'mintFailed', 'appRefused'])
+        expect((lang.SignIn.Failure as Record<string, string>)[reason]).toBeTruthy()
+    }
   })
 })
