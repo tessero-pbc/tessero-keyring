@@ -1,9 +1,9 @@
 # Agent payments — approving community-card payments first, behind a developer switch
 
-**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan `approver-key-android-plan` brings to Android; and a question on Tessero as a standalone Agent Pay app (D3).
+**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan `approver-key-android-plan` brings to Android; then, as P2, Tessero as the owner's Agent Pay app for a card at their own VTA (D3, settled 2026-12-20).
 <!-- plan-format: tiers -->
 <!-- plan-ui: yes -->
-**Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then, if agreed, Tessero as the owner's app for a card held by their own VTA.
+**Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then, as P2 (D3, settled), Tessero as the owner's app for a card held by their own VTA.
 **Companions:** [`agent-payments-plan/`](./agent-payments-plan/) — review index in §11
 **Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md); depends on the pre-plan `approver-key-android-plan` (`docs/plans/approver-key-android-plan.md` on the branch `feat/android-approver-key`, built and unit-tested, not pushed; plain text until both branches land, then a link)
 
@@ -28,13 +28,14 @@ an approval key behind Face ID and has the member's agent sign the answer. This 
 connects it to payments and adds the screens. The approval key itself working on
 Android as it does on an iPhone is a separate pre-plan, `approver-key-android-plan`,
 built and unit-tested, with its guarantees proven on one physical Android phone; this plan assumes it has landed. A second use, Tessero as the
-owner's app for a card held by their own VTA, is drawn and planned as the option for
-P2, and is the question we would like Brendan's view on (D3). (§1, §2.2, §3.3, §3.7)
+owner's app for a card held by their own VTA, comes after the community flow as P2,
+behind the same switch, on the simulated rail; Brendan settled that on 2026-12-20 (D3).
+Nothing in P0 or P1 waits on it. (§1, §2.2, §3.3, §3.7)
 
 **Who this is for** (§1.1)
 
 - Member: an adult in a group at a community that holds a card; pays on the community's website and approves on their phone, an iPhone or an Android phone. They may have only a phone, belong to several communities, lose a phone, change their Face ID or fingerprints, or meet a code they did not expect.
-- Owner: holds a card at their own VTA and lets their AI agent pay with it, within limits they set (the P2 option; not claimed until D3).
+- Owner: holds a card at their own VTA and lets their AI agent pay with it, within limits they set (P2, claimed since D3, 2026-12-20; starts on the simulated rail).
 - Tester: turns on the developer switch and runs the flow against a test community, with no real money.
 - Not for: a community's governors. Their approvals do not come to this phone. Large text, a screen reader and the member's own language are a rule on every screen, not a persona.
 - Stories: 37; 28 in P0, 5 in P1, 4 in P2.
@@ -71,7 +72,7 @@ The community's administrator console (V4–V5), also the VTC's code: how a card
 
 The mocks are PNG strips drawn by the UI-UX lane, not the plan kit's SVGs; the companion says why and how they were made, and a step regenerates them with the kit (§6.2). **The strips show the earlier words, and an iPhone only.** The screens are the same on Android, with the phone's own biometric named in the prompt. The frames marked "revised" or "not drawn" in §6.1 have their words but no new picture yet; §6.2 lists them. (§6.1, §6.2)
 
-**Walk through it.** Flow A: 1. most members start when the website refuses a first payment and says to add a device "from your wallet app (Payments → Approval devices)" (A0); 2. they open the community's screen and its Payments section, or My Agent → Payments → Approval devices (K1b); 3. tap "Add this phone" (from My Agent they first pick the community, K2, unless they are in only one); 4. confirm with Face ID or a fingerprint (K3a, K3b); 5. see "This phone now approves your Riverside FC payments." (K4a). Flow B: 1. on the website they pay with the card and see a code (V1b, V2); 2. scan it, or, paying on the phone itself, press and hold "Open it in your wallet", copy the link and tap "Paste a payment link" in Keyring (B0, B0p); 3. see the payment with the shared-card warning first (K5a); 4. approve with Face ID or a fingerprint (K5b); 5. see "Approved. Go back to the website and press "I approved it — continue" within 5 minutes." (K6); 6. press it, and the community pays once (V3). A decline (K7), an expired code (K8a), a phone not set up (K8b), a non-member (K8c), a request that can't be confirmed as the community's, an unreachable community or agent, an agent that no longer accepts this phone, or a community that refuses the approval each end with nothing paid, and say how to get a new code. A phone that can't hold an approval key says why and offers another phone of the member's, or the VTI browser wallet on a computer (A0n); a phone whose Face ID or fingerprints changed says it stopped approving and adds itself again in one step (A1l); a lost phone is removed on the community's website, and from P1 in the app (Flow C, Flow F). (§6.1)
+**Walk through it.** Flow A: 1. most members start when the website refuses a first payment and says to add a device "from your wallet app (Payments → Approval devices)" (A0); 2. they open the community's screen and its Payments section, or My Agent → Payments → Approval devices (K1b); 3. tap "Add this phone" (from My Agent they first pick the community, K2, unless they are in only one); 4. confirm with Face ID or a fingerprint (K3a, K3b); 5. see "This phone now approves your Riverside FC payments." (K4a). Flow B: 1. on the website they pay with the card and see a code (V1b, V2); 2. scan it, or, paying on the phone itself, press and hold "Open it in your wallet", copy the link and tap "Paste a payment link" in Keyring (B0, B0p); 3. see the payment with the shared-card warning first (K5a); 4. approve with Face ID or a fingerprint (K5b); 5. see "Approved. Go back to the website and press "I approved it — continue" within 5 minutes." (K6); 6. press it, and the community pays once (V3). A decline (K7), an expired code (K8a), a phone not set up (K8b), a non-member (K8c), a request that can't be confirmed as the community's, an unreachable community or agent, an agent that no longer accepts this phone, or a community that refuses the approval each end with nothing paid, and say how to get a new code. A phone that can't hold an approval key says why and offers another phone of the member's, or the VTI browser wallet on a computer (A0n); a phone whose Face ID or fingerprints changed says it stopped approving and adds itself again in one step (A1l); a lost phone is removed on the community's website, and from P1 in the app (Flow C, Flow F). Flow D (P2, an Owner): 1. the owner's agent asks to pay at a seller and the owner's own VTA sends a request; 2. the phone shows the seller, amount and card (D1); 3. approve with Face ID or a fingerprint (D2); 4. see "Approved. Your agent can pay this now." (D3), or decline and see "Declined. Nothing was paid." (D3d). It runs on the simulated rail; a Link card is not claimed. (§6.1)
 
 The phone never holds a card number, never pays and never signs a payment: it signs an approval of one exact payment, which the community spends once. The member's own agent (VTA) signs the answer as the member; the phone's approval key, kept behind its biometric on both platforms, signs only the approval statement. The community decides who may spend, and its VTA decides how much and where. (§3, §9)
 
@@ -118,17 +119,17 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Amounts show in the currency's own decimals (JPY 0, USD 2, KWD 3) | unit test on the amount formatter | jest | not written |
 | Every refusal the community can give shows its own words and sends nothing more | a lab case for the refusal codes, and unit tests | lab, jest | not written |
 | With the switch off, nothing new appears and a step-up code gets today's answer | unit test on the switch | jest | not written |
+| An owner approves their agent's payment with their own card (P2), and the agent's repeated payment then pays, on the simulated rail | the own-card lab case with a `vta-mcp` agent | the repo's lab stack | not run |
 
-**Where it stands:** proposed. The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e`, still the tip at the third pass; the approval protocol P0 uses is unchanged between them (companions 2026-12-18-bam and 2026-12-18-bam-3). Keyring's existing approver module settles which key signs what. P0's run on an Android phone waits on the pre-plan `approver-key-android-plan`, built and proven on one Android phone but not yet pushed; if it has not landed, P0 is iPhone-only, a fallback Brendan does not want. The website's link host, `link.trustoverip.org`, has no DNS record, so tapping the link opens nothing on either platform until upstream offers a link a wallet can open (VTI-Q87); pasting the link is the route meanwhile. (this plan's §1, §2.1, §3.8, §7.0 and §10)
+**Where it stands:** proposed, with no decision open: on 2026-12-20 Brendan settled D3 (the own-card app is P2, behind the same switch, on the simulated rail), D4 (the type address is enough, no `kind` hint) and D5 (accept upstream's test community). The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e`, still the tip at the third pass; the approval protocol P0 uses is unchanged between them (companions 2026-12-18-bam and 2026-12-18-bam-3). Keyring's existing approver module settles which key signs what. P0's run on an Android phone waits on the pre-plan `approver-key-android-plan`, built and proven on one Android phone but not yet pushed; if it has not landed, P0 is iPhone-only, a fallback Brendan does not want. The website's link host, `link.trustoverip.org`, has no DNS record, so tapping the link opens nothing on either platform until upstream offers a link a wallet can open (VTI-Q87); pasting the link is the route meanwhile. (this plan's §1, §2.1, §3.8, §7.0 and §10)
 
 **Open decisions**
 
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
 | D1. Which key signs as the member's identity at the community? | **Settled by the existing code**, no decision needed: the member's VTA signs every member document through `vault/sign-trust-task` and the phone checks the proof (`identitySignature.ts`); the approval is signed for `assertionMethod`. 7.8 only confirms it on the lab | none (kept for its id) | nothing |
-| D3. Should Tessero Keyring also be a standalone Agent Pay app for a person's own card at their own VTA? | Yes, as P2 after the community flow, behind the same switch, starting on the simulated rail: the design and mocks are ready and hold at the tip. For: one app for both of a person's roles, and the design exists. Against: a larger app (14 screens) that duplicates what an operator can do from `pnm`, and a Link card asks a second approval in Link itself. The Owner persona is not claimed until this is agreed. **Brendan's view wanted.** | Brendan | 7.7, P2 |
-| D4. Answer upstream's question on a `kind` hint on a payment step-up (VTI-Q80) | Say that keying on the operation's type address is enough for P0, as upstream's own baseline; a hint is welcome later, not needed | Brendan and Alberto | 7.4 (fallback is the baseline) |
-| D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Yes, accept it now; our own lab case still runs first | Alberto | 7.5 lab run (fallback exists) |
+
+No decision is open: D1 and D2 are closed, and D3, D4 and D5 were settled on 2026-12-20 (next table).
 
 **Decisions made**
 
@@ -137,7 +138,9 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Every part of this ships behind a developer switch, off by default | Alberto | 2026-12-18 | the branch is a draft and liability for a shared card is unsettled |
 | The community-card flow comes first; the own-card app is the P2 option | Alberto | 2026-12-18 | the branch's guide already names Keyring as the member's device, and the community flow is the smaller, self-contained piece |
 | The personas are Member, Owner and Tester; a community governor is not a persona, and accessibility is a rule | Brendan | 2026-12-18 | governors' approvals never reach this phone; the Tester is who turns the switch on |
-| The Owner persona stays in the plan but is not claimed until D3 is agreed | Brendan | 2026-12-18 | the own-card app is only an option |
+| D3. Tessero Keyring is also the Owner's Agent Pay app for a card at their own VTA: P2, after the community flow, behind the same developer switch, starting on the simulated rail. The Owner persona is claimed (US-15, US-16, Flow D, step 7.7). A Link card is not claimed: it needs a second approval in Link itself | Brendan | 2026-12-20 | one app for both of a person's roles, and the design and mocks exist and hold at the tip. The cost is a larger app (14 screens) that duplicates what an operator can do from `pnm`. Same-tier fallback if wrong: 7.7 is dropped from P2 with nothing else changed (P0 and P1 never depend on it), the Owner persona returns to "not claimed", and an owner approves from `pnm` |
+| D4. Upstream's question on a `kind` hint on a payment step-up (VTI-Q80): the operation's type address is enough; no hint is asked for. VTI-Q80 stays recorded, not filed | Brendan | 2026-12-20 | it is upstream's own baseline for P0, and a hint can be asked for later. Same-tier fallback if wrong: ask for the hint then; 7.4 matches the family by one constant either way |
+| D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Brendan | 2026-12-20 | free to take, and it exercises the seller side we do not own. Our own lab case still runs first. Same-tier fallback if wrong or unavailable: the repo's VTC lab stack, as 7.5 already plans |
 | Seeing whether a payment was paid (US-22) is P1; a history and a waiting notice (US-28, US-29) stay as stated assumptions in P2; large text, a screen reader and every shipped language (US-30) are P1, with the rule and its first checks from P0 | Brendan | 2026-12-18 | no source asks for them yet; each has a same-tier fallback (§1.1) |
 | Android and iPhone parity: every Member story works the same on both from P0 | Brendan | 2026-12-18 | "Need Android and iPhone parity." |
 | The approval key's parity is a pre-plan of its own, `approver-key-android-plan`, built and unit-tested (proven on one Android phone, 2026-12-20); this plan assumes it has landed, and keeps step 7.9 only as "moved" | Brendan | 2026-12-18 | the key is a workstream of its own, done now |
@@ -165,11 +168,11 @@ the same phone), checking it, showing the payment, and answering it with
 `auth/step-up/approve-response/0.7`; and, in P1, reading where the payment then
 stands (`payments/community/status/0.1`).
 
-**The P2 option, pending D3.** Tessero Keyring as the owner's app for a card held by
+**The P2 own-card app (D3, settled 2026-12-20).** Tessero Keyring as the owner's app for a card held by
 the owner's own VTA: approving an agent's payment (`payment.authorize`), limits,
 budgets, freezing and history. Its design and mocks exist from the same research
-(companion, part 3); this plan schedules only its first step, and only if Brendan
-agrees.
+(companion, part 3); this plan schedules its first step, 7.7, as P2, behind the same
+developer switch, on the simulated rail. P0 and P1 never depend on it.
 
 **Not in scope.**
 
@@ -228,7 +231,7 @@ counts above are GitHub's, not a local `git rev-list`.
 
 ### 1.1 User stories
 
-**Personas:** Member: an adult in a group at a community that holds a card; pays on the community's website and approves on their phone, an iPhone or an Android phone; may have only a phone, several communities, a lost phone, a phone whose Face ID or fingerprints changed, or a code they did not expect (Keyring is an 18+ app) · Owner: holds a card at their own VTA and lets their AI agent pay with it within limits they set (P2 option, not claimed until D3) · Tester: turns on the developer switch and runs the flow with a test community and no real money. **Not for:** a community's governors, whose approvals never reach this phone (an approver here "never answers an administrative act"). **Rule on every screen, not a persona:** large text, a screen reader and the member's own language (§6.2). **Parity:** every Member story holds on an iPhone and on an Android phone alike, with the same screens and words; only the name of the phone's own biometric differs (§6.2, "Platform words"). Brendan's requirement: "Need Android and iPhone parity."
+**Personas:** Member: an adult in a group at a community that holds a card; pays on the community's website and approves on their phone, an iPhone or an Android phone; may have only a phone, several communities, a lost phone, a phone whose Face ID or fingerprints changed, or a code they did not expect (Keyring is an 18+ app) · Owner: holds a card at their own VTA and lets their AI agent pay with it within limits they set (P2, claimed since D3, 2026-12-20) · Tester: turns on the developer switch and runs the flow with a test community and no real money. **Not for:** a community's governors, whose approvals never reach this phone (an approver here "never answers an administrative act"). **Rule on every screen, not a persona:** large text, a screen reader and the member's own language (§6.2). **Parity:** every Member story holds on an iPhone and on an Android phone alike, with the same screens and words; only the name of the phone's own biometric differs (§6.2, "Platform words"). Brendan's requirement: "Need Android and iPhone parity."
 
 **Basis.** Each story is grounded in a source or is an assumption: US-1 to US-14, US-17 to US-27 and US-31 to US-37 rest on the plan, the 17 Dec Keyring ask, the 18 Dec status update, the upstream tip or Keyring's own code (the companions 2026-12-18-bam and 2026-12-18-bam-2 list the basis for each); US-28 and US-29 are assumptions, each with a same-tier fallback in its row.
 
@@ -248,8 +251,8 @@ counts above are GitHub's, not a local `git rev-list`.
 | US-12 | Member | As a Member, I want a request bound to a different payment than the one shown to be refused, so that what I approve is what is paid | P0 | The phone refuses and sends nothing when the recomputed binding does not match | B2b | 7.4, `vtcApproverShown.test.ts` |
 | US-13 | Member | As a Member who lost a phone, I want to stop it approving, so that whoever has it cannot approve my payments | P0 | The Payments section says "Lost a phone? Remove it on Riverside FC's website, under "Your approval devices"." (P0); from P1, Flow F removes it in the app. Flow C removes the phone in hand | C0, C, F | 7.1 and 7.3, `ApprovalDevices.test.tsx`; 7.6 for Flow F |
 | US-14 | Member | As a Member paying on the phone itself, I want to open the website's code in Keyring with no second device, so that a phone is all I need | P0 | On the website I press and hold "Open it in your wallet", copy the link, and in Keyring tap "Paste a payment link": K5a opens with no scan. Tapping the link itself opening Keyring is not claimed (VTI-Q87) | B0, B0p | 7.1 and 7.4, `paymentStepUp.test.ts`, lab case on both phones |
-| US-15 | Owner | As an Owner, I want to approve my agent's payment with my own card with my phone's biometric, so that nothing is paid that I did not expect | P2 | D3 "Approved. Your agent can pay this now." after the biometric | D | 7.7, not claimed, because P2 waits on D3 |
-| US-16 | Owner | As an Owner, I want to set limits and budgets and freeze my card, so that my agent spends only within them | P2 | Companion part 3, P-7 to P-12 | D | not claimed, because P2 waits on D3 and its steps are in the companion |
+| US-15 | Owner | As an Owner, I want to approve my agent's payment with my own card with my phone's biometric, so that nothing is paid that I did not expect | P2 | D3 "Approved. Your agent can pay this now." after the biometric | D | 7.7, the own-card lab case with a `vta-mcp` agent |
+| US-16 | Owner | As an Owner, I want to set limits and budgets and freeze my card, so that my agent spends only within them | P2 | Companion part 3, P-7 to P-12 | D | 7.7 (stage 2, companion part 3). **Assumption:** scheduled with 7.7 at the start of P2; fallback, same tier: the owner sets limits from `pnm` |
 | US-17 | Member | As a Member adding a phone, I want to see which community I am adding it for, so that I approve for the right one | P0 | K2 is skipped when I am in one community or start from that community's screen, and K3a names the community | A2, A3 | 7.3, `ApprovalDevices.test.tsx` |
 | US-18 | Member | As a Member adding a phone, I want to be told in plain words what an approval device can and cannot do, so that I know nothing is paid from my phone | P0 | K3a says what an approval device is and that nothing is ever paid from this phone | A3 | 7.3, `ApprovalDevices.test.tsx` |
 | US-19 | Member | As a Member, I want to know the request really comes from my community, so that a fake code cannot fool me | P0 | A request whose community proof (for `authentication`) does not verify shows B2v and sends nothing | B2v | 7.4, `vtcApproverShown.test.ts` |
@@ -710,7 +713,7 @@ through `checkShownStepUp`, so neither weakens the other.
   (it was paid; what happened after is the website's to show); an unknown state → B4w until the 5 minutes end, then B4.
   `payments:walletUnavailable` (retryable) → B4w.
 
-### 3.7 The P2 option (conditional on D3)
+### 3.7 The P2 own-card app (D3, settled)
 
 The owner's flow for a card at their own VTA: the VTA sends the owner's phone a
 `task-consent/request` with the effect `payment.authorize`; the phone shows the
@@ -745,11 +748,12 @@ holds, with these changes and gaps:
   fails the task-consent schema's `kind` pattern `^[a-z][a-zA-Z0-9]*$` (VTI-Q90), so
   the phone must not validate `kind` against that pattern.
 
-**D3, open, Brendan's.** Recommendation first: yes, as P2 after the community flow,
+**D3, settled by Brendan on 2026-12-20.** Yes, as P2 after the community flow,
 behind the same switch, on the simulated rail. For: one app for both of a person's
 roles, and the design and mocks exist and hold at the tip. Against: it is larger (14
 screens, companion 2026-12-18-al §3) and duplicates what an operator can do from
-`pnm` today (§4 there), and a Link card asks a second approval in Link itself.
+`pnm` today (§4 there), and a Link card asks a second approval in Link itself, so
+it is not claimed. Same-tier fallback if wrong: drop 7.7; nothing in P0 or P1 changes.
 
 ### 3.8 Paying on the same phone
 
@@ -872,7 +876,7 @@ and paste is the same-tier route.
   request's `approvers` list and its own records.
 - **Tapping the website's link to open Keyring** cannot work without a host Keyring
   claims (§3.8); paste is the route, and the alternatives are weighed there.
-- **Starting with the own-card app** is the alternative to D3's order; the community
+- **Starting with the own-card app** is the alternative to D3's order (settled the other way); the community
   flow goes first because it is smaller and the branch's own guide asks for it.
 - **A signed "denied" answer on Decline** is allowed by the specification
   (`didSigned`) and would be auditable; this plan sends nothing, as the 17 Dec
@@ -973,15 +977,15 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 
 **Who:** Owner
 **Entry:** a consent request from the owner's own VTA, under Requests
-**Preconditions:** D3 agreed; a card at the owner's VTA; the agent may ask to pay
+**Preconditions:** the switch is on; a card at the owner's VTA; the agent may ask to pay
 **Stories:** US-15, US-16
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| D1 | o3 left | "Research helper asks to pay", "12.50 USD", "To "Example Books"", "The seller's identity is verified.", "With Everyday card ending 4242", "Expires in 4 min", "Approve", "Decline" | taps "Approve" | Face ID | D2 | 7.7, not claimed, because P2 waits on D3 |
-| D2 | o3 right | "Approve paying 12.50 USD to Example Books" | looks at the phone | signs the decision with proof | D3 | 7.7, not claimed, because P2 waits on D3 |
-| D3 | o4 left | "Approved. Your agent can pay this now." | none | the VTA records a one-payment mandate | end | 7.7, not claimed, because P2 waits on D3 |
-| D3d | o4 middle | "Declined. Nothing was paid." | none | the VTA cancels the payment | end | 7.7, not claimed, because P2 waits on D3 |
+| D1 | o3 left | "Research helper asks to pay", "12.50 USD", "To "Example Books"", "The seller's identity is verified.", "With Everyday card ending 4242", "Expires in 4 min", "Approve", "Decline" | taps "Approve" | Face ID | D2 | 7.7, the own-card lab case with a `vta-mcp` agent |
+| D2 | o3 right | "Approve paying 12.50 USD to Example Books" | looks at the phone | signs the decision with proof | D3 | 7.7, the own-card lab case with a `vta-mcp` agent |
+| D3 | o4 left | "Approved. Your agent can pay this now." | none | the VTA records a one-payment mandate | end | 7.7, the own-card lab case with a `vta-mcp` agent |
+| D3d | o4 middle | "Declined. Nothing was paid." | none | the VTA cancels the payment | end | 7.7, the own-card lab case with a `vta-mcp` agent |
 
 **Alternate states:** empty: none, because the card opens only for a request · error: companion part 3, P-6 · waiting: D2 · expired o4 right, "This request expired. Nothing was paid." · cancel D3d · permission denied: a refused Face ID leaves D1
 
@@ -1110,7 +1114,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 |---|---|---|
 | P0 | With the approver key on Android and iPhone in place (the pre-plan `approver-key-android-plan`, a dependency) and the switch on, a member on a physical iPhone **and** a member on a physical Android phone each add their phone at a lab community (from the community screen or My Agent), approve a website payment from a scan and from a pasted link, which pays once on the simulated seller; a changed biometric set ends the key on both and "Add this phone again" recovers; a device that can't hold a key says why; a lost phone is pointed to the website; and every refusal, by the phone or by the community, sends nothing more and says why | the community-pay lab case and the refusal-codes lab case, then the physical-phone case on one iPhone and one Android phone |
 | P1 | P0, plus seeing whether it was paid, the community's other phones with removal, the re-scan explanation, seller names, and large text, screen reader and every shipped language | Flows A–C and F walked through on both phones, with the unit tests |
-| P2 | P1, plus the owner approving their agent's payment with their own card (D3) | the own-card lab case with a `vta-mcp` agent |
+| P2 | P1, plus the owner approving their agent's payment with their own card (D3, settled) | the own-card lab case with a `vta-mcp` agent |
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -1118,7 +1122,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 | Protocol and keys | Alberto, reviewed by Brendan | 7.2, 7.4, 7.8 |
 | Dependency: the approver key on Android and iPhone | the pre-plan `approver-key-android-plan` (Brendan; built and unit-tested on `feat/android-approver-key`, not pushed) | 7.9 (moved) |
 | Mocks | UI-UX lane | 7.1 (kit redraw) |
-| P2 option | not named until D3 | 7.7 |
+| P2 own-card app | Alberto (**Assumption:** the App lane's owner; fallback, same tier: Brendan) | 7.7 |
 
 ```mermaid
 flowchart LR
@@ -1130,7 +1134,7 @@ flowchart LR
     S9["Dependency: approver key on Android and iPhone<br/>(pre-plan approver-key-android-plan, built, not pushed)"] -.-> S5
     S5 --> S8["7.8 lab confirmation"]
     S5 --> S6["7.6 status, other phones, a11y (P1)"]
-    S1 --> S7["7.7 own card (P2, D3)"]
+    S1 --> S7["7.7 own card (P2)"]
     linkStyle 1 stroke-width:4px
     linkStyle 3 stroke-width:4px
     linkStyle 7 stroke-width:4px
@@ -1281,9 +1285,9 @@ and C0 then open; and the large-text, screen-reader and language work (US-30).
 
 ### 7.7 Own card: approve an agent's payment (P2)
 
-**Owner:** not named until D3
+**Owner:** Alberto (**Assumption:** the App lane's owner, as for 7.1; fallback, same tier: Brendan)
 
-Conditional on D3. The reading against the Link rail and
+Settled as D3 (2026-12-20), and independent of P0 and P1: no earlier step waits on it, and it starts after the community flow. The reading against the Link rail and
 `payments/instruments/authorize/0.1` is done (§3.7): stage 1 runs on the simulated
 rail, and a Link card is not claimed. The companion's part 3, its stage 1: Payments
 for the owner's own card, the `payment.authorize` request card with proof, and its
@@ -1408,10 +1412,10 @@ Recorded here and in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md
 
 | Ask | Id | Blocks (step, tier) | Fallback meanwhile |
 |---|---|---|---|
-| Upstream asked whether Keyring wants a `kind` hint on the request or keys on the operation's type address: our answer is that the type address is enough (D4) | VTI-Q80 | 7.4, P0 | match the family by one constant |
+| Upstream asked whether Keyring wants a `kind` hint on the request or keys on the operation's type address: our answer, settled as D4 on 2026-12-20, is that the type address is enough; this stays recorded, not filed | VTI-Q80 | 7.4, P0 | match the family by one constant |
 | The settled addresses of the `payments/*` family, published under `trust-tasks.affinidi.com` and marked provisional (`vti-specs-payments/README.md`) | VTI-Q81 | 7.4, P0 | one constant, read again at each stage |
 | Wallet test vectors: the operation digest has pinned vectors (`task_consent/mod.rs`, all over `acl/grant/0.1`); still wanted are a community-pay operation with its `boundTo` and `attest/0.2` `enrol` and `stepUp` statements, of which none exist on either VTI branch or in trust-tasks `main` (checked 2026-12-18) | VTI-Q82 | 7.2, P0 | the pinned digest vectors and captured statements |
-| A test community with a simulated seller that a phone can reach: upstream has offered one (the 17 Dec Keyring ask) and the 18 Dec status update describes an end-to-end test with a simulated seller (D5) | VTI-Q83 | 7.5, P0 | the repo's VTC lab stack |
+| A test community with a simulated seller that a phone can reach: upstream has offered one (the 17 Dec Keyring ask) and the 18 Dec status update describes an end-to-end test with a simulated seller; accepted as D5 on 2026-12-20 | VTI-Q83 | 7.5, P0 | the repo's VTC lab stack |
 | A notice to the approving device when the payment is paid or refused; the member-readable status task answers it for a member who asks | VTI-Q84 | 7.6, P1 | K6 sends the member back to the website |
 | The card's `label` and `lastFour` in the `payment.authorize` effect's detail | VTI-Q85 | 7.7, P2 | look the card up |
 | The VTA guide says an unverified seller waits for the owner; the code refuses it | VTI-Q86 | 7.7, P2 | build the NOT-verified line either way |
@@ -1428,7 +1432,7 @@ longer touches this plan: payments does not borrow, the VTA signs (§3.2), and
 
 **Blocked on whom.** P0's Android run waits on the pre-plan
 `approver-key-android-plan` (Brendan's workstream, built, needs push and merge; same-tier fallback
-in 7.9); P2 waits on D3 (Brendan). No step waits on an upstream answer: each ask has a
+in 7.9); P2 waits on no decision, only on P1 being done in order (D3 is settled). No step waits on an upstream answer: each ask has a
 fallback.
 
 ## 11. Review index
@@ -1439,3 +1443,4 @@ fallback.
 | [2026-12-18-bam.md](./agent-payments-plan/2026-12-18-bam.md) | The check of this plan against the VTI branch tip and the 17 and 18 Dec upstream documents, the reworked personas and stories and what follows from them, and what was not verified |
 | [2026-12-18-bam-2.md](./agent-payments-plan/2026-12-18-bam-2.md) | The second independent review and its disposition: the plan rebased on the existing `vtcApprover` module, Android and iPhone parity, the same-phone route, and the new bad-day stories |
 | [2026-12-18-bam-3.md](./agent-payments-plan/2026-12-18-bam-3.md) | The key's parity moved to the pre-plan `approver-key-android-plan` and D2 closed; the real routes for a device that can't hold a key; every open item of the plan and its companions inventoried and settled, assumed or left open; the mocks' defects frame by frame |
+| [2026-12-20-bam.md](./agent-payments-plan/2026-12-20-bam.md) | The approval key proven on one Android phone, what stays unproven, the two strings that still say iPhone only, and the settling of D3, D4 and D5 (the own-card app is P2) |
