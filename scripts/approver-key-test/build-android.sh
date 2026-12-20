@@ -56,9 +56,13 @@ ENVFILE=.env.sample ./gradlew assembleRelease -PkeyringApproverTest -PreactNativ
 
 APK=$ROOT/app/android/app/build/outputs/apk/release/app-release.apk
 [ -s "$APK" ] || die "no APK at $APK"
-# The test build must carry the lab, or it is a default build under another name.
-unzip -p "$APK" assets/index.android.bundle | grep -q 'APPROVER_KEY_LAB_BUILD' \
-  || die "the APK's bundle has no approver key lab: it was not built as a test build"
+# The test build must carry the lab, or it is a default build under another name. The bundle goes to a file first:
+# `unzip -p | grep -q` under pipefail fails on grep's early exit (unzip gets SIGPIPE), which refused a good APK.
+CHECK_DIR=$(mktemp -d)
+trap 'rm -f "$DEST"; rmdir "$(dirname "$DEST")" 2>/dev/null || true; rm -rf "$CHECK_DIR"' EXIT
+unzip -p "$APK" assets/index.android.bundle > "$CHECK_DIR/index.android.bundle"
+"$ROOT/scripts/ci/check-no-approver-lab.sh" --expect "$CHECK_DIR/index.android.bundle" "the APK's bundle" \
+  || die "the APK's bundle does not carry the whole approver key lab: it was not built as a test build"
 if [ -n "${APPROVER_TEST_OUT:-}" ]; then
   mkdir -p "$APPROVER_TEST_OUT"
   cp "$APK" "$APPROVER_TEST_OUT/tessero-keyring-approver-test.apk"
