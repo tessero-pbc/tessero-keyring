@@ -24,7 +24,7 @@ import BCLogger from '@/utils/logger'
 
 import { setMediatorDeviceInfo } from './mediatorDeviceInfo'
 import { pushNotificationsConfig, type PermissionState, type PushNotificationsConfig } from './pushConfig'
-import { pushGatewayUrl, pushMessaging } from './pushMessaging'
+import { firebaseMessaging, pushGatewayUrl, pushMessaging } from './pushMessaging'
 import type { PushRegistration } from './pushGateway'
 import { pushMode } from './pushMode'
 import {
@@ -139,9 +139,11 @@ export const appRelayPush = createRelayPush({
   log: (message) => BCLogger.info(message),
 })
 
-/** Delete the Firebase token relay-native push used. */
-export function stopRelayPush(): Promise<void> {
-  return stopRelayPlatformPush(Platform.OS, messaging())
+/** Delete the Firebase token relay-native push used. A build with no Firebase app holds none. */
+export async function stopRelayPush(): Promise<void> {
+  const source = firebaseMessaging()
+  if (!source) return
+  return stopRelayPlatformPush(Platform.OS, source)
 }
 
 /**
