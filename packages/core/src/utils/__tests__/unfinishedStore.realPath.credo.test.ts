@@ -35,7 +35,7 @@ describe("the folder set aside is the store library's own", () => {
   })
 
   it.each([
-    ['Android', '/data/user/0/org.openvti.keyring/files'],
+    ['Android', '/data/user/0/org.example.wallet/files'],
     ['iOS', '/var/mobile/Containers/Data/Application/0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0/Documents'],
   ])(
     '%s: with the React Native file system\'s data path (Documents + "/.afj", no base path set by the app)',
