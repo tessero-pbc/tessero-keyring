@@ -31,3 +31,11 @@ export function pushMessaging(): FirebaseMessagingTypes.Module | undefined {
   if (pushGatewayUrl()) return messaging()
   return pushMode(Config) === 'relay' && getApps().length > 0 ? messaging() : undefined
 }
+
+/**
+ * Firebase messaging whenever this build has a Firebase app, push path or not: for withdrawing a token an earlier
+ * build left (pushDefaults.ts, stopRelayPush). Otherwise undefined.
+ */
+export function firebaseMessaging(): FirebaseMessagingTypes.Module | undefined {
+  return getApps().length > 0 ? messaging() : undefined
+}
