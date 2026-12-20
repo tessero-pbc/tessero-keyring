@@ -55,6 +55,9 @@ jest.mock('@bifold/core', () => {
   }
   return {
     BifoldError,
+    // The brand tokens a pack's start screen may read (its gradient's fallback, the sub-name's colour and font).
+    BrandColors: { ink: 'black', cream: 'white' },
+    BrandFonts: { medium: 'sans' },
     InfoBox,
     InfoBoxType: { Error: 'error' },
     TOKENS: { UTIL_LOGGER: 'logger', UTIL_OCA_RESOLVER: 'oca', CONFIG: 'config' },
