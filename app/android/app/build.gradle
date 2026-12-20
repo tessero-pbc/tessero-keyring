@@ -135,6 +135,21 @@ android {
         ndk {
             abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
         }
+        // The approver key lab build (scripts/approver-key-test/build-android.sh, docs/TESTING.md "Approver key lab build"):
+        // only a build run with -PkeyringApproverTest gets its own application ID (it installs beside the real app and
+        // never touches its wallet) and only the ABIs it was asked for. The same build sets KEYRING_APPROVER_TEST=1 for
+        // the JavaScript bundle, which is what brings the lab screen in (app/metro.config.js). Every other build is
+        // unchanged; scripts/ci/check-approver-lab-gating.mjs fails if this property is set anywhere by default.
+        // After the default ABIs above, which it replaces.
+        if (project.hasProperty("keyringApproverTest")) {
+            applicationIdSuffix ".approvertest"
+            // As for the push-test variant above: BuildConfig stays in the namespace.
+            resValue "string", "build_config_package", "network.tessero.openvti.keyring"
+            ndk {
+                abiFilters.clear()
+                abiFilters.addAll((project.findProperty("reactNativeArchitectures") ?: "arm64-v8a,x86_64").toString().split(","))
+            }
+        }
     }
     signingConfigs {
         debug {

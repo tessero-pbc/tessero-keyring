@@ -41,6 +41,45 @@ Notes:
   workflows, with `bifold/` as the working directory ("CI: the framework",
   below); `keyring-bifold`'s own workflows are retired.
 
+## The approver key lab build (a test build)
+
+A lab screen for trying the approver key on a real phone: buttons for Capability, Enrol, Sign (once and twice quickly),
+"Is the key still usable?" and Delete, a log, and a launch chooser so it opens with no onboarding, mediator or network.
+It is in **no** default build: not debug, not release, not a store, simulator or CI build. Only a build made on purpose
+as the approver key lab build carries it, and that build says so on its first screen ("TEST BUILD: not shipped").
+
+| Where | Default build | Approver key lab build |
+|---|---|---|
+| JavaScript | `KEYRING_APPROVER_TEST` unset: `app/metro.config.js` resolves the lab's one door (`app/src/approver-key-lab`) to `app/metro/approverKeyLabStub.tsx`, so the screen, the chooser and the Developer row are not bundled | `KEYRING_APPROVER_TEST=1`: the door is the real module |
+| Android | no `-PkeyringApproverTest`: application ID `network.tessero.openvti.keyring` | `-PkeyringApproverTest`: `network.tessero.openvti.keyring.approvertest`, only the ABIs asked for; installs beside the real app and never touches its wallet |
+
+The pattern is the one the repository already uses for rooms' sample data (`ROOMS_SAMPLE`, `check-no-rooms-sample.sh`) and
+for the push-test variant (`-PkeyringPushTest`). The test clocks (`E2E_CLOCKS`, in a build's `.env`) are a separate switch:
+the lab build is made with `app/.env.sample`, so it has neither those nor a mediator or push gateway.
+
+Build it (a Gradle release build, signed with the repository's debug key, never uploadable to a store):
+
+```sh
+scripts/approver-key-test/build-android.sh [abis]     # default arm64-v8a,x86_64; the APK path is printed at the end
+APPROVER_TEST_OUT=/some/dir scripts/approver-key-test/build-android.sh   # also copy it there
+```
+
+The script refuses a store keystore in the environment and `E2E_CLOCKS`, drops a stale generated JS bundle (Gradle does
+not track the JS sources or this switch, so an earlier bundle would otherwise be reused as it is), and checks that the
+APK's bundle carries the lab. It is a heavy build: follow the shared-machine rules in the root `CLAUDE.md`.
+
+What keeps it out of a default build, and what fails when it leaks:
+
+| Check | Where it runs | Fails when |
+|---|---|---|
+| `node scripts/ci/check-approver-lab-gating.mjs` (tests: `check-approver-lab-gating.test.mjs`) | Code Quality → Workflow files | a file outside the door's two callers (`app/App.tsx`, `app/src/screens/Developer.tsx`) reaches into the lab, a caller imports past the door, a package barrel names the screen; metro no longer strips the lab by default or the switch is looser than `=== '1'`; `build.gradle` names `keyringApproverTest` outside its `hasProperty` block, or a `gradle.properties` / `.env` file sets it; a workflow other than the lab's own builds or sets it; `staging.yaml` stops refusing it |
+| `scripts/ci/check-no-approver-lab.sh <bundle>` (tests: `check-no-approver-lab.test.mjs`) | Testing (the dev bundle), Test builds (Android and iOS simulator bundles), Staging (both store bundles) | the bundle contains the lab's marker, banner or chooser test ID. `--expect` is the opposite check (the lab build must carry all three) |
+| `app/__tests__/approver-key-lab/`, `app/__tests__/metro/isApproverKeyLabImport.test.ts` | Testing (`yarn test`) | the stub's surface drifts from the real door, the matcher or the switch changes, or the lab stops letting itself in (`refreshHolds` and `noteAccepted` at mount: without them every signature is refused as `held`) |
+
+Both halves of the switch have to be tested in both states: `yarn typecheck` and `yarn test` run the real door and the
+stub side by side (jest does not use Metro's resolver, so the tests import each directly), and the bundle check is the
+proof for what Metro actually produced.
+
 ## Git hooks
 
 | Hook | Repo | Runs |
@@ -99,7 +138,7 @@ tests still run on a docs-only change.
 
 | Workflow (file) · jobs | Trigger | What it checks or does | Secrets / environment |
 |---|---|---|---|
-| Code Quality (`quality.yml`) · Docs-only guard, Workflow files, Lint+Format+Types, Testing | PR against any base branch, so mid-stack PRs too (opened, synchronize, reopened, edited); merge queue | Workflow files: actionlint, no private files (`*.local-al*`, `*.private.*`), only test builds set `E2E_CLOCKS`. Lint+Format+Types: `yarn prettier`, `yarn lint`, `yarn typecheck` in `app/`, e2e parse-check, testID check, every `*.test.mjs`/`*.test.sh` under `e2e/` and `scripts/`. Testing: `yarn test`, `node --test scripts/ota/` | none |
+| Code Quality (`quality.yml`) · Docs-only guard, Workflow files, Lint+Format+Types, Testing | PR against any base branch, so mid-stack PRs too (opened, synchronize, reopened, edited); merge queue | Workflow files: actionlint, no private files (`*.local-al*`, `*.private.*`), only test builds set `E2E_CLOCKS`, the approver key lab is gated behind its test build switch (`scripts/ci/check-approver-lab-gating.mjs`). Lint+Format+Types: `yarn prettier`, `yarn lint`, `yarn typecheck` in `app/`, e2e parse-check, testID check, every `*.test.mjs`/`*.test.sh` under `e2e/` and `scripts/`. Testing: `yarn test`, a dev bundle that evaluates and carries no approver key lab (`scripts/ci/check-no-approver-lab.sh`), `node --test scripts/ota/` | none |
 | Commit Requirements (`commit-checks.yml`) · DCO sign-off and commit signature | PR against any base branch (incl. edited) | Every commit in the PR is signed off and cryptographically signed | none |
 | Plan structure (`plans.yml`) · Plan structure | PR against any base touching `docs/plans/**`, `scripts/plans/**`, `app/src/keyring-theme/**`, the framework theme, strings and components the mockup kit reads, or the workflow | The plan checker's and mockup kit's tests (the kit's token test reads the app theme and framework sources under `bifold/`), then the checker over `docs/plans/` (two-part-format files only), which also fails a contact sheet that is stale against its SVGs or the theme tokens | none |
 | Test builds (`test-builds.yml`) · heads, ios-simulator, android-apk | PR (any base) touching native, dependency, patch, framework native-module or build-config paths; push to `main` except docs/md/e2e/`tsp-reference`/`scripts/openvtc`/`scripts/roadmap`; manual (`clocks`, `platform`) | Store-configuration simulator app and test APK, uploaded as artifacts for the gate. Builds skipped for PRs from forks | `MEDIATOR_URL`; env `test-builds` |

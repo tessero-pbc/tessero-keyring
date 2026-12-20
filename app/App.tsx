@@ -48,6 +48,7 @@ import { configureNetInfo } from '@/utils/net-info-config'
 import tours from '@keyring-theme/features/tours'
 import { useAppContainer } from './container-compose'
 import { registerDemoProfiles, selectDemoProfiles } from './src/demo-profiles'
+import { ApproverKeyLabGate } from './src/approver-key-lab'
 
 // Relay-native push is about waiting messages and uses the relay, so its screens say that (relayPushStrings.ts).
 initLanguages(pushMode(Config) === 'relay' ? merge({}, localization, relayPushLocalization) : localization)
@@ -178,6 +179,14 @@ const App = () => {
   )
 }
 
+// A test build made with KEYRING_APPROVER_TEST=1 asks first whether to open the approver key lab; every other build
+// resolves this to a pass-through (metro.config.js, src/approver-key-lab).
+const AppWithApproverKeyLab = () => (
+  <ApproverKeyLabGate>
+    <App />
+  </ApproverKeyLabGate>
+)
+
 // Over-the-air JS updates: a no-op unless the build names an update server
 // (OTA_UPDATE_URL); see src/ota/withOta.tsx.
-export default withOta(App)
+export default withOta(AppWithApproverKeyLab)

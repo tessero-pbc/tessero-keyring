@@ -10,6 +10,13 @@
     "ApproverAwaitingResponse": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverCancelRequest": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverContactSection": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
+    "ApproverKeyTestClearLog": ["src/approver-key-lab/ApproverKeyTest.tsx"],
+    "ApproverKeyTestClose": ["src/approver-key-lab/ApproverKeyTest.tsx"],
+    "ApproverKeyTestDid": ["src/approver-key-lab/ApproverKeyTest.tsx"],
+    "ApproverKeyTestGateApp": ["src/approver-key-lab/index.tsx"],
+    "ApproverKeyTestGateOpen": ["src/approver-key-lab/index.tsx"],
+    "ApproverKeyTestLog": ["src/approver-key-lab/ApproverKeyTest.tsx"],
+    "ApproverKeyTestRecords": ["src/approver-key-lab/ApproverKeyTest.tsx"],
     "ApproverLastDecision": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverRequestAccess": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "BackToNotice": ["src/screens/Terms.tsx"],
@@ -26,6 +33,7 @@
     "DemoStateHost": ["src/screens/Developer.tsx"],
     "DetailsText": ["src/errors/components/ErrorInfoCard.tsx"],
     "DevPracticeRequest": ["src/screens/Developer.tsx"],
+    "DeveloperApproverKeyTest": ["src/approver-key-lab/DeveloperSection.tsx"],
     "DeveloperCounter": ["src/screens/Preface.tsx"],
     "DeveloperLinkedAgentsPreview": ["src/screens/Developer.tsx"],
     "DeveloperMediator": ["src/screens/Developer.tsx"],
@@ -116,7 +124,9 @@
     "production": ["src/screens/IASEnvironment.tsx"],
     "test": ["src/screens/IASEnvironment.tsx"]
   },
-  "stems": {},
+  "stems": {
+    "ApproverKeyTest": ["src/approver-key-lab/ApproverKeyTest.tsx"]
+  },
   "raw": {},
   "derived": [
     {

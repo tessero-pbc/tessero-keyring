@@ -712,3 +712,10 @@ export {
   REQUIRED_DEFAULT_KMS_BACKEND,
   REQUIRED_KMS_BACKENDS,
 } from './modules/trust-tasks/module/vtaKeys'
+
+// The approver key's own pieces, for the app's test-build screen of the key. They are in every build already: the
+// wallet's approver flow uses them.
+export { ApproverKeyError, ApproverKeys, androidFailure } from './modules/trust-tasks/vtcApprover/approverKey'
+export type { ApproverRecord, ApproverRecordStore } from './modules/trust-tasks/vtcApprover/approverRecords'
+export { approverKeysAvailable } from './modules/trust-tasks/vtcApprover/availability'
+export { acceptTicket, noteAccepted, refreshHolds } from './modules/trust-tasks/vtcApprover/holds'

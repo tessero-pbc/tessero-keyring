@@ -5,6 +5,7 @@ const path = require('path')
 const exclusionListModule = require('metro-config/private/defaults/exclusionList')
 const exclusionList = exclusionListModule.default ?? exclusionListModule
 const { isDemoProfilesBarrelImport } = require('./metro/isDemoProfilesImport')
+const { approverKeyLabEnabled, isApproverKeyLabImport } = require('./metro/isApproverKeyLabImport')
 require('dotenv').config()
 
 // The framework's packages (@bifold/*) are workspaces of this repository at packages/*, installed by the one
@@ -40,6 +41,15 @@ const roomsSampleStubPath = path.join(__dirname, 'metro', 'roomsSampleStub.ts')
 // the framework's modules/rooms (packages/core/src/modules/rooms, resolved as source in every bundle).
 const isRoomsSampleImport = (moduleName, originModulePath) =>
   /^\.\/sample\/sampleRooms(\.[jt]sx?)?$/.test(moduleName) && /[\\/]modules[\\/]rooms[\\/]/.test(originModulePath ?? '')
+
+// The approver key lab (src/approver-key-lab: a lab screen, a launch chooser and a Developer row for trying the
+// approver key on a real phone) ships only in a test build made with KEYRING_APPROVER_TEST=1
+// (scripts/approver-key-test/build-android.sh). Unset, as on every
+// store, CI and local development build, its one door resolves to a stub, so none of the lab is bundled. Gradle's
+// -PkeyringApproverTest (own application ID) is the same switch on the native side. scripts/ci/check-no-approver-lab.sh
+// checks the bundle and scripts/ci/check-approver-lab-gating.mjs checks the sources.
+const stripApproverKeyLab = !approverKeyLabEnabled(process.env)
+const approverKeyLabStubPath = path.join(__dirname, 'metro', 'approverKeyLabStub.tsx')
 
 const watchFolders = [repoRoot]
 
@@ -180,6 +190,9 @@ module.exports = (async () => {
         // already worked before this rule existed.
         if (stripDemoProfiles && isDemoProfilesBarrelImport(moduleName)) {
           return { filePath: demoProfilesStubPath, type: 'sourceFile' }
+        }
+        if (stripApproverKeyLab && isApproverKeyLabImport(moduleName, context.originModulePath)) {
+          return { filePath: approverKeyLabStubPath, type: 'sourceFile' }
         }
         if (stripRoomsSample && isRoomsSampleImport(moduleName, context.originModulePath)) {
           return { filePath: roomsSampleStubPath, type: 'sourceFile' }
