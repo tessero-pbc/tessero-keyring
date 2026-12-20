@@ -25,7 +25,7 @@ commands to re-check them; the rest changes only when a workflow file does.
 | E2E (Appium) | Flows across two devices or one | `yarn e2e:vrc` (emulator + simulator), `yarn e2e:smoke` (onboarding), `yarn e2e:migration` (Askar store migration), many variants in root `package.json` (`e2e:*`); build the binaries first and run `yarn mediator`. Full guide: [`../e2e/README.md`](../e2e/README.md) | Not in CI, except the gate legs below |
 | Gate legs | The release gate's rows on a pinned CI build | `e2e/gate/gate.sh run --pin <wallet-sha>` (and `rerun`, `nightly`, `dry`, `watch`; see [`../e2e/gate/README.md`](../e2e/gate/README.md)) | Gate smoke (after every green push build of main), Gate OTA (PR, path-filtered), Gate (CI runners) (manual) |
 | Post-release smoke | A released OTA bundle, rebuilt and smoked after release; withdraws it on a red smoke | Not run locally | Post-release smoke and Brake watchdog, after each OTA release |
-| Device-only (hardware attestation, BLE, background) | Secure Enclave / StrongBox attestation, BLE locality | `yarn e2e:vrc:devices`, `yarn e2e:vrc:witnessed:devices`, `yarn e2e:vrc:witnessed:locality:devices` (attended, physical phones) | Never. Emulators and simulators fall back silently to a plain exchange, so only these runs prove attestation |
+| Device-only (hardware attestation, BLE, background) | Secure Enclave / StrongBox attestation, BLE locality, the Android approver key (sealed in secure hardware, a finger on every use, ended by a biometric or lock change) | `yarn e2e:vrc:devices`, `yarn e2e:vrc:witnessed:devices`, `yarn e2e:vrc:witnessed:locality:devices`, `yarn e2e:approver-key:devices` (attended, physical phones; the last needs the approver key lab APK, see "The approver key lab build") | Never. Emulators and simulators fall back silently to a plain exchange, so only these runs prove attestation |
 | VTI conformance | Upstream's VTI SDK accepts Tessero Keyring's Vetting Card and statement | `scripts/openvtc/card-verify/check-keyring-card.sh` (wallet root; `external/` at the pins first: `node scripts/openvtc/setup-external.mjs`). The first run needs `CARD_VERIFY_BUILD=1`, a cargo build of `card-verify` against the pinned VTI that needs more than 14 GB of memory (heavy: follow the shared-machine rules). It checks the card and the vetted/1 statement; CI also runs the 0.47 statement (`card-verify-v047`) and the Trust Task documents, which have no local wrapper. Not run for this page (**unverified** here) | bifold VTI conformance (PR and push, path-filtered; downloads prebuilt Apple-silicon checkers, so it cannot be reused on Linux) |
 | Plan structure | Plans in the two-part format: Overview, part markers and banners, numbered precision section, `§` references, Mermaid blocks, mockup paths and their theme-token fingerprints; each linked mockups folder's contact sheet (`sheet.png`) embedded and current with its SVGs and the tokens (a hash compare against `sheet.manifest.json`; regenerate with `kit.ts sheet`); the mockup kit's tokens against the app theme | `node --experimental-strip-types scripts/plans/check-plans.ts` (Node 22.6+, or `bun scripts/plans/check-plans.ts`); tests: `node --experimental-strip-types --test scripts/plans/check-plans.test.ts scripts/plans/mockup-kit/*.test.ts`. Rules: [`plans/CLAUDE.md`](./plans/CLAUDE.md), "Checking a plan's structure" | Plan structure (PR touching `docs/plans/**`, `scripts/plans/**`, the app theme or the framework sources the mockup kit reads, any base) |
 
@@ -81,6 +81,23 @@ together. `yarn test` runs as a default build does: `app/jest.config.js` maps th
 `KEYRING_APPROVER_TEST=1` (so the Developer snapshot has no lab row), and the lab's own tests import the real door by its
 `/index` path. `KEYRING_APPROVER_TEST=1 yarn jest __tests__/approver-key-lab __tests__/metro` runs them with the switch on.
 The bundle check is the proof for what Metro actually produced.
+
+### Running the approver key on a phone (device-only)
+
+`yarn e2e:approver-key:devices` installs the lab APK on **one physical Android phone** and walks L-A1 to L-A8 of
+`docs/plans/approver-key-android-plan.md` §8.3 with adb and uiautomator: capability, enrolment, one prompt per signature,
+cancel, a biometric change, a removed screen lock, uninstall without backup, StrongBox or TEE. It is attended (you touch the
+sensor, and change Settings for two steps), refuses emulators, never hangs (every wait is bounded) and writes a report and
+the evidence. Prerequisites, what to touch and when, the flags (`--only`, `--failed`, `--no-lock-removal`, `--report`), the
+expected result of each step, what to send back and what it does not cover:
+[`../e2e/README.md`](../e2e/README.md), "Approver key on a real Android phone". Its parsing and assertions have unit tests
+(`e2e/approver-key/*.test.mjs`) that run in Code Quality with no phone.
+
+The APK comes from `scripts/approver-key-test/build-android.sh`, or from the manual **Approver key lab build** workflow
+(`approver-key-lab-build.yml`): `gh workflow run approver-key-lab-build.yml --ref <branch>`, then `gh run download <run-id>`.
+That workflow runs only when dispatched by hand, needs no secret, signs with the repository's debug key and uploads a
+workflow artifact (7 days) and nothing else: the APK is never published, attached to a release or put in a store, and the
+default builds never run it.
 
 ## Git hooks
 

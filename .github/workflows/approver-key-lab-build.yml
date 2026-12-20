@@ -1,0 +1,138 @@
+name: Approver key lab build
+
+# A TEST build, by hand only: the Android APK with the approver key lab screen (a lab screen, a launch chooser, a
+# Developer row), for trying the approver key on a physical phone (`yarn e2e:approver-key:devices`, e2e/README.md).
+# It is in no other build. Application ID network.tessero.openvti.keyring.approvertest, so it installs beside the real app.
+#
+#   gh workflow run approver-key-lab-build.yml -R tessero-pbc/openvti-keyring --ref <branch>
+#   gh run download <run-id> -R tessero-pbc/openvti-keyring
+#
+# What it does not do, and scripts/ci/check-approver-lab-gating.mjs fails if it starts to: run on a push, a pull request
+# or a schedule; read a secret (it is signed with the repository's debug key and built with app/.env.sample: no mediator,
+# no push gateway, no test clocks); publish the APK anywhere but this run's artifact (7 days: no release, no store, no
+# page). The default builds (test-builds.yml, staging.yaml) never run it and carry none of it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: Android ABIs to build (arm64-v8a is a phone; x86_64 also runs on an emulator, which proves no hardware claim)
+        type: string
+        default: arm64-v8a
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approver-key-lab-build-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the ABIs
+        env:
+          ABIS: ${{ inputs.abis }}
+        run: |
+          if ! printf '%s' "$ABIS" | grep -Eq '^(arm64-v8a|x86_64|armeabi-v7a|x86)(,(arm64-v8a|x86_64|armeabi-v7a|x86))*$'; then
+            echo "::error::abis must be a comma separated list of Android ABIs, got '$ABIS'"; exit 1
+          fi
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift \
+            /usr/local/lib/android /usr/local/share/chromium /opt/microsoft /usr/share/vcpkg 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          df -h /
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup NodeJS
+        uses: ./.github/workflows/actions/setup-node
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: 17
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build the Node-consumed packages
+        run: yarn build:packages
+
+      - name: Verify workspace linking
+        run: node scripts/verify-workspace-linking.js
+
+      # The same SDK, NDK, build tools and CMake the app declares, as in test-builds.yml.
+      - name: Setup Android SDK
+        working-directory: app/android
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME=$HOME/android-sdk
+          mkdir -p $ANDROID_HOME/cmdline-tools
+          wget --quiet -O /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
+          unzip -q /tmp/clt.zip -d $ANDROID_HOME/cmdline-tools
+          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+          NDK=$(sed -n 's/.*ndkVersion *= *"\([^"]*\)".*/\1/p' build.gradle)
+          SDK=$(sed -n 's/.*compileSdkVersion *= *\([0-9]*\).*/\1/p' build.gradle)
+          BT=$(sed -n 's/.*buildToolsVersion *= *"\([^"]*\)".*/\1/p' build.gradle)
+          CMAKE=$(sed -n '/cmake *{/,/}/s/.*version *"\([^"]*\)".*/\1/p' app/build.gradle)
+          (yes || true) | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-$SDK" "build-tools;$BT" "ndk;$NDK" "cmake;$CMAKE" > /tmp/sdk.log 2>&1 || { tail -30 /tmp/sdk.log; exit 1; }
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/$BT" >> $GITHUB_ENV
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      # build-android.sh sets KEYRING_APPROVER_TEST=1 and -PkeyringApproverTest, refuses a store keystore, and checks that
+      # the APK's bundle carries the lab. No Play Store keystore here: the release variant is signed with the repository's
+      # debug key, installable on a test phone and never uploadable to a store.
+      - name: Build the approver key lab APK (test-signed)
+        env:
+          ABIS: ${{ inputs.abis }}
+          APPROVER_TEST_OUT: ${{ github.workspace }}/out
+          GRADLE_OPTS: "-Xmx2048m -XX:MaxMetaspaceSize=512m"
+        run: |
+          set -euo pipefail
+          rm -rf ~/.gradle/caches ~/.gradle/daemon 2>/dev/null || true
+          scripts/approver-key-test/build-android.sh "$ABIS"
+
+      - name: The APK carries the lab, and the lab is a test build
+        run: |
+          set -euo pipefail
+          apk=out/tessero-keyring-approver-test.apk
+          test -s "$apk" || { echo "::error::no APK produced"; exit 1; }
+          unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/lab.bundle"
+          bash scripts/ci/check-no-approver-lab.sh --expect "$RUNNER_TEMP/lab.bundle" "approver key lab APK bundle"
+
+      - name: Package the manifest
+        run: |
+          set -euo pipefail
+          apk=out/tessero-keyring-approver-test.apk
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          echo "$sha  tessero-keyring-approver-test.apk" > "$apk.sha256"
+          cat > out/manifest.txt <<EOF2
+          build=approver-key-lab (TEST BUILD: not shipped)
+          application_id=network.tessero.openvti.keyring.approvertest
+          commit=${GITHUB_SHA}
+          abis=${{ inputs.abis }}
+          apk.sha256=$sha
+          signing=debug-key (test only)
+          env=app/.env.sample (no mediator, no push gateway, no test clocks)
+          EOF2
+          cat out/manifest.txt >> "$GITHUB_STEP_SUMMARY"
+
+      # This run's artifact only, 7 days. Never a release asset, a store upload or a page.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approver-key-lab-apk-${{ github.sha }}
+          path: out/
+          retention-days: 7
