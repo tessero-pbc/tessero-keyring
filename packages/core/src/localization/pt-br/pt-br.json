@@ -1411,7 +1411,8 @@
       "InProgress": "Troca em andamento...",
       "ExchangingCards": "Trocando cartões de contato...",
       "TookTooLong": "A troca demorou demais. Talvez você precise se reconectar e tentar de novo.",
-      "DidNotComplete": "A troca não foi concluída. Talvez você precise tentar se conectar de novo."
+      "DidNotComplete": "A troca não foi concluída. Talvez você precise tentar se conectar de novo.",
+      "DidNotReach": "Sua leitura nunca chegou ao outro telefone, que ainda está esperando por uma. Tente enviar de novo ou peça um novo código e leia de novo."
     },
     "Connected": {
       "Text": "Você se conectou com {{name}} e agora pode trocar mensagens com segurança",
@@ -3022,6 +3023,7 @@
   },
   "LateStep": {
     "KeepOpenShare": "O {{appName}} precisa ficar aberto nos dois telefones até terminar: as etapas da outra pessoa não chegam até você com ele fechado.",
+    "NoScanArrived": "A outra pessoa já leu o código e nada aconteceu? O telefone dela não conseguiu alcançar o seu. Volte e abra esta tela de novo para um novo código.",
     "KeepOpen": "O {{appName}} precisa ficar aberto nos dois telefones até terminar. As etapas de {{name}} não chegam até você com ele fechado.",
     "HeldTitleConnected": "{{name}} aceitou seu cartão há {{minutes}} min",
     "HeldTitleAccepted": "{{name}} aceitou há {{minutes}} min",
@@ -4094,7 +4096,7 @@
     "PairCommandHowTo": "Como configurar",
     "PairShareStep1": "1. Pareie com o {{appName}}:",
     "PairShareStep2": "2. Quando terminar, inicie seu agente na pasta onde você adicionou o plugin ao Claude Code (não a pasta do próprio plugin) e diga oi:",
-    "PairShareStep3": "3. Para as salas, inicie isto em um segundo terminal e deixe os dois rodando:",
+    "PairShareStep3": "3. Salas: seu agente responde às menções em segundo plano, sem um segundo terminal. Conecte-o uma vez para as salas: execute isto, entre quando ele pedir e depois feche:",
     "NewMemory": "Nova memória",
     "NameThisMemory": "Dê um nome a esta memória",
     "CreateMemory": "Criar",

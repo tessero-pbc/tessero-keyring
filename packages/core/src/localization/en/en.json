@@ -264,7 +264,7 @@
   },
   "PINChange": {
     "PinChangeSuccessTitle": "Successfully changed your PIN",
-    "PinChangeSuccessMessage": "Your PIN was successsfully changed. You can now log in with your new PIN.",
+    "PinChangeSuccessMessage": "Your PIN was successfully changed. You can now log in with your new PIN.",
     "EnterOldPINTitle": "Enter your old PIN",
     "EnterOldPIN": "Enter your old PIN",
     "EnterPINTitle": "Enter a new 6 digit PIN",
@@ -1575,7 +1575,8 @@
       "InProgress": "Exchange in progress...",
       "ExchangingCards": "Exchanging contact cards...",
       "TookTooLong": "The exchange took too long. You may need to reconnect and try again.",
-      "DidNotComplete": "The exchange didn't complete. You may need to try connecting again."
+      "DidNotComplete": "The exchange didn't complete. You may need to try connecting again.",
+      "DidNotReach": "Your scan never reached the other phone, so it is still waiting for one. Try sending again, or ask them for a new code and scan again."
     },
     "Connected": {
       "Text": "You connected with {{name}} and can now message securely",
@@ -3191,6 +3192,7 @@
   },
   "LateStep": {
     "KeepOpenShare": "{{appName}} has to stay open on both phones until this finishes: the other person's steps can't reach you while it's closed.",
+    "NoScanArrived": "Did they scan already and nothing happened? Their phone could not reach yours. Go back and open this screen again for a new code.",
     "KeepOpen": "{{appName}} has to stay open on both phones until this finishes. {{name}}'s steps can't reach you while it's closed.",
     "HeldTitleConnected": "{{name}} accepted your card {{minutes}} min ago",
     "HeldTitleAccepted": "{{name}} accepted {{minutes}} min ago",
@@ -4263,7 +4265,7 @@
     "PairCommandHowTo": "How to set it up",
     "PairShareStep1": "1. Pair it with {{appName}}:",
     "PairShareStep2": "2. When that finishes, start your agent in the folder where you added the plugin to Claude Code (not the plugin's own folder), then say hi:",
-    "PairShareStep3": "3. For rooms, start this in a second terminal and leave both running:",
+    "PairShareStep3": "3. Rooms: your agent answers mentions in the background, with no second terminal. Sign it in for rooms once: run this, sign in when it asks, then close it:",
     "NewMemory": "New memory",
     "NameThisMemory": "Name this memory",
     "CreateMemory": "Create",
