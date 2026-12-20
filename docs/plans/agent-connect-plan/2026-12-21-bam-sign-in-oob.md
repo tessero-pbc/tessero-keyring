@@ -1,10 +1,10 @@
 # 2026-12-21: one sign-in model on `auth/oob` for agents and websites, and a review of the agent control room plan's Keyring sign-in
 
 Companion to [`../agent-connect-plan.md`](../agent-connect-plan.md). Not revised after it is applied. Brendan's side
-(bam). It records why the plan gained its section 3.20, steps 7.32 and 7.33, the item 0.1(t) of step 7.1 and the open
-questions Q17 and Q18 (row 92 of the plan's review index), and it reviews how the agent control room plan
+(bam). It records why the plan gained its section 3.20, steps 7.32 and 7.33, the item 0.1(t) of step 7.1 and the
+questions Q17 and Q18, decided by Brendan on 2026-12-21 as D72 and D73 (row 92 of the plan's review index), and it reviews how the agent control room plan
 (tessero-pbc/tessero-keyring #40) handles "sign in with Keyring" and sessions. The control room plan's edits are listed
-in section 6 and **not applied**: they belong to #40's branch and are Brendan's to decide.
+in section 6 and **not applied**: they belong to #40's branch and are Brendan's to decide (a decision this record does not cover).
 
 ## Summary
 <!-- plan-part: human -->
@@ -27,8 +27,9 @@ bearer token, and whoever redeems the link first binds **their** DID to the link
 check. Its board sign-in is GitHub only, its 12-hour session has no idle, refresh, absolute-end, list or revoke rule,
 and it accepts a VTA signature for high-risk requests as if it proved the phone's lock. Section 6 lists the edits.
 
-**Asks:** Brendan decides Q17 (how long a sign-in lasts; recommended 7 days for a sign-in site, 12 idle hours, 12
-hours for communities) and Q18 (stay on D63; recommended), and whether to apply section 6's edits to #40.
+**Decided by Brendan on 2026-12-21:** Q17 (D72: a sign-in lasts at most 7 days for a sign-in site, renewed while used and
+ended after 12 idle hours; 12 hours for communities) and Q18 (D73: stay on D63). **Still to decide:** whether to apply
+section 6's edits to #40.
 
 <!-- plan-part: precision -->
 
@@ -132,9 +133,9 @@ hours for communities) and Q18 (stay on D63; recommended), and whether to apply 
   its link. Agent connect step 7.32 resolves this with a sign-in site admitted on first use (decision 3).
 - Control room section 3.20's 12-hour session versus agent connect's new Q17 (7 days for a sign-in site).
 
-## 4. Decisions (recommendation first)
+## 4. Decisions (1 and 2 decided by Brendan on 2026-12-21; 3 and 4 recommended)
 
-**Decision 1 (plan §11 Q18): agent connect stays on D63; `deviceEnrol` is not scheduled.** Recommended.
+**Decision 1 (plan §11 Q18): agent connect stays on D63; `deviceEnrol` is not scheduled.** Decided by Brendan on 2026-12-21 (D73).
 - Pros: specified and partly built (`d63Flag.ts`); the same protections as `auth/oob` (the starter shows the number,
   one claim, one try, "a phone scanned this code"); binds any number of memories (D31); allows "Keep it connected" (D42);
   waits on nothing from VTI.
@@ -142,13 +143,13 @@ hours for communities) and Q18 (stay on D63; recommended), and whether to apply 
 - Against `deviceEnrol`: the VTA refuses it and is never an `auth/oob` service (`2646d0bf`); `aclScope` names exactly one
   context and caps `expiresAt` at 365 days (30 by default); four digits against D63's six.
 
-**Decision 2 (plan §11 Q17): sign-in lifetime by kind of service.** Recommended: a sign-in site gets `sessionEndsAt` 7
+**Decision 2 (plan §11 Q17): sign-in lifetime by kind of service.** Decided by Brendan on 2026-12-21 (D72): a sign-in site gets `sessionEndsAt` 7
 days ahead (the absolute end), silent refresh bound to `K_b`, 12 idle hours end it; a community keeps 12 hours.
 - Pros: a week without signing in, as Brendan asked; a stolen cookie cannot renew without the browser's key; no change
   for communities, whose VTC also applies its own limit.
 - Cons: two lifetimes; a week-long grant outlives a lost laptop unless signed out ("Your sign-ins" makes that one tap).
 - Alternatives: 12 hours everywhere (a daily sign-in on the board); 7 days everywhere (changes every community's sign-in
-  unasked). Brendan's proposal (12 hours refreshed while active, cap 7 days) is the recommendation, with "12 hours"
+  unasked). Brendan's proposal (12 hours refreshed while active, cap 7 days) is the decision, with "12 hours"
   read as the idle end; a session used daily lasts the week.
 
 **Decision 3: admit a sign-in site on first use.** Recommended: a `sign-in` link from a host-named or
@@ -213,12 +214,12 @@ Each is stated where it is used, in plan §3.20.
 - Section 3.20 (new), section 1.1 (P1 and P2 sentences), section 2.1 (one fact row), section 2.6 (`auth/oob` row),
   section 6 ("Sign-in screens", copy for screens to draw; no existing mockup changes, so none is listed to redraw),
   step 7.1 0.1(t) and its gating, steps 7.32 (P1) and 7.33 (P2), section 7.0 (tiers, P2 list, graph, stack table now
-  of 33), section 9 (a threats bullet), section 11 (Q17, Q18), section 12 (row 92), the Overview (one paragraph, two
-  open decisions, three test rows).
+  of 33), section 9 (a threats bullet), section 11 (Q17, Q18, decided as D72 and D73), section 12 (row
+  92), the Overview (one paragraph, two decisions, three test rows).
 - Not changed, though stale and outside this change's scope: the Overview's first paragraph and the first sequence
   diagram still describe D48's `auth/oob` `deviceEnrol` pairing; section 3.2 already says D63 replaces it once built.
 - Q17 and Q18 take the next free numbers on `release/tessero`; another branch may claim them, and the one applied second
-  renumbers.
+  renumbers. Their decisions are D72 and D73.
 - Tests added: 0.1(t) on the lab (recorded, P0); jest and a lab run with the control room board for 7.32 (P1); jest and
   a lab run for 7.33 (P2).
 
