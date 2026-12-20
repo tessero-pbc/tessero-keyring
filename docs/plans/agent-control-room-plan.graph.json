@@ -3,7 +3,7 @@
   "doc": "./agent-control-room-plan.md",
   "gate": "passed",
   "checkStack": true,
-  "storyModes": {"US-7":"device","US-11":"device","US-15":"device","US-18":"device","US-27":"device","US-28":"device","US-29":"device","US-30":"device","US-31":"device","US-53":"device","US-54":"device","US-17":"judgement","US-48":"device"},
+  "storyModes": {"US-7":"device","US-11":"device","US-15":"device","US-18":"device","US-27":"device","US-28":"device","US-29":"device","US-30":"device","US-31":"device","US-53":"device","US-54":"device","US-56":"device","US-17":"judgement","US-48":"device"},
   "nodes": [
     {"id":"acr:7.1","step":"7.1","tier":"P0","type":"SEC","area":"journeys","title":"plan and GitHub reader","needs":[],"repo":"vti-agent-control-room"},
     {"id":"acr:7.2","step":"7.2","tier":"P0","type":"SEC","area":"journeys","title":"sign-in and roster","needs":["acr:7.1"],"repo":"vti-agent-control-room"},
@@ -35,6 +35,7 @@
     {"id":"acr:7.27","step":"7.27","tier":"P3","type":"LOGIC","area":"journeys","title":"weekly slip retro","needs":["acr:7.14"],"repo":"vti-agent-control-room"},
     {"id":"acr:7.28","step":"7.28","tier":"P1","type":"SEC","area":"journeys","title":"tamper evidence: hash links, checkpoints and the git anchor","needs":["acr:7.4","acr:7.8"],"repo":"vti-agent-control-room"},
     {"id":"acr:7.29","step":"7.29","tier":"P3","type":"SEC","area":"journeys","title":"co-signed checkpoints and republishing a lost record","needs":["acr:7.28"],"repo":"vti-agent-control-room"},
-    {"id":"acr:7.30","step":"7.30","tier":"P3","type":"LOGIC","area":"journeys","title":"the remaining specifications","needs":["acr:7.4"],"repo":"vti-agent-control-room"}
+    {"id":"acr:7.30","step":"7.30","tier":"P3","type":"LOGIC","area":"journeys","title":"the remaining specifications","needs":["acr:7.4"],"repo":"vti-agent-control-room"},
+    {"id":"acr:7.31","step":"7.31","tier":"P1","type":"SEC","area":"journeys","title":"sign in to the board with Keyring","needs":["acr:7.2","acr:7.3"],"repo":"vti-agent-control-room"}
   ]
 }
