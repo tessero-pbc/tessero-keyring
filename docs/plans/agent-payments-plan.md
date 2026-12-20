@@ -1,11 +1,11 @@
 # Agent payments — approving community-card payments first, behind a developer switch
 
-**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan `approver-key-android-plan` brings to Android; then, as P2, Tessero as the owner's Agent Pay app for a card at their own VTA (D3, settled 2026-12-20).
+**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) brings to Android; then, as P2, Tessero as the owner's Agent Pay app for a card at their own VTA (D3, settled 2026-12-20).
 <!-- plan-format: tiers -->
 <!-- plan-ui: yes -->
 **Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then, as P2 (D3, settled), Tessero as the owner's app for a card held by their own VTA.
 **Companions:** [`agent-payments-plan/`](./agent-payments-plan/) — review index in §11
-**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md); depends on the pre-plan `approver-key-android-plan` (`docs/plans/approver-key-android-plan.md` on the branch `feat/android-approver-key`, built and unit-tested, not pushed; plain text until both branches land, then a link)
+**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md); depends on the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), branch `feat/android-approver-key`, built and unit-tested and proven on two phones, not yet merged)
 
 ## Overview
 <!-- plan-part: human -->
@@ -26,8 +26,8 @@ their payments; nothing is ever paid from it.) Much of the machinery already exi
 in Keyring, unwired: the module that reads a community's request, checks it, keeps
 an approval key behind Face ID and has the member's agent sign the answer. This plan
 connects it to payments and adds the screens. The approval key itself working on
-Android as it does on an iPhone is a separate pre-plan, `approver-key-android-plan`,
-built and unit-tested, with its guarantees proven on two physical Android phones (a Samsung Galaxy S20+ on Android 13 and a Galaxy S25+ on Android 17, both with StrongBox); this plan assumes it has landed. A second use, Tessero as the
+Android as it does on an iPhone is a separate pre-plan, [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md),
+built and unit-tested, open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54) (branch `feat/android-approver-key`), with its guarantees proven on two physical Android phones (a Samsung Galaxy S20+ on Android 13 and a Galaxy S25+ on Android 17, both with StrongBox); it is not yet merged, and this plan assumes it has landed. A second use, Tessero as the
 owner's app for a card held by their own VTA, comes after the community flow as P2,
 behind the same switch, on the simulated rail; Brendan settled that on 2026-12-20 (D3).
 Nothing in P0 or P1 waits on it. (§1, §2.2, §3.3, §3.7)
@@ -111,7 +111,7 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | Claim | Proved by | Runs where | Status |
 |---|---|---|---|
 | A member enrols this phone and approves a website payment, which pays once, on an iPhone and on an Android phone | the community-pay lab case, then one physical iPhone and one physical Android phone | the repo's VTC lab stack, then the phones | not run |
-| Only the member's current Face ID or fingerprints open the approval key; a passcode or PIN alone does not; a changed set ends it | the pre-plan `approver-key-android-plan`'s tests and physical-phone cases (emulators can't prove it) | the pre-plan's | Android: proven on two phones (S20+ on Android 13, S25+ on Android 17, both Samsung, both StrongBox); a TEE-only phone, a Pixel and the iPhone half not yet run |
+| Only the member's current Face ID or fingerprints open the approval key; a passcode or PIN alone does not; a changed set ends it | the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md)'s tests and physical-phone cases (emulators can't prove it) | the pre-plan's | Android: proven on two phones (S20+ on Android 13, S25+ on Android 17, both Samsung, both StrongBox); a TEE-only phone, a Pixel and the iPhone half not yet run |
 | A phone whose key ended says so and adds itself again; a device that can't hold a key shows its routes | unit tests on the payments screens, then the physical-phone case on both platforms | jest, phones | not written |
 | A request that is expired, not signed by the community, for another community, not offering this phone, or bound to a different payment is refused, and nothing is sent | the existing reader's tests (`vtcApproverShown.test.ts`), extended with a payment | jest, `packages/core` | partly written (the reader's) |
 | The approval is accepted by the community's own verifier, signed with the right kind of key | the existing signer's tests, the lab confirmation (7.8), and test vectors from upstream (VTI-Q82) | jest, lab | partly written (the signer's) |
@@ -121,7 +121,7 @@ One payment from the website. Keyring's part is the scan to "recorded"; only the
 | With the switch off, nothing new appears and a step-up code gets today's answer | unit test on the switch | jest | not written |
 | An owner approves their agent's payment with their own card (P2), and the agent's repeated payment then pays, on the simulated rail | the own-card lab case with a `vta-mcp` agent | the repo's lab stack | not run |
 
-**Where it stands:** proposed, with no decision open: on 2026-12-20 Brendan settled D3 (the own-card app is P2, behind the same switch, on the simulated rail), D4 (the type address is enough, no `kind` hint) and D5 (accept upstream's test community). The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e`, still the tip at the third pass; the approval protocol P0 uses is unchanged between them (companions 2026-12-18-bam and 2026-12-18-bam-3). Keyring's existing approver module settles which key signs what. P0's run on an Android phone waits on the pre-plan `approver-key-android-plan`, built and proven on two Samsung Android phones (Android 13 and 17) but not yet pushed; if it has not landed, P0 is iPhone-only, a fallback Brendan does not want. The website's link host, `link.trustoverip.org`, has no DNS record, so tapping the link opens nothing on either platform until upstream offers a link a wallet can open (VTI-Q87); pasting the link is the route meanwhile. (this plan's §1, §2.1, §3.8, §7.0 and §10)
+**Where it stands:** proposed, with no decision open: on 2026-12-20 Brendan settled D3 (the own-card app is P2, behind the same switch, on the simulated rail), D4 (the type address is enough, no `kind` hint) and D5 (accept upstream's test community). The VTI `payments` branch is a draft that Affinidi keeps off `main`, its task addresses are provisional, and no money moves (test mode or a simulated seller only). The plan was written against upstream commit `f3c303394` and re-checked at the branch tip `007dd875e`, still the tip at the third pass; the approval protocol P0 uses is unchanged between them (companions 2026-12-18-bam and 2026-12-18-bam-3). Keyring's existing approver module settles which key signs what. P0's run on an Android phone waits on the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), built and proven on two Samsung Android phones (Android 13 and 17), open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54) but not yet merged; if it has not landed, P0 is iPhone-only, a fallback Brendan does not want. The website's link host, `link.trustoverip.org`, has no DNS record, so tapping the link opens nothing on either platform until upstream offers a link a wallet can open (VTI-Q87); pasting the link is the route meanwhile. (this plan's §1, §2.1, §3.8, §7.0 and §10)
 
 **Open decisions**
 
@@ -143,7 +143,7 @@ No decision is open: D1 and D2 are closed, and D3, D4 and D5 were settled on 202
 | D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Brendan | 2026-12-20 | free to take, and it exercises the seller side we do not own. Our own lab case still runs first. Same-tier fallback if wrong or unavailable: the repo's VTC lab stack, as 7.5 already plans |
 | Seeing whether a payment was paid (US-22) is P1; a history and a waiting notice (US-28, US-29) stay as stated assumptions in P2; large text, a screen reader and every shipped language (US-30) are P1, with the rule and its first checks from P0 | Brendan | 2026-12-18 | no source asks for them yet; each has a same-tier fallback (§1.1) |
 | Android and iPhone parity: every Member story works the same on both from P0 | Brendan | 2026-12-18 | "Need Android and iPhone parity." |
-| The approval key's parity is a pre-plan of its own, `approver-key-android-plan`, built and unit-tested (proven on two Android phones, 2026-12-20); this plan assumes it has landed, and keeps step 7.9 only as "moved" | Brendan | 2026-12-18 | the key is a workstream of its own, done now |
+| The approval key's parity is a pre-plan of its own, [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), built and unit-tested, open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54) and proven on two Android phones (2026-12-20), not yet merged; this plan assumes it has landed, and keeps step 7.9 only as "moved" | Brendan | 2026-12-18 | the key is a workstream of its own, done now |
 | D2, closed: Android holds the approval key in native code in `packages/react-native-attestation`; a strong biometric and a screen lock on both platforms; tablets admitted when capable | Brendan | 2026-12-18 | the iPhone's guarantees, with code Keyring already maintains; react-native-keychain on Android opens the key with the PIN |
 | A device that can't hold a key offers routes, not a dead end: another phone of the member's, or the VTI browser wallet on a computer | Brendan | 2026-12-18 | both are real at the tip (§3.3) |
 
@@ -206,7 +206,7 @@ a version bump). It does not claim the Stripe Link rail, which upstream marks "N
 run against Link" (`vta-payments/src/link.rs@007dd875e:1-31`); the P2 option has
 been read against it and `payments/instruments/authorize/0.1` (§3.7).
 It does not build the approver key on Android: that is the pre-plan
-`approver-key-android-plan`, which this plan depends on (this plan's §2.2, this plan's §3.3, 7.9).
+[`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), which this plan depends on (this plan's §2.2, this plan's §3.3, 7.9).
 
 **Baseline.**
 
@@ -218,7 +218,7 @@ It does not build the approver key on Android: that is the pre-plan
 | VTI with payments, the plan written at | `OpenVTC/verifiable-trust-infrastructure`, branch `payments` | `f3c303394` (2026-12-18), 63 commits ahead of `main` by GitHub's compare, no pull request |
 | VTI with payments, re-checked at | the same branch | `007dd875e` (2026-12-18): 62 commits after `f3c303394`; 68 ahead and 2 behind `main` by GitHub's compare, recomputed 2026-12-18; still the branch tip by `gh api …/branches/payments` at the third pass (companion 2026-12-18-bam-3), and not merged into `main` (`938536080`) |
 | Mock theme | `release/tessero` | `9228f28ad` (2026-12-16) |
-| The approver key on Android and iPhone | the pre-plan `approver-key-android-plan`, branch `feat/android-approver-key` | built and unit-tested on a local branch (tip `ae7051fc2`, 2026-12-20); proven on two physical Android phones, a Samsung Galaxy S20+ (SM-G986U1), Android 13, and a Samsung Galaxy S25+ (SM-S936U), Android 17, each with the key sealed in StrongBox (companion 2026-12-20-bam); not pushed, not on `release/tessero` (needs push and merge); this plan assumes it has landed (this plan's §3.3) |
+| The approver key on Android and iPhone | the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), branch `feat/android-approver-key` | built and unit-tested; open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54) (branch `feat/android-approver-key`, tip `ae7051fc2`, 2026-12-20); proven on two physical Android phones, a Samsung Galaxy S20+ (SM-G986U1), Android 13, and a Samsung Galaxy S25+ (SM-S936U), Android 17, each with the key sealed in StrongBox (companion [2026-12-20-bam](./agent-payments-plan/2026-12-20-bam.md)); not yet merged, so not on `release/tessero` (needs the merge of [PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54)); this plan assumes it has landed (this plan's §3.3) |
 | VTI browser wallet (`vta-browser-plugin`) | `OpenVTC/vta-browser-plugin`, `main` and branch `payments` | `3045647` (2026-12-13) and `d964b7c` (2026-12-18): read for the A0n routes (§3.3) |
 | trust-tasks-rs | `trustoverip/dtgwg-trust-tasks-tf`, tags | `trust-tasks-rs-v0.47.0` and `v0.48.1`: `TypeUri` read in both (§3.5) |
 
@@ -267,7 +267,7 @@ counts above are GitHub's, not a local `git rev-list`.
 | US-28 | Member | As a Member, I want to see what I approved and when, so that I can spot something I did not do | P2 | G1 lists each approval with community, seller, ceiling and time. **Assumption:** no source asks for it; fallback: the community's own website lists payments | G1 | not claimed, because it is an assumption with no source and no step |
 | US-29 | Member | As a Member, I want to be told when a payment is waiting, without scanning, so that I need not watch the website | P2 | G2 shows a notice "A payment at Riverside FC is waiting for your approval." **Assumption:** the community has no way to wake the phone (VTI-Q88) and the push plan's wake-ups come from the member's own agent; fallback: scan or paste as today | G2 | not claimed, because it waits on VTI-Q88 and the push plan |
 | US-30 | Member | As a Member, I want to use large text, a screen reader and my own language, so that I can approve without help | P1 | At the largest system text size and with a screen reader, every K screen reads and works, in each language the app ships. From P0 every string is in the translation files (the app's convention) and the K5 screen passes the accessibility checks of 7.5 | A, B, C, F | 7.5 (P0 checks) and 7.6, `paymentsAccessibility.test.tsx` |
-| US-31 | Member | As a Member with an Android phone, I want to add it and approve with my fingerprint or face, so that I am not left out because of the phone I own | P0 | On an Android phone with a strong biometric set up, Flows A and B work with the same screens and words as on an iPhone; the system prompt names the fingerprint or face. The key's own behaviour on Android is the pre-plan `approver-key-android-plan`'s (7.9, moved); this story is what the member sees | A, B | 7.3 and 7.5, `ApprovalDevices.test.tsx`, `ApprovePayment.test.tsx`, lab case on a physical Android phone |
+| US-31 | Member | As a Member with an Android phone, I want to add it and approve with my fingerprint or face, so that I am not left out because of the phone I own | P0 | On an Android phone with a strong biometric set up, Flows A and B work with the same screens and words as on an iPhone; the system prompt names the fingerprint or face. The key's own behaviour on Android is the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md)'s (7.9, moved); this story is what the member sees | A, B | 7.3 and 7.5, `ApprovalDevices.test.tsx`, `ApprovePayment.test.tsx`, lab case on a physical Android phone |
 | US-32 | Member | As a Member with an iPhone, I want to approve with Face ID or Touch ID, so that only I can approve | P0 | On an iPhone, Flows A and B work and each approval asks for Face ID or Touch ID; a passcode alone does not approve. The key's behaviour is as built (`approverKey.ts`), kept by the pre-plan | A, B | 7.3 and 7.5, `vtcApproverKey.test.ts`, lab case on a physical iPhone |
 | US-33 | Member | As a Member whose device can't hold an approval key (no strong biometric or no screen lock set up, or a device that can't keep the key safely), I want to be told why and what to do, so that I am not stuck | P0 | A0n says which, and offers the routes that really exist (this plan's §3.3): set up a biometric in Settings; add another phone of mine at the community; or add the VTI browser wallet on a computer at the community's website ("Add this browser's wallet"). Nothing is sent. Whether a device can hold the key (`notAvailable`) is the pre-plan's rule | A0n | 7.3, `ApprovalDevices.test.tsx` |
 | US-34 | Member | As a Member whose Face ID or fingerprints changed, I want to be told this phone stopped approving and to add it again in one step, so that I can keep paying | P0 | The Payments section and a scan show "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again." and "Add this phone again" removes the old device at the community and adds a new one. That a change ends the key (`lost`) is the pre-plan's guarantee on both platforms | A1l, B2l | 7.3, `paymentEnrol.test.ts`, lab case on both phones |
@@ -371,7 +371,7 @@ screens will"). Payments reuses it; it is not rebuilt.
 |---|---|---|---|
 | Reading a community's step-up | `vtcApprover/shownStepUp.ts`, `checkShownStepUp` | Every check of §3.5 step 4 on a `requests/show` answer: issuer is the community and its proof verifies for `authentication` (:139-154); recipient and subject this phone's identity; clock within 45 s (:21-25); not expired; `sessionId` absent and `boundTo` present; `approverSigned` accepted and this phone's approver listed; exact JSON; the digest equals `boundTo`. Refusals `malformed`, `notFromCommunity`, `otherIdentity`, `clock`, `expired`, `notOneOperation`, `approverNotAccepted`, `approverNotListed`, `bindingMismatch`, `numberNotExact` (:28-47) | A test with a payments operation, including a `type` that carries `#request` (§3.5) |
 | The binding digest | `vtcApprover/stepUpDigest.ts` | `domain_digest` with `vtc/step-up/v1\0`, tested against upstream's pinned vectors and the browser plugin's (`__tests__/vtcApproverShown.test.ts:22-47`, `fixtures/vtcApproverPluginVector.json`) | nothing |
-| The approver key | `vtcApprover/approverKey.ts`, `ApproverKeys` | One software Ed25519 key per community and identity, in react-native-keychain with `BIOMETRY_CURRENT_SET` (:51) and `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` (`storeSecret`, :56-64), read for one signature and zeroed (:86-92); a changed Face ID or fingerprint set "ends a key" and it reads as `lost` (:5-6, :84-85). Failures `notAvailable`, `exists`, `notUsable`, `cancelled`, `lost`, `unavailable`, `held` (:22-35). Header: "iPhone only." (:8) | Nothing here: Android is the pre-plan `approver-key-android-plan`'s, which keeps these failure codes (this plan's §3.3, 7.9 moved); words that are not "Face ID" only are this plan's (this plan's §6.2) |
+| The approver key | `vtcApprover/approverKey.ts`, `ApproverKeys` | One software Ed25519 key per community and identity, in react-native-keychain with `BIOMETRY_CURRENT_SET` (:51) and `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` (`storeSecret`, :56-64), read for one signature and zeroed (:86-92); a changed Face ID or fingerprint set "ends a key" and it reads as `lost` (:5-6, :84-85). Failures `notAvailable`, `exists`, `notUsable`, `cancelled`, `lost`, `unavailable`, `held` (:22-35). Header: "iPhone only." (:8) | Nothing here: Android is the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md)'s, which keeps these failure codes (this plan's §3.3, 7.9 moved); words that are not "Face ID" only are this plan's (this plan's §6.2) |
 | Where the key may live | `vtcApprover/availability.ts`, `approverKeysAvailable` | `Platform.OS === 'ios' && interfaceIdiom === 'phone'` (:8-9); the test excludes Android, iPad and Mac on purpose (`__tests__/vtcApproverKey.test.ts:236-250`); no commit gives a reason (#1592, d81c49155: "iPhone only. Nothing uses it yet."). Nothing else in Keyring excludes a tablet: `ownerConfirm.ts`, `uvKey.ts` and `AttestationModule.kt` have no idiom check; iPad is a build target (`app/ios/AriesBifold.xcodeproj/project.pbxproj:732`, `TARGETED_DEVICE_FAMILY = "1,2"`) | Nothing here: the rule of this plan's §3.3 for both platforms is the pre-plan's |
 | The approver statement | `vtcApprover/approverStatement.ts` | `signStepUpStatement` and `signEnrolStatement` (purpose `enrol`, `boundTo` the enrolment id, :172); payload `{purpose, subject, audience, challenge, boundTo}`; proof for `authentication`; checked locally before use; each statement bound once | It builds `attest/0.1` (`ATTEST_TYPE`, :20); payment enrolment requires `attest/0.2` (§3.4) |
 | Signing as the member | `vtcApprover/identitySignature.ts`, `signAsIdentity`, `withIdentityAgent` | The VTA signs as the identity with `vault/sign-trust-task` (0.2, else 0.1; `module/VtaClient.ts:253-254, :2651-2670`) from the persona's vault entry; `assertionMethod` for `approve-response`, `authentication` otherwise (:93-94); the returned proof is checked against the persona's DID document for that purpose (:140-153); a VTA that signs for `authentication` only is `agentNeedsUpdate` (:154-156) | The payments document types (§3.2) |
@@ -463,13 +463,13 @@ signature only (`approverKey.ts:86-92`).
   `kSecAccessControlTouchIDCurrentSet` (`node_modules/react-native-keychain/ios/RNKeychainManager/RNKeychainManager.m:193-194`);
   `WHEN_PASSCODE_SET_THIS_DEVICE_ONLY` keeps it out of backups; a read after the set
   changes returns nothing, which `approverKey.ts:84-85` reads as `lost`.
-- **Android, and both platforms' rule: the pre-plan `approver-key-android-plan`.**
+- **Android, and both platforms' rule: the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md).**
   **Assumption:** that pre-plan has landed before this plan's P0 exit: `ApproverKeys`
   keeps its API and its failure codes (`notAvailable`, `exists`, `notUsable`,
   `cancelled`, `lost`, `unavailable`, `held`, `approverKey.ts:22-35`) and gives the
   four guarantees above on iPhone and Android alike, hardware-backed where the phone
   has it. **Why:** Brendan's decision of 2026-12-18 makes the key's parity a workstream
-  of its own, built and unit-tested on `feat/android-approver-key` (local, not pushed) and proven on two physical phones (below). **Fallback, same
+  of its own, built and unit-tested on `feat/android-approver-key` (open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), not yet merged) and proven on two physical phones (below). **Fallback, same
   tier:** if it has not landed, P0 ships for iPhone members only, with an Android
   phone shown A0n's "can't keep a key" words, which is the module's behaviour today
   (`availability.ts:8-9`). Brendan does not want that fallback ("Need Android and
@@ -853,7 +853,7 @@ and paste is the same-tier route.
   `did:key` (§3.3). The platform's hardware holds the lock around it instead.
 - **D2, closed: the Android key store is native code in
   `packages/react-native-attestation`.** Decided by Brendan on 2026-12-18, with the
-  key's parity moved to the pre-plan `approver-key-android-plan`. Why: it gives the
+  key's parity moved to the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md). Why: it gives the
   iPhone's guarantees with code Keyring already maintains (Keystore, StrongBox,
   `BiometricPrompt`, `setInvalidatedByBiometricEnrollment`, in `AttestationModule.kt`)
   and forks no library. Rejected with it: react-native-keychain 10.0.0 as it is, whose
@@ -1117,7 +1117,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 
 | Tier | Exit criterion | Demo or test |
 |---|---|---|
-| P0 | With the approver key on Android and iPhone in place (the pre-plan `approver-key-android-plan`, a dependency) and the switch on, a member on a physical iPhone **and** a member on a physical Android phone each add their phone at a lab community (from the community screen or My Agent), approve a website payment from a scan and from a pasted link, which pays once on the simulated seller; a changed biometric set ends the key on both and "Add this phone again" recovers; a device that can't hold a key says why; a lost phone is pointed to the website; and every refusal, by the phone or by the community, sends nothing more and says why | the community-pay lab case and the refusal-codes lab case, then the physical-phone case on one iPhone and one Android phone |
+| P0 | With the approver key on Android and iPhone in place (the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), a dependency) and the switch on, a member on a physical iPhone **and** a member on a physical Android phone each add their phone at a lab community (from the community screen or My Agent), approve a website payment from a scan and from a pasted link, which pays once on the simulated seller; a changed biometric set ends the key on both and "Add this phone again" recovers; a device that can't hold a key says why; a lost phone is pointed to the website; and every refusal, by the phone or by the community, sends nothing more and says why | the community-pay lab case and the refusal-codes lab case, then the physical-phone case on one iPhone and one Android phone |
 | P1 | P0, plus seeing whether it was paid, the community's other phones with removal, the re-scan explanation, seller names, and large text, screen reader and every shipped language | Flows A–C and F walked through on both phones, with the unit tests |
 | P2 | P1, plus the owner approving their agent's payment with their own card (D3, settled) | the own-card lab case with a `vta-mcp` agent |
 
@@ -1125,7 +1125,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 |---|---|---|
 | App | Alberto | 7.1, 7.3, 7.5, 7.6 |
 | Protocol and keys | Alberto, reviewed by Brendan | 7.2, 7.4, 7.8 |
-| Dependency: the approver key on Android and iPhone | the pre-plan `approver-key-android-plan` (Brendan; built and unit-tested on `feat/android-approver-key`, not pushed) | 7.9 (moved) |
+| Dependency: the approver key on Android and iPhone | the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (Brendan; built and unit-tested on `feat/android-approver-key`, open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), not yet merged) | 7.9 (moved) |
 | Mocks | UI-UX lane | 7.1 (kit redraw) |
 | P2 own-card app | Alberto (**Assumption:** the App lane's owner; fallback, same tier: Brendan) | 7.7 |
 
@@ -1136,7 +1136,7 @@ flowchart LR
     S2 --> S4["7.4 read and check a payment"]
     S3 --> S5["7.5 approve and answer"]
     S4 --> S5
-    S9["Dependency: approver key on Android and iPhone<br/>(pre-plan approver-key-android-plan, built, not pushed)"] -.-> S5
+    S9["Dependency: approver key on Android and iPhone<br/>(pre-plan approver-key-android-plan, draft PR 54, not yet merged)"] -.-> S5
     S5 --> S8["7.8 lab confirmation"]
     S5 --> S6["7.6 status, other phones, a11y (P1)"]
     S1 --> S7["7.7 own card (P2)"]
@@ -1144,13 +1144,13 @@ flowchart LR
     linkStyle 3 stroke-width:4px
     linkStyle 7 stroke-width:4px
 ```
-The critical path is 7.2 → 7.3 → 7.5 → 7.6. 7.1 and 7.2 start together; 7.4 runs beside 7.3; 7.8 is a check after 7.5, gating nothing. The approver key on Android and iPhone is upstream of us: owned by the pre-plan `approver-key-android-plan`, status "built and unit-tested, proven on two Android phones, not pushed"; it must have landed before the P0 exit's runs on the two physical phones, and no step of this plan waits on it before then (the module's iPhone key serves the jest suites and the iPhone run). Fallback, same tier, if it has not landed: P0 for iPhone members only, an Android phone shown A0n (this plan's §3.3), a fallback Brendan does not want. 7.9 keeps its id as `moved`.
+The critical path is 7.2 → 7.3 → 7.5 → 7.6. 7.1 and 7.2 start together; 7.4 runs beside 7.3; 7.8 is a check after 7.5, gating nothing. The approver key on Android and iPhone is upstream of us: owned by the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), status "built and unit-tested, proven on two Android phones, open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), not yet merged"; it must have landed before the P0 exit's runs on the two physical phones, and no step of this plan waits on it before then (the module's iPhone key serves the jest suites and the iPhone run). Fallback, same tier, if it has not landed: P0 for iPhone members only, an Android phone shown A0n (this plan's §3.3), a fallback Brendan does not want. 7.9 keeps its id as `moved`.
 
 | PR n of N | Step | Tier | Base | Can start after |
 |---|---|---|---|---|
 | 1 of 9 | 7.1 | P0 | feat/agent-payments-plan | none |
 | 2 of 9 | 7.2 | P0 | feat/agent-payments-plan | none |
-| 3 of 9 | 7.9 | P0 | moved: the pre-plan `approver-key-android-plan`, not a PR of this plan | none |
+| 3 of 9 | 7.9 | P0 | moved: the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), not a PR of this plan | none |
 | 4 of 9 | 7.3 | P0 | PR 2 | PR 1, PR 2 |
 | 5 of 9 | 7.4 | P0 | PR 2 | PR 2 |
 | 6 of 9 | 7.5 | P0 | PR 5 | PR 4, PR 5 |
@@ -1210,7 +1210,7 @@ request builders beside `enrolRequest.ts` and `enrolFlow.ts`'s order; the local
 "already a device" check; K1b, K2–K4, A0n, A1l, A3a, A3g, A3h and A5; Flow C: K1a,
 K1c, removal with "not found" counting as removed.
 
-Also Alberto's (companion 2026-12-20-bam §2): the wording in
+Also Alberto's (companion [2026-12-20-bam](./agent-payments-plan/2026-12-20-bam.md) §2): the wording in
 `packages/core/src/modules/trust-tasks/vtcApprover/screens/copy.ts` that is still
 iPhone-only, so an Android phone that can now hold the key is not told it cannot:
 `refusalIphoneOnly` ("Approvals only work on an iPhone.", :163-164, used by
@@ -1318,11 +1318,11 @@ the lab VTA signs an `approve-response/0.7` for `assertionMethod` through
 
 ### 7.9 The approver key on Android and iPhone: moved to the pre-plan (P0)
 
-**Owner:** the pre-plan `approver-key-android-plan` (Brendan)
+**Owner:** the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (Brendan)
 
 **Moved** on 2026-12-18 by Brendan's decision: the approver key's parity is its own
-pre-plan and workstream, `docs/plans/approver-key-android-plan.md` on the branch
-`feat/android-approver-key`, built and unit-tested, not yet pushed (make it a link once both branches land).
+pre-plan and workstream, [`docs/plans/approver-key-android-plan.md`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) on the branch
+`feat/android-approver-key`, built and unit-tested and open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), not yet merged.
 This plan assumes it has landed (§3.3): `ApproverKeys` on iPhone and Android with the
 four guarantees and the same `ApproverKeyFailure` codes; the Android key store in
 `packages/react-native-attestation` (D2, closed, §5); a strong biometric and a
@@ -1383,7 +1383,7 @@ fallback, and the Android run of the P0 exit waits for the pre-plan.
 - **The approver key:** an Ed25519 software key; on iPhone in the keychain behind
   `BIOMETRY_CURRENT_SET`, on Android sealed by a Keystore key that needs a strong
   biometric on every use and ends on an enrolment change (the pre-plan
-  `approver-key-android-plan`); never in a backup; in memory for one signature
+  [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md)); never in a backup; in memory for one signature
   (this plan's §3.3). Never a hardware-resident key.
 - **Not this plan: sign-in's UV key on Android.** `module/uvKey.ts:14-24` claims what
   react-native-keychain 10.0.0 does not give on Android (a 5 s window open to the
@@ -1436,7 +1436,7 @@ longer touches this plan: payments does not borrow, the VTA signs (§3.2), and
 `task-consent/decision` (`vta-sdk/src/trust_task_proof/purpose.rs@007dd875e:126-131`).
 
 **Blocked on whom.** P0's Android run waits on the pre-plan
-`approver-key-android-plan` (Brendan's workstream, built, needs push and merge; same-tier fallback
+[`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (Brendan's workstream, built and open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), needs the merge; same-tier fallback
 in 7.9); P2 waits on no decision, only on P1 being done in order (D3 is settled). No step waits on an upstream answer: each ask has a
 fallback.
 
@@ -1447,5 +1447,5 @@ fallback.
 | [2026-12-18-al.md](./agent-payments-plan/2026-12-18-al.md) | How this plan was researched and checked, the mocks, and the own-card design for the P2 option |
 | [2026-12-18-bam.md](./agent-payments-plan/2026-12-18-bam.md) | The check of this plan against the VTI branch tip and the 17 and 18 Dec upstream documents, the reworked personas and stories and what follows from them, and what was not verified |
 | [2026-12-18-bam-2.md](./agent-payments-plan/2026-12-18-bam-2.md) | The second independent review and its disposition: the plan rebased on the existing `vtcApprover` module, Android and iPhone parity, the same-phone route, and the new bad-day stories |
-| [2026-12-18-bam-3.md](./agent-payments-plan/2026-12-18-bam-3.md) | The key's parity moved to the pre-plan `approver-key-android-plan` and D2 closed; the real routes for a device that can't hold a key; every open item of the plan and its companions inventoried and settled, assumed or left open; the mocks' defects frame by frame |
+| [2026-12-18-bam-3.md](./agent-payments-plan/2026-12-18-bam-3.md) | The key's parity moved to the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) and D2 closed; the real routes for a device that can't hold a key; every open item of the plan and its companions inventoried and settled, assumed or left open; the mocks' defects frame by frame |
 | [2026-12-20-bam.md](./agent-payments-plan/2026-12-20-bam.md) | The approval key proven on two Android phones (Android 13 and 17), what stays unproven, the two strings that still say iPhone only, and the settling of D3, D4 and D5 (the own-card app is P2) |
