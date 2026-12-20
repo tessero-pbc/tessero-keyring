@@ -35,7 +35,7 @@ describe('isApproverKeyLabImport', () => {
   it('does not match the lab’s own files or other modules', () => {
     expect(isApproverKeyLabImport('./ApproverKeyTest', '/repo/app/src/approver-key-lab/index.tsx')).toBe(false)
     expect(isApproverKeyLabImport('../approver-key-lab', '/repo/app/src/approver-key-lab/DeveloperSection.tsx')).toBe(
-      false,
+      false
     )
     expect(isApproverKeyLabImport('./src/demo-profiles', app)).toBe(false)
     expect(isApproverKeyLabImport('./src/approver-key-lab-notes', app)).toBe(false)

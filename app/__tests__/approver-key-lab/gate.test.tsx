@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
 import { Text } from 'react-native'
 
-import { ApproverKeyLabDeveloperSection, ApproverKeyLabGate } from '../../src/approver-key-lab'
+import { ApproverKeyLabDeveloperSection, ApproverKeyLabGate } from '../../src/approver-key-lab/index'
 
 const mockHide = jest.fn()
 jest.mock('react-native-splash-screen', () => ({ __esModule: true, default: { hide: () => mockHide() } }))
@@ -22,7 +22,7 @@ jest.mock('../../src/approver-key-lab/ApproverKeyTest', () => {
       mockReact.createElement(
         Pressable,
         { testID: 'lab-close', onPress: onClose },
-        mockReact.createElement(T, null, 'the lab screen'),
+        mockReact.createElement(T, null, 'the lab screen')
       ),
   }
 })
@@ -34,7 +34,7 @@ describe('ApproverKeyLabGate (a test build)', () => {
     const { getByText, queryByText } = render(
       <ApproverKeyLabGate>
         <Text>the app</Text>
-      </ApproverKeyLabGate>,
+      </ApproverKeyLabGate>
     )
     expect(getByText(/TEST BUILD: not shipped/)).toBeTruthy()
     expect(queryByText('the app')).toBeNull()
@@ -45,7 +45,7 @@ describe('ApproverKeyLabGate (a test build)', () => {
     const { getByTestId, getByText } = render(
       <ApproverKeyLabGate>
         <Text>the app</Text>
-      </ApproverKeyLabGate>,
+      </ApproverKeyLabGate>
     )
     fireEvent.press(getByTestId(id('ApproverKeyTestGateOpen')))
     expect(getByText('the lab screen')).toBeTruthy()
@@ -57,7 +57,7 @@ describe('ApproverKeyLabGate (a test build)', () => {
     const { getByTestId, getByText } = render(
       <ApproverKeyLabGate>
         <Text>the app</Text>
-      </ApproverKeyLabGate>,
+      </ApproverKeyLabGate>
     )
     fireEvent.press(getByTestId(id('ApproverKeyTestGateApp')))
     expect(getByText('the app')).toBeTruthy()

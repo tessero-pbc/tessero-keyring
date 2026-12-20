@@ -97,8 +97,8 @@ describe('ApproverKeyTest (the lab screen)', () => {
     fireEvent.press(getByTestId(id('ApproverKeyTestCapability')))
     await waitFor(() =>
       expect(getByTestId(id('ApproverKeyTestLog')).props.children).toMatch(
-        /Capability: approverKeysAvailable\(\) = true/,
-      ),
+        /Capability: approverKeysAvailable\(\) = true/
+      )
     )
     expect(getByTestId(id('ApproverKeyTestLog')).props.children).toMatch(/getSupportedBiometryType\(\) = null/)
   })

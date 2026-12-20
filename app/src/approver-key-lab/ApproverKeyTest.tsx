@@ -119,7 +119,9 @@ const ApproverKeyTest: React.FC<Props> = ({ onClose }) => {
     const started = Date.now()
     const signature = await (await keys.signer(PLACE, did, 'stepUp', 'Approver key test: sign')).sign(message)
     const verifies = ed25519.verify(signature, message, publicKeyOf(did))
-    return `signed in ${Date.now() - started} ms; signature ${verifies ? 'VERIFIES' : 'DOES NOT VERIFY'} against the did:key`
+    return `signed in ${Date.now() - started} ms; signature ${
+      verifies ? 'VERIFIES' : 'DOES NOT VERIFY'
+    } against the did:key`
   }
 
   const capability = run('Capability', async () => {

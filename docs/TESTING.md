@@ -76,9 +76,11 @@ What keeps it out of a default build, and what fails when it leaks:
 | `scripts/ci/check-no-approver-lab.sh <bundle>` (tests: `check-no-approver-lab.test.mjs`) | Testing (the dev bundle), Test builds (Android and iOS simulator bundles), Staging (both store bundles) | the bundle contains the lab's marker, banner or chooser test ID. `--expect` is the opposite check (the lab build must carry all three) |
 | `app/__tests__/approver-key-lab/`, `app/__tests__/metro/isApproverKeyLabImport.test.ts` | Testing (`yarn test`) | the stub's surface drifts from the real door, the matcher or the switch changes, or the lab stops letting itself in (`refreshHolds` and `noteAccepted` at mount: without them every signature is refused as `held`) |
 
-Both halves of the switch have to be tested in both states: `yarn typecheck` and `yarn test` run the real door and the
-stub side by side (jest does not use Metro's resolver, so the tests import each directly), and the bundle check is the
-proof for what Metro actually produced.
+Both halves of the switch have to be tested in both states: `yarn typecheck` compiles the real door and the stub
+together. `yarn test` runs as a default build does: `app/jest.config.js` maps the door to the stub unless
+`KEYRING_APPROVER_TEST=1` (so the Developer snapshot has no lab row), and the lab's own tests import the real door by its
+`/index` path. `KEYRING_APPROVER_TEST=1 yarn jest __tests__/approver-key-lab __tests__/metro` runs them with the switch on.
+The bundle check is the proof for what Metro actually produced.
 
 ## Git hooks
 

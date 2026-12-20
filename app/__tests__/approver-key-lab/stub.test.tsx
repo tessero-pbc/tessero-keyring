@@ -4,7 +4,7 @@ import { render } from '@testing-library/react-native'
 import React from 'react'
 import { Text } from 'react-native'
 
-import * as real from '../../src/approver-key-lab'
+import * as real from '../../src/approver-key-lab/index'
 import * as stub from '../../metro/approverKeyLabStub'
 
 jest.mock('@bifold/core', () => ({
@@ -32,7 +32,7 @@ describe('approverKeyLabStub (a default build)', () => {
     const { getByText, queryByText, queryByTestId } = render(
       <stub.ApproverKeyLabGate>
         <Text>the app</Text>
-      </stub.ApproverKeyLabGate>,
+      </stub.ApproverKeyLabGate>
     )
     expect(getByText('the app')).toBeTruthy()
     expect(queryByText(/TEST BUILD/)).toBeNull()
