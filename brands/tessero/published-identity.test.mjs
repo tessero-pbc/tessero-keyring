@@ -42,6 +42,8 @@ const PUBLISHED = {
   },
   ios: {
     bundleId: 'network.tessero.openvti.keyring',
+    // The App Store team the store app is signed by.
+    teamId: '8J4PUNXBV6',
     linkHosts: 'invite.keyring.tessero.network witness.keyring.tessero.network',
     domains: [
       'applinks:invite.keyring.tessero.network',
@@ -105,6 +107,7 @@ test('iOS: apply.mjs gives this pack the published settings, links and older key
   assert.equal(setting(xcconfig, 'BRAND_DISPLAY_NAME'), PUBLISHED.displayName)
   assert.equal(setting(xcconfig, 'BRAND_URL_SCHEME'), PUBLISHED.scheme)
   assert.equal(setting(xcconfig, 'BRAND_LINK_HOSTS'), PUBLISHED.ios.linkHosts)
+  assert.equal(setting(xcconfig, 'BRAND_DEVELOPMENT_TEAM'), PUBLISHED.ios.teamId)
   assert.equal(expand('$(ASSETCATALOG_COMPILER_APPICON_NAME)', xcconfig), PUBLISHED.ios.iconSet)
   assert.equal(setting(xcconfig, 'BRAND_LEGACY_WAKE_KEYS'), PUBLISHED.legacyWakeKeys.join(' '))
   const plist = expand(fs.readFileSync(path.join(root, 'app/ios/AriesBifold/Info.plist'), 'utf8'), xcconfig)
@@ -143,4 +146,14 @@ test('iOS: the wake line and the older keys have the published words, in every l
     assert.equal(localizableLine(text, 'KEYRING_WAKE'), line, lang)
     for (const key of PUBLISHED.legacyWakeKeys) assert.equal(localizableLine(text, key), line, `${lang} ${key}`)
   }
+})
+
+test("iOS: the store archive's release.xcconfig signs every target with the pack's team", () => {
+  // xcodebuild -xcconfig applies it to the Pods' targets too, which do not read Brand.xcconfig: it names the team itself.
+  const release = fs.readFileSync(path.join(PACK, '../../release.xcconfig'), 'utf8')
+  const line = (key) => release.match(new RegExp(`^${key}[ \\t]*=[ \\t]*(.*)$`, 'm'))?.[1]
+  assert.equal(line('BRAND_DEVELOPMENT_TEAM'), PUBLISHED.ios.teamId)
+  assert.equal(line('DEVELOPMENT_TEAM'), '$(BRAND_DEVELOPMENT_TEAM)')
+  assert.equal(line('PROVISIONING_PROFILE_SPECIFIER'), 'ASML Wallet App Store')
+  assert.equal(brand.native.ios.teamId, PUBLISHED.ios.teamId)
 })

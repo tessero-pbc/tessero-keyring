@@ -28,6 +28,7 @@
     "android": { "applicationId": "network.tessero.openvti.keyring" },
     "ios": {
       "bundleId": "network.tessero.openvti.keyring",
+      "teamId": "8J4PUNXBV6",
       "associatedDomains": [
         "applinks:invite.keyring.tessero.network",
         "applinks:invite.keyring.tessero.network?mode=developer",

@@ -19,7 +19,6 @@ import {
   TourProvider,
   WitnessErrorDialogContainer,
 } from '@bifold/core'
-import messaging from '@react-native-firebase/messaging'
 import merge from 'lodash.merge'
 import { useNavigationContainerRef } from '@react-navigation/native'
 import React, { useCallback, useEffect, useMemo } from 'react'
@@ -38,6 +37,7 @@ import { ErrorBoundaryWrapper } from '@/errors/components/ErrorBoundary'
 import { localization } from '@/localization'
 import { withOta } from '@/ota/withOta'
 import { onPushWake, openApprovalsOnTap, openMessagesOnTap } from '@/push/pushHandlers'
+import { pushGatewayUrl, pushMessaging } from '@/push/pushMessaging'
 import { pushMode } from '@/push/pushMode'
 import { relayPushLocalization } from '@/push/relayPushStrings'
 import PushStartup from '@/push/PushStartup'
@@ -58,10 +58,13 @@ initLanguages(pushMode(Config) === 'relay' ? merge({}, localization, relayPushLo
 // Registering these handlers contacts nobody: Firebase's automatic start is off
 // (firebase.json), and the platform push service first hears of this install
 // when the person turns notifications on (src/push/pushPlatform.ts).
-messaging().setBackgroundMessageHandler(async (message) =>
+// A build without push (no push path, or no Firebase app: src/push/pushMessaging.ts)
+// registers neither, and never calls messaging(), which throws with no Firebase app.
+const appPushMessaging = pushMessaging()
+appPushMessaging?.setBackgroundMessageHandler(async (message) =>
   onPushWake('background', message, (m, d) => BCLogger.info(m, d))
 )
-messaging().onMessage(async (message) => onPushWake('foreground', message, (m, d) => BCLogger.info(m, d)))
+appPushMessaging?.onMessage(async (message) => onPushWake('foreground', message, (m, d) => BCLogger.info(m, d)))
 
 // Before anything renders. The hidden-vetting modules register their seams on
 // evaluation, and a bundler has no reason to evaluate a module whose exports
@@ -111,18 +114,21 @@ const App = () => {
   // module load there is no activity yet, so that tap was dropped and a cold
   // start landed on My Agent instead of Requests (232, Android). iOS reports its
   // taps through the app delegate and is unaffected.
-  useEffect(
-    () =>
-      openApprovalsOnTap(Config.PUSH_GATEWAY_URL, messaging(), (kind) =>
-        openAppLink(kind === 'messages' ? MESSAGES_LINK : APPROVALS_LINK)
-      ),
-    []
-  )
+  useEffect(() => {
+    const source = pushMessaging()
+    return source
+      ? openApprovalsOnTap(pushGatewayUrl(), source, (kind) =>
+          openAppLink(kind === 'messages' ? MESSAGES_LINK : APPROVALS_LINK)
+        )
+      : undefined
+  }, [])
   // Relay-native push: its notification is only ever for a message.
-  useEffect(
-    () => (pushMode(Config) === 'relay' ? openMessagesOnTap(messaging(), () => openAppLink(MESSAGES_LINK)) : undefined),
-    []
-  )
+  useEffect(() => {
+    const source = pushMessaging()
+    return pushMode(Config) === 'relay' && source
+      ? openMessagesOnTap(source, () => openAppLink(MESSAGES_LINK))
+      : undefined
+  }, [])
 
   /**
    * Leaving a screen that failed. The boundary calls this before it renders

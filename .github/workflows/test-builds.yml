@@ -270,6 +270,9 @@ jobs:
             if [ -z "${PUSH_GATEWAY_URL}" ]; then
               echo "::error::push: on was asked for, but the repository variable PUSH_GATEWAY_URL is not set: there is no default gateway"; exit 1
             fi
+            if [ ! -f ios/GoogleService-Info.plist ]; then
+              echo "::error::push: on was asked for, but the active brand pack has no Firebase config (GoogleService-Info.plist): push needs one"; exit 1
+            fi
             echo "PUSH_GATEWAY_URL=${PUSH_GATEWAY_URL}" >> .env
             echo "PUSH_APNS_ENVIRONMENT=production" >> .env
           fi
@@ -420,6 +423,9 @@ jobs:
             if [ -z "${PUSH_GATEWAY_URL}" ]; then
               echo "::error::push: on was asked for, but the repository variable PUSH_GATEWAY_URL is not set: there is no default gateway"; exit 1
             fi
+            if [ ! -f android/app/google-services.json ]; then
+              echo "::error::push: on was asked for, but the active brand pack has no Firebase config (google-services.json): push needs one"; exit 1
+            fi
             project=$(jq -r '.project_info.project_id // empty' android/app/google-services.json)
             if [ "${project}" != "${PUSH_FCM_PROJECT_ID}" ]; then
               echo "::error::push: on was asked for, but google-services.json is project '${project}', not '${PUSH_FCM_PROJECT_ID}': a store build would leave push off on Android"; exit 1
@@ -491,7 +497,7 @@ jobs:
           push=${{ inputs.push == 'on' && 'on' || 'off' }}
           push_gateway_url=${{ inputs.push == 'on' && vars.PUSH_GATEWAY_URL || 'none' }}
           push_fcm_project_id=${{ inputs.push == 'on' && (vars.PUSH_FCM_PROJECT_ID || 'keyring-9c764') || 'none' }}
-          google_services_project=$(jq -r '.project_info.project_id // empty' app/android/app/google-services.json)
+          google_services_project=$( [ -f app/android/app/google-services.json ] && jq -r '.project_info.project_id // empty' app/android/app/google-services.json || echo none)
           EOF
           cat out/manifest.txt >> "$GITHUB_STEP_SUMMARY"
 

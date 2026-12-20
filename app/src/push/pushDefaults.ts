@@ -24,6 +24,7 @@ import BCLogger from '@/utils/logger'
 
 import { setMediatorDeviceInfo } from './mediatorDeviceInfo'
 import { pushNotificationsConfig, type PermissionState, type PushNotificationsConfig } from './pushConfig'
+import { pushGatewayUrl, pushMessaging } from './pushMessaging'
 import type { PushRegistration } from './pushGateway'
 import { pushMode } from './pushMode'
 import {
@@ -250,7 +251,7 @@ export function showHandleLimit(): void {
 /** {@link PushWakeDeps} for the running app. */
 export function appPushWakeDeps(agent: Agent): PushWakeDeps {
   return {
-    gatewayUrl: Config.PUSH_GATEWAY_URL,
+    gatewayUrl: pushGatewayUrl(),
     agentDid: () => vtaAgent.agentAddress(),
     pushRegistration: platformPushRegistration,
     setWake: (wake, opts) => vtaAgent.setThisDeviceWake(agent, wake, opts),
@@ -341,7 +342,9 @@ export function appPushNotificationsConfig(): PushNotificationsConfig | undefine
     requestPermission: requestNotificationPermission,
     log: (message: string, data?: Record<string, unknown>) => BCLogger.info(message, data),
   }
+  // Relay-native push needs a Firebase app too (pushMessaging.ts): without one, no prompt and no switch.
   if (pushMode(Config) === 'relay') {
+    if (!pushMessaging()) return undefined
     return pushNotificationsConfig({
       ...common,
       relayNative: true,
@@ -354,7 +357,7 @@ export function appPushNotificationsConfig(): PushNotificationsConfig | undefine
   }
   return pushNotificationsConfig({
     ...common,
-    gatewayUrl: Config.PUSH_GATEWAY_URL,
+    gatewayUrl: pushGatewayUrl(),
     enableWake: (agent) => enablePushWake(appPushWakeDeps(agent)),
     clearWake: clearPushWake,
     unregister: () => unregisterPhoneFromGateway(),
