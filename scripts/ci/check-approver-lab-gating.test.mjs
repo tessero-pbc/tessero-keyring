@@ -18,6 +18,7 @@ const FILES = [
   'app/metro/approverKeyLabStub.tsx',
   'app/metro/isApproverKeyLabImport.js',
   'app/metro.config.js',
+  'app/jest.config.js',
   'app/android/app/build.gradle',
   'app/android/gradle.properties',
   'packages/core/src/index.ts',
@@ -75,6 +76,10 @@ test('a caller that stops using the door fails', () => {
 test('metro that keeps the lab by default fails', () => {
   expectProblem(tree(({ edit }) => edit('app/metro.config.js', (s) => s.replace('const stripApproverKeyLab = !approverKeyLabEnabled(process.env)', 'const stripApproverKeyLab = false'))), /must be stripped unless the switch says otherwise/)
   expectProblem(tree(({ edit }) => edit('app/metro.config.js', (s) => s.replace('if (stripApproverKeyLab && isApproverKeyLabImport', 'if (isApproverKeyLabImport'))), /no longer swaps the lab door for the stub/)
+})
+
+test('a jest config that keeps the lab by default fails', () => {
+  expectProblem(tree(({ edit }) => edit('app/jest.config.js', (s) => s.replace('const approverKeyLabDoor = approverKeyLabEnabled(process.env)', 'const approverKeyLabDoor = true'))), /no longer maps the approver key lab door to the stub/)
 })
 
 test('a looser switch fails', () => {

@@ -10,7 +10,7 @@
 //   1. a file other than the door's two callers (app/App.tsx, app/src/screens/Developer.tsx) reaches into
 //      app/src/approver-key-lab, or the barrel of a package names the screen;
 //   2. a caller imports anything but the door (the metro rule swaps only the door);
-//   3. metro.config.js does not strip the lab by default (the switch must be `=== '1'`, the rule must be applied);
+//   3. metro.config.js (and jest.config.js, for the tests) does not strip the lab by default (the switch must be `=== '1'`, the rule must be applied);
 //   4. build.gradle names the property outside its `hasProperty` block, or a gradle.properties / .env file sets it;
 //   5. a workflow sets the switch or the property, other than the manual lab workflow (the way "only test builds set
 //      E2E_CLOCKS" is held), or the manual lab workflow gains another trigger, a secret, or a way to publish;
@@ -57,7 +57,7 @@ export function checkGating(root) {
   const sources = [
     ...walk(root, 'app', (f) => /\.(tsx?|jsx?|mjs)$/.test(f) && !/\.test\.[tj]sx?$/.test(f)),
     ...walk(root, 'packages', (f) => /\/src\/.*\.(tsx?|jsx?)$/.test(f) && !/\.test\.[tj]sx?$/.test(f)),
-  ].filter((f) => !f.startsWith('app/src/approver-key-lab/') && !f.startsWith('app/metro/') && f !== 'app/metro.config.js')
+  ].filter((f) => !f.startsWith('app/src/approver-key-lab/') && !f.startsWith('app/metro/') && f !== 'app/metro.config.js' && f !== 'app/jest.config.js')
   for (const f of sources) {
     const src = read(root, f)
     for (const spec of importSpecifiers(src)) {
@@ -87,6 +87,12 @@ export function checkGating(root) {
   const matcher = need('app/metro/isApproverKeyLabImport.js')
   if (!/return env\.KEYRING_APPROVER_TEST === '1'/.test(matcher)) {
     problems.push("app/metro/isApproverKeyLabImport.js: the switch must be `env.KEYRING_APPROVER_TEST === '1'` and nothing looser")
+  }
+
+  // The test runner sees a default build too: its door is the stub unless the same switch says otherwise.
+  const jest = need('app/jest.config.js')
+  if (!/approverKeyLabEnabled\(process\.env\)\s*\?\s*\{\}\s*:\s*\{ '\(\^\|\/\)approver-key-lab\$': '<rootDir>\/metro\/approverKeyLabStub\.tsx' \}/.test(jest)) {
+    problems.push('app/jest.config.js no longer maps the approver key lab door to the stub unless the switch is on')
   }
 
   // 4. Gradle: the property only inside its own block; nothing sets it by default.
