@@ -272,7 +272,7 @@ export function iosDeviceCaps(udid, ports = {}) {
     //   cd ~/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent
     //   xcodebuild -project WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \
     //     -destination "id=<IOS_UDID>" DEVELOPMENT_TEAM=<team> \
-    //     PRODUCT_BUNDLE_IDENTIFIER=org.openvti.keyring.WebDriverAgentRunner \
+    //     PRODUCT_BUNDLE_IDENTIFIER=<app id>.WebDriverAgentRunner \
     //     -allowProvisioningUpdates build-for-testing
     "appium:allowProvisioningDeviceRegistration": true,
     // default 8100 can be taken by other tooling on the host; WDA_LOCAL_PORT

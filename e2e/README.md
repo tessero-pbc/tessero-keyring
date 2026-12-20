@@ -496,7 +496,7 @@ FORCE_BUNDLING=1 xcodebuild -workspace AriesBifold.xcworkspace -scheme AriesBifo
 cd ~/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent
 xcodebuild -project WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \
   -destination "id=<DEVICE_UDID>" DEVELOPMENT_TEAM=<YOUR_TEAM_ID> \
-  PRODUCT_BUNDLE_IDENTIFIER=org.openvti.keyring.WebDriverAgentRunner \
+  PRODUCT_BUNDLE_IDENTIFIER=<app id>.WebDriverAgentRunner \
   -derivedDataPath ~/Library/Developer/Xcode/DerivedData/WDA-e2e-<last 8 of UDID> \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration build-for-testing
 ```
@@ -1144,7 +1144,7 @@ Exit: 0 pass, 2 did not lock, 3 no pickup, 4 undecided, 1 the run failed.
 cd ~/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent
 xcodebuild -project WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \
   -destination "id=<IPHONE_UDID>" DEVELOPMENT_TEAM=<YOUR_TEAM_ID> \
-  PRODUCT_BUNDLE_IDENTIFIER=org.openvti.keyring.WebDriverAgentRunner \
+  PRODUCT_BUNDLE_IDENTIFIER=<app id>.WebDriverAgentRunner \
   -allowProvisioningUpdates build-for-testing
 ```
 
