@@ -1513,6 +1513,7 @@ async function announceRelationshipDid(
   // can issue us a VC 2.0 credential; old peers simply ignore the suffix.
   const message = `This is my relationship DID: vrc:relationshipDid:${relationshipDid} vrc:rceVersion:${RCE_PROTOCOL_VERSION}`
   let sent = false
+  let lastSendError: string | undefined
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -1520,6 +1521,7 @@ async function announceRelationshipDid(
       sent = true
       break
     } catch (sendError) {
+      lastSendError = (sendError as Error).message
       logger.warn(`Relationship DID send attempt ${attempt}/${maxRetries} failed: ${(sendError as Error).message}`)
       if (attempt < maxRetries) {
         await new Promise<void>((resolve) => setTimeout(resolve, 2000 * attempt))
@@ -1533,12 +1535,42 @@ async function announceRelationshipDid(
     logger.error(`✗ RelationshipDid stored locally but failed to send after ${maxRetries} attempts`)
     // Nothing left this phone, so the flow ends here, as an error the overlay says at once. Left "connecting", the
     // chat would show "Sent N min ago… this continues when they open it" for a message that was never sent, and the
-    // exchange would wait forever (a mailbox send refused, 2026-11-21).
-    if (vrcFlowStore.getStatus(connectionRecord.id) === 'connecting')
-      vrcFlowStore.clearFlow(connectionRecord.id, 'error')
+    // exchange would wait forever (a mailbox send refused, 2026-11-21). The error dialog opens too, with a retry
+    // that announces again: the v2 (mailbox) path showed no dialog where the legacy leg did.
+    if (vrcFlowStore.getStatus(connectionRecord.id) === 'connecting') {
+      // The first contact, only for the receiver of a v2 invitation: this message was the first to leave, so the
+      // other phone never learned of the scan. On v1 the inviter answered before this connection completed, and an
+      // inviter's connection exists only because the scan reached it; both see the plain "didn't complete" words.
+      const firstContact = await isV2ReceiverFirstContact(agent, connectionRecord)
+      vrcFlowStore.clearFlow(connectionRecord.id, 'error', { firstContact })
+      vrcFlowStore.setError(connectionRecord.id, {
+        type: 'send-failed',
+        message: lastSendError,
+        contactName: connectionRecord.theirLabel ?? undefined,
+        onRetry: async () => {
+          // Not awaited by the dialog: a retry that fails on every try again sets a fresh error itself (this branch
+          // runs again inside announceRelationshipDid), so the dialog never stays on a stale cause; one that throws
+          // before the tries is logged here rather than left an unhandled rejection.
+          try {
+            await announceRelationshipDid(agent, connectionRecord, logger)
+            if (vrcFlowStore.getStatus(connectionRecord.id) === 'connecting')
+              vrcFlowStore.clearError(connectionRecord.id)
+          } catch (again) {
+            logger.warn(`Relationship DID retry failed before sending: ${(again as Error).message}`)
+          }
+        },
+      })
+    }
   }
 
   logger.debug(`RelationshipDid stored for counterparty: ${counterpartyConnectionDid}`)
+}
+
+/** Whether this connection's first message is this phone's: the receiver of a DIDComm v2 invitation (no handshake). */
+async function isV2ReceiverFirstContact(agent: Agent, connectionRecord: DidCommConnectionRecord): Promise<boolean> {
+  if (connectionRecord.didcommVersion !== 'v2' || !connectionRecord.outOfBandId) return false
+  const outOfBandRecord = await agent.modules.didcomm.oob.findById(connectionRecord.outOfBandId).catch(() => null)
+  return outOfBandRecord?.role === DidCommOutOfBandRole.Receiver
 }
 
 /** Holds kept on connections across a restart (lateStep.ts): held again, with the announcement still to send. */
