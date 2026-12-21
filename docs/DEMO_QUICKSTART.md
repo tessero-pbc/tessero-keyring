@@ -15,8 +15,8 @@ If you would rather not install things by hand, one command checks your
 toolchain, installs whatever is missing, and starts the demo:
 
 ```sh
-git clone --recurse-submodules https://github.com/tessero-pbc/openvti-keyring.git
-cd openvti-keyring
+git clone --recurse-submodules https://github.com/tessero-pbc/tessero-keyring.git
+cd tessero-keyring
 yarn quickstart
 ```
 
@@ -125,8 +125,8 @@ install the iOS simulator when it offers. Then substitute `yarn demo:ios` for
 ## 2. Get the code
 
 ```sh
-git clone --recurse-submodules https://github.com/tessero-pbc/openvti-keyring.git
-cd openvti-keyring
+git clone --recurse-submodules https://github.com/tessero-pbc/tessero-keyring.git
+cd tessero-keyring
 ```
 
 If you already cloned without `--recurse-submodules`, run

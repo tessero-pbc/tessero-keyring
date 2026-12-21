@@ -13,7 +13,7 @@ name: Framework VTI conformance
 # ordinary test job runs.
 #
 # The VTI pin and the checker are the wallet's: scripts/openvtc/PINS.json and
-# scripts/openvtc/card-verify on openvti-keyring main.
+# scripts/openvtc/card-verify on tessero-keyring main.
 
 on:
   pull_request:

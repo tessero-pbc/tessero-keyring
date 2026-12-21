@@ -56,7 +56,7 @@ patch, animo pex + sphereon pex patches (same ones we carry).
 
 ## 4. Repo topology & baselines
 
-- Parent repo: `tessero-pbc/openvti-keyring` (this repo). Yarn 4 workspaces: `app`, `packages/*`
+- Parent repo: `tessero-pbc/tessero-keyring` (this repo). Yarn 4 workspaces: `app`, `packages/*`
   (only `packages/bcsc-core` — to be dropped). `bifold/` is a nested git repo
   (gitlink in parent) → `berkmancenter/keyring-bifold`.
 - `@bifold/*` deps resolve via `portal:bifold/packages/*` in root package.json resolutions.

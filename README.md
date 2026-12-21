@@ -38,7 +38,7 @@ Group's credential, trust task and VTI specifications, and Keyring is a working 
 
 > **Beta.** Tessero Keyring is in active development and is not ready for production use.
 > Testers get new builds every few days, and data or behaviour may change between
-> builds. See [issues](https://github.com/tessero-pbc/openvti-keyring/issues).
+> builds. See [issues](https://github.com/tessero-pbc/tessero-keyring/issues).
 
 **Getting the app.** Tessero Keyring is available only as a test build. It has no
 public store listing.
@@ -61,7 +61,7 @@ else to the team. It doesn't make decisions or promise dates; the Tessero Keyrin
 read everything and decide.
 
 You can also
-[report a problem or ask for a feature](https://github.com/tessero-pbc/openvti-keyring/issues/new/choose)
+[report a problem or ask for a feature](https://github.com/tessero-pbc/tessero-keyring/issues/new/choose)
 on GitHub.
 
 **Just want to see it run?** Follow [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md),
@@ -221,7 +221,7 @@ The design work behind this lives in
 ## Repository layout
 
 ```
-openvti-keyring/
+tessero-keyring/
 ├── app/                  # The Tessero Keyring app: screens, theme, languages, agent setup
 │   ├── src/
 │   ├── android/          # Android project
@@ -277,8 +277,8 @@ on the `history/bifold` ref, where the paths carry that prefix (`bifold/packages
 ### Install
 
 ```sh
-git clone https://github.com/tessero-pbc/openvti-keyring.git
-cd openvti-keyring
+git clone https://github.com/tessero-pbc/tessero-keyring.git
+cd tessero-keyring
 yarn install
 ```
 
@@ -454,10 +454,10 @@ We welcome issues and pull requests. Please read
 [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
 - **Report a problem or ask for a feature** with the
-  [issue forms](https://github.com/tessero-pbc/openvti-keyring/issues/new/choose),
+  [issue forms](https://github.com/tessero-pbc/tessero-keyring/issues/new/choose),
   or see [Talk to us](#talk-to-us).
 - **Security problems:** report them
-  [privately](https://github.com/tessero-pbc/openvti-keyring/security/advisories/new),
+  [privately](https://github.com/tessero-pbc/tessero-keyring/security/advisories/new),
   not in a public issue.
 - **Commit messages** follow
   [Conventional Commits](https://www.conventionalcommits.org/) with a lower-case
