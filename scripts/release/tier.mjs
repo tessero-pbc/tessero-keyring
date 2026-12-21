@@ -89,8 +89,9 @@ export const RULES = [
   // Shaped the install, so store, though they sat in a tooling folder. Gone with the move (one yarn install at the root
   // needs neither); the rule stays so a range that removes them still reads store, which that range is.
   ['store', 'install script (shapes node_modules)', /^scripts\/(ensure-bifold-ready|fix-portal-symlinks)\.js$/],
-  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move).
-  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules)\//],
+  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move);
+  // .sync/ the VTI Keyring sync's path lists, brand denylist and job settings, read only by scripts/sync/.
+  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules|\.sync)\//],
   // The app's own tooling: the OTA publisher, the ledger refresh. Nothing the bundle imports. A hot fix branch carries
   // the publisher it is published with, so a change here must never make the fix itself read store. Its script files
   // only: a manifest there (package.json) still reads store, by the rule below.
