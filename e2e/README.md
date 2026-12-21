@@ -23,6 +23,7 @@ this folder is a small standalone npm package.
 | `yarn e2e:vrc:devices` | Same exchange on a **physical Android phone + iPhone**, proving hardware attestation + biometric signing | **Yes** — you authenticate on the phones |
 | `yarn e2e:vrc:devices:android-only` | Same hardware-attested exchange on **two physical Android phones** (no macOS/Xcode needed; two *physical* phones are required — emulators can't do hardware attestation) | **Yes** |
 | `yarn e2e:vrc:devices:android-only:didcomm-v2` | Same hardware-attested exchange as `yarn e2e:vrc:devices:android-only`, but with the "DIDComm v2" and "wallet mailbox" settings confirmed on (the defaults), so the wallets exchange over an out-of-band/2.0 invitation on `did:peer:2` through their mailboxes at Tessero Keyring's mailbox mediator — proves a real hardware-attested signature carries over the DIDComm v2 stack, not just the emulator pair in `yarn e2e:vrc:didcomm-v2`. The APK must carry `MAILBOX_MEDIATOR_DID`. | **Yes** |
+| `yarn e2e:approver-key:devices` | The **approver key** on **one physical Android phone**: capability, enrolment, one prompt per signature, cancel, biometric change, uninstall, StrongBox or TEE (L-A1..L-A8 of `docs/plans/approver-key-android-plan.md` §8.3). Needs the approver key lab APK (a test build, `scripts/approver-key-test/build-android.sh`) and adb, no Appium. See "Approver key on a real Android phone" | **Yes** — you touch the sensor, and change Settings for two steps |
 | `yarn e2e:migration` | Askar 0.2→0.6 store migration: old app → exchange → in-place upgrade (Android emulator + iOS simulator peer) | No |
 | `yarn e2e:migration:android-only` | Same migration test, **two Android emulators** (no macOS/Xcode needed) | No |
 | `yarn e2e:smoke` | Single device: install → onboarding → main tabs | No |
@@ -38,7 +39,7 @@ this folder is a small standalone npm package.
 The same scripts exist inside this folder as `npm run vrc-exchange`,
 `vrc-exchange:android-only`, `vrc-exchange:tsp`, `vrc-exchange:didcomm-v2`, `vrc-exchange:witnessed:didcomm-v2`, `vrc-exchange:didcomm-v2:tsp`, `vrc-exchange:witnessed:didcomm-v2:tsp`, `vrc-exchange:photo`,
 `vrc-exchange:photo:android-only`, `vrc-exchange:devices`,
-`vrc-exchange:devices:android-only`, `vrc-exchange:devices:android-only:didcomm-v2`, `store-migration`,
+`vrc-exchange:devices:android-only`, `vrc-exchange:devices:android-only:didcomm-v2`, `approver-key-devices`, `store-migration`,
 `store-migration:android-only`, `onboarding-smoke`,
 `vrc-exchange:witnessed:devices`, `vrc-exchange:witnessed:android-only`,
 `vrc-exchange:witnessed:android-only:didcomm-v2`,
@@ -695,6 +696,104 @@ rebuild of both apps — see `scripts/openvtc/local-vti-stack/README.md`.
   `ENVFILE` is relative to `app/` (or an absolute path). Copy the APK out
   immediately: any later build in the checkout overwrites the one in `build/`.
   `app/.env.lab` is gitignored.
+
+## Approver key on a real Android phone (`yarn e2e:approver-key:devices`) — attended
+
+Proves what an emulator cannot: that the approver key is sealed in the phone's secure hardware, asks for a finger on every
+use, ends when the fingerprints or the screen lock change, and does not survive an uninstall or a backup. It drives the
+**approver key lab build** with adb and uiautomator (no Appium server): a test build with its own application ID
+(`network.tessero.openvti.keyring.approvertest`) that installs beside the real app and never touches its wallet. The lab
+screen and its launch chooser are in that build only and in no other
+([`docs/TESTING.md`](../docs/TESTING.md), "The approver key lab build"). The checklist is §8.3 of
+[`docs/plans/approver-key-android-plan.md`](../docs/plans/approver-key-android-plan.md) (L-A1 to L-A8); the iPhone's
+(L-I1 to L-I5) is not automated.
+
+### Prerequisites
+
+- **adb** on `PATH` (Android platform-tools), and Node 20.19.2 or later. No `yarn install` is needed for this run, and no
+  Appium or mediator.
+- **One physical Android phone**, USB debugging on and the RSA prompt accepted (`adb devices` lists it as `device`), a
+  **screen lock** (PIN, pattern or password) and **one fingerprint** enrolled (a Class 3 face unlock also counts; most
+  face unlocks are Class 2 and do not). Screen on and unlocked for the whole run. Emulators are refused, and so is a
+  second attached device unless `--serial` names one. Best phone: a Pixel 3 or later, or any with StrongBox; a phone
+  without it covers the TEE outcome of L-A8 (run both if you have both).
+- **The lab APK**, built here (heavy: follow the shared-machine rules in the root `CLAUDE.md`) or downloaded from the manual
+  "Approver key lab build" workflow's artifact:
+  ```sh
+  scripts/approver-key-test/build-android.sh                      # prints the APK path
+  APPROVER_TEST_OUT=/some/dir scripts/approver-key-test/build-android.sh   # also copies it there
+  ```
+  The driver looks at `--apk`, then `$APPROVER_TEST_APK`, then `$APPROVER_TEST_OUT/tessero-keyring-approver-test.apk`, then
+  Gradle's own release output, and **refuses an APK whose bundle does not carry the lab** (so a default release APK is
+  never installed by mistake).
+- Run it from a terminal: it reads Enter from stdin.
+
+```sh
+yarn e2e:approver-key:devices --check       # prerequisites only; exit 3 = no phone attached
+yarn e2e:approver-key:devices               # the whole walk, in the order below
+```
+
+### What to touch, and when
+
+Everything not listed is automatic. A banner in the terminal says what is expected before each step that needs you.
+
+| Step | What it checks | You |
+|---|---|---|
+| L-A1 Capability | `approverKeysAvailable() = true; approverKeyCapability() = ready` | nothing |
+| L-A2 Enrol | one prompt with Cancel and no PIN or pattern button, then a second prompt; the signature verifies against the `did:key` and took at least 200 ms (a faster one is a silent reuse) | **touch** twice |
+| L-A8 StrongBox or TEE | logcat says `Approver key sealed (StrongBox)` or `(TEE)`; the report records which, next to whether the phone advertises `android.hardware.strongbox_keystore` (a Galaxy S20 class phone is expected to say TEE) | nothing |
+| L-A3 One prompt per use | three prompted signatures that verify, then "Sign twice quickly": two prompts, two verified signatures | **touch** 3 times, then twice |
+| L-A4 Cancel | the Cancel button, Back and Home each give `ApproverKeyFailure: cancelled`, and the key signs afterwards | **touch** once to enrol, then **HANDS OFF the phone and the sensor** for the three cancels (a banner says so for 45 seconds each time), then **touch** once at the end |
+| L-A7 Uninstall, no backup | every bracketed `flags=[ ... ]` / `pkgFlags=[ ... ]` line of `dumpsys package` lacks `ALLOW_BACKUP` (a hex `flags=0x0` line is ignored; no readable bracketed line is a FAIL, not a pass); after an uninstall and reinstall the records say `none` and the old DID reads `lost (native code NOT_FOUND)` | nothing (no finger) |
+| L-A5 Biometric change | after a second fingerprint is added, "Is the key still usable?" gives `ApproverKeyFailure: lost` with no prompt | **touch** twice, then **add a second fingerprint** in Settings and press Enter |
+| L-A6 Screen lock removed | after the lock is removed and set again, the same `lost` | only if you type `yes` (or pass `--lock-removal`): **touch** twice, then **remove the screen lock** (Android deletes all your fingerprints), set a PIN, **enrol a fingerprint again**, press Enter |
+
+Keep your finger off the sensor during the three L-A4 cancels: a touch makes a signature, which is not a cancel. The
+driver says so when it sees one ("finger touched during a cancel step"), from a completed signature or a
+fingerprint-accepted line in the system log, rather than reporting a plain failure. After L-A5 you may delete the extra
+fingerprint; after L-A6 you must enrol yours again.
+
+### Flags
+
+| Flag | Meaning |
+|---|---|
+| `--check` | prerequisites only |
+| `--only L-A1,L-A2` | run just these steps. Each step stands alone: one that needs a key enrols its own (one extra touch, announced on screen) when no earlier step of the run left one, and the key is deleted when the run ends |
+| `--skip L-A6` | leave steps out |
+| `--failed` | re-run only the steps the report shows as FAIL; with nothing failed it exits 0 without touching the phone. The run ends by printing the exact command for whatever is still FAILED |
+| `--lock-removal` / `--no-lock-removal` | L-A6 deletes all fingerprints, so it asks first unless told either way |
+| `--report FILE` | the results file (default `e2e/artifacts/approver-key/results.md`, or `$APPROVER_KEY_REPORT`). A `--only` or `--failed` run merges into it: one row per step with its latest result and a "Last run" time, so earlier PASSes stay |
+| `--apk FILE`, `--serial S`, `--no-install` | which APK, which phone, and use the build already on the phone |
+| `--human-seconds N` | how long to wait for each touch (default 120) |
+| `--prompt-seconds N` | fail a step with "no prompt appeared" when no system prompt shows within N seconds (default 30) |
+| `--help` | the flags |
+
+Waits are bounded everywhere: a failure line ends a wait at once, no prompt within `--prompt-seconds` fails the step, and
+each step has a cap, so a run never hangs on a phone that does nothing.
+
+### Expected results
+
+All steps PASS except L-A6, which is SKIPPED unless you ask for it. A phone can legitimately differ in two places:
+L-A8 reports TEE on a phone without StrongBox (not a failure), and on a phone whose lock-screen UI differs the
+Settings steps (L-A5, L-A6) may need you to do the change by hand; the banner says what to do. A "Use PIN" or
+"Use pattern" button on the enrol prompt is a FAIL (the key must not fall back to the screen lock).
+
+### What to send back
+
+The report (`results.md`) and the logcat file next to it (`results-logcat.txt`, the `VRC:ApproverKey` and
+`ReactNativeJS` lines), plus, for L-A4, the `<time>-L-A4-evidence/` folder beside the report (full logcat, screenshots
+and UI dumps before, right after and three seconds after each cancel, the lab screen's log). Add a note of anything you
+saw that the driver cannot: a "Use PIN" button, odd UI, a prompt that looked different.
+
+### What this does not cover
+
+- The iPhone (L-I1 to L-I5): no iOS build of the lab is driven here.
+- A community, the real approve and enrol screens, or any network, mediator or agent: the lab uses a fake community and a
+  throwaway record store.
+- A phone's other biometric types (face unlock below Class 3), a work profile, or a second user.
+- Device-to-device transfer in L-A7 (a second phone): only the backup flag and the uninstall are checked.
+- CI: nothing here runs there. The driver's own unit tests (`e2e/approver-key/*.test.mjs`: the parsing, the assertions, the
+  waits that never hang) run in Code Quality without a phone.
 
 ## Store migration (`yarn e2e:migration`)
 
