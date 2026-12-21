@@ -43,10 +43,10 @@ Group's credential, trust task and VTI specifications, and Keyring is a working 
 **Getting the app.** Tessero Keyring is available only as a test build. It has no
 public store listing.
 
-- **iPhone:** join the beta on [TestFlight](https://testflight.apple.com/join/NQYt25SQ).
+- **iPhone:** join the beta on [TestFlight](https://testflight.apple.com/join/eqvnxJaX).
 - **Android:** join [Google Play open testing](https://play.google.com/store/apps/details?id=network.tessero.openvti.keyring).
 
-Both links are also on [openvtc.net](https://openvtc.net) as QR codes, to scan from a computer screen.
+Both links are also on [tessero.network](https://tessero.network/keyring.html).
 
 ## Talk to us
 
