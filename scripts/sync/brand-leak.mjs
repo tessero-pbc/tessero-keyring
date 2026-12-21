@@ -4,9 +4,11 @@
 // itself. Shared paths come from .sync/shared-paths.txt minus .sync/never-sync.txt (paths.mjs).
 //
 //   node scripts/sync/brand-leak.mjs added --base <ref> [--head <ref>] [--report-only]
-//       Only the lines the head adds on shared paths since its merge base with <base>. The check that blocks a leak.
+//       Only the lines the head adds on shared paths since its merge base with <base>, with renames followed: a file
+//       moved between shared paths adds only the lines it changes, and a file moved onto a shared path from one that
+//       is not is read whole. The check that blocks a leak (Sync checks, brand split step 7.6).
 //   node scripts/sync/brand-leak.mjs files [--rev <ref>] [--report-only] [--max <n>]
-//       Every line of every shared text file. Report-only until the brand is out of shared files (step 7.4).
+//       Every line of every shared text file. Report-only until the areas not yet neutral are done.
 //
 // A hit prints as `path:line: <entry id> (<brand> <category>) "<matched text>"`, then a count per brand and
 // category. Exits 1 when there are hits, unless --report-only.
@@ -128,6 +130,27 @@ export function addedLines(diffText) {
   return out
 }
 
+/**
+ * The renames in a `git diff --name-status -z` output (status R…, old path, new path) that move a file onto a shared
+ * path from one that is not shared: their every line is new to the shared paths, so they are read whole.
+ */
+export function renamedOntoShared(nameStatusZ, lists) {
+  const fields = nameStatusZ.split('\0')
+  const out = []
+  for (let i = 0; i < fields.length; ) {
+    const status = fields[i++]
+    if (!status) continue
+    if (/^[RC]/.test(status)) {
+      const from = fields[i++]
+      const to = fields[i++]
+      if (status.startsWith('R') && classify(from, lists) !== 'shared' && classify(to, lists) === 'shared') out.push(to)
+    } else {
+      i++
+    }
+  }
+  return out
+}
+
 /** Hits on the added lines of a diff, for shared paths only. */
 export function scanAdded(diffText, entries, lists) {
   const hits = []
@@ -171,8 +194,13 @@ async function main(argv) {
     rev = head
     const lists = listsAt(head)
     const entries = compileDenylist(JSON.parse(showAt(head, DENYLIST)))
-    const diff = git(['-c', 'core.quotePath=false', 'diff', '--no-color', '--no-ext-diff', '--unified=0', '--no-renames', `${base}...${head}`])
+    // Renames followed (-M), so a moved file adds only the lines it changes; -l20000 keeps detection on in a large
+    // merge, where git would otherwise give it up past its default limit.
+    const range = `${base}...${head}`
+    const diff = git(['-c', 'core.quotePath=false', 'diff', '--no-color', '--no-ext-diff', '--unified=0', '-M', '-l20000', range])
     hits = scanAdded(diff, entries, lists)
+    const moved = renamedOntoShared(git(['diff', '--name-status', '-z', '-M', '-l20000', range]), lists)
+    for (const [path, text] of readFilesAt(head, moved)) hits.push(...scanText(path, text, entries))
     console.log(`Brand-leak check, added lines on shared paths, ${base}...${head}: ${summarise(hits, entries)}`)
   } else if (mode === 'files') {
     rev = opt('--rev', 'HEAD')

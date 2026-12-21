@@ -4,6 +4,7 @@
  * Bottom sheet modal for VRC biometric confirmation.
  */
 
+import { brand } from '@keyring/brand'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -55,7 +56,7 @@ const BiometricConfirmationModal: React.FC = () => {
   // Outside an AuthProvider (a test, a host that mounts none) there is no PIN to check.
   const walletSecret = useAuth()?.walletSecret
   const [logger] = useServices([TOKENS.UTIL_LOGGER])
-  // The biometric key was not there: the sheet stays and offers the Tessero Keyring PIN.
+  // The biometric key was not there: the sheet stays and offers the Keyring PIN.
   const [pinAfterMissingKey, setPinAfterMissingKey] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [pinUnavailable, setPinUnavailable] = useState(false)
@@ -69,8 +70,8 @@ const BiometricConfirmationModal: React.FC = () => {
 
   const isPasscodeMode = pendingRequest?.authMode === 'passcode'
   const isHardwareSigningFlow = pendingRequest?.skipNativeBiometric === true
-  // With Biometric Unlock off in Tessero Keyring the app has removed the key Face ID or
-  // a fingerprint would open, so the person confirms with the Tessero Keyring PIN (IN-452).
+  // With Biometric Unlock off in Keyring the app has removed the key Face ID or
+  // a fingerprint would open, so the person confirms with the Keyring PIN (IN-452).
   const isKeyringPinMode =
     !isHardwareSigningFlow &&
     (pendingRequest?.authMode === 'keyringPin' ||
@@ -214,7 +215,7 @@ const BiometricConfirmationModal: React.FC = () => {
   // it, a PIN could not be told right from wrong, so the sheet says so instead.
   const openPin = useCallback(() => {
     if (!walletSecret) {
-      logger.info(`${LOG_PREFIX} confirm: the Tessero Keyring PIN cannot be checked here`)
+      logger.info(`${LOG_PREFIX} confirm: the ${brand.identity.appName} PIN cannot be checked here`)
       setPinUnavailable(true)
       return
     }
@@ -226,7 +227,7 @@ const BiometricConfirmationModal: React.FC = () => {
       // PINVerify reports false when its wrong-PIN notice is closed: the entry stays open.
       if (verified !== true) return
       setPinOpen(false)
-      logger.info(`${LOG_PREFIX} confirm: confirmed with the Tessero Keyring PIN`)
+      logger.info(`${LOG_PREFIX} confirm: confirmed with the ${brand.identity.appName} PIN`)
       onConfirm()
     },
     [logger, onConfirm]
@@ -264,7 +265,7 @@ const BiometricConfirmationModal: React.FC = () => {
         // The keychain answers "nothing here" only when the biometric copy of the
         // key is gone (it rejects on a cancel or a failed scan): no prompt was
         // shown, so closing would look like nothing happened. Offer the PIN.
-        logger.info(`${LOG_PREFIX} confirm: the biometric key is not there, offering the Tessero Keyring PIN`)
+        logger.info(`${LOG_PREFIX} confirm: the biometric key is not there, offering the ${brand.identity.appName} PIN`)
         setPinAfterMissingKey(true)
       } else {
         logger.info(`${LOG_PREFIX} confirm: the biometric key is not there and the PIN cannot be checked`)

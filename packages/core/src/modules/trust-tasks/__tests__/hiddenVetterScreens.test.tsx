@@ -1,6 +1,6 @@
 /**
- * Vouching privately (Tessero Keyring↔Tessero Keyring hidden vetting, 243): a vetter's agent
- * enrols for the period, draws tokens on each tick (only while Tessero Keyring is
+ * Vouching privately (Keyring↔Keyring hidden vetting, 243): a vetter's agent
+ * enrols for the period, draws tokens on each tick (only while Keyring is
  * open, so the screen draws when one is due), and attests from a token after
  * a session. The vetter declares how they know the person, with no default;
  * the community learns that enough members vouched, never which.

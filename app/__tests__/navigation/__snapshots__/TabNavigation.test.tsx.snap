@@ -125,7 +125,7 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
                 "fontSize": 35,
               },
               {
-                "color": "#1E1A16",
+                "color": "#101010",
               },
               {
                 "fontFamily": "Material Design Icons",
@@ -144,13 +144,13 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
         style={
           [
             {
-              "color": "#1E1A16",
-              "fontFamily": "IBMPlexSans-SmBld",
+              "color": "#101010",
+              "fontFamily": "TestSans-SemiBold",
               "fontSize": 18,
             },
             {
-              "color": "#1E1A16",
-              "fontFamily": "IBMPlexSans-SmBld",
+              "color": "#101010",
+              "fontFamily": "TestSans-SemiBold",
               "fontSize": 18,
               "marginVertical": 10,
               "textAlign": "center",
@@ -166,13 +166,13 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
         style={
           [
             {
-              "color": "#1E1A16",
-              "fontFamily": "IBMPlexSans",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 18,
             },
             {
-              "color": "#1E1A16",
-              "fontFamily": "IBMPlexSans",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 18,
               "lineHeight": 22,
               "marginBottom": 24,
@@ -223,12 +223,12 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "#1E1A16",
+              "backgroundColor": "#101010",
               "borderRadius": 10,
               "elevation": 4,
               "opacity": 1,
               "padding": 16,
-              "shadowColor": "#1E1A16",
+              "shadowColor": "#101010",
               "shadowOffset": {
                 "height": 4,
                 "width": 0,
@@ -253,14 +253,14 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
               style={
                 [
                   {
-                    "color": "#1E1A16",
-                    "fontFamily": "IBMPlexSans",
+                    "color": "#101010",
+                    "fontFamily": "TestSans-Regular",
                     "fontSize": 18,
                   },
                   [
                     {
                       "color": "#FFFFFF",
-                      "fontFamily": "IBMPlexSans-SmBld",
+                      "fontFamily": "TestSans-SemiBold",
                       "fontSize": 18,
                       "lineHeight": 24,
                       "textAlign": "center",
@@ -315,12 +315,12 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "#1E1A16",
+              "backgroundColor": "#101010",
               "borderRadius": 10,
               "elevation": 4,
               "opacity": 1,
               "padding": 16,
-              "shadowColor": "#1E1A16",
+              "shadowColor": "#101010",
               "shadowOffset": {
                 "height": 4,
                 "width": 0,
@@ -345,14 +345,14 @@ exports[`Tab Navigation Integration QRCodeExchangeSlider renders correctly 1`] =
               style={
                 [
                   {
-                    "color": "#1E1A16",
-                    "fontFamily": "IBMPlexSans",
+                    "color": "#101010",
+                    "fontFamily": "TestSans-Regular",
                     "fontSize": 18,
                   },
                   [
                     {
                       "color": "#FFFFFF",
-                      "fontFamily": "IBMPlexSans-SmBld",
+                      "fontFamily": "TestSans-SemiBold",
                       "fontSize": 18,
                       "lineHeight": 24,
                       "textAlign": "center",

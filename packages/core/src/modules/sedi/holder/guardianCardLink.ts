@@ -1,5 +1,5 @@
 /**
- * The link a state office's QR or pickup page carries for a Guardian card: `tessero://guardian-card?u=<https URL of
+ * The link a state office's QR or pickup page carries for a Guardian card: `<scheme>://guardian-card?u=<https URL of
  * the card file>`. Reading it is cheap and pure (no verifier, no network), so the link router can claim it without
  * loading anything; what the URL is allowed to be is decided in ./receiveGuardianCard, against K1's fixed card base.
  *

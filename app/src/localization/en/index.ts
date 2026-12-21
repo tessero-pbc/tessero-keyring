@@ -45,16 +45,16 @@ const translation = {
   "CameraDisclosure": {
     "AllowCameraUse": "Allow camera use",
     "CameraDisclosure": "The camera is used to scan QR codes that start a connection, a credential offer or a credential request. The camera images are processed on your phone, and are not stored or sent anywhere. What a QR code contains, such as an invitation, is then used to connect you with the other party.",
-    "ToContinueUsing": "To continue using the Tessero Keyring scan feature, please allow camera permissions.",
+    "ToContinueUsing": "To continue using the {{appName}} scan feature, please allow camera permissions.",
     "Allow": "Allow",
     "OpenSettings": "Open settings",
   },
   "Biometry": {
     "Toggle": "Toggle Biometric Unlock",
-    "EnabledText1": "Use Face ID or fingerprint to open your Tessero Keyring instead of your PIN.",
-    "EnabledText1Bold": "you will need to use biometrics to open your Tessero Keyring.",
-    "EnabledText2": "This means all fingerprint and facial data added on this phone can be used to access your Tessero Keyring.",
-    "EnabledText3": "Anyone who can access your phone with biometrics can access your Tessero Keyring.",
+    "EnabledText1": "Use Face ID or fingerprint to open your {{appName}} instead of your PIN.",
+    "EnabledText1Bold": "you will need to use biometrics to open your {{appName}}.",
+    "EnabledText2": "This means all fingerprint and facial data added on this phone can be used to access your {{appName}}.",
+    "EnabledText3": "Anyone who can access your phone with biometrics can access your {{appName}}.",
     "EnabledText3Bold": "Ensure only you have access to your wallet.",
     "Warning": "Ensure only you have access to your wallet.",
     "UseToUnlock": "Use biometrics to unlock wallet?"
@@ -72,7 +72,7 @@ const translation = {
     // Page 1: Welcome
     "WelcomeHeading": "Welcome",
     "WelcomeParagraph": "Your identity, contacts and credentials, kept on your phone and shared only when you choose.",
-    "LearnMoreLink": "Learn more about the Tessero Keyring project",
+    "LearnMoreLink": "Learn more about the {{appName}} project",
     // Page 2: Connections
     "ConnectionsHeading": "Create Trusted Connections",
     "ConnectionsParagraph": "Scan a trusted contact's QR code, or share your own, to connect. You both confirm, and the relay that carries your messages can't read them.",
@@ -91,25 +91,25 @@ const translation = {
     "GetStarted": "Get Started",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "A different smart wallet",
-    "DifferentWalletParagraph": "Unlike other digital wallets, Tessero Keyring helps you prove who you are online by storing and using digital credentials issued by participating services.\n\nInteract with confidence with individuals and organizations you trust.",
+    "DifferentWalletParagraph": "Unlike other digital wallets, {{appName}} helps you prove who you are online by storing and using digital credentials issued by participating services.\n\nInteract with confidence with individuals and organizations you trust.",
     "DigitalCredentialsHeading": "Digital credentials",
     "DigitalCredentialsParagraph": "Digital credentials are the electronic equivalent of physical credentials such as certifications and permits offered by participating services.\n\nServices are simplified and expedited as organizations and individuals can confirm who you are with trusted information from digital credentials.",
     "PrivateConfidentialHeading": "Private and confidential",
     "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe relay servers that deliver your messages cannot read them, but they can see technical data such as your messaging address, IP address and message timing. See the Privacy Notice for the details. The app does not include an analytics service.\n\nYou approve every use of your digital credentials, and only provide the information that's needed.",
   },
   "Preface": {
-    "Paragraph1": "Most people will not have a need for Tessero Keyring because very few digital credentials are currently available.",
-    "Link1": "See where you can use Tessero Keyring",
-    "Paragraph2": "If Tessero Keyring isn't what you're looking for but you're curious, check out our",
-    "Link2": "Tessero Keyring showcase",
+    "Paragraph1": "Most people will not have a need for {{appName}} because very few digital credentials are currently available.",
+    "Link1": "See where you can use {{appName}}",
+    "Paragraph2": "If {{appName}} isn't what you're looking for but you're curious, check out our",
+    "Link2": "{{appName}} showcase",
   },
   "Screens": {
-    "Onboarding": "Tessero Keyring",
+    "Onboarding": "{{appName}}",
     "Terms": "Before you start",
     "TermsOfUse": "Terms of Use",
     "PrivacyNotice": "Privacy Notice",
     "Settings": "Settings",
-    "Preface": "Tessero Keyring",
+    "Preface": "{{appName}}",
   },
   "PINCreate": {
     "Explainer": {
@@ -144,11 +144,11 @@ const translation = {
   },
   "NetInfo": {
     "NoInternetConnectionTitle": "No internet connection",
-    "NoInternetConnectionMessage": "You're unable to access services using Tessero Keyring or receive credentials until you're back online.\n\nPlease check your internet connection."
+    "NoInternetConnectionMessage": "You're unable to access services using {{appName}} or receive credentials until you're back online.\n\nPlease check your internet connection."
   },
   "Tour": {
-    "GuideTitle": "Welcome to Tessero Keyring",
-    "WouldYouLike": "Would you like some guidance on how to use Tessero Keyring?",
+    "GuideTitle": "Welcome to {{appName}}",
+    "WouldYouLike": "Would you like some guidance on how to use {{appName}}?",
     "UseAppGuides": "Use app guides",
     "DoNotUseAppGuides": "Don't use app guides",
     "AddAndShare": "Add and share credentials",
@@ -171,8 +171,8 @@ const translation = {
   "Settings": {
     "Help": "Help",
     "MoreInformation": "More Information",
-    "PlayWithKeyring": "Play with Tessero Keyring",
-    "HelpUsingKeyring": "Help using Tessero Keyring",
+    "PlayWithKeyring": "Play with {{appName}}",
+    "HelpUsingKeyring": "Help using {{appName}}",
     "GiveFeedback": "Give feedback",
     "ReportAProblem": "Report a problem",
     "TermsOfUse": "Terms of Use",
@@ -238,7 +238,7 @@ const translation = {
   "Tips": {
     "Header": "Tips",
     "GettingReady": "Getting your wallet ready...",
-    "Tip1": "For extra security, Tessero Keyring locks the app after 5 minutes of inactivity",
+    "Tip1": "For extra security, {{appName}} locks the app after 5 minutes of inactivity",
     "Tip2": "Unlike showing physical cards, you share only what is necessary from your credentials",
     "Tip3": "Your credentials and chats are kept on this phone, and with your agent if you use one. The message relay holds only encrypted messages until your phone collects them",
     "Tip4": "Messages are encrypted from your phone to the person you message. The relay cannot read them, but it can see technical data such as when they are sent",
@@ -254,8 +254,8 @@ const translation = {
     "Tip14": "Even revoked or expired credentials can be usable if the organization doesn't request for it",
   },
   "Init": {
-    "MessageServiceTitle": "Tessero Keyring couldn't reach its message service",
-    "MessageServiceBody": "Your wallet and everything in it are fine. The service that carries Tessero Keyring's messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while.",
+    "MessageServiceTitle": "{{appName}} couldn't reach its message service",
+    "MessageServiceBody": "Your wallet and everything in it are fine. The service that carries {{appName}}'s messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while.",
     "Retry": "Retry",
     "Starting": "Starting...",
     "FetchingPreferences": "Fetching preferences...",
@@ -269,18 +269,18 @@ const translation = {
   },
   "PushNotifications": {
     "HandleLimitTitle": "Notifications can't reach this agent yet",
-    "HandleLimitBody": "This phone is registered with the push service for as many agents as it allows, so notifications for this agent may not arrive. Tessero Keyring keeps working, and requests still wait in Requests.",
-    "NotificationsOffTitle": "Notifications for Tessero Keyring are turned off",
+    "HandleLimitBody": "This phone is registered with the push service for as many agents as it allows, so notifications for this agent may not arrive. {{appName}} keeps working, and requests still wait in Requests.",
+    "NotificationsOffTitle": "Notifications for {{appName}} are turned off",
   },
   "AddCredentialSlider": {
     "Choose": "Choose",
     "ScanQRCode": "Scan a QR code",
   },
   "Scan": {
-    "ScanOnySpecial": "Only special QR codes can be scanned by Tessero Keyring.",
-    "ScanOnlySpecial3": "Tessero Keyring reads your agent's code, a community's code, another Tessero Keyring user's contact code, or a vetter's ticket.",
-    "WhereToUseLink": "See where you can use Tessero Keyring",
-    "BadQRCodeDescription": "Tessero Keyring can't use this QR code. It reads your agent's code, a community's code, another Tessero Keyring user's contact code, or a vetter's ticket."
+    "ScanOnySpecial": "Only special QR codes can be scanned by {{appName}}.",
+    "ScanOnlySpecial3": "{{appName}} reads your agent's code, a community's code, another {{appName}} user's contact code, or a vetter's ticket.",
+    "WhereToUseLink": "See where you can use {{appName}}",
+    "BadQRCodeDescription": "{{appName}} can't use this QR code. It reads your agent's code, a community's code, another {{appName}} user's contact code, or a vetter's ticket."
   },
   "Services": {
     "CatalogueTitle": "Services",
@@ -316,8 +316,8 @@ const translation = {
     "Banner": "Remote Troubleshoot on. ID: {{ sessionId }}"
   },
   "AppUpdate": {
-    "Heading": "Update Tessero Keyring to the latest version",
-    "Body": "Tessero Keyring was updated with new improvements. Update your app now to enjoy the latest features and enhancements."
+    "Heading": "Update {{appName}} to the latest version",
+    "Body": "{{appName}} was updated with new improvements. Update your app now to enjoy the latest features and enhancements."
   },
   "HelpCentre": {
     "Title": "Help Centre"

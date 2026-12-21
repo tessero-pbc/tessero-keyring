@@ -48,19 +48,14 @@ describe('registering with the push gateway', () => {
     })
     await registerWithGateway(
       'https://push.example.org',
-      {
-        platform: 'apns',
-        token: 'ab'.repeat(32),
-        topic: 'network.tessero.openvti.keyring.pushtest',
-        environment: 'sandbox',
-      },
+      { platform: 'apns', token: 'ab'.repeat(32), topic: 'org.example.keyring.pushtest', environment: 'sandbox' },
       AGENT,
       fetchImpl
     )
     expect(JSON.parse(calls[0].init.body).payload.registration).toEqual({
       platform: 'apns',
       token: 'ab'.repeat(32),
-      topic: 'network.tessero.openvti.keyring.pushtest',
+      topic: 'org.example.keyring.pushtest',
       environment: 'sandbox',
     })
   })

@@ -116,6 +116,13 @@ test('a third react-native-* package is native too, specs in src included; the r
   }
 });
 
+test("a store build's signing files are store by their own rule, not as unknown paths", () => {
+  for (const f of ['release.xcconfig', 'export-options-keyring.plist']) {
+    assert.equal(classify([f]).tier, 'store', f);
+    assert.match(classify([f]).reasons[f], /store build's signing files/, f);
+  }
+});
+
 test('an unknown path is store, never OTA by default; a range marker and a bifold/… path too', () => {
   assert.equal(tierOf('app/assets/fonts/New.ttf'), 'store');
   assert.equal(tierOf('bifold@aaaaaaaa..bbbbbbbb (the range reaches back before the move of the framework into packages/)'), 'store');
@@ -124,6 +131,28 @@ test('an unknown path is store, never OTA by default; a range marker and a bifol
     assert.equal(tierOf(f), 'store', f);
     assert.match(classify([f]).reasons[f], /lives at packages\/ since the move/);
   }
+});
+
+test('brand packs: identity is store, bundled values are ota, the tests pack and the type view are none', () => {
+  // Which pack a build is, a pack's store identity and its native inputs: store.
+  for (const f of ['brands/active.json', 'brands/openvti/brand.json', 'brands/acme/brand.json', 'brands/openvti/native/android/res/values/colors.xml', 'brands/openvti/native/ios/AppIcon.appiconset/Contents.json', 'brands/openvti/fonts/Display.ttf']) assert.equal(tierOf(f), 'store', f);
+  // A pack's bundled values: ota.
+  for (const f of ['brands/openvti/index.ts', 'brands/openvti/theme.ts', 'brands/openvti/strings/fr.json', 'brands/openvti/images/logo.svg', 'brands/openvti/legal/terms.md', 'brands/openvti/legal/versions.json']) assert.equal(tierOf(f), 'ota', f);
+  // The tests' pack (never bundled), the type checker's view and the packs' formatting: none.
+  for (const f of ['brands/test/brand.json', 'brands/test/theme.ts', 'brands/test/index.ts', 'brands/index.ts', 'brands/.prettierrc', 'brands/openvti/published-identity.test.mjs', 'brands/acme/published-identity.test.mjs']) assert.equal(tierOf(f), 'none', f);
+  // CONTROL: anything else under brands/ is unknown, so store, never ota by default.
+  for (const f of ['brands/zzz.js', 'brands/openvti/zzz.ts', 'brands/openvti/config/x.json']) {
+    assert.equal(tierOf(f), 'store', f);
+    assert.match(classify([f]).reasons[f], /unknown path/, f);
+  }
+});
+
+test("the app's type-check and test config are none; metro.config.js's helpers are store", () => {
+  assert.equal(tierOf('app/tsconfig.json', 'app/jest.config.js', 'app/jestSetup.js'), 'none');
+  assert.equal(tierOf('app/metro/brandPack.js'), 'store');
+  assert.equal(tierOf('app/metro/isDemoProfilesImport.js'), 'store');
+  // A test of a helper is a test.
+  assert.equal(tierOf('app/__tests__/metro/brandPack.test.ts'), 'none');
 });
 
 test('the whole change takes its highest tier', () => {
