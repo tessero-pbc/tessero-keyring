@@ -7,6 +7,8 @@ import {
   PACKAGE,
   bundleHasLab,
   allowsBackup,
+  backupFlagVerdict,
+  packageFlagLines,
   assertCancelled,
   assertFailure,
   assertPrompted,
@@ -222,9 +224,49 @@ describe("logcat", () => {
     ).toBe("TEE-after-StrongBox-refused");
     expect(sealModeFromLogcat("nothing")).toBeNull();
   });
-  test("backup flag", () => {
-    expect(allowsBackup("flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]")).toBe(false);
-    expect(allowsBackup("flags=[ HAS_CODE ALLOW_BACKUP ]")).toBe(true);
+  describe("backup flag", () => {
+    const a13 = "    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]\n    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]";
+    const a17 = [
+      "    flags=0x0",
+      "    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]",
+      "    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]",
+      "        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED ]",
+    ].join("\n");
+    test("Android 13 style passes", () => {
+      expect(allowsBackup(a13)).toBe(false);
+      expect(backupFlagVerdict(a13).pass).toBe(true);
+    });
+    test("Android 17 style with the hex line first still reads the bracketed lines", () => {
+      const v = backupFlagVerdict(a17);
+      expect(v.pass).toBe(true);
+      expect(packageFlagLines(a17)).toHaveLength(2);
+      expect(v.detail).toContain("pkgFlags=[ HAS_CODE");
+      expect(v.detail).not.toContain("0x0");
+    });
+    test("ALLOW_BACKUP in flags fails", () => {
+      expect(allowsBackup("flags=[ HAS_CODE ALLOW_BACKUP ]")).toBe(true);
+      expect(backupFlagVerdict("flags=[ HAS_CODE ALLOW_BACKUP ]").pass).toBe(false);
+    });
+    test("ALLOW_BACKUP in pkgFlags only fails", () => {
+      const d = "    flags=0x0\n    flags=[ HAS_CODE ]\n    pkgFlags=[ HAS_CODE ALLOW_BACKUP ]";
+      expect(allowsBackup(d)).toBe(true);
+      expect(backupFlagVerdict(d).pass).toBe(false);
+    });
+    test("no flags at all is not a pass", () => {
+      const v = backupFlagVerdict("");
+      expect(v.pass).toBe(false);
+      expect(v.detail).toBe("no readable flags line");
+      expect(backupFlagVerdict(undefined).pass).toBe(false);
+    });
+    test("hex-only flags is not a pass", () => {
+      const v = backupFlagVerdict("    flags=0x0");
+      expect(v.pass).toBe(false);
+      expect(v.detail).toBe("no readable flags line");
+    });
+    test("permission-line flags are ignored", () => {
+      const d = "    flags=[ HAS_CODE ]\n        android.permission.X: granted=true, flags=[ ALLOW_BACKUP ]";
+      expect(backupFlagVerdict(d).pass).toBe(true);
+    });
   });
 });
 describe("report", () => {

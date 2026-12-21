@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   LOG_TAGS,
   PACKAGE,
-  allowsBackup,
+  backupFlagVerdict,
   assertCancelled,
   fingerSuccessesBetween,
   assertFailure,
@@ -769,8 +769,9 @@ async function stepA7(ctx) {
   };
   if (!(await ensureKey(ctx, r))) return r;
   const did = ctx.did;
-  const pkg = sh(`dumpsys package ${PACKAGE} | grep -m1 'flags='`);
-  r.checks.push(check("package flags do not list ALLOW_BACKUP", !!pkg && !allowsBackup(pkg), pkg || "no flags line"));
+  const pkg = sh(`dumpsys package ${PACKAGE} | grep -E '^ *(flags|pkgFlags)='`);
+  const bf = backupFlagVerdict(pkg);
+  r.checks.push(check("package flags do not list ALLOW_BACKUP", bf.pass, bf.detail));
   r.notes.push(`bmgr backupnow: ${sh(`bmgr backupnow ${PACKAGE} 2>&1 | head -3`).replace(/\s+/g, " ")}`);
   const un = adb(["uninstall", PACKAGE]);
   r.checks.push(check("adb uninstall", /Success/.test(un.out), un.out.trim() || un.err.trim()));

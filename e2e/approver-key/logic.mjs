@@ -261,8 +261,27 @@ export const logcatLines = (logcat, tag) => logcat.split(/\r?\n/).filter((l) => 
 export const hasStrongBoxFeature = (pmFeatures) => /android\.hardware\.strongbox_keystore/.test(pmFeatures);
 
 // ---------- backup flags (L-A7) ----------
+/**
+ * The bracketed package-level flag lines of `dumpsys package`: `flags=[ ... ]` and `pkgFlags=[ ... ]`
+ * at the start of a line. Android 17 prints an unrelated hex `flags=0x0` first, and permission lines
+ * carry `granted=..., flags=[ ... ]` further in, so only a line that STARTS with the key counts.
+ */
+export const packageFlagLines = (dumpsysPackage) =>
+  String(dumpsysPackage ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^(flags|pkgFlags)=\[/.test(l));
+
 export const allowsBackup = (dumpsysPackage) =>
-  /flags=\[[^\]]*\bALLOW_BACKUP\b/.test(dumpsysPackage) || /\bflags=.*ALLOW_BACKUP/.test(dumpsysPackage);
+  packageFlagLines(dumpsysPackage).some((l) => /\bALLOW_BACKUP\b/.test(l));
+
+/** L-A7 verdict: passes only when a readable bracketed flags line exists and none lists ALLOW_BACKUP. */
+export function backupFlagVerdict(dumpsysPackage) {
+  const lines = packageFlagLines(dumpsysPackage);
+  if (lines.length === 0) return { pass: false, detail: "no readable flags line" };
+  const bad = lines.some((l) => /\bALLOW_BACKUP\b/.test(l));
+  return { pass: !bad, detail: lines.join(" | ") };
+}
 export const check = (name, pass, detail = "") => ({
   name,
   pass,
