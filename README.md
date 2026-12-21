@@ -50,19 +50,9 @@ Both links are also on [tessero.network](https://tessero.network/keyring.html).
 
 ## Talk to us
 
-Join the **Tessero Keyring testers** group on Signal: [signal.group invite](https://signal.group/#CjQKIEFrPntxzJWIqaymoPmBakVxfBcsiY8Hk4eVZzSZ44t8EhBTm3UCPt5SUSq6Z_H6H2eK). It's where
-people testing Tessero Keyring report problems, ask questions and hear about new builds.
-
-The group has the Tessero Keyring team's assistant, an automation account. Mention it to ask
-how something in Tessero Keyring works, or to report a problem: it records every report and
-request with a number so nothing gets lost, posts release notes, and tells you when a
-fix ships. It answers from the release notes and earlier answers, and passes anything
-else to the team. It doesn't make decisions or promise dates; the Tessero Keyring maintainers
-read everything and decide.
-
-You can also
-[report a problem or ask for a feature](https://github.com/tessero-pbc/openvti-keyring/issues/new/choose)
-on GitHub.
+Report a problem or ask for a feature in this repository's [issues](https://github.com/tessero-pbc/tessero-keyring/issues). For anything
+that could put people's data or keys at risk, open a
+[private security advisory](https://github.com/tessero-pbc/tessero-keyring/security/advisories/new) instead: only the maintainers see it.
 
 **Just want to see it run?** Follow [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md),
 or run `yarn quickstart`. It takes you from an empty machine to two wallets
