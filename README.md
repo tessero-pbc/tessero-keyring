@@ -50,9 +50,9 @@ Both links are also on [openvtc.net](https://openvtc.net) as QR codes, to scan f
 
 ## Talk to us
 
-Report a problem or ask for a feature in this repository's [issues](../../issues). For anything
+Report a problem or ask for a feature in this repository's [issues](https://github.com/tessero-pbc/tessero-keyring/issues). For anything
 that could put people's data or keys at risk, open a
-[private security advisory](../../security/advisories/new) instead: only the maintainers see it.
+[private security advisory](https://github.com/tessero-pbc/tessero-keyring/security/advisories/new) instead: only the maintainers see it.
 
 **Just want to see it run?** Follow [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md),
 or run `yarn quickstart`. It takes you from an empty machine to two wallets

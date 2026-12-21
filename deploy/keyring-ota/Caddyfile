@@ -14,7 +14,7 @@
 }
 
 # The wallet host (WALLET_HOST): the static site that iOS and Android read for
-# universal links (/.well-known), the install page (/invite), and short invitation
+# universal links (/.well-known), the install page (/invite) if the site has one, and short invitation
 # links (/i, /i/<id>, served by deploy/keyring-links). The same rules as the
 # site this replaces: the extension-less AASA file is served as JSON. No `log`
 # directive, so no access log.
