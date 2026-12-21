@@ -1,3 +1,11 @@
+// The approver key lab (src/approver-key-lab) is a test build only. As in Metro (metro.config.js), its one door is the stub
+// unless KEYRING_APPROVER_TEST=1, so the suite sees the app a default build has: no lab row on the Developer screen, no
+// chooser. The lab's own tests import the real door by its /index path, which this does not touch.
+const { approverKeyLabEnabled } = require('./metro/isApproverKeyLabImport')
+const approverKeyLabDoor = approverKeyLabEnabled(process.env)
+  ? {}
+  : { '(^|/)approver-key-lab$': '<rootDir>/metro/approverKeyLabStub.tsx' }
+
 module.exports = {
   preset: 'react-native',
   testTimeout: 10000,
@@ -8,6 +16,7 @@ module.exports = {
   // the framework packages' dependencies hoist to the root, so two copies of react and react-native exist on disk.
   modulePaths: ['<rootDir>/node_modules'],
   moduleNameMapper: {
+    ...approverKeyLabDoor,
     // class-transformer keeps its @Expose metadata in a MODULE-LOCAL store (0.5.1), and
     // this tree carries nested copies under the @credo-ts packages. @bifold/trust-tasks'
     // v2 envelope registers Expose renames that Credo's JsonTransformer must see, so every

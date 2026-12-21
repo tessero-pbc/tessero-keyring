@@ -301,6 +301,7 @@ jobs:
             || { echo "::error::the simulator app carries no application-identifier entitlement: its keychain would refuse every read"; exit 1; }
           # Rooms' sample data never in a CI build (the metro stub; ROOMS_SAMPLE unset).
           bash "$GITHUB_WORKSPACE/scripts/ci/check-no-rooms-sample.sh" "$app/main.jsbundle" "iOS simulator bundle"
+          bash "$GITHUB_WORKSPACE/scripts/ci/check-no-approver-lab.sh" "$app/main.jsbundle" "iOS simulator bundle"
           bundle_sha=$(shasum -a 256 "$app/main.jsbundle" | cut -c1-12)
           mkdir -p out
           (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/keyring-sim.zip" "$(basename "$app")")
@@ -449,6 +450,8 @@ jobs:
             --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle
           # Rooms' sample data never in a CI build (the metro stub; ROOMS_SAMPLE unset).
           bash ../scripts/ci/check-no-rooms-sample.sh android/app/src/main/assets/index.android.bundle "Android release bundle"
+          # The approver key lab is a test build of its own (scripts/approver-key-test/build-android.sh), never this one.
+          bash ../scripts/ci/check-no-approver-lab.sh android/app/src/main/assets/index.android.bundle "Android release bundle"
           # As the staging build does: no restored Gradle caches (a restored cache
           # left the libraries' codegen folders missing, so CMake failed), and the
           # same Gradle tasks.

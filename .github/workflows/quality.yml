@@ -100,6 +100,14 @@ jobs:
             echo "::error::staging.yaml must refuse E2E_CLOCKS in both the Android and the iOS build (found $guards guards)"; exit 1
           fi
 
+      # The approver key lab (a lab screen, a launch chooser and a Developer row, for trying the approver key on a real
+      # phone) is a test build only: bundled when KEYRING_APPROVER_TEST=1 and not otherwise, and built only by
+      # scripts/approver-key-test/build-android.sh. This fails when a source, the Gradle file or a workflow could let it into a default
+      # build (scripts/ci/check-approver-lab-gating.mjs says which); the bundles themselves are checked where they are
+      # made (the Testing job below, test-builds.yml, staging.yaml). Its tests run with the found tests below.
+      - name: The approver key lab is gated behind its test build switch
+        run: node scripts/ci/check-approver-lab-gating.mjs
+
       # Agent connect and its rooms tier are in every build, store builds included, behind their Developer switches
       # and off by default (Alberto, 2026-11-30). No build value decides them: the build key #1131 read is gone, and
       # nothing a build reads may name it again. The release gate's test holds the switches' side (everyBuildGate).
@@ -289,6 +297,8 @@ jobs:
             --bundle-output "$RUNNER_TEMP/dev.bundle" --assets-dest "$RUNNER_TEMP/dev-assets" > "$RUNNER_TEMP/bundle.log" 2>&1) \
             || { tail -40 "$RUNNER_TEMP/bundle.log"; echo "::error::the dev bundle did not build"; exit 1; }
           node scripts/ci/bundle-evaluates.mjs "$RUNNER_TEMP/dev.bundle"
+          # A default build carries no approver key lab (KEYRING_APPROVER_TEST unset: metro resolves its door to a stub).
+          bash scripts/ci/check-no-approver-lab.sh "$RUNNER_TEMP/dev.bundle" "Dev bundle"
 
       # The OTA publishing scripts' own tests (node:test, Node built-ins only):
       # among them, which key each channel signs with (scripts/ota/signing-key.mjs).

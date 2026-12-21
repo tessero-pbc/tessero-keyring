@@ -174,7 +174,7 @@ test('applying the same config twice gives the same tree', (t) => {
   const once = treeHash(fx.root)
   apply(fx, config)
   assert.deepEqual(treeHash(fx.root), once)
-  assert.equal(read(fx, 'buildGradle').split('"build_config_package", "network.tessero.openvti.keyring"').length - 1, 2, 'ours once, the push-test one once')
+  assert.equal(read(fx, 'buildGradle').split('"build_config_package", "network.tessero.openvti.keyring"').length - 1, 3, 'ours once, the push-test one and the approver key lab one')
 })
 
 test('one part that cannot be applied stops everything, and nothing is written', async (t) => {

@@ -74,6 +74,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Icon from 'react-native-vector-icons/MaterialIcons'
 
+import { ApproverKeyLabDeveloperSection } from '@/approver-key-lab'
 import { isRemoteLoggingAvailable } from '@/constants'
 import { configureMessagePickup } from '@/hooks/useBCAgentSetup'
 import OtaDeveloperSection from '@/ota/OtaDeveloperSection'
@@ -1763,6 +1764,7 @@ const Developer: React.FC = () => {
         <View style={styles.sectionSeparator}></View>
         <SectionHeader icon={'system-update'} title={'Over-the-air updates'} />
         <OtaDeveloperSection />
+        <ApproverKeyLabDeveloperSection />
         <View style={styles.sectionSeparator}></View>
         <SectionHeader icon={'verified-user'} title={'Credentials and verifier'} />
         <SectionRow
