@@ -708,6 +708,14 @@ this applies").
   PR implements one reviewable step of the plan's steps section (§7 in
   [`PLAN_TEMPLATE.md`](./PLAN_TEMPLATE.md)), or one listed part of it, in the
   plan's order. Keep it small.
+- **Each major phase is a PR stacked on the previous phase's work, opened as you
+  go.** A major phase (a tier, or a group of steps the plan names as a phase) has
+  its own PR, or the several the plan's split table lists, on top of the previous
+  phase's branch, so a reviewer takes one phase at a time. Open each stacked PR
+  when its phase is finished and checked, while the next phase is being built. Do
+  not build everything first and cut the stack at the end: a late stack hides
+  problems from review until they are costly. A plan's stack table and phases
+  section say which steps make up each phase.
 - **Each PR is based on the previous PR's branch**; the first is based on the
   feature branch. A PR's diff is then its own step only. When every step has
   merged into the feature branch, one PR merges the feature branch into `main`.

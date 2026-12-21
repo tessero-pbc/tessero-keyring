@@ -64,7 +64,10 @@ channel do not need a plan; see [Hot fixes and quick fixes](#hot-fixes-and-quick
 
 A plan is implemented on a **feature branch** cut from `main`
 (`feat/<plan-name>`). Each step of the plan is one PR, stacked in the plan's
-order: the first step's PR targets the feature branch, and each later one is
+order, and each major phase (a tier, or a group of steps the plan names as a phase)
+is a PR stacked on top of the previous phase's work so it can be reviewed on its
+own. Open the stacked PRs as you go, each when its phase is finished, not all at the
+end of the development work. The first step's PR targets the feature branch, and each later one is
 based on the previous step's branch. Each links the plan section it implements
 and its place in the stack. Steps merge into the feature branch in order, and
 when the last one has merged, the feature branch merges into `main` once, as

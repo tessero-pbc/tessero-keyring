@@ -184,6 +184,12 @@ flowchart LR
 | 2 of 5 | 7.2 | P0 | PR 1 | PR 1 |
 | 3 of 5 | 7.3 | P1 | feat/<plan-name> | PR 1 |
 
+<Each major phase (a tier, or a group of steps this plan names as a phase) is built
+as a PR, or the several the table lists, stacked on top of the previous phase's work,
+so a reviewer sees one phase at a time. Open each stacked PR as its phase is finished,
+while the next phase is being built; do not hold them all until the end of the
+development work. Say here which steps make up each phase.>
+
 <A step is one PR and can proceed in parallel with another when neither is in the
 other's "can start after". "Can start after" never names a later-tier PR. Within a
 tier, order steps so that stopping after any one leaves a coherent product; steps
