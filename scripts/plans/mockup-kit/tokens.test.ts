@@ -41,6 +41,37 @@ test('every pack under brands/ draws with tokens that hold against this tree', a
   }
 })
 
+/**
+ * The token names kit.ts uses: the literal names it passes to `tok` and `this.t`, and lists in `this.use`, with a
+ * template name such as `tab.label.${n}` expanded over the `TABS` list it is mapped from.
+ */
+const kitTokenNames = (src: string): string[] => {
+  const names = new Set<string>()
+  for (const m of src.matchAll(/\b(?:tok|this\.t)\(\s*'([\w.]+)'/g)) names.add(m[1])
+  for (const m of src.matchAll(/this\.use\(((?:'[^']*'|[^')])*)\)/g)) for (const n of [...m[1].matchAll(/'([^']*)'/g)].slice(1)) names.add(n[1])
+  const tabs = /const TABS = \[([^\]]*)\]/.exec(src)
+  for (const m of src.matchAll(/`([\w.]+)\.\$\{\w+\}`/g)) {
+    assert.ok(tabs, `kit.ts names ${m[0]} but has no TABS list to expand it over`)
+    for (const n of tabs[1].matchAll(/'(\w+)'/g)) names.add(`${m[1]}.${n[1]}`)
+  }
+  return [...names].sort()
+}
+
+test('every token kit.ts names resolves for every pack under brands/', async () => {
+  const names = kitTokenNames(fs.readFileSync(path.join(root, 'scripts', 'plans', 'mockup-kit', 'kit.ts'), 'utf8'))
+  assert.ok(names.length >= 50 && names.includes('tab.label.contacts'), `read only ${names.length} names from kit.ts`)
+  const packs = fs.readdirSync(path.join(root, 'brands')).filter((d) => fs.existsSync(path.join(root, 'brands', d, 'theme.ts')))
+  for (const name of packs) {
+    const tokens = await tokensFor(await loadPack(name))
+    assert.deepEqual(names.filter((n) => !(n in tokens)), [], `brands/${name} has no token for these kit.ts names: add them to the base in tokens.ts`)
+  }
+})
+
+test('kitTokenNames reads tok, this.t, this.use and a TABS template', () => {
+  const src = "tok('a.b'); this.t('c.d'); this.use('Comp (x)', 'e.f', 'g.h'); const TABS = ['one', 'two'] as const; tok(`tab.label.${n}` as T)"
+  assert.deepEqual(kitTokenNames(src), ['a.b', 'c.d', 'e.f', 'g.h', 'tab.label.one', 'tab.label.two'])
+})
+
 test("a pack's mockup-tokens.mjs replaces base tokens in place, may add its own, and is handed the pack's theme", async () => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'mockup-tokens-'))
   try {
