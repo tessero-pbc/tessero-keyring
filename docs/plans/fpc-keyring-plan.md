@@ -111,14 +111,14 @@ Not drawn: no mockups yet; the screens extend existing ones (the contacts list, 
 
 | Story id | Persona | Story | Acceptance | Flow | Step / test |
 |---|---|---|---|---|---|
-| US-1 | Member | As a Member, I want to search my contacts by name, so that I can find one in a long list | Typing in "Search contacts" shows only contacts whose name contains the text, ignoring case | A | 7.1, `ListContacts.search.test.tsx` (new) |
+| US-1 | Member | As a Member, I want to search my contacts by name, so that I can find one in a long list | Typing in "Search contacts" shows only contacts whose name contains the text, ignoring case and accents | A | 7.1, `ListContacts.search.test.tsx` (new) |
 | US-2 | Member | As a Member, I want to be told when no contact matches my search, so that I know to change it | With no match, the list shows "No contacts match" and "Clear", which empties the field | A1n | 7.1, `ListContacts.search.test.tsx` (new) |
-| US-3 | Member | As a Member with no contacts yet, I want the empty contacts list unchanged, so that first run still tells me how to connect | With no contacts, the search field is not shown and the existing empty state is | A1 | 7.1, `ListContacts.search.test.tsx` (new) |
+| US-3 | Member | As a Member with no contacts yet, I want the empty contacts list unchanged, so that first run still tells me how to connect | With no contacts, the search field is not shown and the existing empty state is, in the VRC module's words that `ListContacts.tsx` shows: "No contacts yet" and "Invite Contact" | A1 | 7.1, `ListContacts.search.test.tsx` (new) |
 | US-4 | Member | As a Member, I want to add a private note to a contact, so that I remember where we met | The note is saved on the phone, shown under "Notes" with "Only you can see this note.", and never sent | B | 7.2, `ContactDetails.notes.test.tsx` (new) |
 | US-5 | Member | As a Member, I want to know when a note could not be saved, so that I do not lose it | On a save error the editor stays open with the text and shows "The note was not saved. Try again." | B2e | 7.2, `ContactDetails.notes.test.tsx` (new) |
 | US-6 | Member | As a Member, I want to add, replace, find and delete files in my web space from my phone, so that I keep it in order | Each action goes through the VTA, and the list shows the result as the VTA reads it | C | 7.3, `personalSpaceFiles.test.ts` (new) and the lab run |
-| US-7 | Member | As a Member, I want to be warned before deleting a file or my whole web space, so that I do not end a grant by mistake | The confirmation names what ends; "Cancel" sends nothing | C3, C5 | 7.3, `personalSpaceFiles.test.ts` (new) |
-| US-8 | Member | As a Member, I want to be told when my web space host is not answering, so that I know nothing was changed | A refused or unanswered action shows its error with "Try again" and the list is unchanged | C2e | 7.3, `personalSpaceFiles.test.ts` (new) |
+| US-7 | Member | As a Member, I want to be warned before deleting a file or my whole web space, so that I do not end a grant by mistake | The confirmation names what ends; "Cancel" sends nothing; a deleted space ends on "Your web space was deleted. Every grant to it has ended." | C3, C5, C5d | 7.3, `personalSpaceFiles.test.ts` (new) |
+| US-8 | Member | As a Member, I want to be told when my web space host is not answering, so that I know nothing was changed | A refused action shows "Your host did not accept the change. Nothing was changed." and an unanswered one, after 30 seconds, "Your web space host is not answering.", each with "Try again", and the list is unchanged | C2e, C2u | 7.3, `personalSpaceFiles.test.ts` (new) |
 
 Access revoked during an action and a lost connection apply to the web space through the web space plan's own stories, and a second device through its second-device story (web_space_subtask US-28); Flow C re-reads the listing from the VTA each time "Your web space" opens, so a change made on the other phone shows there; a note is local and has no connection or second-device state (this plan's §3.4).
 
@@ -222,7 +222,7 @@ Rows 31, 35, 43, 44, 46 to 60, 66, 67, 80, 81, 85 to 87, 125, 130 to 165 and 168
 
 ### 3.4 Contact notes (7.2)
 
-A note is plain text, at most 2,000 characters, one per contact, stored on the phone in the wallet's storage keyed by the contact's connection id, never sent to the contact, the VTA or any server. Deleting the contact deletes its note. **Assumption:** the wallet's generic record storage (the same store the app's other local records use) holds it, so it is encrypted at rest with the wallet. Fallback: the app's existing local settings store, with the note excluded from any export.
+A note is plain text, at most 2,000 characters, one per contact: from 1,800 characters a count "<n> of 2,000" shows under the field, and at 2,000 the field takes no more (a longer paste is cut there). A note is deleted only by "Delete note" after one confirmation; an empty note cannot be saved. A note is stored on the phone in the wallet's storage keyed by the contact's connection id, never sent to the contact, the VTA or any server. Deleting the contact deletes its note. **Assumption:** the wallet's generic record storage (the same store the app's other local records use) holds it, so it is encrypted at rest with the wallet. Fallback: the app's existing local settings store, with the note excluded from any export.
 
 ### 3.5 Web space files from the phone (7.3)
 
@@ -236,7 +236,9 @@ Built on the "Your web space" screen of web_space_subtask §6.6 (its step 7.7), 
 | Delete a file | `pws/files/delete` with the path | delete the resource | every capability scoped to that file is revoked by the VTA |
 | Delete the web space | `pws/space/delete` | delete the Space | every web space capability is revoked; the pointer is removed |
 
-**Assumption:** these three task names are served by the web space plan's fixture VTA handler in the lab, under the scope of VTI-Q59 (the VTA acting for an outside web space host). Fallback: option B of §5 item 1: rows 76 to 79 are met by the host's own tools, and the screen keeps the web space plan's listing only. **Assumption:** the PWS draft lets the controller delete a Space; fallback: "Delete your web space" deletes every file and revokes every grant, leaving the empty space ("Your web space is empty.").
+Adding a file whose name is already in the folder replaces it only after the person confirms. An add, replace or delete with no answer after 30 seconds shows the not-answering state. A host that refuses a file (too large, or a type it does not take) gets C2e's words; there are no words of its own until the host contract names its limits.
+
+**Assumption:** these three task names are served by the web space plan's fixture VTA handler in the lab, under the scope of VTI-Q59 (the VTA acting for an outside web space host). Fallback: option B of §5 item 1: rows 76 to 79 are met by the host's own tools, and the screen keeps the web space plan's listing only. **Assumption:** the PWS draft lets the controller delete a Space; then "Delete your web space" ends on "Your web space was deleted. Every grant to it has ended." with "Done", back to My Agent, and the "Your web space" row then leads to "You have no web space yet." Fallback: "Delete your web space" deletes every file and revokes every grant, leaving the empty space ("Your web space is empty.").
 
 ## 4. Constraints (cited)
 
@@ -257,7 +259,7 @@ The capabilities sheet, "Capabilities List" tab, by row number, as read for the 
 
 ## 6. UX: screens, states, copy, accessibility
 
-No mockups yet; each screen extends an existing one, and the copy below is exact.
+Each screen extends an existing one, and the copy below is exact. The screens are drawn in this plan's mockups (see the companion).
 
 ### 6.1 Flow walkthroughs
 
@@ -274,7 +276,7 @@ No mockups yet; each screen extends an existing one, and the copy below is exact
 | A2 | Contacts, filtered | the matching contacts, in the existing order | taps a contact | opens its details | end | 7.1, `ListContacts.search.test.tsx` |
 | A1n | Contacts, no match | "No contacts match", "Clear" | taps "Clear" | empties the field and shows the full list | A1 | 7.1, `ListContacts.search.test.tsx` |
 
-**Alternate states:** empty A1 with no contacts: the field is hidden and the existing empty state shows · error none, because the search is local · waiting none, because filtering is immediate · expired none, because nothing expires · cancel "Clear" in A1n, or leaving the tab keeps the text until the app restarts · permission denied none, because no permission is asked
+**Alternate states:** empty A1 with no contacts: the field is hidden and the existing empty state shows, "No contacts yet" and "Invite Contact" (the VRC module's words) · error none, because the search is local · waiting none, because filtering is immediate · expired none, because nothing expires · cancel "Clear" in A1n, or leaving the tab keeps the text until the app restarts · permission denied none, because no permission is asked
 
 #### Flow B: A note on a contact
 
@@ -286,11 +288,12 @@ No mockups yet; each screen extends an existing one, and the copy below is exact
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
 | B1 | Contact details | section "Notes" with "Add a note", or the note with "Edit" | taps "Add a note" | opens the editor | B2 | 7.2, `ContactDetails.notes.test.tsx` |
-| B2 | Note editor | title "Note about <name>", a text field, "Save", "Cancel" | types and taps "Save" | stores the note locally (§3.4) | B3 or B2e | 7.2, `ContactDetails.notes.test.tsx` |
+| B2 | Note editor | title "Note about <name>", a text field, "Save" (off while the field is empty), "Cancel"; from 1,800 characters the count "<n> of 2,000" under the field; for a saved note, "Delete note" | types and taps "Save", or taps "Delete note" | stores the note locally (§3.4); the field takes no more than 2,000 characters | B3, B2e or B2d | 7.2, `ContactDetails.notes.test.tsx` |
+| B2d | Delete this note? | "Delete this note?", "It is only on this phone, so it cannot be brought back.", "Delete note", "Cancel" | taps "Delete note", or "Cancel" | deletes the note locally; "Cancel" returns to the editor with the note unchanged | B1 or B2 | 7.2, `ContactDetails.notes.test.tsx` |
 | B3 | Contact details | the note under "Notes", "Only you can see this note.", "Edit" | reads the note | — | end | 7.2, `ContactDetails.notes.test.tsx` |
 | B2e | Note editor, error | "The note was not saved. Try again.", the text kept | taps "Save" again | retries the store | B3 | 7.2, `ContactDetails.notes.test.tsx` |
 
-**Alternate states:** empty B1 with "Add a note" · error B2e · waiting none, because the store is local and immediate · expired none, because nothing expires · cancel "Cancel" in B2 discards the edit and returns to B1 · permission denied none, because no permission is asked
+**Alternate states:** empty B1 with "Add a note", and "Save" off while the field is empty · error B2e · waiting none, because the store is local and immediate · expired none, because nothing expires · cancel "Cancel" in B2 discards the edit and returns to B1 · permission denied none, because no permission is asked
 
 #### Flow C: Manage your web space
 
@@ -301,14 +304,18 @@ No mockups yet; each screen extends an existing one, and the copy below is exact
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| C1 | Your web space | the web space plan's screen, with "Search files" above "Files", "Add a file" beside "Export", and a file row's actions "Replace" and "Delete" | taps "Add a file" | opens the phone's file picker, as for room files | C2 | 7.3, `personalSpaceFiles.test.ts` |
-| C2 | Your web space, adding | "Adding <file name>…" | waits | sends `pws/files/put` to the VTA, then re-reads `pws/files/list` | C1 or C2e | 7.3, `personalSpaceFiles.test.ts` |
-| C2e | Your web space, error | "Your host did not accept the change. Nothing was changed.", "Try again" | taps "Try again" | resends | C2 | 7.3, `personalSpaceFiles.test.ts` |
+| C1 | Your web space | the web space plan's screen, with "Search files" above "Files", "Add a file" beside "Export", and a file row's actions "Replace" and "Delete"; on an empty space "Add a file" above "Import", and no "Export" | taps "Add a file", or "Replace" | "Add a file" opens the phone's file picker, as for room files; "Replace" opens C1r first | C2, C2n or C1r | 7.3, `personalSpaceFiles.test.ts` |
+| C1r | Replace a file | "Replace <file>?", "Anyone you let open it will open the new file instead.", "Choose a file", "Cancel" | taps "Choose a file", or "Cancel" | "Choose a file" opens the file picker; "Cancel" sends nothing | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C2n | A name already there | "<file> is already here", "Replace it? Anyone you let open it will open the new file instead.", "Replace it", "Cancel" | taps "Replace it", or "Cancel" | shown when the picked file's name is already in the folder; "Replace it" sends `pws/files/put`; "Cancel" sends nothing; no renaming | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C2 | Your web space, adding | "Adding <file name>…" | waits | sends `pws/files/put` to the VTA, then re-reads `pws/files/list`; with no answer after 30 seconds, C2u | C1, C2e or C2u | 7.3, `personalSpaceFiles.test.ts` |
+| C2e | Your web space, error | "Your host did not accept the change. Nothing was changed.", "Try again" | taps "Try again" | the host refused the change, for any reason (too large, or a type it does not take); "Try again" reads the list again, then resends | C2 | 7.3, `personalSpaceFiles.test.ts` |
+| C2u | Your web space, host not answering | web_space_subtask §6.5: "Your web space host is not answering." with "No one can open your files until it is back. Your VTA still decides who may.", "Try again" | taps "Try again" | an add, replace or delete had no answer after 30 seconds; "Try again" reads the list again before resending | C2 | 7.3, `personalSpaceFiles.test.ts` |
 | C3 | Delete a file | "Delete <file name>?", "Anyone you let open it can no longer open it.", "Delete", "Cancel" | taps "Delete" | sends `pws/files/delete`; the VTA revokes the file's grants | C1 or C2e | 7.3, `personalSpaceFiles.test.ts` |
-| C4 | Your web space, searching | the names that contain the typed text; with none, "No files match" | types | filters the listed names locally | C1 | 7.3, `personalSpaceFiles.test.ts` |
-| C5 | Delete your web space | "Delete your web space?", "Every file and every grant to it ends. Export it first if you want a copy.", "Export first", "Delete", "Cancel" | taps "Delete" | sends `pws/space/delete` (§3.5 fallback when the host cannot) | C1 empty or C2e | 7.3, `personalSpaceFiles.test.ts` |
+| C4 | Your web space, searching | the names that contain the typed text; with none, "No files match" and "Clear" | types, or taps "Clear" | filters the listed names locally; "Clear" empties the field and shows every file | C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C5 | Delete your web space | "Delete your web space?", "Every file and every grant to it ends. Export it first if you want a copy.", "Export first", "Delete", "Cancel" | taps "Delete", or "Export first" | sends `pws/space/delete` (§3.5 fallback when the host cannot); "Export first" opens the web space plan's export, and back from it (its frame F3) returns here | C5d, C1 empty under §3.5's fallback, or C2e | 7.3, `personalSpaceFiles.test.ts` |
+| C5d | Your web space deleted | "Your web space was deleted. Every grant to it has ended.", "Done" | taps "Done" | back to My Agent; the "Your web space" row then leads to "You have no web space yet." | end | 7.3, `personalSpaceFiles.test.ts` |
 
-**Alternate states:** empty C1 shows "Your web space is empty." with "Add a file" · error C2e, and the host-not-answering state of web_space_subtask §6.5 · waiting C2 · expired none, because nothing here expires · cancel "Cancel" in C3 and C5 sends nothing · permission denied the file picker's own denial returns to C1 with nothing sent
+**Alternate states:** empty C1 shows "Your web space is empty." with "Add a file" above "Import" and no "Export" · error C2e for a refusal, and C2u, the host-not-answering state of web_space_subtask §6.5, for no answer after 30 seconds · waiting C2 · expired none, because nothing here expires · cancel "Cancel" in C3 and C5 sends nothing · permission denied the file picker's own denial returns to C1 with nothing sent
 
 Accessibility: each new field and button has a label naming its target ("Search contacts", "Delete <file name>"); the notice lines are read after the note or the question.
 
@@ -362,7 +369,7 @@ Steps 7.1 and 7.2 stand alone and run in parallel with everything; 7.3 builds on
 
 **Visible:** a person can type in "Search contacts" and see the list narrow, with "No contacts match" and "Clear".
 
-Flow A, row 38. A "Search contacts" field on `ListContacts.tsx`, shown when there is at least one contact, filtering the grouped contacts and agents by display name (case and accent insensitive). Acceptance: jest tests for a match, no match ("No contacts match" and "Clear"), clearing, and no field with no contacts; the copy is in the three locale files; the field's accessibility label is "Search contacts"; the existing sort is unchanged.
+Flow A, row 38. A "Search contacts" field on `ListContacts.tsx`, shown when there is at least one contact, filtering the grouped contacts and agents by display name. Contact search matches names ignoring case and accents. Acceptance: jest tests for a match (including a name that differs only in case or accents), no match ("No contacts match" and "Clear"), clearing, and no field with no contacts, where "No contacts yet" and "Invite Contact" show; the copy is in the three locale files; the field's accessibility label is "Search contacts"; the existing sort is unchanged.
 
 ### 7.2 Contact notes
 
@@ -370,7 +377,7 @@ Flow A, row 38. A "Search contacts" field on `ListContacts.tsx`, shown when ther
 
 **Visible:** a person can add and edit a private note on a contact.
 
-Flow B, rows 39 and 40, §3.4. Acceptance: jest tests that a saved note shows with "Only you can see this note.", that editing replaces it, that "Cancel" leaves it unchanged, that a store error shows "The note was not saved. Try again." with the text kept, that deleting the contact deletes the note, and that no network call is made in any of these (spy on the agent's message and fetch layers); the copy is in the three locale files.
+Flow B, rows 39 and 40, §3.4. Acceptance: jest tests that a saved note shows with "Only you can see this note.", that editing replaces it, that "Cancel" leaves it unchanged, that a store error shows "The note was not saved. Try again." with the text kept, that the count "<n> of 2,000" shows from 1,800 characters and a longer paste is cut at 2,000, that "Save" is off while the field is empty, that "Delete note" asks once and then deletes the note while "Cancel" keeps it, that deleting the contact deletes the note, and that no network call is made in any of these (spy on the agent's message and fetch layers); the copy is in the three locale files.
 
 ### 7.3 Web space files from the phone
 
@@ -378,7 +385,7 @@ Flow B, rows 39 and 40, §3.4. Acceptance: jest tests that a saved note shows wi
 
 **Visible:** a person can add, replace, search and delete files of their web space, and delete the space, from the phone.
 
-Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFile` and `deleteSpace` to the web space plan's `personal-space/port.ts`, the search field, and the row actions. Acceptance: jest with a fake port for each action, its error and "Cancel" (nothing sent); the search filters names locally; in the lab, with the fixture VTA handler and the fixture host, a file added from the phone is listed and opened by a grantee, a replaced file is read with its new bytes by that grantee, a deleted file's grantee gets `403` `revoked` at its next request, and deleting the space revokes every web space grant; every call in the run is a Trust Task to the VTA (no call from Keyring reaches the host). Depends on VTI-Q59.
+Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFile` and `deleteSpace` to the web space plan's `personal-space/port.ts`, the search field, and the row actions. Acceptance: jest with a fake port for each action, its error and "Cancel" (nothing sent), the replace and name-already-there confirmations (nothing sent before "Choose a file" or "Replace it"), no answer after 30 seconds showing the not-answering state, and the deleted-space screen; the search filters names locally and "Clear" shows every file; in the lab, with the fixture VTA handler and the fixture host, a file added from the phone is listed and opened by a grantee, a replaced file is read with its new bytes by that grantee, a deleted file's grantee gets `403` `revoked` at its next request, and deleting the space revokes every web space grant; every call in the run is a Trust Task to the VTA (no call from Keyring reaches the host). Depends on VTI-Q59.
 
 **Fallback:** option B of §5 item 1: the rows are met by the host's own tools, the screen keeps the web space plan's listing, and what is shown at the release gate is the listing with search only.
 
@@ -403,14 +410,14 @@ Flow C, rows 76 to 79, §3.5, after the open decision. Adds `putFile`, `deleteFi
 
 | Story id | Check | Device(s) |
 |---|---|---|
-| US-1 | Typing in "Search contacts" shows only contacts whose name contains the text, ignoring case | Any device |
+| US-1 | Typing in "Search contacts" shows only contacts whose name contains the text, ignoring case and accents | Any device |
 | US-2 | With no match: "No contacts match" and "Clear", which empties the field | Any device |
-| US-3 | With no contacts, no search field shows and the existing empty state does | Any device |
+| US-3 | With no contacts, no search field shows and the existing empty state does: "No contacts yet" and "Invite Contact" | Any device |
 | US-4 | A note saved on a contact shows under "Notes" with "Only you can see this note." | Any device |
 | US-5 | On a save error the editor stays open with the text and shows "The note was not saved. Try again." | Any device |
 | US-6 | Adding, replacing, finding and deleting a file each go through the VTA, and the list shows the result | Any device, lab |
 | US-7 | Deleting a file or the whole space first names what ends; "Cancel" sends nothing | Any device, lab |
-| US-8 | With the host not answering, the action shows its error with "Try again" and the list is unchanged | Any device, lab |
+| US-8 | With the host not answering, after 30 seconds the action shows "Your web space host is not answering." with "Try again", and the list is unchanged | Any device, lab |
 
 - **Freeze and release candidate:** as in camp-keyring-plan §8.4: development ends with a freeze, after which only fixes land; the release candidate then goes through the release gate ([`../TESTING.md`](../TESTING.md), "How a plan ends").
 - **Joint runs:** none of this plan's own. The web space rows take the reference host run of web_space_subtask 7.5.
@@ -441,6 +448,7 @@ Beyond the ask: 7.3 waits for the web space plan's 7.7. What this plan's rows re
 
 | Rev | Companion |
 |---|---|
+| 4 | [`2026-12-22-al.md`](./fpc-keyring-plan/2026-12-22-al.md): Alberto's answers of 2026-12-22 (board D33): search ignoring case and accents, the empty contacts words, a note's length count and deletion, the replace and name-already-there confirmations, "Clear" on files, any refusal as C2e, the deleted-space screen and back from "Export first", the host-not-answering state after 30 seconds; the screens drawn |
 | 3 | [`2026-12-22-bam.md`](./fpc-keyring-plan/2026-12-22-bam.md): straight to completion with no intermediate releases, one release gate, non-blocking tryouts, screens and logic in parallel |
 | 2 | [`2026-12-16-bam.md`](./fpc-keyring-plan/2026-12-16-bam.md): the implementation graph, work types and review areas |
 | 1 | [`2026-12-15-bam.md`](./fpc-keyring-plan/2026-12-15-bam.md): not scheduled, timing agreed separately with the CAMP demonstration first; the plan covers the rows it schedules, the rest unscheduled with a proposed order; sheet ranges re-read; rows done by other parties marked as an assumption; no mockups recorded as a decision; the second-device story referenced |
