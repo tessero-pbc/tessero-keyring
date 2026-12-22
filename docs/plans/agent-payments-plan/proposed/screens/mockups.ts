@@ -1,13 +1,13 @@
-// PROPOSED mockups for agent-payments-plan.md: 01 to 06, the screens the upstream payments change of 2026-12-22 needs; 07 to 42, the frames §6.1 lists as not drawn, with its words.
+// PROPOSED mockups for agent-payments-plan.md: 01 to 06, the screens the upstream payments change of 2026-12-22 needs; 07 to 40, the frames §6.1 lists as not drawn, and 41 and 42, the Appendix's Flow G (not in this plan), with the plan's words.
 // The story-by-story gap frames (S01 to S60, and the website's W01 to W03) are drawn by ../stories/mockups/stories.ts.
 // Every screen here is a proposal for agreement, not a decision. Copy marked as the plan's is verbatim from it;
 // every other word is PROPOSED. Drawn with scripts/plans/mockup-kit. Regenerate after any change here or to the tokens:
 //   node --experimental-strip-types docs/plans/agent-payments-plan/proposed/screens/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/proposed/screens
-// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1, the kit on docs/plans-agent-control-room). This
-// branch's kit predates release/tessero's brand-neutral tokens and would draw another brand's colours, so these
-// pictures sit outside a mockups/ folder and are not regenerated from this branch's kit. Once this branch takes
-// release/tessero, rename the folder to mockups/ and regenerate with the commands below.
+// Drawn with the mockup kit's Tessero theme as of 38418c72b (tokens 082db246125f). This branch's kit draws with other
+// colours and fonts (brands/tessero has no mockup-tokens.mjs here), so these pictures sit outside a mockups/ folder, which
+// check-plans.ts would compare with the branch's tokens. To regenerate, check out kit.ts and tokens.ts from 38418c72b in
+// scripts/plans/mockup-kit, run the commands above, delete the sheet.manifest.json the sheet writes, and restore both.
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, TAB_TOP, textWidth, writeMockups } from '../../../../../scripts/plans/mockup-kit/kit.ts'
@@ -290,7 +290,7 @@ const ND: Mockup[] = [
   notice('19-b2l-stopped-approving.svg', 'B2l, after a scan', '', "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again.", ['Add this phone again', 'Done'], 'Nothing sent.'),
   notice('20-b2b-doesnt-match.svg', 'B2b', '', "This request doesn't match the payment. Nothing was approved.", ['Done'], 'Nothing sent.'),
   notice('21-b2v-cant-confirm.svg', 'B2v', '', "We couldn't confirm this request is from Riverside FC. Nothing was approved.", ['Done'], 'Nothing sent.'),
-  notice('22-b2r-already-opened.svg', 'B2r (P1)', '', 'This code was already opened. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'Nothing sent.'),
+  notice('22-b2r-already-opened.svg', 'B2r', '', 'This code was already opened. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'Nothing sent.'),
   notice('23-b3a-agent-no-longer-accepts.svg', 'B3a', '', 'Your agent no longer accepts this phone. Nothing was approved. Reconnect this phone to your agent in My Agent.', ['Done'], 'Nothing sent; the agent is held.'),
   notice('24-b3e-cant-reach-agent.svg', 'B3e', '', "Tessero Keyring couldn't reach your agent. Nothing was approved. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
   notice('25-b3g-cant-reach-community.svg', 'B3g', '', "Tessero Keyring couldn't reach Riverside FC. Nothing was approved. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
@@ -299,9 +299,9 @@ const ND: Mockup[] = [
   notice('28-b3r-expired.svg', 'B3r, refused as expired', '', 'This code has expired. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'The community refused the approval. No "Done" is named for this case; it is drawn as the others.'),
   notice('29-b3r-cant-approve.svg', "B3r, refused: can't approve", '', 'This phone can\'t approve at Riverside FC any more: it was removed there, or you are no longer a member. Nothing was paid. If you are still a member, add it again, then press "I approved it — continue" on the website.', ['Add this phone', 'Done'], 'The community answered approverNotBound. Done (PROPOSED) closes it, for a member who was removed from the community.'),
   notice('30-b3r-invalid.svg', 'B3r, refused as invalid', '', 'Riverside FC didn\'t accept this approval. Nothing was paid. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'The community refused the approval.'),
-  result('31-b4w-waiting-to-pay.svg', 'B4w (P1)', '', 'Waiting for Riverside FC to pay…', [], 'Asks the community\'s status with the card and reference; "not found" means not yet.', 'wait'),
-  result('32-b4p-paid.svg', 'B4p (P1)', '', 'Paid.', ['Done'], 'From the community\'s status.'),
-  result('33-b4n-not-paid.svg', 'B4n (P1)', '', 'Not paid. Nothing was charged.', ['Done'], 'From the community\'s status.'),
+  result('31-b4w-waiting-to-pay.svg', 'B4w', '', 'Waiting for Riverside FC to pay…', [], 'Asks the community\'s status with the card and reference; "not found" means not yet.', 'wait'),
+  result('32-b4p-paid.svg', 'B4p', '', 'Paid.', ['Done'], 'From the community\'s status.'),
+  result('33-b4n-not-paid.svg', 'B4n', '', 'Not paid. Nothing was charged.', ['Done'], 'From the community\'s status.'),
   {
     file: '34-c0-lost-a-phone.svg',
     title: "PROPOSED drawing · C0, Lost a phone? (agent pay §6.1; the plan's words)",
@@ -313,7 +313,7 @@ const ND: Mockup[] = [
       s.primaryButton('Use this phone at a community', TABBED)
       s.tabBar(ON_TABS)
     },
-    notes: ['A line on K1b and in the Payments section. From P1 it reads "Lost a phone? See all your approval devices." and opens F1.'],
+    notes: ['A line on K1b and in the Payments section. Once Flow F is built it reads "Lost a phone? See all your approval devices." and opens F1.'],
   },
   notice('35-c2e-didnt-remove.svg', 'C2e', AD, "Riverside FC didn't remove this phone. Try again.", ['Try again'], 'The key is kept.'),
   {
@@ -332,7 +332,7 @@ const ND: Mockup[] = [
   },
   {
     file: '37-f1-phones-that-approve.svg',
-    title: "PROPOSED drawing · F1, the phones that approve (P1) (agent pay §6.1; the plan's words)",
+    title: "PROPOSED drawing · F1, the phones that approve (agent pay §6.1; the plan's words)",
     draw: (s) => {
       s.header(AD)
       let y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 14
@@ -345,7 +345,7 @@ const ND: Mockup[] = [
   },
   {
     file: '38-f2-remove-other-phone.svg',
-    title: "PROPOSED drawing · F2, remove another phone (P1) (agent pay §6.1; the plan's words)",
+    title: "PROPOSED drawing · F2, remove another phone (agent pay §6.1; the plan's words)",
     draw: (s) => {
       s.header(AD)
       s.bottomSheet((sh, y) => {
@@ -360,7 +360,7 @@ const ND: Mockup[] = [
   },
   {
     file: '39-f3-list-after-remove.svg',
-    title: "PROPOSED drawing · F3, the list without that phone (P1) (agent pay §6.1; the plan's words)",
+    title: "PROPOSED drawing · F3, the list without that phone (agent pay §6.1; the plan's words)",
     draw: (s) => {
       s.header(AD)
       const y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 14
@@ -370,21 +370,21 @@ const ND: Mockup[] = [
     omits: { primary: 'a list; nothing to press.' },
     notes: ['F1 after the removal.'],
   },
-  notice('40-f2e-didnt-remove.svg', 'F2e (P1)', AD, "Riverside FC didn't remove it. Try again.", ['Try again'], 'Back to F2.'),
+  notice('40-f2e-didnt-remove.svg', 'F2e', AD, "Riverside FC didn't remove it. Try again.", ['Try again'], 'Back to F2.'),
   {
     file: '41-g1-what-i-approved.svg',
-    title: "PROPOSED drawing · G1, What I approved (P2, wording assumed in the plan) (agent pay §6.1)",
+    title: "PROPOSED drawing · G1, What I approved (not in this plan, wording assumed) (agent pay Appendix, Flow G)",
     draw: (s) => {
       s.header('What I approved')
       const y = s.text('sportshop.example · up to 40.00 USD · 18 Dec 14:03', TOP, { width: CONTENT_W, lineHeight: 24 }) + 10
       rule(s, y)
     },
-    omits: { tabBar: 'G1\'s placement is not in §6.2 (P2, wording assumed); not one of K1 to K4.', primary: 'a list; nothing to press.' },
-    notes: ['Read from the phone\'s own record of approvals. The plan marks this wording as assumed.'],
+    omits: { tabBar: 'G1\'s placement is not in §6.2 (not in this plan, wording assumed); not one of K1 to K4.', primary: 'a list; nothing to press.' },
+    notes: ['Not in this plan (stretch, US-28): unscheduled. Read from the phone\'s own record of approvals. The plan marks this wording as assumed.'],
   },
   {
     file: '42-g2-waiting-notice.svg',
-    title: "PROPOSED drawing · G2, a waiting notice (P2, wording assumed in the plan) (agent pay §6.1)",
+    title: "PROPOSED drawing · G2, a waiting notice (not in this plan, wording assumed) (agent pay Appendix, Flow G)",
     draw: (s) => {
       s.header('')
       s.parts.push(`<rect x="${CONTENT_X}" y="${TOP - 70}" width="${CONTENT_W}" height="96" rx="14" fill="#FFFFFF" stroke="${SOFT}" stroke-width="1.5"/>`)
@@ -392,7 +392,7 @@ const ND: Mockup[] = [
       s.primaryButton('Open', BOTTOM)
     },
     omits: { tabBar: 'a system notice over whatever is open.' },
-    notes: ['Waits on the community telling the phone. The plan marks this wording as assumed. "Open" opens B2.'],
+    notes: ['Not in this plan (stretch, US-29): unscheduled. Waits on the community telling the phone. The plan marks this wording as assumed. "Open" opens B2.'],
   },
 ]
 

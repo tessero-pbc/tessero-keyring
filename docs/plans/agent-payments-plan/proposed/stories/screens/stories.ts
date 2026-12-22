@@ -6,10 +6,10 @@
 // change here or to the tokens:
 //   node --experimental-strip-types docs/plans/agent-payments-plan/proposed/stories/screens/stories.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/proposed/stories/screens
-// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1, the kit on docs/plans-agent-control-room). This
-// branch's kit predates release/tessero's brand-neutral tokens and would draw another brand's colours, so these
-// pictures sit outside a mockups/ folder and are not regenerated from this branch's kit. Once this branch takes
-// release/tessero, rename the folder to mockups/ and regenerate with the commands below.
+// Drawn with the mockup kit's Tessero theme as of 38418c72b (tokens 082db246125f). This branch's kit draws with other
+// colours and fonts (brands/tessero has no mockup-tokens.mjs here), so these pictures sit outside a mockups/ folder, which
+// check-plans.ts would compare with the branch's tokens. To regenerate, check out kit.ts and tokens.ts from 38418c72b in
+// scripts/plans/mockup-kit, run the commands above, delete the sheet.manifest.json the sheet writes, and restore both.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -222,7 +222,7 @@ const M: Mockup[] = [
     notes: ['§9: turning it off hides the screens; enrolled approvers stay at the community until removed. Nothing tells the member. Recommended: this sheet, only when the phone is a device somewhere. Words PROPOSED except "Your approval devices".', 'QUESTION: confirm, or turn off silently?'],
   },
   {
-    file: '03-e2-my-agent-payments.svg', title: T('03', 'E2', 'My Agent with the Payments row in P0', 'US-1, US-35'),
+    file: '03-e2-my-agent-payments.svg', title: T('03', 'E2', 'My Agent with the Payments row before the own card', 'US-1, US-35'),
     draw: (s) => {
       s.header('Your agent')
       let y = s.placeholder(TOP, [220]) + 16
@@ -233,7 +233,7 @@ const M: Mockup[] = [
       s.tabBar('myAgent')
     },
     omits: { primary: 'a menu of rows, as strip o1 left.' },
-    notes: ['E2 points at strip o1 left, whose row says "Not set up" and opens the own-card page (o1 right, P2). In P0 the row opens "Approval devices" (US-35). The outlined row is the change; its second line is PROPOSED.', 'QUESTION: what does the row say before any community?'],
+    notes: ['E2 points at strip o1 left, whose row says "Not set up" and opens the own-card page (o1 right, step 7.7). Until that is built the row opens "Approval devices" (US-35). The outlined row is the change; its second line is PROPOSED.', 'QUESTION: what does the row say before any community?'],
   },
   {
     file: '04-a1-approval-devices-revised.svg', title: T('04', 'A1 / C1 (K1a, K1b revised)', 'Approval devices with the hint, the paste and Lost a phone', 'US-2, US-13, US-14'),
@@ -260,7 +260,7 @@ const M: Mockup[] = [
       s.text(LOST, y, { size: 14, color: MUTED, lineHeight: 18 })
       s.tabBar('myAgent', { assumed: TAB_ASSUMED })
     },
-    notes: ['§6.2\'s primary entry, never drawn: a Payments section after Directory, for a member, while the switch is on. Its contents are the plan\'s; their order and the grey bars standing for the sections above are PROPOSED.', 'From P1 it adds "Approval devices" (Flow F).'],
+    notes: ['§6.2\'s primary entry, never drawn: a Payments section after Directory, for a member, while the switch is on. Its contents are the plan\'s; their order and the grey bars standing for the sections above are PROPOSED.', 'Once Flow F is built it adds "Approval devices" (step 7.6).'],
   },
   {
     file: '06-a2-no-communities.svg', title: T('06', 'A2', 'the member is in no community yet', 'US-2, US-17'),
@@ -321,17 +321,17 @@ const M: Mockup[] = [
     notes: ['The phone learns a key ended only when it reads it, which asks for Face ID (§3.3), so the section can\'t know before a read, and "on 18 Dec" has no source. Recommended: no date, shown after a failed read. PROPOSED.', 'QUESTION: what date did the plan mean?'],
   },
   {
-    file: '15-a4b-five-devices.svg', title: T('15', 'A4b (K4b revised)', 'five devices already, in P0 and in P1', 'US-9'),
+    file: '15-a4b-five-devices.svg', title: T('15', 'A4b (K4b revised)', 'five devices already, before and after Flow F', 'US-9'),
     draw: (s) => {
       s.header(AD)
       let y = s.errorNotice('You have five approval devices at Riverside FC already. Remove one on Riverside FC\'s website, under "Your approval devices", then add this phone.', TOP - 8) + 14
-      s.alternatives(y); s.text('P1', y + 6, { size: 12, bold: true, color: MUTED, family: SYS })
+      s.alternatives(y); s.text('Once Flow F is built', y + 6, { size: 12, bold: true, color: MUTED, family: SYS })
       y = s.errorNotice('You have five approval devices at Riverside FC already. Remove one under Approval devices, then add this phone.', y + 28)
       const b = s.primaryButton('Approval devices', TABBED - 60)
       s.secondaryButton('Done', b + 12)
       s.tabBar('myAgent')
     },
-    notes: ['Above the dashed line, P0 (with Done only); below it, P1. The P1 words "open F1" but name no control. Recommended: an "Approval devices" button (PROPOSED), shown in P1 only.'],
+    notes: ['Above the dashed line, until Flow F is built (with Done only); below it, after. The later words "open F1" but name no control. Recommended: an "Approval devices" button (PROPOSED), shown once Flow F is built.'],
   },
   {
     file: '16-b0p-allow-paste.svg', title: T('16', 'B0p', "iPhone's paste permission", 'US-14'),
@@ -404,7 +404,7 @@ const M: Mockup[] = [
     file: '24-b3-seller-did.svg', title: T('24', 'B3', 'a seller that is a DID', 'US-24'),
     draw: (s) => k5a(s, { seller: '<the seller\'s name>', sellerSub: 'sportshop.example' }),
     omits: { tabBar: NO_TABS, title: 'a back arrow only, as K5a.' },
-    notes: ['P0 shows a seller DID\'s host-like label, P1 the seller\'s name (US-24), but the plan names no source for the name. Recommended: the name with the label under it, so the member can still check it. The layout is PROPOSED.', 'QUESTION: where does the name come from?'],
+    notes: ['A seller DID shows a host-like label until step 7.6, then the seller\'s name (US-24), but the plan names no source for the name. Recommended: the name with the label under it, so the member can still check it. The layout is PROPOSED.', 'QUESTION: where does the name come from?'],
   },
   {
     file: '25-b3-largest-text.svg', title: T('25', 'B3', 'at the largest text size, the warning first', 'US-30'),
@@ -447,11 +447,11 @@ const M: Mockup[] = [
     ['K6 revised: "within 5 minutes" (§6.1 B4); the strip lacks it. Only the drawing is PROPOSED.']),
   result('30-b4-may-have-gone.svg', T('30', 'B4', 'the answer may have arrived', 'US-3, US-21'), `${K6} If the website still shows the code, approve again.`, ['Done'],
     ['§3.6: a send that may have arrived (mayHaveGone) shows K6\'s words and this line. No frame id and no picture. The words are the plan\'s; the question mark is PROPOSED.', 'QUESTION: the code was spent; can it be approved again?'], 'query'),
-  result('31-b4w-waiting-with-instruction.svg', T('31', 'B4w (P1)', 'waiting, with the instruction kept', 'US-22'), K6, ['Done'],
-    ['In P1 the member must still press "I approved it — continue", but B4w alone drops that line. Recommended: K6\'s words with "Waiting for Riverside FC to pay…" under them, and Done. Combination PROPOSED.', 'QUESTION: paying on the same phone, does the phone keep asking while away?'], 'wait', 'Waiting for Riverside FC to pay…'),
-  result('32-b4w-no-answer.svg', T('32', 'B4w (P1)', 'no answer after 5 minutes', 'US-22, US-36'), "Riverside FC hasn't said whether it paid. Check its website.", ['Done'],
+  result('31-b4w-waiting-with-instruction.svg', T('31', 'B4w', 'waiting, with the instruction kept', 'US-22'), K6, ['Done'],
+    ['The member must still press "I approved it — continue", but B4w alone drops that line. Recommended: K6\'s words with "Waiting for Riverside FC to pay…" under them, and Done. Combination PROPOSED.', 'QUESTION: paying on the same phone, does the phone keep asking while away?'], 'wait', 'Waiting for Riverside FC to pay…'),
+  result('32-b4w-no-answer.svg', T('32', 'B4w', 'no answer after 5 minutes', 'US-22, US-36'), "Riverside FC hasn't said whether it paid. Check its website.", ['Done'],
     ['§3.6: an unknown state stays B4w "until the 5 minutes end, then B4", whose words ("within 5 minutes") have run out by then. Recommended: this. Words PROPOSED.'], 'query'),
-  result('33-b4w-waiting-for-governor.svg', T('33', 'B4w (P1)', 'the payment waits for an administrator', 'US-22'), "Riverside FC's administrators need to approve this payment. You'll see the result on its website.", ['Done'],
+  result('33-b4w-waiting-for-governor.svg', T('33', 'B4w', 'the payment waits for an administrator', 'US-22'), "Riverside FC's administrators need to approve this payment. You'll see the result on its website.", ['Done'],
     ['awaitingApproval and held map to B4w, which stops asking after 5 minutes; a governor may take longer (V4, "Waiting for a governor"). Recommended: say so and stop. Words PROPOSED.'], 'wait'),
   {
     file: '34-c2-last-device-warning.svg', title: T('34', 'C2 (K1c)', 'removing the only approval device', 'US-13, US-40'),
@@ -486,7 +486,7 @@ const M: Mockup[] = [
     "Your agent didn't answer. Check your connection, then try again. Nothing was removed.", ['Try again', 'Done'],
     ['Removing needs the agent\'s session (§6.2), but Flow C lists only C2e (the community). Recommended: A3h\'s words with "Nothing was removed." (PROPOSED); the same for A3e and A3a\'s causes.']),
   {
-    file: '37-f1-loading.svg', title: T('37', 'F1 (P1)', 'reading the list', 'US-27'),
+    file: '37-f1-loading.svg', title: T('37', 'F1', 'reading the list', 'US-27'),
     draw: (s) => {
       s.header(AD)
       const y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 40
@@ -497,11 +497,11 @@ const M: Mockup[] = [
     omits: { primary: 'waiting: nothing to press.' },
     notes: ['F1 reads approvers/list through the agent; Flow F names no waiting state. Recommended: this. "Reading the list…" is PROPOSED.'],
   },
-  notice('38-f1-cant-read.svg', T('38', 'F1 (P1)', 'the list cannot be read', 'US-27'), AD,
+  notice('38-f1-cant-read.svg', T('38', 'F1', 'the list cannot be read', 'US-27'), AD,
     "Tessero Keyring couldn't reach Riverside FC. Try again.", ['Try again'],
     ['Flow F reuses "A3g\'s words when the list can\'t be read", but A3g says "Nothing was added." Recommended: drop that sentence here. PROPOSED.']),
   {
-    file: '39-f1-rows.svg', title: T('39', 'F1 (P1)', 'a browser wallet, a device with no label, this phone not one of them', 'US-27, US-13'),
+    file: '39-f1-rows.svg', title: T('39', 'F1', 'a browser wallet, a device with no label, this phone not one of them', 'US-27, US-13'),
     draw: (s) => {
       s.header(AD)
       let y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 14
@@ -515,27 +515,27 @@ const M: Mockup[] = [
     notes: ['A device\'s label is optional and the browser wallet names itself; lastUsedAt exists and the website shows "never used". F1\'s empty rule assumes this phone has a row. Row words and the fallback label PROPOSED.', 'QUESTION: what label does the browser wallet send?'],
   },
   {
-    file: '40-g1-with-community.svg', title: T('40', 'G1 (P2)', 'what I approved, naming the community', 'US-28'),
+    file: '40-g1-with-community.svg', title: T('40', 'G1', 'what I approved, naming the community', 'US-28'),
     draw: (s) => {
       s.header('What I approved')
       let y = s.text('Riverside FC', TOP, { bold: true })
       y = s.text('sportshop.example · up to 40.00 USD · 18 Dec 14:03', y + 4, { size: 16, color: MUTED, lineHeight: 22 }) + 10
       rule(s, y)
     },
-    omits: { tabBar: 'G1\'s placement is not in §6.2 (P2, wording assumed); not one of K1 to K4.', primary: 'a list; nothing to press.' },
-    notes: ['US-28\'s acceptance lists community, seller, ceiling and time; G1\'s row has no community, and it opens from one community\'s screen. Recommended: the community above each row, one list for all. PROPOSED.'],
+    omits: { tabBar: 'G1\'s placement is not in §6.2 (not in this plan, wording assumed); not one of K1 to K4.', primary: 'a list; nothing to press.' },
+    notes: ['Not in this plan (stretch, US-28): unscheduled. US-28\'s acceptance lists community, seller, ceiling and time; G1\'s row has no community, and it opens from one community\'s screen. Recommended: the community above each row, one list for all. PROPOSED.'],
   },
   {
-    file: '41-g1-empty.svg', title: T('41', 'G1 (P2)', 'nothing approved yet', 'US-28'),
+    file: '41-g1-empty.svg', title: T('41', 'G1', 'nothing approved yet', 'US-28'),
     draw: (s) => {
       s.header('What I approved')
       s.body("You haven't approved any payments yet.", TOP)
     },
-    omits: { tabBar: 'G1\'s placement is not in §6.2 (P2, wording assumed); not one of K1 to K4.', primary: 'an empty list; nothing to press.' },
-    notes: ['G1\'s empty state (§6.1 Flow G), the plan\'s assumed words; never drawn.'],
+    omits: { tabBar: 'G1\'s placement is not in §6.2 (not in this plan, wording assumed); not one of K1 to K4.', primary: 'an empty list; nothing to press.' },
+    notes: ['Not in this plan (stretch, US-28): unscheduled. G1\'s empty state (Appendix, Flow G), the plan\'s assumed words; never drawn.'],
   },
   {
-    file: '42-d-payments-hub.svg', title: T('42', 'D (P2)', 'one Payments page for approval devices and own cards', 'US-15, US-16, US-35'),
+    file: '42-d-payments-hub.svg', title: T('42', 'D', 'one Payments page for approval devices and own cards', 'US-15, US-16, US-35'),
     draw: (s) => {
       s.header('Payments')
       let y = testBand(s, HEADER_BOTTOM)
@@ -544,10 +544,10 @@ const M: Mockup[] = [
       s.primaryButton('Add a card', TABBED)
       s.tabBar('myAgent')
     },
-    notes: ['P0: My Agent → Payments opens Approval devices (US-35). P2: o1 makes Payments the own-card page. Recommended: one page with both. "Your cards" PROPOSED; the rest from the plan and strip o1. The test-mode band applies to own cards only.', 'QUESTION: one page or two rows?'],
+    notes: ['My Agent → Payments opens Approval devices (US-35); once the own card is built (step 7.7), o1 makes Payments the own-card page. Recommended: one page with both. "Your cards" PROPOSED; the rest from the plan and strip o1. The test-mode band applies to own cards only.', 'QUESTION: one page or two rows?'],
   },
   {
-    file: '43-d1-seller-not-verified.svg', title: T('43', 'D1 (P2)', 'a seller whose identity is not verified', 'US-15'),
+    file: '43-d1-seller-not-verified.svg', title: T('43', 'D1', 'a seller whose identity is not verified', 'US-15'),
     draw: (s) => {
       s.header('Requests')
       let y = s.text('Research helper asks to pay', TOP, { bold: true })
@@ -564,7 +564,7 @@ const M: Mockup[] = [
     notes: ['§3.7 builds "the NOT-verified line" (an open upstream question) but gives no words and no picture; o3 shows only the verified one. Its line is PROPOSED; the rest is o3\'s.', 'QUESTION: an icon as well, so it is not colour alone?'],
   },
   {
-    file: '44-d1-cant-reach-agent.svg', title: T('44', 'D1 (P2)', "the answer can't reach the agent", 'US-15'),
+    file: '44-d1-cant-reach-agent.svg', title: T('44', 'D1', "the answer can't reach the agent", 'US-15'),
     draw: (s) => {
       s.header('Requests')
       s.errorNotice("Tessero Keyring couldn't reach your agent. Nothing was approved. Try again.", TOP - 8)
@@ -574,7 +574,7 @@ const M: Mockup[] = [
     notes: ['Flow D\'s errors point at "companion part 3, P-6", which the companion does not hold (only o1 to o7). Recommended: B3e\'s words, reused. PROPOSED.'],
   },
   {
-    file: '45-d-budgets-for-agents.svg', title: T('45', 'D (P2)', 'Budgets for agents, the list', 'US-16'),
+    file: '45-d-budgets-for-agents.svg', title: T('45', 'D', 'Budgets for agents, the list', 'US-16'),
     draw: (s) => {
       s.header('Budgets for agents')
       let y = testBand(s, HEADER_BOTTOM)
@@ -586,7 +586,7 @@ const M: Mockup[] = [
     notes: ['o6 has a "Budgets for agents" row and one budget, but no list. Which agents may be given one is open (companion part 3). List and "Give a budget" PROPOSED; the values are o6\'s.'],
   },
   {
-    file: '46-d-remove-card.svg', title: T('46', 'D (P2)', 'removing a card', 'US-16'),
+    file: '46-d-remove-card.svg', title: T('46', 'D', 'removing a card', 'US-16'),
     draw: (s) => {
       s.header('Everyday card')
       s.bottomSheet((sh, y) => {
@@ -636,7 +636,7 @@ const M: Mockup[] = [
   },
   notice('50-us41-didnt-add-it.svg', T('50', 'US-41 (after 04)', "I didn't add it", 'US-41'), AD,
     'Remove that phone on Riverside FC\'s website, under "Your approval devices". Then tell Riverside FC\'s administrators.', ['Done'],
-    ['04\'s "I didn\'t add it" leads nowhere drawn. Removing another phone in the app is Flow F, P1, while US-41 is P0. Recommended for P0: the website, as C0 does. Words PROPOSED except "Your approval devices".']),
+    ['04\'s "I didn\'t add it" leads nowhere drawn. Removing another phone in the app is Flow F (step 7.6). Recommended: the website, as C0 does. Words PROPOSED except "Your approval devices".']),
   {
     file: '51-us43-requests-entry.svg', title: T('51', 'US-43 (before 06)', "your agent's payment waits under Requests", 'US-43'),
     draw: (s) => {
