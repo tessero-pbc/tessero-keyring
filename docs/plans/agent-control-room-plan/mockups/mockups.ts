@@ -138,7 +138,7 @@ const picker = (s: Screen, label: string, value: string, y: number, mark: 'down'
 export const MOCKUPS: Mockup[] = [
   {
     file: '01-developer-switch.svg',
-    title: `Developer options: the "Control room" switch (${PLAN} §6.3, Flow F0)`,
+    title: `Developer options: the "Control room" switch (${PLAN} §6.3, Flow F0d)`,
     draw: (s) => {
       s.header('Developer options')
       let y = s.placeholder(TOP, [200, 120]) + 18
@@ -149,7 +149,7 @@ export const MOCKUPS: Mockup[] = [
       switchMark(s, start + 14, false)
     },
     omits: { tabBar: ABOVE_TABS, primary: 'the new row is a switch (§6.3); the screen has no main action.' },
-    notes: ['The header keeps the existing screen\'s own title, "Developer options" (Screens.Developer). The grey bars stand for its existing rows, unchanged; the new row is added below them.', 'The switch is drawn from the theme tokens (the kit has none). It is off until turned on; on, Settings gains "Control room" (F0 → F1).'],
+    notes: ['The header keeps the existing screen\'s own title, "Developer options" (Screens.Developer). The grey bars stand for its existing rows, unchanged; the new row is added below them.', 'The switch is drawn from the theme tokens (the kit has none). It is off until turned on; on, My Agent → AI agents gains the "Control room" row (F0d → F0).'],
   },
   {
     file: '02-control-room.svg',

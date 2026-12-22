@@ -7,10 +7,10 @@
   "height": 3480,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "2238a79e537114493ea56178d22fc98e0a90aad8bada8f59032c22be95542399"
+    "sha256": "48a312b7a259e4189f43da8b34aa732615a96fc5b4052237d3212c5cb0f29bc0"
   },
   "svgs": {
-    "01-developer-switch.svg": "8f69e70bae30b0b861556b33993ff6f4352443b8174c1788b0ffe0c3d8dc4127",
+    "01-developer-switch.svg": "a5fb21a36e36cce234504584b0388e5321db0463d50c5048e6c1958e7a0c6355",
     "02-control-room.svg": "d42df8d88add22a590e84abb2faddc53771c2ebb56743040a9bedee462548dfd",
     "03-plan.svg": "cecdb8d72244fdb12dc0c736921003d4804caca3604bd7c6da21a7190a0bb837",
     "04-agent-sheet.svg": "f84426475cd2daa0dc1bdbd4f37821fd7b6eb978594c8864ee864ee4d2fd2c47",
