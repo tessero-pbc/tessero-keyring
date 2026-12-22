@@ -4,10 +4,10 @@
   "tokens": "d74c55633a62",
   "columns": 3,
   "width": 1968,
-  "height": 8664,
+  "height": 6936,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "66b893a9b3e9b7036ab113149be320c157b09635fcc9e69f1cb87a74c66cfacc"
+    "sha256": "0788cce51cbf7d6b29f15aad9d4a5231920deb8ad567780475a70189be866abb"
   },
   "svgs": {
     "01-approve-request.svg": "f310ce2c9cf1988f74a8c014c4cd9cadaf35951b4c959649dd421251e06fd206",
@@ -24,17 +24,12 @@
     "12-activity-empty.svg": "2fe7958ac9535179fe74e852454b052c7ccc410ce54cd52ee424b8d705406373",
     "13-activity-check-failed.svg": "c2311ca496430d9f67c45958ddaadde6bdd4d4486332be6bad11c643fb31946b",
     "14-guided-start.svg": "223c89fbebf6e8952463e81a008ff6e0638c377eea02183e1753c14819b19dac",
-    "15-key-view.svg": "5dc77b6da615a8ed9dc75776d5418635a1862ed7d6135dd11b7e2f10097f184d",
     "16-approve-action.svg": "d2b497be43a523114f41bc0efde83f766c3143ba3c5183933d96856dbb271dd6",
     "17-approved-set-limits.svg": "f8cd884d8f6d73feaaedaf74b8aa2055e8e317e0028fb8a492df769470556adc",
     "18-choose-limits.svg": "e379747d88063915ec9ce7dad4753db0c87371508be94868f6d3fec9eecd28d4",
     "19-who-can-read-it.svg": "ce2890bf03478e512a929f57d58a56c9a941fbfc13e2ffcf7f3483741a0428ab",
     "20-who-can-read-it-empty.svg": "d3e301d50dd210e6c9d88aa02d7d22d8c7b5e4c585080de72a44a807c505240e",
-    "21-approve-write.svg": "13b7f266d930f86de465dee78d83b5cc2aacb95b43c3bfa08ffbae6cd2ca487a",
-    "22-what-tools-added.svg": "15883b7b90d458fc9dff9bd5ec605772d66a06f39bfeea97e491da928d01170b",
-    "23-what-tools-added-conflict.svg": "455f1aadb36ecf87a31ac898c84dc40dd3935d1bf7409e228dd17049fd90ee38",
     "24-reconnect-refused.svg": "02c803025510453f84afd51ea0ae7ff0cad89f089eb80fe0d53cea434f6bc73c",
-    "25-what-tools-added-limit.svg": "bd102d68aabf8311deb5d03ca854011076ba81a605e70ed6229acf6722fe00e7",
     "26-answered-elsewhere.svg": "2869de6aee2b8d3c4f7b149a294d4c34c7afa59c1763ab006e7076ba3802eff7",
     "27-already-revoked.svg": "fb6330631be91b0525745661d3a784a6a4d9e3fb171144a331de2d4dfcedab9f",
     "28-who-can-read-it-revoke.svg": "c9f854fa23f87fc4344e0c27cbf8796534dddeeb35a9b28ac1bf6822ac2158c0"

@@ -111,28 +111,31 @@ this section says what each human checkpoint involves.
 | Plan sign-off | Before a plan's first step is built | The maintainers and, where possible, one reader from outside the team | Reads the plan's user stories, flow walkthroughs and mockups, and agrees that the stories are the right ones and the flows read as a person would use them | The plan's dated companion ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Every substantive change writes a companion") |
 | Security-boundary PRs | Each PR that changes grants, revoke, keys, signing or the purpose a request carries | A maintainer, as well as the agent review | Reads the change and its tests line by line; an agent review alone does not merge it. Each plan names its security-boundary steps in its §8 | The PR's review |
 | Nightly triage | Every working day | A maintainer | Reads the nightly results (the framework full suite and the gate's nightly legs, [`../e2e/gate/README.md`](../e2e/gate/README.md), "The nightly run") and files or fixes each new failure | The issue or fix PR |
-| Tier exit demonstration | At the end of each tier of a plan | A maintainer, watched by the plan's reviewer where possible | Runs the tier's exit journey on real devices, one iOS and one Android phone, as the plan's §8 describes. Emulators and simulators cannot prove hardware attestation and fall back silently, so the exit is never shown on them alone | A dated companion of the plan |
-| Review packets | Regularly while a plan is being built, by review area | A maintainer | Reads one area's packet (screenshots beside mocks, a recording, speed trend, new text, agent decisions, open flags) and approves it at a commit; the next packet shows what changed since | The plan's dated companion, naming the commit |
+| Flow tryout (non-blocking) | Each time a flow becomes usable | A maintainer or tester | Tries the flow, as far as it is built, on an emulator, a simulator or a real device. Nothing waits for it; what it finds goes into fix PRs | The plan's dated companion or an issue |
+| Exit demonstration (release gate) | Once, at the plan's release gate | A maintainer, watched by the plan's reviewer where possible | Runs the plan's exit journey on real devices, one iOS and one Android phone, as the plan's §8 describes. Emulators and simulators cannot prove hardware attestation and fall back silently, so the exit is never shown on them alone | A dated companion of the plan |
+| Review packets | While a plan is being built, by review area, without blocking; every area approved at the release gate | A maintainer | Reads one area's packet (screenshots beside mocks, a recording, speed trend, new text, agent decisions, open flags) and approves it at a commit; the next packet shows what changed since | The plan's dated companion, naming the commit |
 | Decision batch | Daily for what a step started that day; the rest weekly | A maintainer | Accepts or rejects the assumptions agents logged while building | The plan's decision log |
 | Sweep triage | Weekly | A maintainer | Turns sweep results into fixes, tests or nothing | Issues and fix PRs |
 | Upstream check | Weekly while a plan is being built | A maintainer | Reads upstream `main` of each spec and service the plan relies on, and notes any change that lands an obligation on us | The plan's dated companion, citing the commit and the date read (the `vti-lab-and-field` skill covers watching upstream) |
 | Joint runs | When another party's service or client takes part | A maintainer with the other party | Runs the shared journey against their implementation: a reference host, or another implementer's stack | A dated companion of the plan, naming their commit |
-| UAT per tier | After each tier's exit demonstration | Testers and the maintainers | Runs the tier's UAT script on the devices it names | The UAT results in a dated companion of the plan; each failure becomes an issue or a fix PR |
+| UAT (release gate) | Once, at the plan's release gate | Testers and the maintainers | Runs the plan's UAT script on the devices it names | The UAT results in a dated companion of the plan; each failure becomes an issue or a fix PR |
 
 **UAT scripts come from the stories.** A plan's UAT script has one manual check per user
-story of the tier, taken from the story's Acceptance sentence
+story, taken from the story's Acceptance sentence
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "User stories"): a table of `Story id | Check |
-Device(s)`, grouped by tier, in the plan's §8. A story that involves hardware attestation,
-push or an alert with the app closed names real devices; any other names any device.
+Device(s)`, in the plan's §8. A story that involves hardware attestation,
+push or an alert with the app closed names real devices at the release gate; any other names any device.
 
 **How a plan ends.**
 
-- **UAT overlaps the next tier.** A tier's UAT runs while the next tier is built; its
-  fixes land as ordinary PRs in the feature branch and never block the tier they came from.
+- **One release gate.** A plan has no intermediate releases. Its gate is the exit
+  demonstration, UAT, the person review of every product area, the real-device runs
+  and the "fix before release" bar (below). Before it, tryouts do not block, and real
+  devices are not required.
 - **A freeze ends development.** After it, only fixes land in the feature branch, each
   with a test or a recorded check.
 - **The last stretch is the release candidate and the demonstration.** The frozen feature
-  branch is built once as a release candidate, the last tier's UAT and exit demonstration
+  branch is built once as a release candidate, the UAT and exit demonstration
   run on that build, and it then goes through the release gate
   ([`RELEASE_GATE.md`](./RELEASE_GATE.md)).
 
@@ -142,15 +145,15 @@ cover `main` only: `framework-full.yml`'s schedule runs on the default branch, a
 maintainers add its feature branch to the nightly run beside `main`, so cross-cutting
 failures show up while the steps merge, not only after the feature branch reaches `main`.
 Each plan records that setup as an item with an owner in its testing section (for the CAMP
-plans, `plans/camp-keyring-plan.md` §8.4). Until a branch is added, its tier exit
+plans, `plans/camp-keyring-plan.md` §8.4). Until a branch is added, its exit
 demonstration is the first full integration run it gets.
 
 ## Layered testing for parallel agent builds
 
 This applies to a plan built from an implementation graph
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "Building in parallel"). Testing is a
-layered filter: **a defect is fixed before the tier release it would ship in,
-not necessarily before its PR merges.** Security is held to more. A critical or high security finding is always fixed before the tier release it would ship in. A security-boundary defect of lower severity is fixed before it too, or recorded as a risk a maintainer explicitly accepts in that tier's companion. A data-loss defect is fixed before the tier release it would ship in. For both, the aim is before the next green nightly. Only other findings roll forward to a later tier.
+layered filter: **a defect is fixed before the release it would ship in,
+not necessarily before its PR merges.** Security is held to more. A critical or high security finding is always fixed before release. A security-boundary defect of lower severity is fixed before it too, or recorded as a risk a maintainer explicitly accepts in a dated companion of the plan. A data-loss defect is fixed before release. For both, the aim is before the next green nightly. Only other findings roll forward past the release, and are recorded.
 
 **What is in place and what is setup work.** The CI workflows of this repository
 are mostly disabled at present; `gh workflow list --all` says which. The nightly
@@ -158,7 +161,7 @@ on a plan's feature branch, the emulator slots, screenshot comparison, speed
 timing, the wording check and the weekly sweeps do not exist yet. Each is a setup
 item of the plan that needs it (for the CAMP plans,
 `plans/camp-keyring-plan.md` §8.5). Until an item is done, the rules above apply
-to what it would have covered, and a tier's exit demonstration is the check that
+to what it would have covered, and the exit demonstration is the check that
 catches it. **Until a plan's CI workflows and its nightly are both set up, its `SEC`, `FLOW` and `BACKEND` work keeps today's per-PR bar:** the tests a change needs are run before it merges.
 
 ### Work types
@@ -166,10 +169,10 @@ catches it. **Until a plan's CI workflows and its nightly are both set up, its `
 Each node of a plan's graph has one work type, which decides what each layer
 runs. A change that spans types takes the strictest.
 
-| Type | What it covers | Before merge | Nightly | Tier release | Person |
+| Type | What it covers | Before merge | Nightly | Release gate | Person |
 |---|---|---|---|---|---|
 | `SEC` | grants, approval, revoke, keys, signing, sign-in, recovery, export signing | unit and contract tests; agent review against the plan's precision section | lab e2e of grant and revoke | exit journey on real devices; security read complete | reads the diff before it merges |
-| `DEVICE` | attestation, push, camera, biometrics, native code | native build, unit tests, emulator smoke | Android emulator and iOS simulator | run on real devices | runs the device check |
+| `DEVICE` | attestation, push, camera, biometrics, native code | native build, unit tests, emulator smoke | Android emulator and iOS simulator | run on real devices | runs the device check, on an emulator or simulator before the release gate and on real devices at it |
 | `FLOW` | journeys across the wallet and services, and demo-page flows | unit tests, one emulator flow with screenshots | two-device lab journeys | the journey three times in a row | reads the run record |
 | `BACKEND` | integration with the VTA, VTC or a host, including the demo page's clients | contract tests against the stand-in | lab stack at the pinned images | the real pin, or the named fallback, recorded | by review area |
 | `UI` | screens, states, copy, locales | jest; emulator screenshot beside the mock | screenshots against mocks for changed screens | UX pass | by review area |
@@ -180,10 +183,10 @@ runs. A change that spans types takes the strictest.
 
 **Two CI rounds, then a person looks.** A PR still red after two rounds of agent fixes goes to a maintainer, who unblocks it or re-scopes the step.
 
-**A tier exits** only when every review area's packet has been approved at the release-candidate commit, besides its exit demonstration.
+**The release gate passes** only when every review area's packet has been approved at the release-candidate commit, besides the exit demonstration and UAT.
 
 A layer that lets too much through is tightened: when more than two escaped
-defects of one type are found at a tier release, a security or data-loss defect
+defects of one type are found at a release gate, a security or data-loss defect
 is found after its nightly run, a nightly fails for the same cause twice running,
 or a screenshot difference is left open for a week, that type's nightly check
 runs before merge for two weeks.
@@ -193,13 +196,14 @@ runs before merge for two weeks.
 - Every agent run and every PR uses the **Android emulator**.
 - **iOS runs on macOS** in the nightly run of a feature branch, on a PR that
   touches `app/ios`, native modules, pods, the dependency lockfile or
-  iOS-specific code, and before each tier release and release candidate. macOS
+  iOS-specific code, and before each release candidate. macOS
   runners are the scarce resource, so they are not used on every run. A JS-only
   change swaps its bundle onto an existing build (`scripts/ci/js-only.mjs`)
   instead of building natively.
-- **Real devices** are used at each tier release, at releases, and soon after a
-  merge that touches attestation, camera, biometrics, push, the closed-app alert
-  or native code.
+- **Real devices** are required only at the release gate and at releases. Before
+  then an emulator or simulator is enough, and a real device may be used. What only
+  a real device can prove (hardware attestation, biometrics, the closed-app alert)
+  is proven at the gate.
 
 ### Story tests
 
@@ -207,8 +211,8 @@ Each user story is an executable scenario, written from its acceptance sentence
 before or with the step that builds it, and marked `emulator` (the default),
 `device` or `judgement`. The graph derives one test node per story; it becomes
 ready when the nodes that build the story are done. A step is done when its
-emulator story tests pass; a `device` or `judgement` scenario passes at the next
-tier release. Each story test saves its screens in flow order, so they can be
+emulator story tests pass; a `device` or `judgement` scenario passes at the
+release gate. Each story test saves its screens in flow order, so they can be
 read beside the plan's mocks and flow walkthrough.
 
 ### Screens, wording, speed
@@ -222,7 +226,7 @@ read beside the plan's mocks and flow walkthrough.
 - **Speed and smoothness:** the app carries timing marks, and dropped frames are
   counted during story tests. Each main flow has a budget. On emulators the
   figures only show change against earlier runs; absolute figures come from a
-  low-end phone at a tier release.
+  low-end phone at the release gate.
 
 ### Weekly sweeps
 

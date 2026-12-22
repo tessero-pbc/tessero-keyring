@@ -1,6 +1,6 @@
 // The mockups for agent_access_subtask.md, drawn with scripts/plans/mockup-kit. Every visible string is copied
-// from the plan's section 6 copy (6.2 to 6.8); text in angle brackets is the plan's own field marker, shown as the
-// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1). Regenerate after any
+// from the plan's section 6 copy (6.2 to 6.11); text in angle brackets is the plan's own field marker, shown as the
+// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1); numbers 15, 21 to 23 and 25 are not used. Regenerate after any
 // change here, to section 6's copy, or to the theme tokens:
 //   node --experimental-strip-types docs/plans/camp-keyring-plan/agent_access_subtask/mockups/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/agent_access_subtask/mockups
@@ -15,7 +15,6 @@ const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are; the tab reads "AI agents" when agent connect is on (§6).'
 const NO_ACTION = 'a read-only timeline with no action (§6.6).'
-const P3_NOTE = 'P3 (stretch): not built yet; drawn so the design is ready if a stakeholder moves it up (§7.0).'
 const SELECTED = tok('color.primary') as string
 
 type S = Parameters<Mockup['draw']>[0]
@@ -230,18 +229,6 @@ export const MOCKUPS: Mockup[] = [
     notes: [TAB_NOTE, 'Later pages reuse screens 1 to 5 for a first request from the demo client, and screen 9 for the practice revoke (§6.7).'],
   },
   {
-    file: '15-key-view.svg',
-    title: `Keys on your VTA (${PLAN} §6.8)`,
-    draw: (s) => {
-      s.header('Keys on your VTA')
-      s.tabBar('myAgent')
-      const y = s.layerRow('<key>', TOP, { muted: 'Used by: <name>' })
-      s.layerRow('<key>', y, { muted: 'Used by: <name>' })
-    },
-    omits: { primary: 'read-only, with no action (§6.8).' },
-    notes: [TAB_NOTE, P3_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
-  },
-  {
     file: '16-approve-action.svg',
     title: `Approve a request: an action (${PLAN} §6.2)`,
     draw: (s) => {
@@ -316,56 +303,6 @@ export const MOCKUPS: Mockup[] = [
     notes: [TAB_NOTE, 'Each section is empty on its own (§6.3).'],
   },
   {
-    file: '21-approve-write.svg',
-    title: `Approve a request: read and add notes (${PLAN} §6.2)`,
-    draw: (s) => {
-      s.header('Approve a request')
-      s.tabBar('myAgent')
-      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
-      y = s.layerRow('What for', y, { muted: '<purpose>' })
-      y = s.layerRow('What it can read and add notes to', y, { muted: '<categories>' })
-      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
-      s.body('Approving lets this tool read what is listed and add notes to it, for this purpose. You can review what it adds.', y + 8)
-      const b = s.primaryButton('Approve', BOTTOM - 56)
-      s.secondaryButton('Decline', b + 12)
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
-  },
-  {
-    file: '22-what-tools-added.svg',
-    title: `What tools added (${PLAN} §6.10)`,
-    draw: (s) => {
-      s.header('What tools added')
-      s.tabBar('myAgent')
-      const y = s.layerRow('<note>', TOP, { muted: 'Added by <client>' })
-      s.layerRow('<note>', y, { muted: 'Added by <client>. Only you can see this.' })
-      s.bottomSheet((q, y2) => {
-        y2 = q.body('<note>', y2)
-        y2 = q.body('Added by <client>', y2 + 8)
-        const b = q.primaryButton('Confirm', y2 + 16)
-        return q.secondaryButton('Reject', b + 12)
-      })
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
-  },
-  {
-    file: '23-what-tools-added-conflict.svg',
-    title: `What tools added: the note changed meanwhile (${PLAN} §6.10)`,
-    draw: (s) => {
-      s.header('What tools added')
-      s.tabBar('myAgent')
-      s.bottomSheet((q, y) => {
-        y = q.errorNotice('This note changed after you opened it. Nothing was confirmed or rejected.', y, 'Look at it again, then choose.')
-        const b = q.primaryButton('Look again', y + 16)
-        return q.secondaryButton('Close', b + 12)
-      })
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again; "Close" returns to the list.'],
-  },
-  {
     file: '24-reconnect-refused.svg',
     title: `Connect an agent: refused, revoked before (${PLAN} §6.11)`,
     draw: (s) => {
@@ -376,19 +313,6 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: {},
     notes: [TAB_NOTE, 'The VTA refused to enrol an agent it holds a revocation record for (subjectRevoked, §3.5 step 5). Nothing was connected. A VTA without revocation records connects it as before.'],
-  },
-  {
-    file: '25-what-tools-added-limit.svg',
-    title: `What tools added: a tool reached its limit (${PLAN} §6.10)`,
-    draw: (s) => {
-      s.header('What tools added')
-      s.tabBar('myAgent')
-      let y = s.errorNotice('<client> has added as many notes as your VTA allows.', TOP, 'It can add more after you reject some of its notes.')
-      y = s.layerRow('<note>', y + 8, { muted: 'Added by <client>' })
-      s.layerRow('<note>', y, { muted: 'Added by <client>' })
-    },
-    omits: { primary: 'no main action; a row opens its sheet (§6.10).' },
-    notes: [TAB_NOTE, P3_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
   },
   {
     file: '26-answered-elsewhere.svg',

@@ -1,5 +1,5 @@
 // The mockups for web_space_subtask.md, drawn with scripts/plans/mockup-kit. Every visible string is copied
-// from the plan's section 6 copy (6.2 to 6.7); text in angle brackets is the plan's own field marker, shown as the
+// from the plan's section 6 copy (6.2 to 6.8); text in angle brackets is the plan's own field marker, shown as the
 // plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1). Regenerate after any
 // change here, to section 6's copy, or to the theme tokens:
 //   node --experimental-strip-types docs/plans/camp-keyring-plan/web_space_subtask/mockups/mockups.ts
@@ -14,21 +14,13 @@ const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx); the tab reads "AI agents" when agent connect is on (§6).'
 const NO_PRIMARY = 'a list with no main action; a row opens its details, whose action is "Revoke" (§6.3).'
-const P2_NOTE = 'A P2 screen; not built yet (§7.7).'
-const P3_NOTE = 'A P3 (stretch) screen: valuable, not requested; not built yet (§7.6).'
+const EXPORT_NOTE = 'Built in step 7.7; not built yet (§7.7).'
 
 type S = Parameters<Mockup['draw']>[0]
 
 const contextSection = (s: S, y: number): number => {
   y = s.label('Your context', y)
   return s.layerRow('<client>', y, { muted: 'Reads <categories> until <time>' })
-}
-
-const copyPicker = (s: S): number => {
-  s.header('Choose a group room')
-  s.tabBar('myAgent')
-  const y = s.layerRow('<room>', TOP)
-  return s.layerRow('<room>', y)
 }
 
 export const MOCKUPS: Mockup[] = [
@@ -92,7 +84,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Revoke', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Titled with the grantee name. "Passed on to" lists each sub-agent, or is absent when there is none (§6.4).', '"Revoke" is the app\'s critical (destructive) button, ButtonType.Critical (§6.4); the kit has no critical style, so it is drawn in the primary tier here. It opens the revoke sheet of agent_access_subtask, which reads "Revoking…" until the sweep is confirmed, or "Already revoked" when the other linked phone revoked it first (P1).'],
+    notes: [TAB_NOTE, 'Titled with the grantee name. "Passed on to" lists each sub-agent, or is absent when there is none (§6.4).', '"Revoke" is the app\'s critical (destructive) button, ButtonType.Critical (§6.4); the kit has no critical style, so it is drawn in the primary tier here. It opens the revoke sheet of agent_access_subtask, which reads "Revoking…" until the sweep is confirmed, or "Already revoked" when the other linked phone revoked it first (step 7.9).'],
   },
   {
     file: '05-host-unreachable.svg',
@@ -123,7 +115,7 @@ export const MOCKUPS: Mockup[] = [
       s.tertiaryButton('Import', y + 8)
     },
     omits: { primary: 'a screen with two equal, rarely used actions, drawn as tertiary buttons (§6.6).' },
-    notes: [TAB_NOTE, P2_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names, a file row offers "Copy to a group room" only once P3 is built (§6.6, §6.7). Empty: "Your web space is empty."'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'Names only, as the VTA reads them from the host; a folder opens to its names (§6.6). Empty: "Your web space is empty."'],
   },
   {
     file: '07-export.svg',
@@ -135,7 +127,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Export', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'While the VTA works, the action is replaced by "Your VTA is making your export…" and the existing spinner.'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'While the VTA works, the action is replaced by "Your VTA is making your export…" and the existing spinner.'],
   },
   {
     file: '08-export-ready.svg',
@@ -148,7 +140,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Copy link', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."', '"Copy link" puts the link on the clipboard without using it, then reads "Link copied. It works once, for one hour." (frame F3c). No "Share": a share target may fetch the link for a preview and use it up (§3.7).'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'The link is on the VTA, never on the host (§3.7). Opened after an hour or a second time, the VTA answers "This link has expired."', '"Copy link" puts the link on the clipboard without using it, then reads "Link copied. It works once, for one hour." (frame F3c). No "Share": a share target may fetch the link for a preview and use it up (§3.7).'],
   },
   {
     file: '09-export-error.svg',
@@ -160,7 +152,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Export', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, '"Export" starts again.'],
+    notes: [TAB_NOTE, EXPORT_NOTE, '"Export" starts again.'],
   },
   {
     file: '10-import.svg',
@@ -174,68 +166,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and "The export could not be checked. Nothing was changed." (§6.6). It has an "Export address" field.'],
-  },
-  {
-    file: '11-room-picker.svg',
-    title: `Choose a group room (${PLAN} §6.7)`,
-    draw: (s) => {
-      copyPicker(s)
-    },
-    omits: { primary: 'a picker: tapping a room opens the confirm sheet (§6.7).' },
-    notes: [TAB_NOTE, P3_NOTE, 'Lists only rooms the person can write to whose host is a community VTC (§3.8).'],
-  },
-  {
-    file: '12-room-picker-empty.svg',
-    title: `Choose a group room: empty (${PLAN} §6.7)`,
-    draw: (s) => {
-      s.header('Choose a group room')
-      s.tabBar('myAgent')
-      s.body('You are not a member of a group room you can write to.', TOP)
-    },
-    omits: { primary: 'a picker with nothing to pick; back returns to the file (§6.7).' },
-    notes: [TAB_NOTE, P3_NOTE],
-  },
-  {
-    file: '13-copy-confirm.svg',
-    title: `Copy to a group room: confirm (${PLAN} §6.7)`,
-    draw: (s) => {
-      copyPicker(s)
-      s.bottomSheet((q, y) => {
-        y = q.body('A copy goes to <room>. Members of the group can read it. The file stays in your web space.', y)
-        y = q.primaryButton('Copy to room', y + 16)
-        return q.secondaryButton('Cancel', y + 12)
-      })
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'This copy assumes the recommended answer to the open decision (copy, not reference; §5). While copying, the action reads "Copying…".'],
-  },
-  {
-    file: '14-copy-done.svg',
-    title: `Copy to a group room: done (${PLAN} §6.7)`,
-    draw: (s) => {
-      copyPicker(s)
-      s.bottomSheet((q, y) => {
-        y = q.body('Copied to <room>.', y)
-        return q.primaryButton('Done', y + 16)
-      })
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE],
-  },
-  {
-    file: '15-copy-error.svg',
-    title: `Copy to a group room: error (${PLAN} §6.7)`,
-    draw: (s) => {
-      copyPicker(s)
-      s.bottomSheet((q, y) => {
-        y = q.errorNotice('The room did not take the copy. Nothing was posted.', y)
-        y = q.primaryButton('Try again', y + 16)
-        return q.secondaryButton('Cancel', y + 12)
-      })
-    },
-    omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'Shown too when membership or write access ended since the picker was opened.'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'Done: "Your files are in the new space." Errors: "That space is not empty. Choose an empty one.", "The new host refused the import. Nothing was changed." and "The export could not be checked. Nothing was changed." (§6.6). It has an "Export address" field.'],
   },
   {
     file: '16-activity-web-space.svg',
@@ -282,7 +213,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'The safe answer, "Don\'t import", is the primary action and "Import anyway" the secondary. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'The safe answer, "Don\'t import", is the primary action and "Import anyway" the secondary. Nothing is written until "Import anyway" (§3.7). A signature that is present but wrong is the error "The export could not be checked. Nothing was changed.", never this sheet.'],
   },
   {
     file: '19-approve-not-confirmed.svg',
@@ -311,7 +242,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Export again', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2_NOTE, 'Frame F5x. The export address was one of the VTA\'s own export links, already fetched once or older than an hour (§3.7). Nothing was written. "Export again" opens "Export your web space".'],
+    notes: [TAB_NOTE, EXPORT_NOTE, 'Frame F5x. The export address was one of the VTA\'s own export links, already fetched once or older than an hour (§3.7). Nothing was written. "Export again" opens "Export your web space".'],
   },
   {
     file: '21-answered-on-other-phone.svg',
@@ -326,7 +257,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Done', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, 'Frame A1o, P1, step 7.9. The request was answered on the person\'s other linked phone: the VTA lists it as no longer pending, answered by another device\'s DID (§3.4). "Done" sends nothing; the other phone\'s answer stands.', 'No "Approve" or "Decline". The same copy as the delegated-access plan\'s frame A3o.'],
+    notes: [TAB_NOTE, 'Frame A1o, step 7.9. The request was answered on the person\'s other linked phone: the VTA lists it as no longer pending, answered by another device\'s DID (§3.4). "Done" sends nothing; the other phone\'s answer stands.', 'No "Approve" or "Decline". The same copy as the delegated-access plan\'s frame A3o.'],
   },
 ]
 

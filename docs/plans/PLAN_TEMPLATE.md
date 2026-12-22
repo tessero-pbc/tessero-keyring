@@ -12,8 +12,8 @@ and the reason in its place once, so the omission is a decision.
 # <Name> — <what it does, in a few words>
 
 **Status:** Draft | Proposed | Accepted, building | Implemented. <one line on where it stands>   <!-- Implemented only when the last stacked PR has merged and a companion records the deviations (CLAUDE.md, "When the plan is done") -->
-<!-- opt-in marker, alone on its line in the header block: the checker then enforces tiers, lanes, owners and upstream asks (CLAUDE.md, "Tiers, lanes and upstream asks"). Every new plan carries it -->
-<!-- plan-format: tiers -->
+<!-- opt-in marker, alone on its line in the header block: the checker then enforces lanes, owners, visible outcomes and upstream asks (CLAUDE.md, "Steps, lanes and upstream asks"). Every new plan carries it -->
+<!-- plan-format: steps -->
 <!-- only when the plan has a user-facing flow but no mockups and no §6 UX section yet: the checker then asks for user stories and flow walkthroughs (CLAUDE.md, "User stories", "Flow walkthroughs") -->
 <!-- plan-ui: yes -->
 **Roadmap epic:** <link, if any>
@@ -35,7 +35,7 @@ and the reason in its place once, so the omission is a decision.
 
 - <Persona>: <who they are and what they want, in the words of §1.1's personas line>
 - <Persona>: <…>
-- Stories: <n> in P0, <n> in P1, <n> in P2<, <n> in P3><, and <n> dropped>. Or "No user-facing flow (§1.1)."
+- Stories: <n><, and <n> dropped>. Or "No user-facing flow (§1.1)."
 
 ```mermaid
 flowchart LR
@@ -96,6 +96,8 @@ or expires. Or the video link and its length. Or "No user-facing flow (§6.1)." 
 
 <Scope, non-goals and what the plan does not claim; the baseline commits.>
 
+**Not in this plan:** <ideas worth keeping that nobody asked for, one line each, unscheduled. Or delete.>
+
 ### 1.1 User stories
 
 <!-- Required when the plan adds or changes a user-facing flow (CLAUDE.md, "User stories"). Written before the design, the mockups and the flow walkthroughs: each flow in §6.1 walks through one or more of these stories. With none, replace this subsection's body with the one line:
@@ -103,15 +105,15 @@ User stories: not applicable, because <one-line reason>. -->
 
 **Personas:** <persona>: <one line, who they are and what they want> · <persona>: <…>   <!-- each persona named once, then used by that name in the table. Say "group", never "circle" -->
 
-| Story id | Persona | Story | Tier | Acceptance | Flow | Step / test |
-|---|---|---|---|---|---|---|
-| US-1 | <persona> | As a <persona>, I want <goal>, so that <reason> | P0 | <one observable sentence: what the person sees or can do> | A | 7.1, <test file or e2e name> |
-| US-2 | <persona> | As a <persona>, I want <to be told when access is revoked while I am using it>, so that <…> | P0 | <…> | A2e | 7.2, <test> |
-| US-3 | <persona> | As a <persona>, I want <to open the app for the first time and see where to start>, so that <…> | P1 | <…> | A1 | 7.3, <test> |
-| US-4 | <persona> | As a <persona>, I want <…>, so that <…> | P2 | <…> | B | not claimed, because <reason: e.g. P2 is not built in this plan> |
-| US-5 | <persona> | <the story as it was> | dropped | <why and when it was dropped> | — | — |
+| Story id | Persona | Story | Acceptance | Flow | Step / test |
+|---|---|---|---|---|---|
+| US-1 | <persona> | As a <persona>, I want <goal>, so that <reason> | <one observable sentence: what the person sees or can do> | A | 7.1, <test file or e2e name> |
+| US-2 | <persona> | As a <persona>, I want <to be told when access is revoked while I am using it>, so that <…> | <…> | A2e | 7.2, <test> |
+| US-3 | <persona> | As a <persona>, I want <to open the app for the first time and see where to start>, so that <…> | <…> | A1 | 7.3, <test> |
+| US-4 | <persona> | As a <persona>, I want <…>, so that <…> | <…> | B | not claimed, because <reason> |
+| US-5 | <persona> | <the story as it was> | — | — | dropped: <why and when> |
 
-<!-- Story ids are stable: never renumber; a dropped story keeps its row with the tier "dropped". Flow names a §6.1 flow id (A) or frame id (A2e); Step / test names the §7 step and the §8 test, or "not claimed, because …". Include stories for failure and edge states, not only the happy path: access revoked during an action, a lost connection, a second client or device, the empty state, first run. -->
+<!-- Story ids are stable: never renumber; a dropped story keeps its row, marked "dropped:" under Step / test. Flow names a §6.1 flow id (A) or frame id (A2e); Step / test names the §7 step and the §8 test, or "not claimed, because …". Include stories for failure and edge states, not only the happy path: access revoked during an action, a lost connection, a second client or device, the empty state, first run. -->
 ## 2. Current state
 ## 3. Design
 ## 4. Constraints (cited)
@@ -152,21 +154,17 @@ Flow walkthroughs: not applicable, because <one-line reason>. -->
 **Unchanged from:** [<plan> Flow <x>](./<plan>.md#flow-<x>) -->
 
 ### 6.2 <Screen, state, copy and accessibility detail, one subsection per screen or group>
-## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); P0, P1, P2 are the requested tiers, each an iterative MVP; P3 is stretch that a plan may hold (CLAUDE.md, "Tiers, lanes and upstream asks") -->
+## 7. Steps and acceptance criteria   <!-- one step = one PR in the stack (CLAUDE.md, "Implementing a plan: stacked PRs"); the plan drives straight to completion, with no intermediate releases (CLAUDE.md, "Steps, lanes and upstream asks") -->
 
-### 7.0 Tiers, lanes and order
+### 7.0 Lanes and order
 
-Each tier is a complete, working product that builds on the one before. If time runs
-out after any tier, what exists works. A tier's exit criterion is "ships and works on
-its own", shown by a named demo or test, never "all its items are done". No step
-depends on a later tier.
-
-| Tier | Exit criterion | Demo or test |
-|---|---|---|
-| P0 | <what a person can do with only this tier, and it works> | <the named demo or test> |
-| P1 | <what P0 plus this tier lets a person do> | <…> |
-| P2 | <…> | <…> |
-| P3 | <optional: stretch, valuable but not requested; delete the row if the plan holds none> | <…> |
+<!-- Keep this instruction in the plan. -->
+Build each user flow's screens and business logic in parallel, in the same phase.
+Agree the contract between them first. Where the logic or a backend is not ready,
+use a simple stand-in, where practical and not onerous, and say so on screen;
+don't spend time on elaborate stand-ins. Order the steps so that a person can try
+each flow, as far as it is built, as early as possible. Each step states what a
+person can newly see or do when it merges, or "nothing visible" with the reason.
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -178,43 +176,44 @@ flowchart LR
 ```
 <Caption: which path is critical and which steps can run in parallel.>
 
-| PR n of N | Step | Tier | Base | Can start after |
-|---|---|---|---|---|
-| 1 of 5 | 7.1 | P0 | feat/<plan-name> | none |
-| 2 of 5 | 7.2 | P0 | PR 1 | PR 1 |
-| 3 of 5 | 7.3 | P1 | feat/<plan-name> | PR 1 |
+| PR n of N | Step | Base | Can start after |
+|---|---|---|---|
+| 1 of 3 | 7.1 | feat/<plan-name> | none |
+| 2 of 3 | 7.2 | feat/<plan-name> | none |
+| 3 of 3 | 7.3 | PR 1 | PR 1, PR 2 |
 
-<Each major phase (a tier, or a group of steps this plan names as a phase) is built
-as a PR, or the several the table lists, stacked on top of the previous phase's work,
-so a reviewer sees one phase at a time. Open each stacked PR as its phase is finished,
-while the next phase is being built; do not hold them all until the end of the
-development work. Say here which steps make up each phase.>
+<Each major phase (a group of steps this plan names as a phase: a vertical slice
+of flows a person can try) is built as a PR, or the several the table lists,
+stacked on top of the previous phase's work, so a reviewer sees one phase at a
+time. Open each stacked PR as its phase is finished, while the next phase is
+being built; do not hold them all until the end of the development work. Say here
+which steps make up each phase and which flows a person can try after it.>
 
 <A step is one PR and can proceed in parallel with another when neither is in the
-other's "can start after". "Can start after" never names a later-tier PR. Within a
-tier, order steps so that stopping after any one leaves a coherent product; steps
-that cannot be separated are one step.>
+other's "can start after". Name only what a step really builds on.>
 
-### 7.1 <Step title> (P0)
+### 7.1 <Step title>
 
 **Owner:** <name or role>
 
+**Visible:** <what a person can newly see or do when this merges, or "nothing visible, because <reason>">
+
 <What changes, and the acceptance criteria, each checkable.>
 
-**Fallback:** <only when the step names a VTI-Qn or VTI-NN: what works in this tier without the upstream change>
+**Fallback:** <only when the step names a VTI-Qn or VTI-NN: what works without the backend change>
 ## 8. Testing   <!-- built in parallel: also say which stories are `device` or `judgement`, the review areas, the speed budget of each main flow, where the screen strings are listed, and the setup items (../TESTING.md, "Layered testing for parallel agent builds"). -->
-<!-- the tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, tier exit demonstrations on real devices, the per-tier UAT table `Story id | Check | Device(s)` (one row per §1.1 story) and joint runs (../TESTING.md, "The regime, and where people review and test") -->
+<!-- the test tiers that prove each claim (CLAUDE.md, "The test plan"), ending with "Human checkpoints and UAT": security-boundary steps, the non-blocking tryout of each flow as it becomes usable (emulator, simulator or real device), and the one release gate: exit demonstration on real devices, the UAT table `Story id | Check | Device(s)` (one row per §1.1 story), the person review of every product area and joint runs (../TESTING.md, "The regime, and where people review and test") -->
 ## 9. Security, privacy, migration and rollout
 ## 10. Upstream asks and blocked on whom   <!-- every VTI-Qn / VTI-NN is registered in docs/VTI_UPSTREAM_FINDINGS.md under its feature (CLAUDE.md checklist, "Upstream gaps"). An ask is recorded here, not filed or tracked: no link, status or response columns -->
 
-| Ask | Id | Blocks (step, tier) | Fallback meanwhile |
+| Ask | Id | Blocks (step) | Fallback meanwhile |
 |---|---|---|---|
-| <what we want from upstream> | <VTI-Qn or VTI-NN> | <7.3, P1> | <what the tier does without it; the ask improves a later tier> |
+| <what we want from upstream> | <VTI-Qn or VTI-NN> | <7.3> | <what works without the backend change> |
 
 Anything else this plan is blocked on, and on whom (people, decisions, devices), follows the table.
 ## 11. Open questions
 
-<!-- When the plan is built in parallel (CLAUDE.md, "Building in parallel"), record the planning gate here: one row per question, each resolved or an assumption with a same-tier fallback before the work it blocks starts. Also add <plan-name>.graph.json beside this file. -->
+<!-- When the plan is built in parallel (CLAUDE.md, "Building in parallel"), record the planning gate here: one row per question, each resolved or an assumption with a fallback before the work it blocks starts. Also add <plan-name>.graph.json beside this file. -->
 
 | Question | Blocks | Position | Gate |
 |---|---|---|---|
