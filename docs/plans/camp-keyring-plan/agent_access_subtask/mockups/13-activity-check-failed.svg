@@ -39,7 +39,8 @@
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="385">&lt;sub-agent&gt;, through &lt;client&gt;, read</tspan><tspan x="36" dy="24">&lt;category&gt;</tspan></text>
     <text font-size="18" fill="#75695B"><tspan x="36" y="435">For: &lt;purpose&gt;</tspan></text>
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="475">You approved &lt;client&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="519">&lt;client&gt; was told access ended</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="519">You revoked &lt;client&gt;</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="563">&lt;client&gt; was told access ended</tspan></text>
     <rect x="140" y="788" width="120" height="5" rx="2.5" fill="#FFFFFF" opacity="0.6"/>
   </g>
   <rect x="20" y="20" width="360" height="780" rx="36" fill="none" stroke="#9A9A9A" stroke-width="2"/>

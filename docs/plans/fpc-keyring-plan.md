@@ -35,7 +35,34 @@ flowchart LR
 ```
 The three things this plan adds, in the person's path and the plan's copy: search and notes on contacts, and managing the web space's files. (§6)
 
-Not drawn: no mockups yet; the screens extend existing ones (the contacts list, a contact's details, and "Your web space" of the web space plan), and their copy is in §6. (§6)
+![Screens 1–23: 1. Contacts with search; 2. Contacts: no match; 3. Contact details: the Notes section; 4. Note editor; 5. Your web space with file actions; 6. Delete a file; 7. Delete your web space; 8. Contacts: filtered; 9. Contacts with no contacts: no search field (fpc-keyring-plan §6.1, frame A1 (empty)); 10. Contact details: Notes with no note; 11. Note editor: not saved; 12. Your web space: empty (fpc-keyring-plan §6.1, frame C1 (empty)); 13. Your web space: adding; 14. Your web space: the host refused; 15. Your web space: searching; 16. Your web space: no match; 17. Your web space: the host not answering; 18. Replace a file (fpc-keyring-plan §6.1, frame C1 (Replace)); 19. Your web space: replacing; 20. Adding a file whose name is already there; 21. Your web space: deleted (fpc-keyring-plan §6.1, frame C5 (done)); 22. Note editor: at the 2,000-character limit; 23. Delete a note](./fpc-keyring-plan/mockups/sheet.png)
+
+The screens in flow order: search on Contacts and its empty and no-match states, a contact's notes and the note editor with its length count, saving error and deletion, then the web space's files with adding, replacing, a name already there, searching, the host refusing or not answering, deleting a file and deleting the web space. (§6)
+
+Sources (SVG, generated from [`mockups.ts`](./fpc-keyring-plan/mockups/mockups.ts)):
+[1 Contacts with search](./fpc-keyring-plan/mockups/01-search-contacts.svg) ·
+[2 no match](./fpc-keyring-plan/mockups/02-search-no-match.svg) ·
+[3 the Notes section](./fpc-keyring-plan/mockups/03-contact-notes.svg) ·
+[4 Note editor](./fpc-keyring-plan/mockups/04-note-editor.svg) ·
+[5 Your web space with file actions](./fpc-keyring-plan/mockups/05-web-space-files.svg) ·
+[6 Delete a file](./fpc-keyring-plan/mockups/06-delete-file.svg) ·
+[7 Delete your web space](./fpc-keyring-plan/mockups/07-delete-web-space.svg) ·
+[8 filtered](./fpc-keyring-plan/mockups/08-search-filtered.svg) ·
+[9 no search field (fpc-keyring-plan §6.1, frame A1 (empty))](./fpc-keyring-plan/mockups/09-contacts-empty.svg) ·
+[10 Notes with no note](./fpc-keyring-plan/mockups/10-notes-empty.svg) ·
+[11 not saved](./fpc-keyring-plan/mockups/11-note-not-saved.svg) ·
+[12 empty (fpc-keyring-plan §6.1, frame C1 (empty))](./fpc-keyring-plan/mockups/12-web-space-empty.svg) ·
+[13 adding](./fpc-keyring-plan/mockups/13-adding-a-file.svg) ·
+[14 the host refused](./fpc-keyring-plan/mockups/14-host-did-not-accept.svg) ·
+[15 searching](./fpc-keyring-plan/mockups/15-searching-files.svg) ·
+[16 no match](./fpc-keyring-plan/mockups/16-no-files-match.svg) ·
+[17 the host not answering](./fpc-keyring-plan/mockups/17-host-not-answering.svg) ·
+[18 Replace a file (fpc-keyring-plan §6.1, frame C1 (Replace))](./fpc-keyring-plan/mockups/18-replace-confirm.svg) ·
+[19 replacing](./fpc-keyring-plan/mockups/19-replacing.svg) ·
+[20 Adding a file whose name is already there](./fpc-keyring-plan/mockups/20-name-already-there.svg) ·
+[21 deleted (fpc-keyring-plan §6.1, frame C5 (done))](./fpc-keyring-plan/mockups/21-web-space-deleted.svg) ·
+[22 at the 2,000-character limit](./fpc-keyring-plan/mockups/22-note-length.svg) ·
+[23 Delete a note](./fpc-keyring-plan/mockups/23-delete-a-note.svg)
 
 **Walk through it.**
 - *Search contacts (Flow A):* 1. the person opens Contacts and types in "Search contacts"; 2. the list narrows to names that match; with none, "No contacts match" and "Clear".
@@ -83,7 +110,7 @@ Not drawn: no mockups yet; the screens extend existing ones (the contacts list, 
 | A contact's note stays on the phone and is never sent | Keyring maintainers | Rev 1 (§12) | The row asks for the person's own notes; nothing needs to share them (§3.4) |
 | This plan is not scheduled: its steps are ordered, its timing is agreed separately with the First Person Cooperative, the CAMP demonstration comes first, and items can be pulled earlier by agreement in this plan's order | Keyring maintainers | Rev 1 (§12) | The CAMP demonstration is the first priority; the sheet's owners may want some items sooner (§7.0) |
 | The plan's steps cover the sheet rows it schedules; the rows no step schedules are listed in §3.3 as unscheduled and are not planned in this deliverable. Recommendation: agree the proposed order with the First Person Cooperative when this plan's timing is set: personal groups first, because thirteen other rows depend on them | Keyring maintainers, with the First Person Cooperative | Rev 1 (§12) | Giving about a hundred rows placeholder steps would be a commitment no one could size, since the sheet has no acceptance criteria (§5 item 2) |
-| No mockups: each screen of this plan extends an existing one (the contacts list, a contact's details, "Your web space"), and §6 gives the exact copy | Keyring maintainers | Rev 1 (§12) | The screens add a field, a section and actions to drawn screens; a mockup would repeat them (§6) |
+| Each screen is drawn, extending the existing one (the contacts list, a contact's details, "Your web space"); §6 gives the exact copy and the drawings copy it | Alberto | Rev 4 (§12) | The answers of 2026-12-22 add states (a note's length and deletion, replacing, a name already there, the host not answering, the deleted space) that a picture settles faster than prose |
 
 **Not doing:** opening or editing a file's contents, personal groups, private introductions, payments, creating a community or a network, network rows and First Person membership rows (§1.2, §3.3).
 
@@ -272,9 +299,9 @@ Each screen extends an existing one, and the copy below is exact. The screens ar
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| A1 | Contacts | the existing header and list, with a field "Search contacts" above it | types a name | filters the list by name, ignoring case and accents, on each keystroke | A2 or A1n | 7.1, `ListContacts.search.test.tsx` |
-| A2 | Contacts, filtered | the matching contacts, in the existing order | taps a contact | opens its details | end | 7.1, `ListContacts.search.test.tsx` |
-| A1n | Contacts, no match | "No contacts match", "Clear" | taps "Clear" | empties the field and shows the full list | A1 | 7.1, `ListContacts.search.test.tsx` |
+| A1 | Contacts ([01-search-contacts](./fpc-keyring-plan/mockups/01-search-contacts.svg), [09-contacts-empty](./fpc-keyring-plan/mockups/09-contacts-empty.svg)) | the existing header and list, with a field "Search contacts" above it | types a name | filters the list by name, ignoring case and accents, on each keystroke | A2 or A1n | 7.1, `ListContacts.search.test.tsx` |
+| A2 | Contacts, filtered ([08-search-filtered](./fpc-keyring-plan/mockups/08-search-filtered.svg)) | the matching contacts, in the existing order | taps a contact | opens its details | end | 7.1, `ListContacts.search.test.tsx` |
+| A1n | Contacts, no match ([02-search-no-match](./fpc-keyring-plan/mockups/02-search-no-match.svg)) | "No contacts match", "Clear" | taps "Clear" | empties the field and shows the full list | A1 | 7.1, `ListContacts.search.test.tsx` |
 
 **Alternate states:** empty A1 with no contacts: the field is hidden and the existing empty state shows, "No contacts yet" and "Invite Contact" (the VRC module's words) · error none, because the search is local · waiting none, because filtering is immediate · expired none, because nothing expires · cancel "Clear" in A1n, or leaving the tab keeps the text until the app restarts · permission denied none, because no permission is asked
 
@@ -287,11 +314,11 @@ Each screen extends an existing one, and the copy below is exact. The screens ar
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| B1 | Contact details | section "Notes" with "Add a note", or the note with "Edit" | taps "Add a note" | opens the editor | B2 | 7.2, `ContactDetails.notes.test.tsx` |
-| B2 | Note editor | title "Note about <name>", a text field, "Save" (off while the field is empty), "Cancel"; from 1,800 characters the count "<n> of 2,000" under the field; for a saved note, "Delete note" | types and taps "Save", or taps "Delete note" | stores the note locally (§3.4); the field takes no more than 2,000 characters | B3, B2e or B2d | 7.2, `ContactDetails.notes.test.tsx` |
-| B2d | Delete this note? | "Delete this note?", "It is only on this phone, so it cannot be brought back.", "Delete note", "Cancel" | taps "Delete note", or "Cancel" | deletes the note locally; "Cancel" returns to the editor with the note unchanged | B1 or B2 | 7.2, `ContactDetails.notes.test.tsx` |
-| B3 | Contact details | the note under "Notes", "Only you can see this note.", "Edit" | reads the note | — | end | 7.2, `ContactDetails.notes.test.tsx` |
-| B2e | Note editor, error | "The note was not saved. Try again.", the text kept | taps "Save" again | retries the store | B3 | 7.2, `ContactDetails.notes.test.tsx` |
+| B1 | Contact details ([03-contact-notes](./fpc-keyring-plan/mockups/03-contact-notes.svg), [10-notes-empty](./fpc-keyring-plan/mockups/10-notes-empty.svg)) | section "Notes" with "Add a note", or the note with "Edit" | taps "Add a note" | opens the editor | B2 | 7.2, `ContactDetails.notes.test.tsx` |
+| B2 | Note editor ([04-note-editor](./fpc-keyring-plan/mockups/04-note-editor.svg), [22-note-length](./fpc-keyring-plan/mockups/22-note-length.svg)) | title "Note about <name>", a text field, "Save" (off while the field is empty), "Cancel"; from 1,800 characters the count "<n> of 2,000" under the field; for a saved note, "Delete note" | types and taps "Save", or taps "Delete note" | stores the note locally (§3.4); the field takes no more than 2,000 characters | B3, B2e or B2d | 7.2, `ContactDetails.notes.test.tsx` |
+| B2d | Delete this note? ([23-delete-a-note](./fpc-keyring-plan/mockups/23-delete-a-note.svg)) | "Delete this note?", "It is only on this phone, so it cannot be brought back.", "Delete note", "Cancel" | taps "Delete note", or "Cancel" | deletes the note locally; "Cancel" returns to the editor with the note unchanged | B1 or B2 | 7.2, `ContactDetails.notes.test.tsx` |
+| B3 | Contact details ([03-contact-notes](./fpc-keyring-plan/mockups/03-contact-notes.svg)) | the note under "Notes", "Only you can see this note.", "Edit" | reads the note | — | end | 7.2, `ContactDetails.notes.test.tsx` |
+| B2e | Note editor, error ([11-note-not-saved](./fpc-keyring-plan/mockups/11-note-not-saved.svg)) | "The note was not saved. Try again.", the text kept | taps "Save" again | retries the store | B3 | 7.2, `ContactDetails.notes.test.tsx` |
 
 **Alternate states:** empty B1 with "Add a note", and "Save" off while the field is empty · error B2e · waiting none, because the store is local and immediate · expired none, because nothing expires · cancel "Cancel" in B2 discards the edit and returns to B1 · permission denied none, because no permission is asked
 
@@ -304,16 +331,16 @@ Each screen extends an existing one, and the copy below is exact. The screens ar
 
 | Frame | Screen | Sees | Does | System does | Next | Step, test |
 |---|---|---|---|---|---|---|
-| C1 | Your web space | the web space plan's screen, with "Search files" above "Files", "Add a file" beside "Export", and a file row's actions "Replace" and "Delete"; on an empty space "Add a file" above "Import", and no "Export" | taps "Add a file", or "Replace" | "Add a file" opens the phone's file picker, as for room files; "Replace" opens C1r first | C2, C2n or C1r | 7.3, `personalSpaceFiles.test.ts` |
-| C1r | Replace a file | "Replace <file>?", "Anyone you let open it will open the new file instead.", "Choose a file", "Cancel" | taps "Choose a file", or "Cancel" | "Choose a file" opens the file picker; "Cancel" sends nothing | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
-| C2n | A name already there | "<file> is already here", "Replace it? Anyone you let open it will open the new file instead.", "Replace it", "Cancel" | taps "Replace it", or "Cancel" | shown when the picked file's name is already in the folder; "Replace it" sends `pws/files/put`; "Cancel" sends nothing; no renaming | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
-| C2 | Your web space, adding | "Adding <file name>…" | waits | sends `pws/files/put` to the VTA, then re-reads `pws/files/list`; with no answer after 30 seconds, C2u | C1, C2e or C2u | 7.3, `personalSpaceFiles.test.ts` |
-| C2e | Your web space, error | "Your host did not accept the change. Nothing was changed.", "Try again" | taps "Try again" | the host refused the change, for any reason (too large, or a type it does not take); "Try again" reads the list again, then resends | C2 | 7.3, `personalSpaceFiles.test.ts` |
-| C2u | Your web space, host not answering | web_space_subtask §6.5: "Your web space host is not answering." with "No one can open your files until it is back. Your VTA still decides who may.", "Try again" | taps "Try again" | an add, replace or delete had no answer after 30 seconds; "Try again" reads the list again before resending | C2 | 7.3, `personalSpaceFiles.test.ts` |
-| C3 | Delete a file | "Delete <file name>?", "Anyone you let open it can no longer open it.", "Delete", "Cancel" | taps "Delete" | sends `pws/files/delete`; the VTA revokes the file's grants | C1 or C2e | 7.3, `personalSpaceFiles.test.ts` |
-| C4 | Your web space, searching | the names that contain the typed text; with none, "No files match" and "Clear" | types, or taps "Clear" | filters the listed names locally; "Clear" empties the field and shows every file | C1 | 7.3, `personalSpaceFiles.test.ts` |
-| C5 | Delete your web space | "Delete your web space?", "Every file and every grant to it ends. Export it first if you want a copy.", "Export first", "Delete", "Cancel" | taps "Delete", or "Export first" | sends `pws/space/delete` (§3.5 fallback when the host cannot); "Export first" opens the web space plan's export, and back from it (its frame F3) returns here | C5d, C1 empty under §3.5's fallback, or C2e | 7.3, `personalSpaceFiles.test.ts` |
-| C5d | Your web space deleted | "Your web space was deleted. Every grant to it has ended.", "Done" | taps "Done" | back to My Agent; the "Your web space" row then leads to "You have no web space yet." | end | 7.3, `personalSpaceFiles.test.ts` |
+| C1 | Your web space ([05-web-space-files](./fpc-keyring-plan/mockups/05-web-space-files.svg), [12-web-space-empty](./fpc-keyring-plan/mockups/12-web-space-empty.svg)) | the web space plan's screen, with "Search files" above "Files", "Add a file" beside "Export", and a file row's actions "Replace" and "Delete"; on an empty space "Add a file" above "Import", and no "Export" | taps "Add a file", or "Replace" | "Add a file" opens the phone's file picker, as for room files; "Replace" opens C1r first | C2, C2n or C1r | 7.3, `personalSpaceFiles.test.ts` |
+| C1r | Replace a file ([18-replace-confirm](./fpc-keyring-plan/mockups/18-replace-confirm.svg)) | "Replace <file>?", "Anyone you let open it will open the new file instead.", "Choose a file", "Cancel" | taps "Choose a file", or "Cancel" | "Choose a file" opens the file picker; "Cancel" sends nothing | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C2n | A name already there ([20-name-already-there](./fpc-keyring-plan/mockups/20-name-already-there.svg)) | "<file> is already here", "Replace it? Anyone you let open it will open the new file instead.", "Replace it", "Cancel" | taps "Replace it", or "Cancel" | shown when the picked file's name is already in the folder; "Replace it" sends `pws/files/put`; "Cancel" sends nothing; no renaming | C2 or C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C2 | Your web space, adding ([13-adding-a-file](./fpc-keyring-plan/mockups/13-adding-a-file.svg), [19-replacing](./fpc-keyring-plan/mockups/19-replacing.svg)) | "Adding <file name>…" | waits | sends `pws/files/put` to the VTA, then re-reads `pws/files/list`; with no answer after 30 seconds, C2u | C1, C2e or C2u | 7.3, `personalSpaceFiles.test.ts` |
+| C2e | Your web space, error ([14-host-did-not-accept](./fpc-keyring-plan/mockups/14-host-did-not-accept.svg)) | "Your host did not accept the change. Nothing was changed.", "Try again" | taps "Try again" | the host refused the change, for any reason (too large, or a type it does not take); "Try again" reads the list again, then resends | C2 | 7.3, `personalSpaceFiles.test.ts` |
+| C2u | Your web space, host not answering ([17-host-not-answering](./fpc-keyring-plan/mockups/17-host-not-answering.svg)) | web_space_subtask §6.5: "Your web space host is not answering." with "No one can open your files until it is back. Your VTA still decides who may.", "Try again" | taps "Try again" | an add, replace or delete had no answer after 30 seconds; "Try again" reads the list again before resending | C2 | 7.3, `personalSpaceFiles.test.ts` |
+| C3 | Delete a file ([06-delete-file](./fpc-keyring-plan/mockups/06-delete-file.svg)) | "Delete <file name>?", "Anyone you let open it can no longer open it.", "Delete", "Cancel" | taps "Delete" | sends `pws/files/delete`; the VTA revokes the file's grants | C1 or C2e | 7.3, `personalSpaceFiles.test.ts` |
+| C4 | Your web space, searching ([15-searching-files](./fpc-keyring-plan/mockups/15-searching-files.svg), [16-no-files-match](./fpc-keyring-plan/mockups/16-no-files-match.svg)) | the names that contain the typed text; with none, "No files match" and "Clear" | types, or taps "Clear" | filters the listed names locally; "Clear" empties the field and shows every file | C1 | 7.3, `personalSpaceFiles.test.ts` |
+| C5 | Delete your web space ([07-delete-web-space](./fpc-keyring-plan/mockups/07-delete-web-space.svg)) | "Delete your web space?", "Every file and every grant to it ends. Export it first if you want a copy.", "Export first", "Delete", "Cancel" | taps "Delete", or "Export first" | sends `pws/space/delete` (§3.5 fallback when the host cannot); "Export first" opens the web space plan's export, and back from it (its frame F3) returns here | C5d, C1 empty under §3.5's fallback, or C2e | 7.3, `personalSpaceFiles.test.ts` |
+| C5d | Your web space deleted ([21-web-space-deleted](./fpc-keyring-plan/mockups/21-web-space-deleted.svg)) | "Your web space was deleted. Every grant to it has ended.", "Done" | taps "Done" | back to My Agent; the "Your web space" row then leads to "You have no web space yet." | end | 7.3, `personalSpaceFiles.test.ts` |
 
 **Alternate states:** empty C1 shows "Your web space is empty." with "Add a file" above "Import" and no "Export" · error C2e for a refusal, and C2u, the host-not-answering state of web_space_subtask §6.5, for no answer after 30 seconds · waiting C2 · expired none, because nothing here expires · cancel "Cancel" in C3 and C5 sends nothing · permission denied the file picker's own denial returns to C1 with nothing sent
 
