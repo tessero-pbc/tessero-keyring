@@ -13,7 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // ---- palette: neutral, one accent, status colours that always come with words ----
-const C = {
+export const C = {
   page: '#F5F6F8',
   surface: '#FFFFFF',
   rail: '#FBFBFC',
@@ -36,18 +36,18 @@ const C = {
   agentSoft: '#EFEAFB',
   code: '#F1F3F6',
 }
-const FONT = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif'
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
+export const FONT = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif'
+export const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
 
 // Phase groups (§6.2): writing blue round dot; testing violet square; fixing orange triangle; waiting grey ring;
 // paused hollow (drawn with a pause mark). Shape as well as colour, so no state is told by colour alone.
-type Phase = 'writing' | 'testing' | 'fixing' | 'waiting' | 'paused'
-const PHASE_COLOUR: Record<Phase, string> = { writing: '#2F6FEB', testing: '#7C4DDB', fixing: '#E0761B', waiting: '#8A94A3', paused: '#5F6B7A' }
+export type Phase = 'writing' | 'testing' | 'fixing' | 'waiting' | 'paused'
+export const PHASE_COLOUR: Record<Phase, string> = { writing: '#2F6FEB', testing: '#7C4DDB', fixing: '#E0761B', waiting: '#8A94A3', paused: '#5F6B7A' }
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** A conservative width for system-ui text (wide fonts such as DejaVu Sans included). */
-const tw = (s: string, size: number, weight = 400): number => {
+export const tw = (s: string, size: number, weight = 400): number => {
   let w = 0
   for (const ch of s) {
     if (/[ il.,'’|!:;·]/.test(ch)) w += 0.3
@@ -59,7 +59,7 @@ const tw = (s: string, size: number, weight = 400): number => {
 }
 
 /** Lines of `s` wrapped to `max` px. */
-const wrap = (s: string, max: number, size: number, weight = 400): string[] => {
+export const wrap = (s: string, max: number, size: number, weight = 400): string[] => {
   const out: string[] = []
   let line = ''
   for (const word of s.split(' ')) {
@@ -73,14 +73,14 @@ const wrap = (s: string, max: number, size: number, weight = 400): string[] => {
   return out
 }
 
-interface TextOpts { size?: number; weight?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; max?: number; family?: string; lh?: number }
-type Tone = 'red' | 'amber' | 'green' | 'grey' | 'accent'
-type Kind = 'primary' | 'secondary' | 'danger' | 'quiet'
+export interface TextOpts { size?: number; weight?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; max?: number; family?: string; lh?: number }
+export type Tone = 'red' | 'amber' | 'green' | 'grey' | 'accent'
+export type Kind = 'primary' | 'secondary' | 'danger' | 'quiet'
 
 /** An SVG ellipse with equal radii: the board's dots, avatars and rings. */
-const round = (cx: number, cy: number, r: number, attrs: string): string => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r}" ${attrs}/>`
+export const round = (cx: number, cy: number, r: number, attrs: string): string => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r}" ${attrs}/>`
 
-class Canvas {
+export class Canvas {
   parts: string[] = []
   readonly file: string
   constructor(file: string) { this.file = file }
@@ -266,22 +266,22 @@ class Canvas {
 }
 
 // ---- desktop chrome ----
-const DW = 1440
-const DH = 900
-const RAIL = 224
-const TOP = 56
-const PX = RAIL + 32 // page content x
-const PW = DW - PX - 32
-const RIGHT = DW - 32
+export const DW = 1440
+export const DH = 900
+export const RAIL = 224
+export const TOP = 56
+export const PX = RAIL + 32 // page content x
+export const PW = DW - PX - 32
+export const RIGHT = DW - 32
 
-const RAIL_ITEMS = ['Now', 'Plans', 'Review queue', 'Agents', 'Runners', 'People room', 'Notifications']
+export const RAIL_ITEMS = ['Now', 'Plans', 'Review queue', 'Agents', 'Runners', 'People room', 'Notifications']
 
 /** The board's name, "Control room" (§6.2 "Name"), as a text wordmark: the only logo. `x`, `y` are the text's start and baseline. */
-const wordmark = (c: Canvas, x: number, y: number, size = 17, anchor: 'start' | 'middle' = 'start'): void => {
+export const wordmark = (c: Canvas, x: number, y: number, size = 17, anchor: 'start' | 'middle' = 'start'): void => {
   c.text('Control room', x, y, { size, weight: 700, fill: C.accent, anchor })
 }
 
-const desktopChrome = (c: Canvas, active: string, o: { who?: string; pausing?: string } = {}): void => {
+export const desktopChrome = (c: Canvas, active: string, o: { who?: string; pausing?: string } = {}): void => {
   const who = o.who ?? 'Ana'
   c.rect(0, 0, RAIL, DH, { fill: C.rail })
   c.line(RAIL, 0, RAIL, DH)
@@ -303,50 +303,50 @@ const desktopChrome = (c: Canvas, active: string, o: { who?: string; pausing?: s
   if (o.pausing) c.chip(o.pausing, liveX - 40 - c.chipW(o.pausing, 13), TOP / 2 - 12.5, 'amber', 13)
 }
 
-const pageTitle = (c: Canvas, s: string, y = TOP + 44): void => { c.text(s, PX, y, { size: 24, weight: 650 }) }
+export const pageTitle = (c: Canvas, s: string, y = TOP + 44): void => { c.text(s, PX, y, { size: 24, weight: 650 }) }
 
-const tone = (status: string): Tone =>
+export const tone = (status: string): Tone =>
   status === 'Built' ? 'green' : status === 'Late' ? 'red' : status === 'At risk' ? 'amber' : status === 'On track' ? 'green' : 'grey'
 
 /** A section label: a chip in its tone, and an optional muted count after it. */
-const sectionHead = (c: Canvas, label: string, x: number, y: number, t: Tone, count?: string): void => {
+export const sectionHead = (c: Canvas, label: string, x: number, y: number, t: Tone, count?: string): void => {
   c.chip(label, x, y - 17, t, 13)
   if (count) c.text(count, x + c.chipW(label, 13) + 10, y, { size: 13, fill: C.muted })
 }
 
-const subHead = (c: Canvas, label: string, x: number, y: number): void => { c.text(label, x, y, { size: 12, weight: 650, fill: C.muted }) }
+export const subHead = (c: Canvas, label: string, x: number, y: number): void => { c.text(label, x, y, { size: 12, weight: 650, fill: C.muted }) }
 
 // ======================================================================================================
 // §6.0 data
-interface Agent { name: string; where: string; step: string; phase: string; dot: Phase; detail?: string; extra?: string; push: string; vdc?: string; paused?: boolean; lastSeen: string }
-const A3: Agent = { name: 'agent-3', where: "Ana's machine 1", step: '7.6 Room port', phase: 'Waiting for a person for 25 min', dot: 'waiting', push: 'Last push 25 min ago', lastSeen: 'Last seen 09:31: waiting for a person' }
-const A5: Agent = { name: 'agent-5', where: "Ana's machine 1", step: '7.8 Dispatcher', phase: 'Applying fixes for 6 min', dot: 'fixing', detail: 'yarn jest packages/core/src/dispatch/claims.test.ts', extra: 'Checks red (round 1 of 2)', push: 'Last push 12 min ago', lastSeen: 'Last seen 09:31: applying fixes' }
-const A9: Agent = { name: 'agent-9', where: "Ana's machine 2", step: '7.18 People room', phase: 'Paused by Ben 09:12', dot: 'paused', push: 'Last push 40 min ago', vdc: 'May: steps 7.18–7.20 · No merging · Until 2 Apr 2030', paused: true, lastSeen: 'Last seen 09:31: paused' }
-const A7: Agent = { name: 'agent-7', where: "Ben's machine 1", step: '7.3 Sign-in', phase: 'Writing code for 9 min', dot: 'writing', push: 'Last push 12 min ago', lastSeen: 'Last seen 09:31: writing code' }
+export interface Agent { name: string; where: string; step: string; phase: string; dot: Phase; detail?: string; extra?: string; push: string; vdc?: string; paused?: boolean; lastSeen: string }
+export const A3: Agent = { name: 'agent-3', where: "Ana's machine 1", step: '7.6 Room port', phase: 'Waiting for a person for 25 min', dot: 'waiting', push: 'Last push 25 min ago', lastSeen: 'Last seen 09:31: waiting for a person' }
+export const A5: Agent = { name: 'agent-5', where: "Ana's machine 1", step: '7.8 Dispatcher', phase: 'Applying fixes for 6 min', dot: 'fixing', detail: 'yarn jest packages/core/src/dispatch/claims.test.ts', extra: 'Checks red (round 1 of 2)', push: 'Last push 12 min ago', lastSeen: 'Last seen 09:31: applying fixes' }
+export const A9: Agent = { name: 'agent-9', where: "Ana's machine 2", step: '7.18 People room', phase: 'Paused by Ben 09:12', dot: 'paused', push: 'Last push 40 min ago', vdc: 'May: steps 7.18–7.20 · No merging · Until 2 Apr 2030', paused: true, lastSeen: 'Last seen 09:31: paused' }
+export const A7: Agent = { name: 'agent-7', where: "Ben's machine 1", step: '7.3 Sign-in', phase: 'Writing code for 9 min', dot: 'writing', push: 'Last push 12 min ago', lastSeen: 'Last seen 09:31: writing code' }
 
-const Q76 = {
+export const Q76 = {
   subject: 'Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?',
   why: "On P1's critical path.",
   rec: 'Recommendation: keep it for now and remove it in P2',
   owner: 'Ana has it · 20 min',
   meta: '25 min · Example plan · P1',
 }
-const FENCE = { subject: 'agent-7 tried to push to main and was stopped.', owner: 'Ben has it · 8 min' }
-const RISK = {
+export const FENCE = { subject: 'agent-7 tried to push to main and was stopped.', owner: 'Ben has it · 8 min' }
+export const RISK = {
   subject: 'P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.',
   why: 'Slack 2 working days.',
   meta: '1 h 40 min · Another example plan · P0',
 }
-const PR57 = 'PR #57 crosses a security boundary and needs your read.'
-const PACKET = 'Review packet for board is ready.'
-const DECISIONS = '4 decisions to accept or reject.'
-const SINCE_TITLE = 'Since you last looked (14 h)'
-const SINCE = '6 steps merged · 3 PRs opened · 1 stop (fence) · 1 handoff · P1 of Example plan forecast 2 days earlier'
-const OVERNIGHT = "Resolved overnight: Example plan's feature branch red 02:10–02:40, fixed by agent-5"
-const BECOMES = 'Becomes urgent tomorrow 10:00'
+export const PR57 = 'PR #57 crosses a security boundary and needs your read.'
+export const PACKET = 'Review packet for board is ready.'
+export const DECISIONS = '4 decisions to accept or reject.'
+export const SINCE_TITLE = 'Since you last looked (14 h)'
+export const SINCE = '6 steps merged · 3 PRs opened · 1 stop (fence) · 1 handoff · P1 of Example plan forecast 2 days earlier'
+export const OVERNIGHT = "Resolved overnight: Example plan's feature branch red 02:10–02:40, fixed by agent-5"
+export const BECOMES = 'Becomes urgent tomorrow 10:00'
 
 /** A monospace string broken after a "/" where it would overrun `max` (about 0.62 em a character), never cut. */
-const monoLines = (str: string, max: number, size: number): string[] => {
+export const monoLines = (str: string, max: number, size: number): string[] => {
   const per = Math.floor(max / (size * 0.62))
   const out: string[] = []
   let rest = str
@@ -360,7 +360,7 @@ const monoLines = (str: string, max: number, size: number): string[] => {
 }
 
 /** An agent card (§6.2): returns its bottom. */
-const agentCard = (c: Canvas, a0: Agent, x: number, y: number, w: number, o: { buttons?: boolean; grey?: boolean; brief?: boolean } = {}): number => {
+export const agentCard = (c: Canvas, a0: Agent, x: number, y: number, w: number, o: { buttons?: boolean; grey?: boolean; brief?: boolean } = {}): number => {
   // brief: the short card on Now, without the last detail, check state and invitation line
   const a: Agent = o.brief ? { ...a0, detail: undefined, extra: undefined, vdc: undefined } : a0
   const buttons = o.buttons ?? true
@@ -390,14 +390,14 @@ const agentCard = (c: Canvas, a0: Agent, x: number, y: number, w: number, o: { b
   return y + h
 }
 
-interface AlertCard { subject: string; why?: string; rec?: string; buttons: [string, Kind][]; owner?: string; ownerTake?: boolean; meta: string; tone: 'red' | 'amber'; becomes?: string }
+export interface AlertCard { subject: string; why?: string; rec?: string; buttons: [string, Kind][]; owner?: string; ownerTake?: boolean; meta: string; tone: 'red' | 'amber'; becomes?: string }
 
 /**
  * An alert card in the §6.2 template: the subject; why it matters now; for an ask, the recommendation; the buttons,
  * the recommended one first and primary, then "Open"; the owner line; its age, plan and tier. Returns its bottom.
  * `stack` puts the primary on its own full-width row (phone).
  */
-const alertCard = (c: Canvas, a: AlertCard, x: number, y: number, w: number, o: { size?: number; btnH?: number; disabled?: boolean; stack?: boolean } = {}): number => {
+export const alertCard = (c: Canvas, a: AlertCard, x: number, y: number, w: number, o: { size?: number; btnH?: number; disabled?: boolean; stack?: boolean } = {}): number => {
   const size = o.size ?? 14
   const lh = Math.round(size * 1.4)
   const btnH = o.btnH ?? 32
@@ -434,11 +434,11 @@ const alertCard = (c: Canvas, a: AlertCard, x: number, y: number, w: number, o: 
   return y + h
 }
 
-const Q76_CARD = (): AlertCard => ({ subject: Q76.subject, why: Q76.why, rec: Q76.rec, buttons: [['Accept assumption', 'primary'], ['Hold step', 'secondary']], owner: Q76.owner, meta: Q76.meta, tone: 'red' })
-const RISK_CARD: AlertCard = { subject: RISK.subject, why: RISK.why, buttons: [['Why at risk', 'primary']], ownerTake: true, meta: RISK.meta, tone: 'amber' }
+export const Q76_CARD = (): AlertCard => ({ subject: Q76.subject, why: Q76.why, rec: Q76.rec, buttons: [['Accept assumption', 'primary'], ['Hold step', 'secondary']], owner: Q76.owner, meta: Q76.meta, tone: 'red' })
+export const RISK_CARD: AlertCard = { subject: RISK.subject, why: RISK.why, buttons: [['Why at risk', 'primary']], ownerTake: true, meta: RISK.meta, tone: 'amber' }
 
 /** A one-line row (Team, Waiting for you): subject, then its line of facts. Returns its bottom. */
-const listRow = (c: Canvas, x: number, y: number, w: number, subject: string, facts: string, right?: [string, string]): number => {
+export const listRow = (c: Canvas, x: number, y: number, w: number, subject: string, facts: string, right?: [string, string]): number => {
   c.fit(subject, x + 16, y + 24, w - 32, { size: 14, weight: 600 })
   c.fit(facts, x + 16, y + 44, w - 32 - (right ? tw(right[0], 13, 600) + 16 : 0), { size: 12, fill: C.muted })
   if (right) c.text(right[0], x + w - 16, y + 44, { size: 13, weight: 600, fill: right[1], anchor: 'end' })
@@ -447,8 +447,8 @@ const listRow = (c: Canvas, x: number, y: number, w: number, subject: string, fa
 
 // ======================================================================================================
 // 01 Plans
-interface PlanCard { name: string; headline: string; headTone: Tone; tiers: { t: string; m: number; n: number; deadline: string; status: string; note?: string }[]; trend?: string; need: string; working: string; dots: Phase[] }
-const desktopPlans = (): string => {
+export interface PlanCard { name: string; headline: string; headTone: Tone; tiers: { t: string; m: number; n: number; deadline: string; status: string; note?: string }[]; trend?: string; need: string; working: string; dots: Phase[] }
+export const desktopPlans = (): string => {
   const c = new Canvas('01-desktop-plans.svg')
   desktopChrome(c, 'Plans')
   pageTitle(c, 'Plans')
@@ -509,7 +509,7 @@ const desktopPlans = (): string => {
 
 // ======================================================================================================
 // 02 A plan
-const legend = (c: Canvas, x: number, y: number): void => {
+export const legend = (c: Canvas, x: number, y: number): void => {
   let lx = x
   for (const p of ['writing', 'testing', 'fixing', 'waiting', 'paused'] as Phase[]) {
     c.dot(lx + 4, y - 4, p, false, 4.5)
@@ -518,7 +518,7 @@ const legend = (c: Canvas, x: number, y: number): void => {
   }
 }
 
-const desktopPlan = (): string => {
+export const desktopPlan = (): string => {
   const c = new Canvas('02-desktop-plan.svg')
   desktopChrome(c, 'Plans')
   pageTitle(c, 'Example plan')
@@ -610,7 +610,7 @@ const desktopPlan = (): string => {
 
 // ======================================================================================================
 // 03 Now, desktop
-const sinceStrip = (c: Canvas, x: number, y: number, w: number): number => {
+export const sinceStrip = (c: Canvas, x: number, y: number, w: number): number => {
   const h = 84
   c.card(x, y, w, h, { fill: C.accentSoft, stroke: '#D5DDF8' })
   c.chevron(x + 22, y + 22, 'down', C.accent)
@@ -620,12 +620,12 @@ const sinceStrip = (c: Canvas, x: number, y: number, w: number): number => {
   return y + h
 }
 
-const planFilters = (c: Canvas, x: number, y: number): void => {
+export const planFilters = (c: Canvas, x: number, y: number): void => {
   let fx = x
   for (const p of ['Example plan', 'Another example plan', 'Third example plan']) fx = c.pill(p, fx, y, false) + 8
 }
 
-const desktopNow = (): string => {
+export const desktopNow = (): string => {
   const c = new Canvas('03-desktop-now.svg')
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
@@ -667,7 +667,7 @@ const desktopNow = (): string => {
 
 // ======================================================================================================
 // 04 Deadlines
-const dimmedPlan = (c: Canvas): void => {
+export const dimmedPlan = (c: Canvas): void => {
   pageTitle(c, 'Example plan')
   ;[0, 1, 2].forEach((i) => c.card(PX + i * ((PW - 32) / 3 + 16), TOP + 70, (PW - 32) / 3, 118))
   c.card(PX, TOP + 204, 640, DH - TOP - 228)
@@ -675,7 +675,7 @@ const dimmedPlan = (c: Canvas): void => {
   c.scrim(DW, DH)
 }
 
-const sheet = (c: Canvas, title: string, w = 560): number => {
+export const sheet = (c: Canvas, title: string, w = 560): number => {
   const sx = DW - w
   c.rect(sx, 0, w, DH, { fill: C.surface })
   c.text(title, sx + 32, 52, { size: 20, weight: 650 })
@@ -683,7 +683,7 @@ const sheet = (c: Canvas, title: string, w = 560): number => {
   return sx
 }
 
-const desktopDeadlines = (): string => {
+export const desktopDeadlines = (): string => {
   const c = new Canvas('04-desktop-deadlines.svg')
   desktopChrome(c, 'Plans')
   dimmedPlan(c)
@@ -723,15 +723,15 @@ const desktopDeadlines = (): string => {
 
 // ======================================================================================================
 // 05 Review queue
-interface QItem { diff?: boolean; group: string; subject: string; facts: string; slack: string; cost?: string; read: string; becomes?: string }
-const QUEUE: QItem[] = [
+export interface QItem { diff?: boolean; group: string; subject: string; facts: string; slack: string; cost?: string; read: string; becomes?: string }
+export const QUEUE: QItem[] = [
   { group: 'Security reads', subject: PR57, facts: 'Another example plan · controls · P0 · 50 min · +212 −40 in 6 files', diff: true, slack: 'Slack 2 working days', cost: 'Costs P0 ~1.5 days per day waiting', read: '~10 min', becomes: BECOMES },
   { group: 'Decision batches', subject: DECISIONS, facts: 'Example plan · P1 · 3 h', slack: 'Slack 5 working days', read: '~10 min' },
   { group: 'Review packets', subject: PACKET, facts: 'Example plan · board · P1 · 20 min', slack: 'Slack 5 working days', read: '~20 min' },
   { group: 'Drafts to approve', subject: 'Upstream check draft ready for Third example plan.', facts: 'Third example plan · 1 day', slack: 'No deadline', read: '~5 min' },
 ]
 
-const desktopQueue = (): string => {
+export const desktopQueue = (): string => {
   const c = new Canvas('05-desktop-review-queue.svg')
   desktopChrome(c, 'Review queue')
   pageTitle(c, 'Review queue')
@@ -777,7 +777,7 @@ const desktopQueue = (): string => {
 
 // ======================================================================================================
 // 06 People room
-const desktopPeople = (): string => {
+export const desktopPeople = (): string => {
   const c = new Canvas('06-desktop-people-room.svg')
   desktopChrome(c, 'People room')
   pageTitle(c, 'People room')
@@ -824,12 +824,12 @@ const desktopPeople = (): string => {
 
 // ======================================================================================================
 // ---- phone ----
-const MW = 390
-const MH = 844
-const M = 16
-const BAR = MH - 84
+export const MW = 390
+export const MH = 844
+export const M = 16
+export const BAR = MH - 84
 
-const phoneTop = (c: Canvas, title: string, o: { live?: boolean } = {}): void => {
+export const phoneTop = (c: Canvas, title: string, o: { live?: boolean } = {}): void => {
   const live = o.live ?? true
   c.rect(0, 0, MW, 100, { fill: C.surface })
   c.text('9:41', 32, 34, { size: 15, weight: 600 })
@@ -844,7 +844,7 @@ const phoneTop = (c: Canvas, title: string, o: { live?: boolean } = {}): void =>
   c.line(0, 100, MW, 100)
 }
 
-const phoneBottom = (c: Canvas, active: string): void => {
+export const phoneBottom = (c: Canvas, active: string): void => {
   c.rect(0, BAR, MW, 84, { fill: C.surface })
   c.line(0, BAR, MW, BAR)
   const items = ['Now', 'Plans', 'Queue', 'Agents', 'More']
@@ -859,7 +859,7 @@ const phoneBottom = (c: Canvas, active: string): void => {
   c.rect(MW / 2 - 67, MH - 10, 134, 5, { r: 2.5, fill: C.ink, opacity: 0.8 })
 }
 
-const phoneNowBody = (c: Canvas, o: { since?: boolean; disabled?: boolean; y?: number } = {}): number => {
+export const phoneNowBody = (c: Canvas, o: { since?: boolean; disabled?: boolean; y?: number } = {}): number => {
   let y = o.y ?? 112
   const w = MW - 2 * M
   if (o.since ?? true) {
@@ -882,7 +882,7 @@ const phoneNowBody = (c: Canvas, o: { since?: boolean; disabled?: boolean; y?: n
   return alertCard(c, RISK_CARD, M, y + 32, w, { size: 15, btnH: 44, stack: true, disabled: o.disabled })
 }
 
-const phoneNow = (): string => {
+export const phoneNow = (): string => {
   const c = new Canvas('07-phone-now.svg')
   phoneTop(c, 'Now')
   phoneNowBody(c)
@@ -891,7 +891,7 @@ const phoneNow = (): string => {
 }
 
 /** A bottom sheet on a phone; `draw` lays it out from y and returns its bottom. */
-const phoneSheet = (c: Canvas, height: number, draw: (top: number) => void): number => {
+export const phoneSheet = (c: Canvas, height: number, draw: (top: number) => void): number => {
   c.scrim(MW, MH, 0.45)
   const top = MH - height
   c.add(`<path d="M0 ${top + 18} a18 18 0 0 1 18 -18 h${MW - 36} a18 18 0 0 1 18 18 V${MH} H0 Z" fill="${C.surface}"/>`)
@@ -900,14 +900,14 @@ const phoneSheet = (c: Canvas, height: number, draw: (top: number) => void): num
   return top
 }
 
-const option = (c: Canvas, label: string, y: number, on: boolean, w = MW - 2 * M): number => {
+export const option = (c: Canvas, label: string, y: number, on: boolean, w = MW - 2 * M): number => {
   c.rect(M, y, w, 52, { r: 10, fill: on ? C.accentSoft : C.surface, stroke: on ? C.accent : C.line, sw: on ? 1.5 : 1 })
   c.radio(M + 24, y + 26, on)
   c.fit(label, M + 44, y + 31, w - 60, { size: 15, weight: on ? 600 : 400 })
   return y + 52
 }
 
-const phonePause = (): string => {
+export const phonePause = (): string => {
   const c = new Canvas('08-phone-pause-all.svg')
   phoneTop(c, 'Now')
   phoneNowBody(c)
@@ -934,7 +934,7 @@ const phonePause = (): string => {
   return c.svg(MW, MH, 'Board, phone: Pause (agent-control-room-plan §6.2 Confirmations, Flow B1, B3)', 'The Pause agents sheet over Now: My agents (2) selected, This plan (2), Everyone\'s (3); Each finishes its current change, pushes it and waits; Pause and Cancel as 44 px buttons. A dashed inset, a mockup annotation and not part of the screen, shows the next state\'s top bar chip Pausing: 1 of 2 paused · agent-5 is finishing its current change. Invented example data (§6.0).')
 }
 
-const phoneStop = (): string => {
+export const phoneStop = (): string => {
   const c = new Canvas('09-phone-agent.svg')
   phoneTop(c, 'Now')
   phoneNowBody(c)
@@ -956,7 +956,7 @@ const phoneStop = (): string => {
   return c.svg(MW, MH, 'Board, phone: Stop an agent (agent-control-room-plan §6.2 Confirmations, Flow B4)', 'The Stop sheet for agent-7, opened from its fence-refused alert: Stop and hold the step selected, Stop and free the step, the stakes line Unpushed: 3 files changed since its last push 12 min ago, on Ben\'s machine 1, Reason (optional), and Stop and Cancel as 44 px buttons. Invented example data (§6.0).')
 }
 
-const phoneNotLive = (): string => {
+export const phoneNotLive = (): string => {
   const c = new Canvas('10-phone-not-live.svg')
   phoneTop(c, 'Now', { live: false })
   const w = MW - 2 * M
@@ -979,7 +979,7 @@ const phoneNotLive = (): string => {
 
 // ======================================================================================================
 // 11 Sign in
-const desktopSignIn = (): string => {
+export const desktopSignIn = (): string => {
   const c = new Canvas('11-desktop-sign-in.svg')
   const cw = 440
   const ch = 260
@@ -1000,7 +1000,7 @@ const desktopSignIn = (): string => {
 }
 
 // 12 First run (Ben)
-const desktopFirstRun = (): string => {
+export const desktopFirstRun = (): string => {
   const c = new Canvas('12-desktop-first-run.svg')
   desktopChrome(c, 'Now', { who: 'Cara' })
   pageTitle(c, 'Now')
@@ -1024,7 +1024,7 @@ const desktopFirstRun = (): string => {
 }
 
 // 13 Step drawer
-const desktopStepDrawer = (): string => {
+export const desktopStepDrawer = (): string => {
   const c = new Canvas('13-desktop-step-drawer.svg')
   desktopChrome(c, 'Plans')
   dimmedPlan(c)
@@ -1063,7 +1063,7 @@ const desktopStepDrawer = (): string => {
 }
 
 // 14 Why at risk
-const desktopWhyAtRisk = (): string => {
+export const desktopWhyAtRisk = (): string => {
   const c = new Canvas('14-desktop-why-at-risk.svg')
   desktopChrome(c, 'Plans')
   pageTitle(c, 'Why P0 of Another example plan is at risk')
@@ -1116,14 +1116,14 @@ const desktopWhyAtRisk = (): string => {
 }
 
 // 15 Review session
-const key = (c: Canvas, k: string, label: string, x: number, y: number): number => {
+export const key = (c: Canvas, k: string, label: string, x: number, y: number): number => {
   c.rect(x, y - 16, 24, 24, { r: 5, fill: C.surface, stroke: '#B8BEC7' })
   c.text(k, x + 12, y + 1, { size: 13, weight: 600, anchor: 'middle', family: MONO })
   c.text(label, x + 32, y, { size: 13, fill: C.muted })
   return x + 32 + tw(label, 13) + 22
 }
 
-const desktopReviewSession = (): string => {
+export const desktopReviewSession = (): string => {
   const c = new Canvas('15-desktop-review-session.svg')
   desktopChrome(c, 'Review queue')
   c.text(`1 of 4: ${PR57}`, PX, TOP + 44, { size: 20, weight: 650 })
@@ -1165,7 +1165,7 @@ const desktopReviewSession = (): string => {
 }
 
 // 16 Notifications
-const desktopNotifications = (): string => {
+export const desktopNotifications = (): string => {
   const c = new Canvas('16-desktop-notifications.svg')
   desktopChrome(c, 'Notifications')
   pageTitle(c, 'Notifications')
@@ -1220,7 +1220,7 @@ const desktopNotifications = (): string => {
 }
 
 // 17 Reassign
-const desktopReassign = (): string => {
+export const desktopReassign = (): string => {
   const c = new Canvas('17-desktop-reassign.svg')
   desktopChrome(c, 'Plans')
   dimmedPlan(c)
@@ -1248,7 +1248,7 @@ const desktopReassign = (): string => {
 }
 
 // 18 Agents and runners
-const desktopAgentsRunners = (): string => {
+export const desktopAgentsRunners = (): string => {
   const c = new Canvas('18-desktop-agents-runners.svg')
   desktopChrome(c, 'Agents')
   pageTitle(c, 'Agents')
@@ -1286,26 +1286,8 @@ const desktopAgentsRunners = (): string => {
   return c.svg(DW, DH, 'Board, desktop: Agents and runners (agent-control-room-plan §6.2 Agents, Runners, Flow A6)', 'Agents with All selected: agent-3 and agent-5 on Ana\'s machine 1, agent-9 (paused by Ben, with its invitation limits) on Ana\'s machine 2, agent-7 on Ben\'s machine 1, each with its controls; and Runners with the capacity line Capacity: 4 of 6 slots in use · 2 free and one row per runner with its state, agents and usage windows. Invented example data (§6.0).')
 }
 
-// 19 More, phone
-const phoneMore = (): string => {
-  const c = new Canvas('19-phone-more.svg')
-  phoneTop(c, 'More')
-  const w = MW - 2 * M
-  const items = ['Runners', 'People room', 'Notifications', 'Sign out']
-  c.text('Signed in as Ana (maintainer)', M + 2, 132, { size: 14, fill: C.muted })
-  c.card(M, 148, w, items.length * 56)
-  items.forEach((it, i) => {
-    const y = 148 + i * 56
-    if (i) c.line(M + 16, y, M + w - 16, y)
-    c.text(it, M + 18, y + 34, { size: 16, weight: 500, fill: it === 'Sign out' ? C.red : C.ink })
-    if (it !== 'Sign out') c.chevron(M + w - 26, y + 28)
-  })
-  phoneBottom(c, 'More')
-  return c.svg(MW, MH, 'Board, phone: More (agent-control-room-plan §6.2 Layout)', 'The More page on a phone: Signed in as Ana (maintainer); then Runners, People room, Notifications and Sign out, each a 56 px row; the bottom bar with More selected.')
-}
-
 // 20 Alert detail, phone
-const phoneAlert = (): string => {
+export const phoneAlert = (): string => {
   const c = new Canvas('20-phone-alert.svg')
   phoneTop(c, 'Now')
   const w = MW - 2 * M
@@ -1379,16 +1361,19 @@ export const SCREENS: [string, () => string][] = [
   ['16-desktop-notifications.svg', desktopNotifications],
   ['17-desktop-reassign.svg', desktopReassign],
   ['18-desktop-agents-runners.svg', desktopAgentsRunners],
-  ['19-phone-more.svg', phoneMore],
   ['20-phone-alert.svg', phoneAlert],
 ]
 
+// The frames added on 2026-12-22 (collab-*.ts) are drawn with the helpers above, so they import this file. They are
+// loaded only when this file runs, once it has finished loading (not awaited here: that would wait on itself).
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dir = path.dirname(fileURLToPath(import.meta.url))
-  for (const [file, draw] of SCREENS) {
-    const svg = draw()
-    if (/<style|<script|foreignObject|xlink:href|href=/i.test(svg)) throw new Error(`${file}: uses a feature outside the SVG 1.1 presentation subset`)
-    fs.writeFileSync(path.join(dir, file), svg)
-    console.log(path.join(dir, file))
-  }
+  void import('./collab-screens.ts').then(({ COLLAB }) => {
+    const dir = path.dirname(fileURLToPath(import.meta.url))
+    for (const [file, draw] of [...SCREENS, ...COLLAB]) {
+      const svg = draw()
+      if (/<style|<script|foreignObject|xlink:href|href=/i.test(svg)) throw new Error(`${file}: uses a feature outside the SVG 1.1 presentation subset`)
+      fs.writeFileSync(path.join(dir, file), svg)
+      console.log(path.join(dir, file))
+    }
+  })
 }

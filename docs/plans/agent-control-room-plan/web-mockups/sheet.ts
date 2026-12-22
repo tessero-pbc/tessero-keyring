@@ -1,5 +1,6 @@
-// The contact sheet for the board's web mockups (sheet.png beside this file): every NN-*.svg here, desktop screens
-// scaled into two columns, then the phone screens at full size in rows. Rendered with headless Chromium, so the
+// The contact sheet for the board's web mockups (sheet.png beside this file): every NN-*.svg here (NN of two or three
+// digits, in number order), desktop screens scaled into two columns, then the phone screens at full size in rows, then
+// the terminal panels ("panel" in the name) at their own size, one to a row. Rendered with headless Chromium, so the
 // sheet shows the SVGs as a browser draws them. No npm dependencies; temporary files go in the OS temp folder.
 //
 // Regenerate the SVGs, then this sheet:
@@ -14,6 +15,12 @@ import { fileURLToPath } from 'node:url'
 
 export const DESKTOP = { w: 1440, h: 900 }
 export const PHONE = { w: 390, h: 844 }
+/** A terminal panel's size when the file is not read (the layout tests); the sheet reads each panel's own. */
+export const PANEL = { w: 980, h: 200 }
+
+/** The mockups here, in number order: NN of two or three digits ("100-…" after "99-…"). */
+export const screenFiles = (names: string[]): string[] =>
+  names.filter((f) => /^\d{2,3}-[a-z0-9-]+\.svg$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b))
 
 export interface SheetOpts { width: number; pad: number; gap: number; caption: number; columns: number }
 export const DEFAULTS: SheetOpts = { width: 2400, pad: 32, gap: 32, caption: 34, columns: 2 }
@@ -24,7 +31,11 @@ export interface Box { file: string; x: number; y: number; w: number; h: number 
  * Where each screen goes. Desktop screens (names containing "desktop") fill `columns` columns, scaled to fit; phone
  * screens follow at full size, as many to a row as fit, each row centred. Every box is followed by its caption.
  */
-export const layout = (files: string[], o: SheetOpts = DEFAULTS): { boxes: Box[]; width: number; height: number } => {
+export const layout = (
+  files: string[],
+  o: SheetOpts = DEFAULTS,
+  panelSize: (file: string) => { w: number; h: number } = () => PANEL,
+): { boxes: Box[]; width: number; height: number } => {
   const inner = o.width - 2 * o.pad
   const desk = files.filter((f) => f.includes('desktop'))
   const phone = files.filter((f) => f.includes('phone'))
@@ -46,6 +57,12 @@ export const layout = (files: string[], o: SheetOpts = DEFAULTS): { boxes: Box[]
     row.forEach((file, i) => boxes.push({ file, x: x0 + i * (PHONE.w + o.gap), y, w: PHONE.w, h: PHONE.h }))
     y += PHONE.h + o.caption + o.gap
   }
+  for (const file of files.filter((f) => f.includes('panel'))) {
+    const { w, h } = panelSize(file)
+    const scale = Math.min(1, inner / w)
+    boxes.push({ file, x: o.pad, y, w: w * scale, h: h * scale })
+    y += h * scale + o.caption + o.gap
+  }
   const height = Math.ceil(y - o.gap + o.pad)
   return { boxes, width: o.width, height }
 }
@@ -65,8 +82,12 @@ const pngSize = (file: string): [number, number] => { const b = fs.readFileSync(
 export const writeSheet = (dir: string, out = path.join(dir, 'sheet.png'), o: SheetOpts = DEFAULTS): string => {
   const chromium = process.env.CHROMIUM ?? '/usr/bin/chromium'
   if (!fs.existsSync(chromium)) throw new Error(`Chromium not found at ${chromium}; set CHROMIUM to its path`)
-  const files = fs.readdirSync(dir).filter((f) => /^\d\d-[a-z0-9-]+\.svg$/.test(f)).sort()
-  const { boxes, width, height } = layout(files, o)
+  const files = screenFiles(fs.readdirSync(dir))
+  const size = (file: string): { w: number; h: number } => {
+    const m = /<svg [^>]*?width="(\d+)" height="(\d+)"/.exec(fs.readFileSync(path.join(dir, file), 'utf8'))
+    return m ? { w: Number(m[1]), h: Number(m[2]) } : PANEL
+  }
+  const { boxes, width, height } = layout(files, o, size)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'web-mockups-sheet-'))
   try {
     const page = path.join(tmp, 'sheet.html')

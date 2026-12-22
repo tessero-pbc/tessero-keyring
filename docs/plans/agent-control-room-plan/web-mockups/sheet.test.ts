@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DEFAULTS, layout, PHONE } from './sheet.ts'
+import { DEFAULTS, layout, PANEL, PHONE, screenFiles } from './sheet.ts'
 
 const names = (d: number, p: number): string[] => [
   ...Array.from({ length: d }, (_, i) => `${String(i + 1).padStart(2, '0')}-desktop-x.svg`),
@@ -40,4 +40,19 @@ test('the height ends one padding below the last caption', () => {
   const { boxes, height } = layout(names(2, 1))
   const last = boxes.at(-1)!
   assert.equal(height, Math.ceil(last.y + last.h + DEFAULTS.caption + DEFAULTS.pad))
+})
+
+test('three-digit screens sort after 99, and other files are left out', () => {
+  assert.deepEqual(screenFiles(['100-desktop-a.svg', '99-desktop-b.svg', '02-phone-c.svg', 'sheet.png', 'sheet.ts', '1-x.svg']), ['02-phone-c.svg', '99-desktop-b.svg', '100-desktop-a.svg'])
+})
+
+test('terminal panels follow the phones at their own size, one to a row, inside the page', () => {
+  const files = [...names(3, 2), '06-panel-a.svg', '07-panel-b.svg']
+  const { boxes, width, height } = layout(files, DEFAULTS, (f) => (f.includes('-b') ? { w: 980, h: 176 } : PANEL))
+  const panels = boxes.filter((b) => b.file.includes('panel'))
+  assert.deepEqual(panels.map((b) => [b.w, b.h]), [[980, 200], [980, 176]])
+  const phones = boxes.filter((b) => b.file.includes('phone'))
+  assert.ok(panels[0].y > Math.max(...phones.map((b) => b.y + b.h)))
+  assert.ok(panels[1].y > panels[0].y + panels[0].h)
+  for (const b of panels) assert.ok(b.x + b.w <= width - DEFAULTS.pad && b.y + b.h + DEFAULTS.caption <= height)
 })
