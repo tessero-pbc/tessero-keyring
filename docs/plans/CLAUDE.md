@@ -773,10 +773,14 @@ git merge -S --signoff origin/<feature branch>   # a signed merge commit with si
 git push origin <PR-2 branch>              # a fast-forward; no force-push
 ```
 
-Then update PR 2's `Base:` line, and do the same for each PR above it. The
+Then update PR 2's `Base:` line, and do the same for each PR above it.
 Each step's PR merges with a merge commit, never a squash, so every commit
 stays as its author signed it, sign-off included, and the feature branch's history
-shows one merge per step. A force-push needs the word of every person whose
+shows one merge per step. **The one exception is privacy:** a PR whose commits
+carry something that must stay out of the history (a security detail not yet
+shipped, or text the PR removes for that reason) is squashed, and the PR says
+so, naming who decided it. Tessero's agent pay plan, #43, merged that way
+(Alberto, 2026-12-21). A force-push needs the word of every person whose
 commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
 path never needs one; `git rebase --onto` with `--force-with-lease` is for when
 that word has been given.
