@@ -1,0 +1,43 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/agent_access_subtask/mockups",
+  "layout": 1,
+  "tokens": "3ff7e8dd78a1",
+  "columns": 3,
+  "width": 1968,
+  "height": 8664,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "fdd6c02974f4617e4f1a9661defcf08b8eb2704054dd74c23ae526a809aed24a"
+  },
+  "svgs": {
+    "01-approve-request.svg": "ed50019eb13e1e63cd5dcf4de648964e710df55752b2a56a91a96f12ef752da7",
+    "02-approve-sending.svg": "22e7919175b65468d90fcc248ad99ef41a30bb7b8105dbb4eb2de6a9068a3d8b",
+    "03-approve-approved.svg": "724e175b4913c25f60d4ce69eab793d01ef2c562ece33998385ade67ebe25f6d",
+    "04-approve-declined.svg": "5137ea0266ff5a200b2244be6b986eca5dbde4a47e00168b6ab768c673f8a6d7",
+    "05-approve-expired.svg": "254b081fc3a9a2a7caeb94a4c35f49fc73e2b9d586d810b17a93b559c4b95799",
+    "06-approve-not-sent.svg": "f0e8ac13a568217becddea1d82adedc90beb39797995ab1c50e0e83db5a5f785",
+    "07-safety-settings.svg": "4857064e61381cf1cbf842faa4fa3e305d25b33aa789d3124a37a791bd5e4c73",
+    "08-safety-settings-error.svg": "871329bd821f221c6bd43b5184ce986abdf624cfced97ac3141cfd6cfa8a8971",
+    "09-revoke-done.svg": "9663a87cb2f15712335e10cedf5874010d9d35faffa6cb6604c26eed48bf9e66",
+    "10-revoke-incomplete.svg": "09c439cc89942492209ac36759e54bdca79e62dd5399e8d1c135d638dd6a7e56",
+    "11-activity.svg": "7ced1be92cc9e2d9555050e96113c2a3e712b19ec6f064953ad42cf510c89356",
+    "12-activity-empty.svg": "3bbcc558c8effaf3d27cbe9a5ec28901ebba2216f0279a341dca1c19ff156bab",
+    "13-activity-check-failed.svg": "8542a45e6e86648ec039e819f073cef12abe54daab3d636cbe660ce396495f53",
+    "14-guided-start.svg": "8ac8c90ace47cabafddad34de81f66be2d424025561ae350fa67e8bc6c638f10",
+    "15-key-view.svg": "4c3b8c70913a2480702a42249690da97c8bd469dbde0c4f67d6973b5b6426f5d",
+    "16-approve-action.svg": "6cbfe37c1b241d717449a7a50912c02ae0c6c2d065c4b6703379fdd80a132e53",
+    "17-approved-set-limits.svg": "19120f0489df4d83bf3da083dd69e246676700794ebb46b772aba98e451da636",
+    "18-choose-limits.svg": "b8ed3eabe6fb7eb271c4181cb45144477c154f65fa2626c8ea937766833793aa",
+    "19-who-can-read-it.svg": "526f3a6cdad04d39c01f875773efbe6ca57bdce1a7984325e837ef6b60a20c5b",
+    "20-who-can-read-it-empty.svg": "ff27acbabe661ad5140568532bcbab1bb3a22e2e3efa0851255bf31b40c442c2",
+    "21-approve-write.svg": "3197bc56732b974bf1bd0ba702dcc65e5b3a607d65b7a3f371b3b21ecd9c01f1",
+    "22-what-tools-added.svg": "530edcb3daa487493a4deda4943b346e1acad30ae282083c72a36e8a30a0aa02",
+    "23-what-tools-added-conflict.svg": "8cb25f9b727bb718fe5e4b29c5cfe9326f25286fe921e5312147b7bc18664da1",
+    "24-reconnect-refused.svg": "95557458d964b4f1b99f475669c23d587a0f9cc7a8761a46b374e6d2b052857c",
+    "25-what-tools-added-limit.svg": "f5bfa259ed91e06e20b19fb4d15c7b9c119922b297ef353f50bb8db16a95c3a3",
+    "26-answered-elsewhere.svg": "1a1188becc21469376b3dc028c93510a9240e4321d8af4770a3fb110f49b8237",
+    "27-already-revoked.svg": "7a1c1fdec8b14b7942ae872c7f72a355020553478ccca5bb8cb742d78f15ccc6",
+    "28-who-can-read-it-revoke.svg": "9a39ca836f972beae3fd12a1b312ee976da383534d7c1d53a431ff90332d41bd",
+    "29-approve-write-refused.svg": "3afb8a4f77a656e3bb3751b768201caae7656f36f22da5f4390e8d0910ac5bbf"
+  }
+}

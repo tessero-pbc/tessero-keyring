@@ -163,15 +163,11 @@ export const MOCKUPS: Mockup[] = [
   },
   {
     file: '03-plan.svg',
-    title: `A plan: tiers and agents (${PLAN} §6.3, Flow F2)`,
+    title: `A plan: progress and agents (${PLAN} §6.3, Flow F2)`,
     draw: (s) => {
       s.header('Example plan')
-      let y = s.layerRow('P0', TOP, { muted: '5 of 5 steps' })
-      y = s.label('Deadline 20 Mar 2030 · Built', y - 6) + 10
-      y = s.layerRow('P1', y, { muted: '5 of 9 steps' })
-      y = s.label('Deadline 15 Apr 2030 · On track', y - 6) + 10
-      y = s.layerRow('P2', y, { muted: '0 of 7 steps' })
-      y = s.label('No deadline', y - 6) + 22
+      let y = s.layerRow('Progress', TOP, { muted: '10 of 21 steps' })
+      y = s.label('Deadline 15 Apr 2030 · On track', y - 6) + 22
       y = section(s, 'Agents', y) + 4
       for (const a of ["agent-3 · Ana's machine 1 · 7.6 · Waiting for a person", "agent-5 · Ana's machine 1 · 7.8 · Applying fixes", "agent-9 · Ana's machine 2 · 7.18 · Paused by Ben"]) {
         const top = y
@@ -182,7 +178,7 @@ export const MOCKUPS: Mockup[] = [
       }
     },
     omits: { tabBar: ABOVE_TABS, primary: 'rows open the agent sheet (§6.3); the screen has no main action.' },
-    notes: ['Each tier: "<merged> of <total> steps", then "Deadline <date>" or "No deadline" and the chip as text; a built tier\'s chip is "Built".', 'Agent rows: "<agent> · <developer>\'s <machine label> · <step id> · <phase in words>", or "Paused by <person>". Tapping one opens 04.'],
+    notes: ['The plan: "<merged> of <total> steps", then "Deadline <date>" or "No deadline" and the chip as text; a built plan\'s chip is "Built".', 'Agent rows: "<agent> · <developer>\'s <machine label> · <step id> · <phase in words>", or "Paused by <person>". Tapping one opens 04.'],
   },
   {
     file: '04-agent-sheet.svg',
@@ -238,7 +234,7 @@ export const MOCKUPS: Mockup[] = [
       let y = section(s, 'Urgent', TOP) + 1
       y = needsRow(s, Q76, 'Example plan · 25 min', 'Accept assumption', y, true, 5)
       y = section(s, 'At risk', y) + 1
-      y = needsRow(s, 'P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.', 'Another example plan · 1 h 40 min', 'Why at risk', y, true, 5)
+      y = needsRow(s, 'Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.', 'Another example plan · 1 h 40 min', 'Why at risk', y, true, 5)
       y = section(s, 'Waiting for you', y) + 1
       y = needsRow(s, PR57, 'Another example plan · 50 min', 'Read on GitHub', y, false, 5)
       y = needsRow(s, '4 decisions to accept or reject.', 'Example plan · 3 h', 'Review decisions', y, false, 5)

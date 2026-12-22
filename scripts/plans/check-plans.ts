@@ -23,16 +23,19 @@
 //               links every SVG in it, and the sheet's manifest matches the SVGs and tokens (a hash compare: the
 //               check needs no browser; `kit.ts sheet` regenerates the sheet).
 //
-//   tiers:      a plan that carries `<!-- plan-format: tiers -->` in its header block (before `## Overview`) is also checked
-//               for the iterative-MVP format (docs/plans/CLAUDE.md, "Tiers, lanes and upstream asks"): §7 opens with
-//               `### 7.0 Tiers, lanes and order` holding a tiers table, a lanes table, a ```mermaid dependency graph and a
-//               stack table; every other `###` step heading ends in a tier `(P0)`, `(P1)`, `(P2)` or `(P3)` (P3 is the optional
-//               stretch tier) and has an `**Owner:**` line; no step starts after a later-tier step; a step that names a `VTI-` id has a
-//               `**Fallback:**` line; the Overview has a `**Decisions made**` table whose Who cells name a person, never
-//               "the user", "the product owner" or "the owner"; the upstream section is
-//               "Upstream asks and blocked on whom" with the table `Ask | Id | Blocks (step, tier) | Fallback meanwhile`;
-//               every `VTI-Q…` / `VTI-NN` the plan names is registered in docs/VTI_UPSTREAM_FINDINGS.md and every one
-//               named in §7 is in that table. The marker is opt-in, so plans written before it keep passing.
+//   steps:      a plan that carries `<!-- plan-format: steps -->` in its header block (before `## Overview`) is also checked
+//               for the straight-to-completion format (docs/plans/CLAUDE.md, "Steps, lanes and upstream asks"): §7 opens
+//               with `### 7.0 Lanes and order` holding a lanes table, a ```mermaid dependency graph and a stack table; every
+//               other `###` step heading has an `**Owner:**` line and a `**Visible:**` line (what a person can newly see or
+//               do when it merges, or "nothing visible" with the reason) and no release-stage suffix; a step that names a
+//               `VTI-` id has a `**Fallback:**` line; the Overview has a `**Decisions made**` table whose Who cells name a
+//               person, never "the user", "the product owner" or "the owner"; the upstream section is "Upstream asks and
+//               blocked on whom" with the table `Ask | Id | Blocks (step) | Fallback meanwhile`; every `VTI-Q…` / `VTI-NN`
+//               the plan names is registered in docs/VTI_UPSTREAM_FINDINGS.md and every one named in §7 is in that table.
+//
+//   tiers:      the older format, `<!-- plan-format: tiers -->`, still carried by plans not yet converted: §7.0 is "Tiers,
+//               lanes and order" with a tiers table, step headings end in `(P0)`, `(P1)` or `(P2)`, the stack table has a
+//               Tier column and no step starts after a later-tier step. Both markers are opt-in; other plans keep passing.
 //
 //   roles:      a plan's text, and a dated companion's from ROLE_CHECK_START (2026-11-26) on, credits no decision, ask,
 //               review or word to a role ("the product owner", "decided with the user", "the user's word", "(the user,"),
@@ -47,8 +50,9 @@
 //               "Flow walkthroughs: not applicable, because <reason>". Plans in FLOW_WALKTHROUGH_ALLOW are exempt.
 //
 //   user stories: the same plans have a numbered "User stories" section with a `**Personas:**` line and the table
-//               `Story id | Persona | Story | Tier | Acceptance | Flow | Step / test`: ids `US-n`, unique; each live story
-//               "As a …, I want …, so that …", tier P0–P3 (or `dropped`, which keeps the row), an acceptance sentence,
+//               `Story id | Persona | Story | Acceptance | Flow | Step / test`: ids `US-n`, unique; a dropped story keeps its
+//               row with "dropped: <why>" under Step / test (the older tiers format has a `Tier` column after Story, P0–P2
+//               or `dropped`); each live story "As a …, I want …, so that …", an acceptance sentence,
 //               flow ids or frame ids that exist in the walkthrough, and a step id with its test or "not claimed, because …";
 //               at least one story names a failure or edge state; every walkthrough flow cites a live story id. The line
 //               "User stories: not applicable, because <reason>", or walkthroughs not applicable, exempts a plan. Plans in
@@ -609,8 +613,12 @@ const checkPlan = (hs: Heading[], lines: Line[], problem: (n: number, m: string)
 
 /** Opt-in marker (header block, before `## Overview`): the plan follows the tiers, lanes and upstream-asks format. */
 export const TIERS_MARKER = '<!-- plan-format: tiers -->'
+/** Opt-in marker: the plan drives straight to completion, in steps with no tiers. */
+export const STEPS_MARKER = '<!-- plan-format: steps -->'
 export const FINDINGS_FILE = 'docs/VTI_UPSTREAM_FINDINGS.md'
-const TIER = /\((P[0-3])\)\s*$/
+const TIER = /\((P[012])\)\s*$/
+/** A release-stage suffix that a `steps` plan must not carry. */
+const STAGE_SUFFIX = /\(P\d\)\s*$/
 const VTI_ID = /\bVTI-(?:Q\d+|\d{2})\b/g
 
 /** The `|` cells of a table row, trimmed; null when the line is not a row. */
@@ -656,6 +664,8 @@ export const TIERS_COLUMNS = ['Tier', 'Exit criterion', 'Demo or test']
 export const LANES_COLUMNS = ['Lane', 'Owner', 'Steps']
 export const STACK_COLUMNS = ['PR n of N', 'Step', 'Tier', 'Base', 'Can start after']
 export const ASKS_COLUMNS = ['Ask', 'Id', 'Blocks (step, tier)', 'Fallback meanwhile']
+export const STEP_STACK_COLUMNS = ['PR n of N', 'Step', 'Base', 'Can start after']
+export const STEP_ASKS_COLUMNS = ['Ask', 'Id', 'Blocks (step)', 'Fallback meanwhile']
 export const DECISIONS_COLUMNS = ['Decision', 'Who', 'When', 'Why']
 /** A role where a decisions register's Who cell should name a person. */
 export const ROLE_CREDIT = /\b(?:the user|(?:the )?product owner|the owner)\b/i
@@ -737,7 +747,8 @@ const sectionLines = (lines: Line[], h2: Heading[], at: Heading): Line[] => {
   return lines.filter((l) => l.n > at.n && (!next || l.n < next.n))
 }
 
-const checkTiers = (
+const checkFormat = (
+  format: 'tiers' | 'steps',
   lines: Line[],
   hs: Heading[],
   exists: (p: string) => boolean,
@@ -745,6 +756,7 @@ const checkTiers = (
   problem: (n: number, m: string) => void,
 ): void => {
   const h2 = hs.filter((h) => h.level === 2)
+  const tiers = format === 'tiers'
   const missing = (what: string, n: number, how: string): void => problem(n, `${what}: ${how}`)
 
   // The Overview carries a decisions register beside the open decisions.
@@ -766,7 +778,7 @@ const checkTiers = (
     }
   }
 
-  // §7: tiers, lanes, graph, stack table, and the steps.
+  // §7: lanes, graph, stack table (and, in the tiers format, tiers), and the steps.
   const steps = h2.find((h) => /^7\.\s+Steps\b/.test(h.title))
   if (!steps) problem(1, 'no `## 7. Steps and acceptance criteria` section')
   else {
@@ -775,33 +787,41 @@ const checkTiers = (
     const zero = h3.find((h) => /^7\.0\b/.test(h.title))
     const stepHeads = h3.filter((h) => h !== zero)
     const stepTier = new Map<string, string>() // "7.2" -> "P1"
-    if (!zero || !/^7\.0\s+Tiers, lanes and order\b/.test(zero.title)) {
-      problem(h3[0]?.n ?? steps.n, '§7 must open with `### 7.0 Tiers, lanes and order`')
+    const zeroTitle = tiers ? 'Tiers, lanes and order' : 'Lanes and order'
+    if (!zero || !new RegExp(`^7\\.0\\s+${zeroTitle}\\b`).test(zero.title)) {
+      problem(h3[0]?.n ?? steps.n, `§7 must open with \`### 7.0 ${zeroTitle}\``)
     }
     for (const h of stepHeads) {
       const m = TIER.exec(h.title)
-      if (!m) problem(h.n, `step "### ${h.title}" must end with its tier: \`(P0)\`, \`(P1)\`, \`(P2)\` or \`(P3)\``)
+      if (!tiers) {
+        if (h.number) stepTier.set(h.number, '')
+        if (STAGE_SUFFIX.test(h.title)) problem(h.n, `step "### ${h.title}" carries a release stage: this format has none`)
+      } else if (!m) problem(h.n, `step "### ${h.title}" must end with its tier: \`(P0)\`, \`(P1)\` or \`(P2)\``)
       else if (h.number) stepTier.set(h.number, m[1])
       const end = h3.find((x) => x.n > h.n)?.n ?? Infinity
       const sec = body.filter((l) => l.n > h.n && l.n < end && !l.inFence)
       if (!sec.some((l) => /^\s*[-*]?\s*\*\*Owner:\*\*\s*\S/.test(l.text))) problem(h.n, `step "### ${h.title}" names no owner: add a line \`**Owner:** <name or role>\``)
+      if (!tiers && !sec.some((l) => /^\s*[-*]?\s*\*\*Visible:\*\*\s*\S/.test(l.text))) {
+        problem(h.n, `step "### ${h.title}" needs a line \`**Visible:**\`: what a person can newly see or do when it merges, or "nothing visible" with the reason`)
+      }
       const own = sec.map((l) => l.text).join('\n')
       if (own.match(VTI_ID) && !sec.some((l) => /^\s*[-*]?\s*\*\*Fallback:\*\*\s*\S/.test(l.text))) {
-        problem(h.n, `step "### ${h.title}" depends on an upstream ask (${[...new Set(own.match(VTI_ID))].join(', ')}) and has no \`**Fallback:**\` that works in the same tier without it`)
+        problem(h.n, `step "### ${h.title}" depends on an upstream ask (${[...new Set(own.match(VTI_ID))].join(', ')}) and has no \`**Fallback:**\` saying what works without it`)
       }
     }
     if (zero) {
       const end = h3.find((x) => x.n > zero.n)?.n ?? Infinity
       const z = body.filter((l) => l.n > zero.n && l.n < end)
       const tables = tablesIn(z)
+      const stackColumns = tiers ? STACK_COLUMNS : STEP_STACK_COLUMNS
       const need: [string, string[]][] = [
-        ['tiers table', TIERS_COLUMNS],
+        ...(tiers ? ([['tiers table', TIERS_COLUMNS]] as [string, string[]][]) : []),
         ['lanes table', LANES_COLUMNS],
       ]
       for (const [what, cols] of need) {
         if (!tables.some((t) => headerIs(t, cols))) problem(zero.n, `7.0 needs the ${what}: \`| ${cols.join(' | ')} |\``)
       }
-      const tiersT = tables.find((t) => headerIs(t, TIERS_COLUMNS))
+      const tiersT = tiers ? tables.find((t) => headerIs(t, TIERS_COLUMNS)) : undefined
       if (tiersT) {
         const names = tiersT.rows.map((r) => r.cells[0].replace(/\W/g, ''))
         for (const t of ['P0', 'P1', 'P2']) if (!names.includes(t)) problem(tiersT.n, `the tiers table has no row for ${t}`)
@@ -810,22 +830,25 @@ const checkTiers = (
       const lanesT = tables.find((t) => headerIs(t, LANES_COLUMNS))
       if (lanesT) for (const r of lanesT.rows) if ((r.cells[1] ?? '') === '') problem(r.n, `lane "${r.cells[0]}" has no owner`)
       if (!z.some((l) => l.inFence && /^\s*`{3,}\s*mermaid\s*$/.test(l.text))) problem(zero.n, '7.0 needs a ```mermaid dependency graph with the critical path marked')
-      const stackT = tables.find((t) => headerIs(t, STACK_COLUMNS))
-      if (!stackT) problem(zero.n, `7.0 needs the stack table: \`| ${STACK_COLUMNS.join(' | ')} |\``)
+      const stackT = tables.find((t) => headerIs(t, stackColumns))
+      if (!stackT) problem(zero.n, `7.0 needs the stack table: \`| ${stackColumns.join(' | ')} |\``)
       else {
         const byPr = new Map<number, { step: string; tier: string }>()
         for (const r of stackT.rows) {
           const pr = /^(\d+)\s+of\s+\d+$/.exec(r.cells[0])
+          const tier = tiers ? r.cells[2] : ''
           if (!pr) problem(r.n, `"${r.cells[0]}" must read \`<n> of <N>\``)
-          else byPr.set(Number(pr[1]), { step: r.cells[1], tier: r.cells[2] })
-          if (!/^P[0-3]$/.test(r.cells[2])) problem(r.n, `tier "${r.cells[2]}" must be P0, P1, P2 or P3`)
-          else if (stepTier.has(r.cells[1]) && stepTier.get(r.cells[1]) !== r.cells[2]) problem(r.n, `step ${r.cells[1]} is ${stepTier.get(r.cells[1])} in its heading but ${r.cells[2]} here`)
+          else byPr.set(Number(pr[1]), { step: r.cells[1], tier })
+          if (!tiers) continue
+          if (!/^P[012]$/.test(tier)) problem(r.n, `tier "${tier}" must be P0, P1 or P2`)
+          else if (stepTier.has(r.cells[1]) && stepTier.get(r.cells[1]) !== tier) problem(r.n, `step ${r.cells[1]} is ${stepTier.get(r.cells[1])} in its heading but ${tier} here`)
         }
         for (const r of stackT.rows) {
-          for (const m of r.cells[4].matchAll(/\bPR\s?(\d+)/g)) {
+          const tier = tiers ? r.cells[2] : ''
+          for (const m of (r.cells[stackColumns.length - 1] ?? '').matchAll(/\bPR\s?(\d+)/g)) {
             const dep = byPr.get(Number(m[1]))
             if (!dep) problem(r.n, `"can start after" names PR ${m[1]}, which is not in the table`)
-            else if (dep.tier > r.cells[2]) problem(r.n, `step ${r.cells[1]} (${r.cells[2]}) cannot start after PR ${m[1]} (${dep.tier}): no tier depends on a later tier`)
+            else if (dep.tier > tier) problem(r.n, `step ${r.cells[1]} (${tier}) cannot start after PR ${m[1]} (${dep.tier}): no tier depends on a later tier`)
           }
         }
         for (const [num] of stepTier) if (!stackT.rows.some((r) => r.cells[1] === num)) problem(stackT.n, `step ${num} is not in the stack table`)
@@ -837,12 +860,14 @@ const checkTiers = (
   const asks = h2.find((h) => /^\d+\.\s+Upstream asks and blocked on whom\b/.test(h.title))
   if (!asks) problem(h2[h2.length - 1]?.n ?? 1, 'the upstream section is titled `## N. Upstream asks and blocked on whom`')
   else {
-    const t = tablesIn(sectionLines(lines, h2, asks)).find((x) => headerIs(x, ASKS_COLUMNS))
-    if (!t) problem(asks.n, `the upstream section needs the table \`| ${ASKS_COLUMNS.join(' | ')} |\` (an ask is recorded, not filed: no link, status or response columns)`)
+    const columns = tiers ? ASKS_COLUMNS : STEP_ASKS_COLUMNS
+    const t = tablesIn(sectionLines(lines, h2, asks)).find((x) => headerIs(x, columns))
+    if (!t) problem(asks.n, `the upstream section needs the table \`| ${columns.join(' | ')} |\` (an ask is recorded, not filed: no link, status or response columns)`)
     else {
       for (const r of t.rows) {
         if (!/^VTI-(Q\d+|\d{2})$/.test(r.cells[1])) problem(r.n, `ask id "${r.cells[1]}" must be a VTI-Qn or VTI-NN registered in ${FINDINGS_FILE}`)
-        if (!/\bP[0-3]\b/.test(r.cells[2])) problem(r.n, 'say which step and tier the ask blocks, e.g. "7.3, P1"')
+        if (tiers && !/\bP[012]\b/.test(r.cells[2])) problem(r.n, 'say which step and tier the ask blocks, e.g. "7.3, P1"')
+        if (!tiers && !/\b7\.\d+/.test(r.cells[2])) problem(r.n, 'say which step the ask blocks, e.g. "7.3"')
         if ((r.cells[3] ?? '') === '') problem(r.n, 'every ask has a fallback that works meanwhile')
       }
       if (steps) {
@@ -988,8 +1013,10 @@ const checkWalkthroughs = (lines: Line[], hs: Heading[], problem: (n: number, m:
 // User stories (docs/plans/CLAUDE.md, "User stories"): a plan with a user-facing flow says who it is for and what
 // each person wants, in a stories table that traces both ways to the flow walkthroughs and on to the steps and tests.
 
-/** One row per story; dropped stories keep their row with the tier `dropped`. */
-export const STORY_COLUMNS = ['Story id', 'Persona', 'Story', 'Tier', 'Acceptance', 'Flow', 'Step / test']
+/** One row per story; a dropped story keeps its row with "dropped: <why>" under Step / test. */
+export const STORY_COLUMNS = ['Story id', 'Persona', 'Story', 'Acceptance', 'Flow', 'Step / test']
+/** The older tiers format's table; its dropped stories have the tier `dropped`. */
+export const TIER_STORY_COLUMNS = ['Story id', 'Persona', 'Story', 'Tier', 'Acceptance', 'Flow', 'Step / test']
 /** The one-line exemption for a plan with no user-facing flow. */
 export const STORIES_NA = /^\s*[-*]?\s*(?:\*\*)?User stories:?(?:\*\*)?:?\s+not applicable,?\s+because\s+\S/i
 const STORIES_HEADING = /^\d+(?:\.\d+)*\.?\s+User stories\b/i
@@ -1013,7 +1040,7 @@ export const USER_STORIES_ALLOW = new Set<string>([
   'docs/plans/privacy-compliance-plan.md',
 ])
 
-const checkStories = (lines: Line[], hs: Heading[], problem: (n: number, m: string) => void): void => {
+const checkStories = (lines: Line[], hs: Heading[], tiered: boolean, problem: (n: number, m: string) => void): void => {
   const signal = uiSignal(lines, hs)
   if (!signal) return
   const say = (n: number, m: string): void => problem(n, `user stories: ${m}`)
@@ -1035,9 +1062,10 @@ const checkStories = (lines: Line[], hs: Heading[], problem: (n: number, m: stri
   if (!body.some((l) => !l.inFence && /^\s*[-*]?\s*\*\*Personas:\*\*/.test(l.text))) {
     say(section.n, 'name each persona once, on a `**Personas:**` line or list before the table')
   }
-  const table = tablesIn(body).find((t) => headerIs(t, STORY_COLUMNS))
+  const columns = tiered ? TIER_STORY_COLUMNS : STORY_COLUMNS
+  const table = tablesIn(body).find((t) => headerIs(t, columns))
   if (!table) {
-    say(section.n, `add the table \`| ${STORY_COLUMNS.join(' | ')} |\``)
+    say(section.n, `add the table \`| ${columns.join(' | ')} |\``)
     return
   }
   if (table.rows.length === 0) say(table.n, 'the stories table has no stories')
@@ -1060,21 +1088,22 @@ const checkStories = (lines: Line[], hs: Heading[], problem: (n: number, m: stri
     const c = r.cells.map((x) => x ?? '')
     const id = c[0].replace(/[*_`]/g, '').trim()
     if (!/^US-\d+$/.test(id)) say(r.n, `story id "${id}" must read US-<n>`)
-    else if (stories.has(id)) say(r.n, `${id} is used twice: story ids are unique and never renumbered (a dropped story keeps its row, tier "dropped")`)
-    const tier = c[3].replace(/[*_`]/g, '').trim()
-    const dropped = /^dropped\b/i.test(tier)
+    else if (stories.has(id)) say(r.n, `${id} is used twice: story ids are unique and never renumbered (a dropped story keeps its row, marked "dropped")`)
+    const [acceptance, flow, stepCell] = c.slice(columns.indexOf('Acceptance'))
+    const tier = tiered ? c[3].replace(/[*_`]/g, '').trim() : ''
+    const dropped = /^dropped\b/i.test(tiered ? tier : stepCell.replace(/[*_`]/g, '').trim())
     if (!stories.has(id)) stories.set(id, !dropped)
     if (dropped) continue
-    live.push({ story: c[2], acceptance: c[4] })
-    if (!/^P[0-3]$/.test(tier)) say(r.n, `${id}: tier "${tier}" must be P0, P1, P2, P3 or "dropped"`)
+    live.push({ story: c[2], acceptance })
+    if (tiered && !/^P[012]$/.test(tier)) say(r.n, `${id}: tier "${tier}" must be P0, P1, P2 or "dropped"`)
     if (blank(c[1])) say(r.n, `${id}: name the persona`)
     if (!/\bas an?\b/i.test(c[2]) || !/\bI want\b/i.test(c[2]) || !/\bso that\b/i.test(c[2])) {
       say(r.n, `${id}: write the story as "As a <persona>, I want <goal>, so that <reason>"`)
     }
-    if (blank(c[4])) say(r.n, `${id}: give one observable acceptance sentence`)
-    const named = blank(c[5])
+    if (blank(acceptance)) say(r.n, `${id}: give one observable acceptance sentence`)
+    const named = blank(flow)
       ? []
-      : c[5]
+      : flow
           .replace(/[*_`]/g, '')
           .replace(/\([^)]*\)/g, ' ')
           .replace(/\b(?:flows?|frames?|and)\b/gi, ' ')
@@ -1084,7 +1113,7 @@ const checkStories = (lines: Line[], hs: Heading[], problem: (n: number, m: stri
     else if (walkthrough) {
       for (const t of named) if (!flowIds.has(t) && !frameIds.has(t)) say(r.n, `${id} names flow "${t}", which is not a flow or frame in "${walkthrough.title}"`)
     }
-    const step = c[6].replace(/[*_`]/g, '').trim()
+    const step = stepCell.replace(/[*_`]/g, '').trim()
     if (blank(step)) say(r.n, `${id}: name the step and the test that prove it in "Step / test", or "not claimed, because <reason>"`)
     else if (/\bnot claimed\b/i.test(step)) {
       if (!/\bnot claimed\W+\w/i.test(step)) say(r.n, `${id}: "not claimed" needs its reason ("not claimed, because …")`)
@@ -1130,9 +1159,13 @@ export const checkText = (
     if (h2[0]?.title === 'Overview') checkParts('plan', lines, h2, problem)
     checkSectionRefs(file, text, hs, problem)
     const firstH2 = h2[0]?.n ?? Infinity
-    if (lines.some((l) => !l.inFence && l.n < firstH2 && l.text.trim() === TIERS_MARKER)) checkTiers(lines, hs, exists, read, problem)
+    const marked = (marker: string): boolean => lines.some((l) => !l.inFence && l.n < firstH2 && l.text.trim() === marker)
+    const tiered = marked(TIERS_MARKER)
+    if (tiered && marked(STEPS_MARKER)) problem(1, `carry one format marker, not both \`${TIERS_MARKER}\` and \`${STEPS_MARKER}\``)
+    else if (tiered) checkFormat('tiers', lines, hs, exists, read, problem)
+    else if (marked(STEPS_MARKER)) checkFormat('steps', lines, hs, exists, read, problem)
     if (!FLOW_WALKTHROUGH_ALLOW.has(file)) checkWalkthroughs(lines, hs, problem)
-    if (!USER_STORIES_ALLOW.has(file)) checkStories(lines, hs, problem)
+    if (!USER_STORIES_ALLOW.has(file)) checkStories(lines, hs, tiered, problem)
   } else {
     if (h2.length === 0 || h2[0].title !== 'Summary') {
       problem(h2[0]?.n ?? 1, `a dated companion from ${FORMAT_START} on opens with \`## Summary\` as its first \`##\` heading`)

@@ -1,0 +1,35 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/web_space_subtask/mockups",
+  "layout": 1,
+  "tokens": "3ff7e8dd78a1",
+  "columns": 3,
+  "width": 1968,
+  "height": 6072,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "e70ee51cffebf8616f7c7aee5a5e1dd81f23349a626593698f9d81298457b5da"
+  },
+  "svgs": {
+    "01-approve-folder-grant.svg": "c81214ef36fed2257acdeec5050b77961d0f882510ff6506ec1a3ca560c96921",
+    "02-who-can-read-it.svg": "ecd2ca113ffaf1fffb61f28b1045866f0ce702500e018b866bab970d60c31053",
+    "03-who-can-read-it-empty.svg": "1a972399f68e8f299f13b89efd8b4734d2ea978b5a2b5960bca9acd3ab352a88",
+    "04-grant-details.svg": "42112f8d1ead416bd6bbdd7ebc7cddbec115650c92406103678473f4a4ba2613",
+    "05-host-unreachable.svg": "523ef40f077f0074280ee22232a58acb6e33433f9a0c14c54fc9578655bf84c0",
+    "06-your-web-space.svg": "4a91ec0ca47dc4581f671a524c03a0b03d5b1083e225b47c7e78186382b0bdac",
+    "07-export.svg": "b53f7a1e0e7f5683519398584840f706254ab4b0c14828df3cdbe128acd20342",
+    "08-export-ready.svg": "e2ecbc423eba2108ff661a038882ecd12e2e27effa254ac34384c376abbf5a70",
+    "09-export-error.svg": "792fbb0775677cd86d3897e129a2fbf0a97f4ce14b5d0fb149ed6d0ad390764d",
+    "10-import.svg": "1d1a1d5b7620dd6d4798068cd5aaf187b009abfd0dcf2f40ea16659d044244d5",
+    "11-room-picker.svg": "3e2d21e34810a1460356079e6ce504d4213f44b7c99ef3e2270b82f7a23f0bd6",
+    "12-room-picker-empty.svg": "57dad3ac5208382cac21e76b25cf6fd79bcc46ee89cb962bac93a33373a68703",
+    "13-copy-confirm.svg": "40145bbb6ad6435fe2ef990d3ea265f86075826ca8dfd58014afab913b1eec3c",
+    "14-copy-done.svg": "aaf379a88a89cd9387a041bf58be4b84a939b74a41590ff5a953dcb6ef014514",
+    "15-copy-error.svg": "99d6bd2cf5c46ce8d3d4156c48b183dc28e14529dabb9737117342b6ea317c76",
+    "16-activity-web-space.svg": "29fab290fdbbafaa8c10822f0aabddadb088ff1ad9ebd2580fc36a26d016c721",
+    "17-approve-revoked-earlier.svg": "98a1c1be0bc4f4769967b4e94068332f68b1fee6e2fd7dd636bb68a9be752140",
+    "18-import-unsigned.svg": "ecb15ffba459ae35876be30b75d185c1bc7793aedb6bc903d87638233476920a",
+    "19-approve-not-confirmed.svg": "9c9e8adcb7657f6e8508466c6b69725dc4cc08a63edc23dc9fe78eff0b4da5a9",
+    "20-import-link-used.svg": "9291f3f014081595abb9cc8a9726bb1d473e651e4bbbaad80f59aa857668f1fb",
+    "21-answered-on-other-phone.svg": "c4198c27feade26a7aa81925cfda41ef82259a290d02f82e92aa0add5fd24773"
+  }
+}
