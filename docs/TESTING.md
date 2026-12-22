@@ -97,7 +97,7 @@ tests still run on a docs-only change.
 
 ## The regime, and where people review and test
 
-We use a scoped, multilevel testing and validation strategy built on
+Keyring uses a scoped, multilevel testing and validation strategy built on
 extensive unit and integration tests. Individual PRs are reviewed by agents, their unit
 tests are checked, and they are merged into feature branches, sometimes without a full
 integration run, in the interest of speed. Nightly and pre-release integration runs catch
