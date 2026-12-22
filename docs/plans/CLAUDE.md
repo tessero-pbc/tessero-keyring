@@ -786,12 +786,14 @@ git push origin <PR-2 branch>              # a fast-forward; no force-push
 ```
 
 Then update PR 2's `Base:` line, and do the same for each PR above it.
-Each step's PR merges with a merge commit, never a squash, so every commit
-stays as its author signed it, sign-off included, and the feature branch's history
-shows one merge per step. **The one exception is privacy:** a PR whose commits
-carry something that must stay out of the history (a security detail not yet
-shipped, or text the PR removes for that reason) is squashed, and the PR says
-so, naming who decided it. A force-push needs the word of every person whose
+Each step's PR merges by a merge commit or by a squash. A merge commit keeps
+every commit as its author signed it, sign-off included, and the feature branch's
+history shows one merge per step. **Privacy:** a PR whose commits carry something
+that must stay out of the history (a security detail not yet shipped, or text the
+PR removes for that reason) is squashed, and the PR says so, naming who decided
+it. Every merge commit carries one `Co-authored-by:` line for each human
+contributor other than its own author, never an agent line, with
+`Signed-off-by:` last. A force-push needs the word of every person whose
 commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
 path never needs one; `git rebase --onto` with `--force-with-lease` is for when
 that word has been given.
