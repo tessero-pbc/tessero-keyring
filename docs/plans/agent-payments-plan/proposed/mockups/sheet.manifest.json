@@ -1,0 +1,20 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/proposed/mockups",
+  "layout": 1,
+  "tokens": "d74c55633a62",
+  "columns": 3,
+  "width": 1968,
+  "height": 1752,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "bf5232b9df2ae56abe448351746a0fbe9b6a9ff612b3f07c99983da9c60a3349"
+  },
+  "svgs": {
+    "01-approve-new-device.svg": "6063382efd6c7902b69247c9e43e1e9d7486b0a1cc0464f83254fdff4c2dfcaa",
+    "02-waiting-for-other-phone.svg": "4f608ef2942986370327bd4d88284b2dc9817c9927e3f47812271e76012c8cd0",
+    "03-cooling-off.svg": "3a38018b972b6b0394512edac95dbc4fd38a8bc4e0c9ca790cbe4df3b012130c",
+    "04-change-you-didnt-make.svg": "d0bfbe4bdecd0f89fe8c1f61240e75e778264d192f19aa51f451634b039b16de",
+    "05-key-change-warning.svg": "80e0e00b4adf0b601dede5455018b36c886e299527b1128200408cee374b4ce6",
+    "06-approve-agent-payment.svg": "702d61bdfd4657401614e23a26e508083584375fe31301cedc4e2e3968f49ea3"
+  }
+}
