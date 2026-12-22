@@ -12,8 +12,8 @@ import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
 
 const out: [string, () => string][] = []
 const put = (file: string, svg: string): void => { out.push([file, () => svg]) }
-const T = (n: number, what: string): string => `PROPOSED drawing · decision ${n}: ${what} (control room; recommended answer to a gap)`
-const D = (desc: string): string => `PROPOSED, not one of the plan's pictures. ${desc} Invented example data (§6.0).`
+const T = (n: number, what: string): string => `D27 decision ${n}: ${what} (control room; the decided answer to a gap)`
+const D = (desc: string): string => `${desc} Invented example data (§6.0).`
 
 const desk = (file: string, n: number, what: string, desc: string, draw: (c: Canvas) => void): void => {
   const c = new Canvas(file)
@@ -126,7 +126,7 @@ const termPanel = (file: string, n: number, what: string, desc: string, lines: [
   const parts: string[] = []
   parts.push(`<rect width="${TW}" height="${h}" rx="12" fill="#1D2330"/>`)
   ;['#E5534B', '#E0A32E', '#46A758'].forEach((col, i) => parts.push(round(24 + i * 18, 22, 6, `fill="${col}"`)))
-  parts.push(`<text x="${TW / 2}" y="27" font-size="12" fill="#98A2B3" text-anchor="middle">terminal · PROPOSED output</text>`)
+  parts.push(`<text x="${TW / 2}" y="27" font-size="12" fill="#98A2B3" text-anchor="middle">terminal output</text>`)
   let y = 64
   for (const [t, k] of lines) {
     if (k !== 'gap') {
@@ -152,7 +152,7 @@ const termPanel = (file: string, n: number, what: string, desc: string, lines: [
 
 // 1 and 3 · US-1, US-4: P0 Plans cards with a forecast per tier, and "No forecast yet"
 desk('wr-01-p0-plans-forecast.svg', 1, 'P0 Plans cards with "Forecast <date> at the current pace" per tier, and "No forecast yet" (decisions 1 and 3)',
-  'Plans in P0: each card lists its tiers, each with its bar, "<merged> of <total> steps" and, under it, "Forecast <date> at the current pace" (the plan\'s P0 words, §6.2), with no deadline and no status chip until P1; a built tier keeps "Built" and "P0 built: demo due". Third example plan has no merged step to measure a pace from, so its tier reads "No forecast yet" (PROPOSED words). The dates are §6.0\'s p50 forecasts. Layout PROPOSED.',
+  'Plans in P0: each card lists its tiers, each with its bar, "<merged> of <total> steps" and, under it, "Forecast <date> at the current pace" (the plan\'s P0 words, §6.2), with no deadline and no status chip until P1; a built tier keeps "Built" and "P0 built: demo due". Third example plan has no merged step to measure a pace from, so its tier reads "No forecast yet" (§6.2 "Plans"). The dates are §6.0\'s p50 forecasts. The layout is the drawing\'s.',
   (c) => {
     desktopChrome(c, 'Plans')
     pageTitle(c, 'Plans')
@@ -193,7 +193,7 @@ desk('wr-01-p0-plans-forecast.svg', 1, 'P0 Plans cards with "Forecast <date> at 
 
 // 2 · US-2: Agents, Mine, empty
 desk('wr-02-agents-mine-empty.svg', 2, 'Agents on "Mine" with no agents of mine',
-  'The board\'s Agents page on "Mine" for a person with no agents yet (Cara, a developer just added, as in web 12): the crctl line reused word for word, "No agents of yours yet. Start a runner: crctl runner start" (§6.4), with the command in a code box. The same line is the empty state of Now\'s "Agents" section on "Mine". Placement PROPOSED.',
+  'The board\'s Agents page on "Mine" for a person with no agents yet (Cara, a developer just added, as in web 12): the crctl line reused word for word, "No agents of yours yet. Start a runner: crctl runner start" (§6.4), with the command in a code box. The same line is the empty state of Now\'s "Agents" section on "Mine" (§6.2 "Agents"). Its place on the page is the drawing\'s.',
   (c) => {
     desktopChrome(c, 'Agents', { who: 'Cara' })
     pageTitle(c, 'Agents')
@@ -205,7 +205,7 @@ desk('wr-02-agents-mine-empty.svg', 2, 'Agents on "Mine" with no agents of mine'
 
 // 9 · US-12: a stop from the fence alert resolves it
 phone('wr-09-fence-alert-resolved.svg', 9, 'the fence-refused alert resolved by the stop sent from it',
-  'Ana opens agent-7\'s fence-refused alert from a link after Ben stopped agent-7 from it: the alert is resolved by that stop, in the plan\'s form "Resolved <time> by <person>: <action>" (§6.2 "Alerts after acting"), with the action named as the Stop sheet\'s option. Its history line follows §6.2\'s "Alert detail". The times 09:31, 09:32 and 09:48 are PROPOSED values; that the stop resolves the alert is the recommended rule.',
+  'Ana opens agent-7\'s fence-refused alert from a link after Ben stopped agent-7 from it: the alert is resolved by that stop, in the plan\'s form "Resolved <time> by <person>: <action>" (§6.2 "Alerts after acting"), with the action named as the Stop sheet\'s option. Its history line follows §6.2\'s "Alert detail". The times 09:31, 09:32 and 09:48 are invented values; that the stop resolves the alert is §3.14\'s rule (D28).',
   (c) => {
     phoneTop(c, 'Now')
     const w = MW - 2 * M
@@ -229,7 +229,7 @@ phone('wr-09-fence-alert-resolved.svg', 9, 'the fence-refused alert resolved by 
 
 // 11 · US-16: a runner at its own cap, and the caps on the row
 desk('wr-11-runners-at-cap.svg', 11, 'Runners: a set cap on the usage line, and the state "At its cap until <time>: no new jobs"',
-  'Runners with §6.0\'s three machines. A runner with a usage cap set shows it on its usage line in §6.0\'s own form, "(cap 95%)". Inset: the state once the window reaches its cap, "At its cap until 14:00: no new jobs" (PROPOSED words; 14:00 is §6.0\'s reset time), beside the plan\'s "Usage limit until <time>", which stays for the account\'s own limit. Agents already running carry on; the runner takes no new job until the window resets.',
+  'Runners with §6.0\'s three machines. A runner with a usage cap set shows it on its usage line in §6.0\'s own form, "(cap 95%)". Inset: the state once the window reaches its cap, "At its cap until 14:00: no new jobs" (§6.2 "Runners"; 14:00 is §6.0\'s reset time), beside the plan\'s "Usage limit until <time>", which stays for the account\'s own limit. Agents already running carry on; the runner takes no new job until the window resets.',
   (c) => {
     desktopChrome(c, 'Runners')
     pageTitle(c, 'Runners')
@@ -253,7 +253,7 @@ desk('wr-11-runners-at-cap.svg', 11, 'Runners: a set cap on the usage line, and 
     c.card(PX, y0, PW, rows.length * 52)
     rows.forEach((r, k) => row(r, y0 + k * 52, k))
     const iy = y0 + rows.length * 52 + 40
-    inset(c, PX, iy, PW, 96, 'Later, when Ben\'s machine 1 reaches its cap (PROPOSED state)')
+    inset(c, PX, iy, PW, 96, 'Later, when Ben\'s machine 1 reaches its cap')
     c.card(PX + 16, iy + 32, PW - 32, 52)
     const sub = new Canvas('sub')
     ;(() => {
@@ -269,7 +269,7 @@ desk('wr-11-runners-at-cap.svg', 11, 'Runners: a set cap on the usage line, and 
 
 // 12 · US-17: a handoff for machine strain
 desk('wr-12-handoff-machine-strained.svg', 12, 'the handoff notice for machine strain, "(machine strained)"',
-  'The receiving developer\'s "Since you last looked" with the handoff-received notice (§6.5) for a step moved off a strained machine: "Took over 7.3 from Ben\'s machine 1 (machine strained)." The words "machine strained" fill the plan\'s "(<why>)" (PROPOSED); the usage-limit form stays "(usage limit until <time>)". The notice row layout is the one drawn for the usage-limit handoff (y set). The counts line is PROPOSED for this moment.',
+  'The receiving developer\'s "Since you last looked" with the handoff-received notice (§6.5) for a step moved off a strained machine: "Took over 7.3 from Ben\'s machine 1 (machine strained)." The words "machine strained" fill the plan\'s "(<why>)" (§6.5 `handoff-received`); the usage-limit form stays "(usage limit until <time>)". The notice row layout is the one drawn for the usage-limit handoff (y set). The counts line is an invented example for this moment.',
   (c) => {
     desktopChrome(c, 'Now')
     pageTitle(c, 'Now')
@@ -280,7 +280,7 @@ desk('wr-12-handoff-machine-strained.svg', 12, 'the handoff notice for machine s
 
 // 15 · US-21: the deadline preview while computing, and when it fails
 desk('wr-15-deadline-preview-states.svg', 15, 'the deadline preview while the what-if forecast is computed, and when it fails',
-  'Deadlines for Example plan (web 04\'s sheet) while P2\'s new date is being previewed: "→ Forecasting…" with a spinner while the what-if forecast is computed (PROPOSED words), and, in the inset, "→ No preview for this date. You can still save." when it fails (PROPOSED). "Save deadlines" stays on in both: the service recomputes the forecast on save anyway (D3).',
+  'Deadlines for Example plan (web 04\'s sheet) while P2\'s new date is being previewed: "→ Forecasting…" with a spinner while the what-if forecast is computed, and, in the inset, "→ No preview for this date. You can still save." when it fails (§6.2 "Set deadlines"). "Save deadlines" stays on in both: the service recomputes the forecast on save anyway (D3).',
   (c) => {
     desktopChrome(c, 'Plans')
     dimmedPlan(c)
@@ -298,7 +298,7 @@ desk('wr-15-deadline-preview-states.svg', 15, 'the deadline preview while the wh
     const py = 290
     c.add(`<path d="M${X + 36} ${py - 5} a7 7 0 1 1 7 7" fill="none" stroke="${C.accent}" stroke-width="2.2" stroke-linecap="round"/>`)
     c.text('→ Forecasting…', X + 62, py, { size: 14, weight: 600, fill: C.ink })
-    inset(c, X, py + 30, fw, 70, 'If the what-if forecast fails (PROPOSED)')
+    inset(c, X, py + 30, fw, 70, 'If the what-if forecast fails')
     c.text('→ No preview for this date. You can still save.', X + 40, py + 78, { size: 14, weight: 600, fill: C.muted })
     c.button('Save deadlines', X, DH - 90, { kind: 'primary', h: 38, size: 14 })
     c.button('Cancel', X + c.btnW('Save deadlines', 14) + 12, DH - 90, { h: 38, size: 14 })
@@ -306,7 +306,7 @@ desk('wr-15-deadline-preview-states.svg', 15, 'the deadline preview while the wh
 
 // 16 · US-37: the keys sheet
 overlay('wr-16-review-keys-help.svg', desktopReviewSession(), 16, 'the review session\'s "?" help: a "Keys" list',
-  'Web 15 with "?" pressed: a dialog "Keys" listing each key of web 15\'s key line with the same word, one per line (the words are the plan\'s; the title "Keys", the list form and "Esc or ? closes this." are PROPOSED). Esc or "?" closes it.',
+  'Web 15 with "?" pressed: a dialog "Keys" listing each key of web 15\'s key line with the same word, one per line (the title "Keys", the list form and the words are §6.2\'s "Review session"; the line "Esc or ? closes this." is the drawing\'s). Esc or "?" closes it.',
   (c) => {
     c.scrim(DW, DH)
     const w = 420
@@ -323,7 +323,7 @@ overlay('wr-16-review-keys-help.svg', desktopReviewSession(), 16, 'the review se
 
 // 17 · US-38: the new timeline line forms
 desk('wr-17-timeline-verdict-handoff-request.svg', 17, 'step drawer lines for a request, a verdict and a handoff',
-  'The step drawer of 7.18 People room (agent-9, which Ben paused at 09:12, §6.0) with a request line in the drawer\'s own pattern, "Paused by Ben 09:12". Inset: the other new line forms, "Review verdict <pass | fail | changes> by <agent> (<developer>) at <sha> <time>" (the verdict object\'s results, §3.4) and "Handed off to <agent> (<developer>) <time>: <why>", with example values. Every 7.18 line before 09:12 (times, sha e4f5a6b) is a PROPOSED example; §6.0 gains it.',
+  'The step drawer of 7.18 People room (agent-9, which Ben paused at 09:12, §6.0) with a request line in the drawer\'s own pattern, "Paused by Ben 09:12". Inset: the other new line forms, "Review verdict <pass | fail | changes> by <agent> (<developer>) at <sha> <time>" (the verdict object\'s results, §3.4) and "Handed off to <agent> (<developer>) <time>: <why>", with example values. §6.0 gives 7.18\'s drawer its request line "Paused by Ben 09:12"; every line before it (times, sha e4f5a6b) is an invented example.',
   (c) => {
     desktopChrome(c, 'Plans')
     dimmedPlan(c)
@@ -350,7 +350,7 @@ desk('wr-17-timeline-verdict-handoff-request.svg', 17, 'step drawer lines for a 
       y += 46
     }
     const iy = y + 10
-    inset(c, sx + 32, iy, 556, 150, 'The other new line forms, with example values (PROPOSED)')
+    inset(c, sx + 32, iy, 556, 150, 'The other new line forms, with example values')
     c.text('Review verdict pass by agent-7 (Ben) at e4f5a6b 09:38', sx + 52, iy + 52, { size: 14, weight: 500 })
     c.text('Handed off to agent-7 (Ben) 10:05: usage limit until 14:00', sx + 52, iy + 86, { size: 14, weight: 500 })
     c.text('Resumed by Ana 10:20', sx + 52, iy + 120, { size: 14, weight: 500 })
@@ -358,7 +358,7 @@ desk('wr-17-timeline-verdict-handoff-request.svg', 17, 'step drawer lines for a 
 
 // 18 · US-39: a restack the agent could not resolve
 desk('wr-18-restack-conflict.svg', 18, 'a restack conflict the agent could not resolve: the step row and the queued alert',
-  'Example plan\'s graph opened to controls, after 7.9 Sandbox merged: 7.8\'s restack met a conflict its agent could not resolve, so the row reads "Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`" (PROPOSED, in the row\'s existing "Waiting for a person: …" form), and a queued `restack-conflict` alert opens for the maintainers (PROPOSED reason, subject, why line and actions "Open PR", "Reassign"). A conflict the agent resolves is checked like any change and shows "Restacked on feat/<plan> at <sha>" as today.',
+  'Example plan\'s graph opened to controls, after 7.9 Sandbox merged: 7.8\'s restack met a conflict its agent could not resolve, so the row reads "Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`" (§6.2 "Graph", §3.10), and a queued `restack-conflict` alert opens for the maintainers (§6.5: subject, why line and actions "Open PR", "Reassign"). A conflict the agent resolves is checked like any change and shows "Restacked on feat/<plan> at <sha>" as today.',
   (c) => {
     desktopChrome(c, 'Plans')
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
@@ -378,7 +378,7 @@ desk('wr-18-restack-conflict.svg', 18, 'a restack conflict the agent could not r
 
 // 19 · US-40: a failed job
 desk('wr-19-job-failed.svg', 19, 'a failed job: its row in "Jobs on this plan" and the queued alert',
-  '"Jobs on this plan" (decided in D25 4, which ends a job "Nothing to do" or "Findings: PR #<n>") gains a third ending, "Failed: <reason>", with "Run again" for maintainers; and a queued `job-failed` alert "<job> on <plan> failed: <reason>." with "Its next trigger runs it again." (PROPOSED reason, subject and why line). The jobs, times, PR #61 and the reason are PROPOSED examples.',
+  '"Jobs on this plan" (decided in D25 4, which ends a job "Nothing to do" or "Findings: PR #<n>") gains a third ending, "Failed: <reason>", with "Run again" for maintainers; and a queued `job-failed` alert "<job> on <plan> failed: <reason>." with "Its next trigger runs it again." (§3.11, §6.5). The jobs, times, PR #61 and the reason are invented examples.',
   (c) => {
     desktopChrome(c, 'Plans')
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
@@ -406,7 +406,7 @@ desk('wr-19-job-failed.svg', 19, 'a failed job: its row in "Jobs on this plan" a
 
 // 20 · US-43: which commit is signed off, and what changed
 desk('wr-20-signed-off-at.svg', 20, 'the graph-changed banner with "Signed off at <sha>" and "View changes"',
-  'A plan page\'s header banner (§6.2, the plan\'s words) with a second line "Signed off at 9f8e7d6 · View changes" (PROPOSED): the sha the dispatcher and the gate follow, and a link to GitHub\'s compare view from that commit to the feature branch\'s head, so a maintainer sees the difference before "Sign off plan". The sha is a PROPOSED example.',
+  'A plan page\'s header banner (§6.2, the plan\'s words) with a second line "Signed off at 9f8e7d6 · View changes" (§6.2 "A plan"): the sha the dispatcher and the gate follow, and a link to GitHub\'s compare view from that commit to the feature branch\'s head, so a maintainer sees the difference before "Sign off plan". The sha is an invented example.',
   (c) => {
     desktopChrome(c, 'Plans')
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
@@ -430,7 +430,7 @@ desk('wr-20-signed-off-at.svg', 20, 'the graph-changed banner with "Signed off a
 
 // 23 · US-53: "Free" as a step-row state
 desk('wr-23-step-row-free.svg', 23, 'the step-row state "Free"',
-  'Example plan\'s graph opened to P2 after agent-9 was revoked: 7.18\'s row reads "Free" (the word the agent card, US-12 and US-53 already use) until an agent claims it; the dispatcher offers it as it offers "Ready". Grouping 7.18–7.20 under one area is PROPOSED (§6.0 gives no areas for P2); 7.19\'s "Blocked by 7.14" and 7.20\'s "Ready" follow Keyring 07.',
+  'Example plan\'s graph opened to P2 after agent-9 was revoked: 7.18\'s row reads "Free" (the word the agent card, US-12 and US-53 already use) until an agent claims it; the dispatcher offers it as it offers "Ready". Grouping 7.18–7.20 under one area is the drawing\'s choice (§6.0 gives no areas for P2); 7.19\'s "Blocked by 7.14" and 7.20\'s "Ready" follow Keyring 07.',
   (c) => {
     desktopChrome(c, 'Plans')
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
@@ -447,7 +447,7 @@ desk('wr-23-step-row-free.svg', 23, 'the step-row state "Free"',
 
 // 26 · US-55: room-rollback with "Open the anchor"
 desk('wr-26-room-rollback-anchor.svg', 26, 'room-rollback with "Open the anchor" as its secondary action',
-  'An urgent room-rollback card (§6.5\'s subject and why line) with its primary "Open the room" and a new secondary "Open the anchor" (PROPOSED; a link, as checkpoint-mismatch\'s), then "Open". The room name and versions are PROPOSED examples.',
+  'An urgent room-rollback card (§6.5\'s subject and why line) with its primary "Open the room" and the secondary "Open the anchor" (§6.5; a link, as checkpoint-mismatch\'s), then "Open". The room name and versions are invented examples.',
   (c) => {
     desktopChrome(c, 'Now')
     pageTitle(c, 'Now')
@@ -458,7 +458,7 @@ desk('wr-26-room-rollback-anchor.svg', 26, 'room-rollback with "Open the anchor"
 
 // 27 · US-56: A0k with a way back
 desk('wr-27-a0k-other-ways.svg', 27, 'Sign in with Tessero Keyring, with "Other ways to sign in" under the code',
-  'A0k as x drew it (the code, "Scan with Tessero Keyring", the number, "Waiting for your phone…") with "Other ways to sign in" under it (the start page\'s words, §6.2), leading back to "Sign in with GitHub". No end time is shown: a code that runs out says "This code has expired." with "Try again" (A0kx). The number 47 is PROPOSED.',
+  'A0k as x drew it (the code, "Scan with Tessero Keyring", the number, "Waiting for your phone…") with "Other ways to sign in" under it (the start page\'s words, §6.2), leading back to "Sign in with GitHub". No end time is shown: a code that runs out says "This code has expired." with "Try again" (A0kx). The number 47 is an invented example.',
   (c) => {
     const w = 460
     const x = (DW - w) / 2
@@ -480,7 +480,7 @@ desk('wr-27-a0k-other-ways.svg', 27, 'Sign in with Tessero Keyring, with "Other 
 
 // 28 · US-25: a refusal on the ask card
 desk('wr-28-ask-card-refused.svg', 28, 'a runner\'s refusal shown on the ask card',
-  'People room (web 06\'s layout): agent-3\'s ask with its buttons, after "Accept assumption" was refused by the runner: the plan\'s kept message "Refused by <runner>: <reason>" sits on the card under its buttons, kept until dismissed; the hold and the buttons stay. Its place on the card is PROPOSED; the reason (a clock out by 45 s, §6.5 clock-skew\'s "Its requests may be refused") is a PROPOSED example.',
+  'People room (web 06\'s layout): agent-3\'s ask with its buttons, after "Accept assumption" was refused by the runner: the plan\'s kept message "Refused by <runner>: <reason>" sits on the card under its buttons, kept until dismissed; the hold and the buttons stay. Its place on the card is §6.2\'s ("People room"); the reason (a clock out by 45 s, §6.5 clock-skew\'s "Its requests may be refused") is an invented example.',
   (c) => {
     desktopChrome(c, 'People room')
     pageTitle(c, 'People room')
@@ -510,7 +510,7 @@ desk('wr-28-ask-card-refused.svg', 28, 'a runner\'s refusal shown on the ask car
 
 // 29 · US-26: a take-in refusal per branch
 desk('wr-29-take-in-refused-branch.svg', 29, 'a take-in refusal shown on its branch row',
-  'The review queue\'s "Take in" group (§6.2) after "Take in 2": one branch taken in (its PR opened) and one refused by the runner, its third line in red "Refused by Ana\'s machine 1: <reason>" in the place "Changed after you approved it" uses; the summary counts it as skipped, "Taken in: 1. Skipped: 1." The reason (a commit changing `.claude/settings.json`, a path agents may not change) and PR #64 are PROPOSED examples.',
+  'The review queue\'s "Take in" group (§6.2) after "Take in 2": one branch taken in (its PR opened) and one refused by the runner, its third line in red "Refused by Ana\'s machine 1: <reason>" in the place "Changed after you approved it" uses; the summary counts it as skipped, "Taken in: 1. Skipped: 1." The reason (a commit changing `.claude/settings.json`, a path agents may not change) and PR #64 are invented examples.',
   (c) => {
     desktopChrome(c, 'Review queue')
     pageTitle(c, 'Review queue')
@@ -534,7 +534,7 @@ desk('wr-29-take-in-refused-branch.svg', 29, 'a take-in refusal shown on its bra
 
 // 32 · US-42: the plan stays on the stand-in rooms
 desk('wr-32-stand-in-kept.svg', 32, 'the queued alert when a host keeps its signal delay',
-  'Now for a maintainer: a queued `stand-in-kept` alert (PROPOSED reason) "<plan> stays on the stand-in rooms: the host keeps its signal delay." with the why line "Live updates would wait for the host\'s delay." and "Open plan" (all PROPOSED), under "Waiting for you". Raised once per plan when the host refuses `signalDelay: none` (§3.3); the plan header keeps "Rooms: stand-in".',
+  'Now for a maintainer: a queued `stand-in-kept` alert (§6.5) "<plan> stays on the stand-in rooms: the host keeps its signal delay." with the why line "Live updates would wait for the host\'s delay." and "Open plan", under "Waiting for you". Raised once per plan when the host refuses `signalDelay: none` (§3.3); the plan header keeps "Rooms: stand-in".',
   (c) => {
     desktopChrome(c, 'Now')
     pageTitle(c, 'Now')
@@ -545,7 +545,7 @@ desk('wr-32-stand-in-kept.svg', 32, 'the queued alert when a host keeps its sign
 // ================================================================ terminal panels
 
 termPanel('tr-22-crctl-request-key.svg', 22, 'crctl refusals for a request key that is not a hardware key, or a signature without the touch',
-  'Two new §6.4 lines (PROPOSED words) in the "Not allowed: … " and "Not … : …" forms crctl already uses: a key that is not an `sk-` key, and a signature made without the touch. The key fingerprint and the agent are PROPOSED examples.',
+  'Two §6.4 lines in the "Not allowed: … " and "Not … : …" forms crctl already uses: a key that is not an `sk-` key, and a signature made without the touch. The key fingerprint and the agent are invented examples.',
   [
     ['crctl runner start', 'cmd'],
     ['Not allowed: SHA256:q3Vx…7Lk (ssh-ed25519) is not a hardware key (sk-). Use a security key.', 'out'],
@@ -554,7 +554,7 @@ termPanel('tr-22-crctl-request-key.svg', 22, 'crctl refusals for a request key t
     ['Not signed: touch your security key when it blinks, then run the command again.', 'out'],
   ])
 termPanel('tr-30-invite-code-expired.svg', 30, 'crctl agent invite-code when its code expires',
-  'After 24 hours with no approval, `crctl agent invite-code` prints the Keyring side\'s first sentence, "This invitation has expired." (§3.16, E2x), and how to get a new code (PROPOSED), then exits; "Declined" stays for a refusal.',
+  'After 24 hours with no approval, `crctl agent invite-code` prints the Keyring side\'s first sentence, "This invitation has expired." (§3.16, E2x), and how to get a new code (§6.4), then exits; "Declined" stays for a refusal.',
   [
     ['crctl agent invite-code', 'cmd'],
     ['(the invitation code, shown until it is approved, declined or expires)', 'note'],
@@ -602,7 +602,7 @@ const KR: Mockup[] = [
       })
     },
     omits: { tabBar: ABOVE },
-    notes: ['After the app\'s step-up is cancelled on F0c, Keyring stays on the sheet and shows "Cancelled. Nothing was sent." (the one string of decision 10), kept until dismissed; nothing is stored. "Connect" asks again.', 'Its place in the sheet is PROPOSED; "control.example.org" is §6.0\'s origin.'],
+    notes: ['After the app\'s step-up is cancelled on F0c, Keyring stays on the sheet and shows "Cancelled. Nothing was sent." (the one string of decision 10), kept until dismissed; nothing is stored. "Connect" asks again.', 'Its place above the buttons is §6.3\'s (Confirm connect); "control.example.org" is §6.0\'s origin.'],
   },
   {
     file: 'kr-07-f1e-never-reached.svg',
@@ -612,7 +612,7 @@ const KR: Mockup[] = [
       band(s, "Can't reach the control room.", KTOP, ERROR, { button: 'Try again' })
     },
     omits: { tabBar: ABOVE, primary: '"Try again" sits in the banner (§6.3).' },
-    notes: ['F1e when Keyring has never had a status: the banner drops "Last status <time>." and nothing is listed under it, not "No agents are running.", which would claim what Keyring does not know.', 'Banner as x drew F1e (kx-06); the missing time and the empty space are PROPOSED.'],
+    notes: ['F1e when Keyring has never had a status: the banner drops "Last status <time>." and nothing is listed under it, not "No agents are running.", which would claim what Keyring does not know.', 'Banner as x drew F1e (kx-06); the missing time and the empty space are §6.3\'s (Can\'t reach).'],
   },
   {
     file: 'kr-24-pausing-not-answered.svg',

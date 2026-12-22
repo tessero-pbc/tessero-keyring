@@ -1,7 +1,7 @@
 // Where each frame added on 2026-12-22 is written: [the name its generator gives it, its file here or in ../mockups/].
 // The generators are collab-x.ts, collab-y.ts and collab-rd.ts (board and Keyring frames) and ../mockups/collab-earlier.ts
 // (the first Keyring frames). wx-05, the More page from P1, is web 19 itself, redrawn. A three-digit number sorts after
-// 99 (sheet.ts orders by number).
+// 99 (sheet.ts orders by number). 96 is unused: its frame (wy-46, "?" help) gave way to wr-16's "Keys" dialog (105).
 import * as RD from './collab-rd.ts'
 import * as X from './collab-x.ts'
 import * as Y from './collab-y.ts'
@@ -83,7 +83,6 @@ export const WEB_NAMES: [string, string][] = [
   ['wy-43-gap-c5r-risk-accepted.svg', '93-desktop-gap-c5r-risk-accepted.svg'],
   ['wy-44-b5-new-agent-continues.svg', '94-desktop-b5-new-agent-continues.svg'],
   ['wy-45-d4-deadline-moved-notice.svg', '95-desktop-d4-deadline-moved-notice.svg'],
-  ['wy-46-c4s-help.svg', '96-desktop-c4s-help.svg'],
   ['wy-47-gap-c55-room.svg', '97-desktop-gap-c55-room.svg'],
   ['wy-48-gap-c55-anchor.svg', '98-desktop-gap-c55-anchor.svg'],
   ['wr-01-p0-plans-forecast.svg', '99-desktop-p0-plans-forecast.svg'],

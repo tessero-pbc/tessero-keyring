@@ -779,8 +779,7 @@ stays as its author signed it, sign-off included, and the feature branch's histo
 shows one merge per step. **The one exception is privacy:** a PR whose commits
 carry something that must stay out of the history (a security detail not yet
 shipped, or text the PR removes for that reason) is squashed, and the PR says
-so, naming who decided it. Tessero's agent pay plan, #43, merged that way
-(Alberto, 2026-12-21). A force-push needs the word of every person whose
+so, naming who decided it. A force-push needs the word of every person whose
 commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
 path never needs one; `git rebase --onto` with `--force-with-lease` is for when
 that word has been given.

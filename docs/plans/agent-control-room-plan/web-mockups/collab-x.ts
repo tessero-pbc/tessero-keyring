@@ -11,7 +11,7 @@ import {
 import { CONTENT_W, CONTENT_X, HEADER_BOTTOM, type Mockup, render, type Screen, textWidth, wrap as kwrap } from '../../../../scripts/plans/mockup-kit/kit.ts'
 import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
 
-const P = (frame: string): string => `PROPOSED drawing · ${frame} (control room §6.1; the plan's words)`
+const P = (frame: string): string => `${frame} (control room §6.1; the plan's words)`
 
 // =====================================================================================================================
 // Web board
@@ -222,12 +222,12 @@ W('wx-01-a0-sign-in-keyring.svg', () => {
     c.text('Other ways to sign in', x + w / 2, yy + 106, { size: 13, weight: 600, fill: C.muted, anchor: 'middle' })
     c.button('Sign in with GitHub', x + 60, yy + 122, { h: 40, size: 14, w: w - 120 })
   })
-  return c.svg(DW, DH, P('A0, P1 start page'), 'The start page from P1: the wordmark Control room and its line, Sign in with Tessero Keyring first, then Other ways to sign in with Sign in with GitHub under it (§6.2 Sign-in). Layout PROPOSED.')
+  return c.svg(DW, DH, P('A0, P1 start page'), 'The start page from P1: the wordmark Control room and its line, Sign in with Tessero Keyring first, then Other ways to sign in with Sign in with GitHub under it (§6.2 Sign-in). §6.2 names this drawing P1\'s start page.')
 })
 
 // ---- A0k: the code, the number, waiting --------------------------------------------------------------------------
-const codeCard = (c: Canvas, x: number, y: number, w: number, status: string, o: { dim?: boolean; statusTone?: string; spinner?: boolean } = {}): void => {
-  c.card(x, y, w, 500)
+const codeCard = (c: Canvas, x: number, y: number, w: number, status: string, o: { dim?: boolean; statusTone?: string; spinner?: boolean; otherWays?: boolean } = {}): void => {
+  c.card(x, y, w, o.otherWays ? 590 : 500)
   wordmark(c, x + w / 2, y + 46, 22, 'middle')
   c.text('Sign in with Tessero Keyring', x + w / 2, y + 84, { size: 18, weight: 650, anchor: 'middle' })
   qr(c, x + w / 2 - 110, y + 112, 220, o.dim)
@@ -238,12 +238,17 @@ const codeCard = (c: Canvas, x: number, y: number, w: number, status: string, o:
     c.add(`<path d="M${sx} ${y + 452} a7 7 0 1 1 7 7" fill="none" stroke="${C.accent}" stroke-width="2.2" stroke-linecap="round"/>`)
   }
   c.text(status, x + w / 2 + (o.spinner ? 6 : 0), y + 457, { size: 14, weight: 600, fill: o.statusTone ?? C.muted, anchor: 'middle', max: w - 60 })
+  if (o.otherWays) {
+    c.line(x + 60, y + 492, x + w - 60, y + 492)
+    c.text('Other ways to sign in', x + w / 2, y + 520, { size: 13, weight: 600, fill: C.muted, anchor: 'middle' })
+    c.button('Sign in with GitHub', x + 60, y + 536, { h: 40, size: 14, w: w - 120 })
+  }
 }
 W('wx-02-a0k-code.svg', () => {
   const c = new Canvas('wx-02')
   const w = 460
-  codeCard(c, (DW - w) / 2, 170, w, 'Waiting for your phone…', { spinner: true })
-  return c.svg(DW, DH, P('A0k'), 'Sign in with Tessero Keyring: the QR code, Scan with Tessero Keyring, Type this number in Tessero Keyring: 47, and Waiting for your phone… The number 47 and the layout are PROPOSED; the number appears only in the plan\'s sentence (§6.0 gives no number).')
+  codeCard(c, (DW - w) / 2, 130, w, 'Waiting for your phone…', { spinner: true, otherWays: true })
+  return c.svg(DW, DH, P('A0k'), 'Sign in with Tessero Keyring: the QR code, Scan with Tessero Keyring, Type this number in Tessero Keyring: 47, and Waiting for your phone…, then Other ways to sign in under the code with Sign in with GitHub (§6.2 Sign-in; D27 decision 27, the same words and style as wr-27). The number 47 is an invented example; the number appears only in the plan\'s sentence (§6.0 gives no number).')
 })
 W('wx-03-a0k-scanned-approved.svg', () => {
   const c = new Canvas('wx-03')
@@ -251,7 +256,7 @@ W('wx-03-a0k-scanned-approved.svg', () => {
   codeCard(c, DW / 2 - w - 40, 170, w, 'Your phone scanned this code. Approve it there.', { dim: true, statusTone: C.ink })
   codeCard(c, DW / 2 + 40, 170, w, 'Approved on your phone. Signing in…', { dim: true, statusTone: C.green, spinner: true })
   c.line(DW / 2, 150, DW / 2, 750, C.faint, 'stroke-dasharray="6 5"')
-  return c.svg(DW, DH, P('A0k, the next two states'), 'Left: after the phone scanned the code, Your phone scanned this code. Approve it there. Right: after the approval, Approved on your phone. Signing in… The dimmed code is PROPOSED.')
+  return c.svg(DW, DH, P('A0k, the next two states'), 'Left: after the phone scanned the code, Your phone scanned this code. Approve it there. Right: after the approval, Approved on your phone. Signing in… The dimmed code is the drawing\'s choice.')
 })
 
 // ---- A0kx: a sign-in that did not finish --------------------------------------------------------------------------
@@ -274,7 +279,7 @@ W('wx-04-a0kx-not-finished.svg', () => {
     })
     if (i) c.line(x - 20, y - 20, x - 20, y + h + 20, C.faint, 'stroke-dasharray="6 5"')
   })
-  return c.svg(DW, DH, P('A0kx, three ways a sign-in does not finish'), 'This code has expired. with Try again; Sign-in was declined on your phone. with Try again (the button on this one is PROPOSED: the plan names Try again only for the expired code); and You\'re not on this control room\'s roster. Ask a maintainer to add you. with Other ways to sign in (PROPOSED placement).')
+  return c.svg(DW, DH, P('A0kx, three ways a sign-in does not finish'), 'This code has expired. with Try again; Sign-in was declined on your phone. with Try again; and You\'re not on this control room\'s roster. Ask a maintainer to add you. with Other ways to sign in under it (§6.2 Sign-in).')
 })
 
 // ---- A0s: Signed in on (More, phone) --------------------------------------------------------------------------------
@@ -338,7 +343,7 @@ W('wx-05-a0s-signed-in-on.svg', () => {
   phoneTopX(c, 'More', true)
   moreWithSessions(c)
   phoneBottom(c, 'More')
-  return c.svg(MW, MH, P('A0s, Signed in on (More, phone)'), 'More from P1: Signed in as Ana (maintainer); Keyring, Runners, Notifications; Signed in on with each of Ana\'s sessions as <browser>, <device> · signed in <age> ago · ends <date>, This device on the current one, and Sign out on each; the red Sign out row last. The browsers, devices and dates are PROPOSED (§6.0 has none).')
+  return c.svg(MW, MH, P('A0s, Signed in on (More, phone)'), 'More from P1: Signed in as Ana (maintainer); Keyring, Runners, Notifications; Signed in on with each of Ana\'s sessions as <browser>, <device> · signed in <age> ago · ends <date>, This device on the current one, and Sign out on each; the red Sign out row last. The browsers, devices and dates are invented examples (§6.0 has none).')
 })
 W('wx-06-gap-a0s-signed-out.svg', () => {
   const c = new Canvas('wx-06')
@@ -363,14 +368,14 @@ W('wx-06-gap-a0s-signed-out.svg', () => {
     c.button('Sign in with GitHub', x + 60, yy + 156, { h: 40, size: 14, w: w - 120 })
   })
   c.text('The Mac, on its next click', x + w / 2, y - 14, { size: 12, fill: C.muted, anchor: 'middle' })
-  return c.svg(DW, DH, P('GAP A0s: after Sign out, both sides'), 'GAP drawing. Left: the phone\'s More after Sign out on another session: the row is gone and a toast says Signed out of Chrome, Mac. Right: the signed-out Mac\'s next click opens the start page with Your session ended. Sign in again. Both messages are PROPOSED: the plan says only that the session\'s next request is refused.')
+  return c.svg(DW, DH, P('A0s: after Sign out, both sides'), 'Left: the phone\'s More after Sign out on another session: the row is gone and a toast says Signed out of Chrome, Mac. Right: the signed-out Mac\'s next click opens the start page with Your session ended. Sign in again. Both messages are the plan\'s (§6.2 Layout and Sign-in).')
 })
 W('wx-07-gap-a0s-offline.svg', () => {
   const c = new Canvas('wx-07')
   phoneTopX(c, 'More', false)
   moreWithSessions(c, { off: true })
   phoneBottom(c, 'More')
-  return c.svg(MW, MH, P('GAP A0s offline'), 'GAP drawing: Signed in on while the device is offline: You\'re offline. and Actions are off until the board is live again. (the plan\'s words), with each session\'s Sign out and the red Sign out off. Whether signing out counts as an action that waits for the live feed is PROPOSED (the plan does not say).')
+  return c.svg(MW, MH, P('A0s offline'), 'Signed in on while the device is offline: You\'re offline. and Actions are off until the board is live again. (the plan\'s words), with each session\'s Sign out and the red Sign out off. Like any request, Sign out is off while the board is not live (§6.2 Layout).')
 })
 
 // ---- A1w ----------------------------------------------------------------------------------------------------------
@@ -429,7 +434,7 @@ W('wx-10-a5-phone-plans.svg', () => {
     y += h + 12
   }
   phoneBottom(c, 'Plans')
-  return c.svg(MW, MH, P('A5, Plans on a phone'), 'Plans at 390 px: the three plan cards in urgency order, each with its headline, a bar per tier with <merged> of <total> steps and the status chip, <n> need a person and <n> agents working; nothing wider than the screen. Plan words; the compact layout (deadlines and trend left to the plan page) is PROPOSED.')
+  return c.svg(MW, MH, P('A5, Plans on a phone'), 'Plans at 390 px: the three plan cards in urgency order, each with its headline, a bar per tier with <merged> of <total> steps and the status chip, <n> need a person and <n> agents working; nothing wider than the screen. Plan words; the compact card leaves the deadline and trend lines to the plan page (§6.2 Plans).')
 })
 W('wx-11-gap-a5-phone-plan-tree.svg', () => {
   const c = new Canvas('wx-11')
@@ -460,19 +465,19 @@ W('wx-11-gap-a5-phone-plan-tree.svg', () => {
     dots.forEach((d, k) => c.dot(M + w - 24 - k * 16, ry + 25, d, false, 5))
   })
   phoneBottom(c, 'Plans')
-  return c.svg(MW, MH, P('GAP: the plan graph on a phone'), 'GAP drawing: §6.2 says the graph is "the same tree as a list" on a phone but no picture shows it. Example plan: P1 open to rooms and controls and their steps, each row 50 px with its state in words and its live dots. The tiers strip and velocity sit below (not shown). Steps, titles and areas are §6.0\'s; the row layout is PROPOSED.')
+  return c.svg(MW, MH, P('the plan graph on a phone'), '§6.2 says the graph is "the same tree as a list" on a phone; this is that list. Example plan: P1 open to rooms and controls and their steps, each row 50 px with its state in words and its live dots. The tiers strip and velocity sit below (not shown). Steps, titles and areas are §6.0\'s; the row layout is the drawing\'s.')
 })
 
 // ---- A3, A3r, A3s, A1v, A2c, A4 ---------------------------------------------------------------------------------
 const AGENTS_NARROW = [A3, A5, A9]
 W('wx-12-a3-graph-steps.svg', () => planPage({
   file: 'wx-12', title: P('A3, the graph opened to steps'),
-  desc: 'Example plan with P1 open to its areas rooms and controls, and those to their steps: 7.6 Room port Waiting for a person, 7.7 Signed requests Merged, 7.11 Verifiers Ready; 7.8 Dispatcher Checks red (round 1 of 2), 7.9 Sandbox Merged, 7.10 Pause and stop Ready; each row with <merged> of <total>, a bar and live dots. 7.7 Signed requests and 7.9 Sandbox, and which steps are in which area, are §6.0\'s; the 1-PR-per-step counts are PROPOSED.',
+  desc: 'Example plan with P1 open to its areas rooms and controls, and those to their steps: 7.6 Room port Waiting for a person, 7.7 Signed requests Merged, 7.11 Verifiers Ready; 7.8 Dispatcher Checks red (round 1 of 2), 7.9 Sandbox Merged, 7.10 Pause and stop Ready; each row with <merged> of <total>, a bar and live dots. 7.7 Signed requests and 7.9 Sandbox, which steps are in which area, and one PR per step are §6.0\'s.',
   name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, rows: stepRows(), graphW: 800, agents: AGENTS_NARROW,
 }))
 W('wx-13-a3r-restacked.svg', () => planPage({
   file: 'wx-13', title: P('A3r, a restacked step'),
-  desc: 'The same graph a moment after a lower PR merged: 7.8 Dispatcher reads Restacked on feat/example-plan at 9f8e7d6. The sha and the choice of 7.8 are PROPOSED (§6.0 has no restacked step).',
+  desc: 'The same graph a moment after a lower PR merged: 7.8 Dispatcher reads Restacked on feat/example-plan at 9f8e7d6. The sha and the choice of 7.8 are invented examples (§6.0 has no restacked step).',
   name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, rows: stepRows({ s78: 'Restacked on feat/example-plan at 9f8e7d6', s78Tone: C.accent }), graphW: 800, agents: AGENTS_NARROW,
 }))
 W('wx-14-a3s-graph-changed.svg', () => planPage({
@@ -488,7 +493,7 @@ W('wx-15-a1v-vtc-sealed.svg', () => planPage({
 }))
 W('wx-16-a2c-refused-change.svg', () => planPage({
   file: 'wx-16', title: P('A2c, a refused change'),
-  desc: 'Example plan: agent-5\'s card says Not pushed: c4d5e6f changes .claude/settings.json, which agents may not change; the 7.11 step row says Waiting for a maintainer\'s read: changes CLAUDE.md. Plan words; the sha, agent-5 and 7.11 as the example cases are PROPOSED (§6.0 has none).',
+  desc: 'Example plan: agent-5\'s card says Not pushed: c4d5e6f changes .claude/settings.json, which agents may not change; the 7.11 step row says Waiting for a maintainer\'s read: changes CLAUDE.md. Plan words; the sha, agent-5 and 7.11 are invented examples (§6.0 has none).',
   name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, graphW: 800,
   rows: stepRows({ s711: "Waiting for a maintainer's read: changes CLAUDE.md", s711Tone: C.amber }),
   agentsDraw: (c, x, y, w) => {
@@ -544,7 +549,7 @@ W('wx-18-a2d-not-signed.svg', () => {
     else if (k === 'gate') c.add(`<path d="M${lx - 6} ${cy - 6} l12 12 M${lx + 6} ${cy - 6} l-12 12" stroke="${C.ink}" stroke-width="2"/>`)
     else c.dot(lx, cy, k as Phase, false, 6)
   })
-  return c.svg(DW, DH, P('A2d, not merged: a commit no runner of the step signed'), 'The 7.8 step drawer (web 13, shortened) ending with the gate\'s reason word for word: Not merged: e9f0a1b is not signed by a runner that worked on this step. The sha e9f0a1b is PROPOSED. The timeline has no line for the push itself: the plan gives no words for a push the runner did not report (a gap).')
+  return c.svg(DW, DH, P('A2d, not merged: a commit no runner of the step signed'), 'The 7.8 step drawer (web 13, shortened) ending with the gate\'s reason word for word: Not merged: e9f0a1b is not signed by a runner that worked on this step. The sha e9f0a1b is an invented example. The timeline has no line for the push itself: the plan gives no words for a push the runner did not report.')
 })
 W('wx-19-unknown-push-alert.svg', () => {
   const c = new Canvas('wx-19')
@@ -562,20 +567,23 @@ W('wx-19-unknown-push-alert.svg', () => {
   subHead(c, 'Yours', M, y + 20)
   alertCard(c, { ...UP, meta: '15 min · Another example plan · P0' }, M, y + 28, w, { size: 13, btnH: 36 })
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, P('the unknown-push alert (US-50), to the step\'s developer first'), 'Ben\'s Now (he is the developer of agent-7\'s step 7.3): Urgent, Yours: wip/another-example-plan/7.3 got a push the control room did not make (f1e2d3c). Nothing merges from it until a maintainer has looked. Hold step first, Open step, Open; I\'ll take it. In a dashed annotation, the same alert on the Now of Dana, the second maintainer (§6.0), 15 min later when nobody has taken it. Who gets it and when is decided (D25 8: the step\'s developer first, the maintainers after 15 minutes). §6.5 words; the branch, sha, ages and the choice of 7.3 are PROPOSED.')
+  return c.svg(MW, MH, P('the unknown-push alert (US-50), to the step\'s developer first'), 'Ben\'s Now (he is the developer of agent-7\'s step 7.3): Urgent, Yours: wip/another-example-plan/7.3 got a push the control room did not make (f1e2d3c). Nothing merges from it until a maintainer has looked. Hold step first, Open step, Open; I\'ll take it. In a dashed annotation, the same alert on the Now of Dana, the second maintainer (§6.0), 15 min later when nobody has taken it. Who gets it and when is §3.14\'s (D25 8: the step\'s developer first, the maintainers after 15 minutes). §6.5 words; the branch, sha, ages and the choice of 7.3 are invented examples.')
 })
 
 // ---- A2 job: the investigator pass -----------------------------------------------------------------------------
 W('wx-20-a2-investigator-pass.svg', () => planPage({
   file: 'wx-20', title: P('A2, the investigator pass as a job'),
-  desc: 'Third example plan before its gate: "Agents on this plan" (No agents working), and beside it the panel "Jobs on this plan" with the job Investigator pass running on Ben\'s machine 1 and its live activity (Reading for 4 min), then, in a dashed inset that is an annotation, its two ends: Findings: PR #<n>, or Nothing to do. The panel and its two end words are decided (D25 4); the PR number 61, the card\'s lines and the panel\'s place under the agents are PROPOSED.',
+  desc: 'Third example plan before its gate: "Agents on this plan" (No agents working), and beside it the panel "Jobs on this plan" with the job Investigator pass running on Ben\'s machine 1 and its live activity (Reading for 4 min), then, in a dashed inset that is an annotation, its two ends: Findings: PR #<n>, or Nothing to do. The panel and its end words are §6.2\'s (Jobs on this plan; D25 4, and the third ending Failed: <reason> of wr-19), as is its place beside the agents; the PR number 61 and the card\'s lines are invented examples.',
   name: 'Third example plan', chipText: 'Rooms: stand-in',
   tiers: [{ t: 'P0', m: 0, n: 5, fc: 'Planning gate pending · Investigator pass queued', dl: 'No deadline', st: 'No deadline' }],
-  rows: [{ indent: 0, label: 'P0', count: '0 of 5', frac: 0, dots: ['waiting'] }],
-  agentsDraw: (c, x, y0, w) => {
-    c.text('No agents working', x, y0 + 18, { size: 13, fill: C.muted })
-    c.text('Jobs on this plan', x, y0 + 62, { size: 15, weight: 650 })
-    const y = y0 + 76
+  rows: [{ indent: 0, label: 'P0', count: '0 of 5', frac: 0, dots: ['waiting'] }], graphW: 540,
+  agentsDraw: (c, ax, y0, aw) => {
+    c.text('No agents working', ax, y0 + 18, { size: 13, fill: C.muted })
+    // "Jobs on this plan" beside the agents (§6.2): its own column, its title on the agents title's line
+    const x = ax + 194
+    const w = aw - 194
+    c.text('Jobs on this plan', x, y0 - 14, { size: 15, weight: 650 })
+    const y = y0
     const job = (yy: number, lines: [string, number, string][], dot?: Phase): number => {
       const h = 22 + lines.length * 22 + 10
       c.card(x, yy, w, h)
@@ -651,7 +659,7 @@ W('wx-22-gap-runners-dropped-log.svg', () => {
     c.line(PX + 16, ry - 22, PX + PW - 16, ry - 22)
     d.forEach((v, i) => c.text(v, cx[i], ry, { size: 13, family: i === 3 ? MONO : undefined }))
   })
-  return c.svg(DW, DH, P('GAP: the drop log a runner row opens'), 'GAP drawing: Runners with Ben\'s machine 1 showing Dropped 3 records in 24 h (plan words) and the log it opens, the bounded log of §3.3 with at, writer, type, key and reason per drop. The panel\'s title, its column heads and the reason wording are PROPOSED: §3.3 says the log opens from the row but no screen shows it. Nothing dropped ever shows on the board itself (US-44).')
+  return c.svg(DW, DH, P('the drop log a runner row opens'), 'Runners with Ben\'s machine 1 showing Dropped 3 records in 24 h (plan words) and the log it opens, the bounded log of §3.3 with at, writer, type, key and reason per drop. The panel\'s title, its line and its column heads are §6.2\'s (Runners); the reason wording is the drawing\'s. Nothing dropped ever shows on the board itself (US-44).')
 })
 W('wx-23-gap-second-adapter.svg', () => {
   const c = new Canvas('wx-23')
@@ -668,7 +676,7 @@ W('wx-23-gap-second-adapter.svg', () => {
       for (const a of agents) y = agentCard(c, a, PX + i * (cw + 16), y, cw) + 12
     } else for (const a of agents) { agentCard(c, a, PX + i * (cw + 16), TOP + 96, cw); i++ }
   }
-  return c.svg(DW, DH, P('GAP: an agent of another make on the board (H3)'), 'GAP drawing: Agents, All, with agent-11 on Ben\'s machine 1, an agent run by a second adapter that reports no phases, so its activity reads Working (§3.8: "or shows Working"). The recommendation drawn: the same card as a Claude Code agent, with no tool label. agent-11, its step and ages are PROPOSED; whether the card names the adapter is an open question.')
+  return c.svg(DW, DH, P('an agent of another make on the board (H3)'), 'Agents, All, with agent-11 on Ben\'s machine 1, an agent run by a second adapter that reports no phases, so its activity reads Working (§3.8: "or shows Working"). The same card as a Claude Code agent, with no tool label: a card does not name the agent\'s make (§6.2 Agent card). agent-11, its step and ages are invented examples.')
 })
 W('wx-24-gap-plans-empty.svg', () => {
   const c = new Canvas('wx-24')
@@ -691,7 +699,7 @@ W('wx-25-gap-a5-nothing-needs-you.svg', () => {
   y += 14
   for (const a of [A5, A7]) y = agentCard(c, a, M, y, w, { buttons: false, brief: true }) + 10
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, P('A5, empty'), 'Now on a phone when nothing needs the person: Nothing needs you right now. and <n> agents are working on <m> steps. (plan words), then Agents. The counts 2 and 2 and the agents shown are PROPOSED (§6.0 has items that need Ana).')
+  return c.svg(MW, MH, P('A5, empty'), 'Now on a phone when nothing needs the person: Nothing needs you right now. and <n> agents are working on <m> steps. (plan words), then Agents. The counts 2 and 2 and the agents shown are invented examples (§6.0 has items that need Ana).')
 })
 
 
@@ -704,7 +712,7 @@ W('wx-26-a1d-demo.svg', () => {
   c.add(...body.map((l) => l.trim()))
   c.rect(PX, 10, 640, 36, { r: 10, fill: C.amberSoft, stroke: C.amber })
   c.text('Demo: invented data', PX + 320, 33, { size: 14, weight: 650, fill: C.amber, anchor: 'middle' })
-  return c.svg(DW, DH, P('A1d, Plans in demo mode'), 'Plans from crctl demo: the banner Demo: invented data above the plans (plan words), over web 01\'s plans. The banner sits in the top bar, so it is on every page; its tone and place are PROPOSED. §7.25 says the banner is on every page.')
+  return c.svg(DW, DH, P('A1d, Plans in demo mode'), 'Plans from crctl demo: the banner Demo: invented data above the plans (plan words), over web 01\'s plans. The banner sits in the top bar, so it is on every page (§6.2 A plan, §7.25); its tone and place are the drawing\'s.')
 })
 W('wx-27-gap-runners-empty.svg', () => {
   const c = new Canvas('wx-27')
@@ -719,7 +727,7 @@ W('wx-27-gap-runners-empty.svg', () => {
 // ---- D25: the "Free" step row; a failed sandbox check on Now and on Runners -----------------------------------
 W('wx-28-step-free.svg', () => planPage({
   file: 'wx-28', title: P('a freed step\'s row: "Free" (US-53)'),
-  desc: 'Example plan after agent-9 was revoked from Keyring (kx-13): P2 open, and its step 7.18 People room reads Free, drawn exactly like Ready (ink, no live dot), above 7.19 Cloud take-in Blocked by 7.14 and 7.20 Open interface Ready. "Free" is the plan\'s word (§6.2 agent card); showing it as a step-row state drawn like Ready is PROPOSED. §6.0 gives P2 no areas, so the area row keeps the stand-in <area>; the 3-step count is PROPOSED.',
+  desc: 'Example plan after agent-9 was revoked from Keyring (kx-13): P2 open, and its step 7.18 People room reads Free, drawn exactly like Ready (ink, no live dot), above 7.19 Cloud take-in Blocked by 7.14 and 7.20 Open interface Ready. "Free" is a step-row state (§6.2 Graph), drawn like Ready. §6.0 gives P2 no areas, so the area row keeps the stand-in <area>; the 3-step count is an invented example.',
   name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, graphW: 800,
   rows: [
     { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
@@ -751,7 +759,7 @@ W('wx-29-get-set-up-sandbox-failed.svg', () => {
   chrome(c, 'Now', { who: 'Cara' })
   c.text('Now', PX, TOP + 44, { size: 24, weight: 650 })
   getSetUp(c)
-  return c.svg(DW, DH, P('Get set up after a failed sandbox check (US-46)'), 'Now for Cara after crctl runner start on a machine whose crctl runner check failed: Get set up with Signed in and Your SSH key is on the roster ticked; Runner up not ticked, with Sandbox check failed: no agents start here and crctl runner check; Caps set with its command. Decided (D25 9): the line, and that Runner up ticks only after the check passes. The red band, and offering crctl runner check (§6.4\'s command) as what completes the item, are PROPOSED.')
+  return c.svg(DW, DH, P('Get set up after a failed sandbox check (US-46)'), 'Now for Cara after crctl runner start on a machine whose crctl runner check failed: Get set up with Signed in and Your SSH key is on the roster ticked; Runner up not ticked, with Sandbox check failed: no agents start here and crctl runner check; Caps set with its command. Decided (D25 9): the line, and that Runner up ticks only after the check passes, with crctl runner check (§6.4\'s command) as what completes the item (§6.2 First run). The red band is the drawing\'s.')
 })
 W('wx-30-runners-sandbox-failed.svg', () => {
   const c = new Canvas('wx-30')
@@ -774,7 +782,7 @@ W('wx-30-runners-sandbox-failed.svg', () => {
     c.text(cnt, PX + 560, ry + 32, { size: 14 })
     if (use) c.text(use, PX + 700, ry + 32, { size: 14, fill: use.includes('92') ? C.amber : C.muted, weight: use.includes('92') ? 600 : 400 })
   })
-  return c.svg(DW, DH, P('Runners with a machine whose sandbox check failed (US-46)'), 'Runners for Cara: §6.0\'s three machines Up, and Cara\'s machine 1 with the state Sandbox check failed: no agents start here (decided, D25 9) and 0 of 2 agents. Cara\'s machine 1, its cap, and leaving its slots out of the capacity line are PROPOSED.')
+  return c.svg(DW, DH, P('Runners with a machine whose sandbox check failed (US-46)'), 'Runners for Cara: §6.0\'s three machines Up, and Cara\'s machine 1 with the state Sandbox check failed: no agents start here (decided, D25 9) and 0 of 2 agents. Cara\'s machine 1 and its cap are invented examples; leaving its slots out of the capacity line is the drawing\'s choice.')
 })
 
 // =====================================================================================================================
@@ -830,9 +838,9 @@ const LIST = (s: Screen, y: number): number => {
   y = section(s, 'Team', y + 4)
   return agentRow(s, 'agent-7', '7.3 Sign-in', "Ben's machine 1 · last push 12 min ago", 'Working', y)
 }
-const page = (s: Screen, a: { step: string; word: string; doing?: string; where: string; push: string; extra?: string }, y = TOPK): number => {
+const page = (s: Screen, a: { step: string; word: string; doing?: string; where: string; push: string; extra?: string; wordColor?: string }, y = TOPK): number => {
   y = s.heading(a.step, y)
-  y = s.text(a.word, y + 6, { bold: true, color: MUTED }) + 14
+  y = s.text(a.word, y + 6, { bold: true, color: a.wordColor ?? MUTED }) + 14
   if (a.doing) y = fact(s, 'Doing', a.doing, y)
   y = fact(s, 'Where', a.where, y)
   y = fact(s, 'Last push', a.push, y)
@@ -888,7 +896,7 @@ K({
     chev(s, y - 22)
   },
   omits: { tabBar: ABOVE, primary: 'a list; each row opens its page, the decision row opens Keyring 12.' },
-  notes: ['Decided (D25 1): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (agent-7, Ben\'s). Rows in §6.0\'s words (7.8 "Dispatcher"; last pushes 25, 12, 40 and 12 min). Over the list the team\'s name, "Example team" (D25 2; the origin until a name is published); that line\'s place and the section labels\' style are PROPOSED.', 'Under the list, "4 decisions to accept" (§6.0: it counts decisions) opens the batch (J4d).'],
+  notes: ['Decided (D25 1): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (agent-7, Ben\'s). Rows in §6.0\'s words (7.8 "Dispatcher"; last pushes 25, 12, 40 and 12 min). Over the list the team\'s name, "Example team" (D25 2; the origin until a name is published); that line\'s place and the section labels\' style are the drawing\'s.', 'Under the list, "4 decisions to accept" (§6.0: it counts decisions) opens the batch (J4d).'],
 })
 K({
   file: 'kx-23-f1-agents-list-p0.svg', title: P('F1 in P0: the agents list, no decision row'),
@@ -897,7 +905,7 @@ K({
     LIST(s, TOPK)
   },
   omits: { tabBar: ABOVE, primary: 'a list; each row opens the agent\'s page.' },
-  notes: ['P0 (US-30): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (D25 1), under the team\'s name (D25 2; the origin until a name is published). §6.0\'s Keyring list word for word. No decision row before P1 (kx-04 adds it). Replaces our earlier 04 and Brendan\'s Keyring 02 for P0.'],
+  notes: ['P0 (US-30): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (D25 1), under the team\'s name (D25 2; the origin until a name is published). §6.0\'s Keyring list word for word. No decision row before P1 (kx-04 adds it). Replaces our earlier 04 and the first design\'s Keyring 02 for P0.'],
 })
 K({
   file: 'kx-05-f1-empty.svg', title: P('F1, empty'),
@@ -913,17 +921,17 @@ K({
     LIST(s, y)
   },
   omits: { tabBar: ABOVE, primary: '"Try again" sits in the banner (§6.3).' },
-  notes: ['Redraw of Keyring 10, which shows the banner over the old "Needs you" home. The banner above the last status, which stays readable (US-31).', 'Banner style PROPOSED: the kit\'s InfoBox has no button, so it is drawn as a tinted band.'],
+  notes: ['Redraw of Keyring 10, which shows the banner over the old "Needs you" home. The banner above the last status, which stays readable (US-31).', 'The kit\'s InfoBox has no button, so the banner is drawn as a tinted band.'],
 })
 K({
-  file: 'kx-07-gap-f1e-trying-again.svg', title: P('GAP: F1e while trying again'),
+  file: 'kx-07-gap-f1e-trying-again.svg', title: P('F1e while trying again'),
   draw: (s) => {
     s.header('Control room')
     const y = band(s, "Can't reach the control room. Last status 09:31.", TOPK, ERROR, { spinner: true })
     LIST(s, y)
   },
   omits: { tabBar: ABOVE, primary: 'none while it retries.' },
-  notes: ['GAP: the plan says only "retries". Drawn: the button becomes a spinner, no words, until an answer replaces the list or the banner comes back with a new time (PROPOSED).'],
+  notes: ['While "Try again" retries, the button is a spinner with no words, until an answer replaces the list or the banner comes back with its time (§6.3, Can\'t reach).'],
 })
 K({
   file: 'kx-08-f2-p1-agent5-maintainer.svg', title: P('F2 from P1: agent-5, a maintainer\'s view'),
@@ -943,7 +951,7 @@ K({
     page(s, AG5)
   },
   omits: { tabBar: ABOVE, primary: 'P0 has no buttons on this page (F2).' },
-  notes: ['P0: agent-5 in §6.0\'s words ("7.8 Dispatcher", last push 12 min ago). F2 says "Doing: <phase in words>". The label-and-value layout is PROPOSED. From P1, Pause and (maintainers) Revoke (kx-08). Replaces our earlier 05 and Brendan\'s Keyring 04 for P0.'],
+  notes: ['P0: agent-5 in §6.0\'s words ("7.8 Dispatcher", last push 12 min ago). F2 says "Doing: <phase in words>". The label-and-value layout is the drawing\'s. From P1, Pause and (maintainers) Revoke (kx-08). Replaces our earlier 05 and the first design\'s Keyring 04 for P0.'],
 })
 K({
   file: 'kx-09-f2-p1-agent9-paused.svg', title: P('F2 from P1: agent-9 paused'),
@@ -970,15 +978,13 @@ K({
   file: 'kx-11-j1-received.svg', title: P('J1: Pause sent, "Received"'),
   draw: (s) => {
     s.header('agent-5')
-    s.bottomSheet((sh, y) => {
-      let yy = sh.heading('Pause agent-5?', y)
-      yy = sh.body('It finishes its current change, pushes it and waits.', yy + 6) + 20
-      sh.parts.push(`<circle cx="${CONTENT_X + 14}" cy="${yy + 14}" r="12" fill="${tok('button.primary.fill')}"/><path d="M${CONTENT_X + 8} ${yy + 14} l4 4 l8 -9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`)
-      return sh.text('Received', yy + 2, { bold: true, x: CONTENT_X + 36 }) + 40
-    })
+    page(s, AG5)
+    const yy = BOTTOM - 96 + 10
+    s.parts.push(`<circle cx="${CONTENT_X + 14}" cy="${yy + 14}" r="12" fill="${tok('button.primary.fill')}"/><path d="M${CONTENT_X + 8} ${yy + 14} l4 4 l8 -9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`)
+    s.text('Received', yy + 2, { bold: true, x: CONTENT_X + 36 })
   },
-  omits: { tabBar: ABOVE, primary: 'the request is sent; the sheet only reports it.' },
-  notes: ['After "Pause" the sheet shows "Received" within 1 s (US-53). That it replaces the buttons, and closes by itself, is PROPOSED.'],
+  omits: { tabBar: ABOVE, primary: 'the request is sent; "Received" stands in place of the buttons until the runner answers.' },
+  notes: ['On confirming "Pause" the sheet closes and agent-5\'s page shows "Received" in place of its buttons until the runner answers (§6.3, Pause), within 1 s of "Pause" (US-53). The tick beside it is the drawing\'s.'],
 })
 K({
   file: 'kx-12-j1-pausing.svg', title: P('J1: agent-5 pausing'),
@@ -987,13 +993,13 @@ K({
     page(s, { ...AG5, word: 'Pausing after its current change' })
   },
   omits: { tabBar: ABOVE, primary: 'no action while it pauses; Resume comes once it is Paused.' },
-  notes: ['Within 10 s of "Received" the page shows "Pausing after its current change", then "Paused" (US-53). Whether "Pause" stays visible meanwhile is not said; drawn without it (PROPOSED).'],
+  notes: ['Within 10 s of "Received" the page shows "Pausing after its current change", then "Paused" (US-53). Drawn without "Pause" meanwhile: the drawing\'s choice.'],
 })
 K({
   file: 'kx-13-j3-revoked.svg', title: P('J3 after: agent-9 revoked'),
-  draw: (s) => { s.header('agent-9'); page(s, { ...AG9, word: 'Revoked', extra: undefined }) },
+  draw: (s) => { s.header('agent-9'); page(s, { ...AG9, word: 'Revoked', wordColor: ERROR, extra: undefined }) },
   omits: { tabBar: ABOVE, primary: 'a revoked agent has no action; its runner will not start it again.' },
-  notes: ['"a revoked one \'Revoked\'" (§6.3). Its step shows "Free" on the board. GAP: a revoked agent has no running session, so the list (F1) drops it; how long this page stays reachable is not said.'],
+  notes: ['§6.3 (Agent): a revoked one reads "Revoked", in red, and stays on the agents list as "Revoked" until the next refresh drops it. Its step shows "Free" on the board. The red is the kit\'s error colour.'],
 })
 K({
   file: 'kx-14-j4-question-plan-words.svg', title: P('J4 in §6.0\'s words'),
@@ -1023,7 +1029,7 @@ K({
     s.primaryButton('Open on the board', BOTTOM)
   },
   omits: { tabBar: ABOVE },
-  notes: ['Ben (a developer) sees "Only a maintainer can accept this." with "Open on the board", and no "Accept assumption" (§3.20, US-54; hidden, as D25 3 decides for Keyring). That Open on the board becomes the primary button is PROPOSED.'],
+  notes: ['Ben (a developer) sees "Only a maintainer can accept this." with "Open on the board", and no "Accept assumption" (§3.20, US-54; hidden, as D25 3 decides for Keyring). "Open on the board" is then the primary action (§6.3, A question).'],
 })
 K({
   file: 'kx-16-j4-accepted.svg', title: P('J4 after: Accepted'),
@@ -1033,7 +1039,7 @@ K({
     page(s, { ...AG3, word: 'Working' }, y)
   },
   omits: { tabBar: ABOVE, primary: 'the result message is kept until dismissed; no action.' },
-  notes: ['After the step-up and a signed accept-assumption: "Accepted. agent-3 carries on." (§6.3 Results), kept until dismissed. The page turning to "Working" is PROPOSED timing.'],
+  notes: ['After the step-up and a signed accept-assumption: "Accepted. agent-3 carries on." (§6.3 Results), kept until dismissed. When the page turns to "Working" is the drawing\'s timing.'],
 })
 const result = (file: string, title: string, head: string, a: typeof AG5, msg: string, err: boolean, note: string): void => K({
   file, title: P(title),
@@ -1045,12 +1051,12 @@ const result = (file: string, title: string, head: string, a: typeof AG5, msg: s
   omits: { tabBar: ABOVE, primary: 'a result message, kept until dismissed; nothing changed.' },
   notes: [note],
 })
-result('kx-17-j5-cancelled.svg', 'J5: step-up cancelled', 'agent-9', AG9, 'Cancelled. Nothing was sent', false, 'The step-up for Resume was cancelled: "Cancelled. Nothing was sent" (§6.3; no full stop there, unlike the board\'s "Cancelled. Nothing was sent.").')
-result('kx-18-j5-expired.svg', 'J5: expired', 'agent-9', AG9, 'Expired: the request took too long to arrive. Try again.', true, 'The VTA did not answer within 30 s (Flow J). Drawn as an error notice (PROPOSED style).')
-result('kx-19-j5-already-done.svg', 'J5: already done', 'agent-9', { ...AG9, word: 'Working' }, 'Already done by Ben 1 min ago: Resume', false, 'Someone else acted first. The person, age and action are PROPOSED values in the plan\'s template.')
+result('kx-17-j5-cancelled.svg', 'J5: step-up cancelled', 'agent-9', AG9, 'Cancelled. Nothing was sent.', false, 'The step-up for Resume was cancelled: "Cancelled. Nothing was sent." (§6.3 Results; D27 decision 10), kept until dismissed.')
+result('kx-18-j5-expired.svg', 'J5: expired', 'agent-9', AG9, 'Expired: the request took too long to arrive. Try again.', true, 'The VTA did not answer within 30 s (Flow J). Drawn as an error notice (the drawing\'s style).')
+result('kx-19-j5-already-done.svg', 'J5: already done', 'agent-9', { ...AG9, word: 'Working' }, 'Already done by Ben 1 min ago: Resume', false, 'Someone else acted first. The person, age and action are invented values in the plan\'s template.')
 result('kx-20-j5-not-allowed.svg', 'J5: not allowed', 'agent-9', AG9, 'Not allowed: only a maintainer can revoke an agent', true, 'Shown "if the service refuses one" (7.23). Decided (D25 3): Keyring hides the buttons a role cannot use, so this message stays only for a person whose role changed after the page loaded.')
 K({
-  file: 'kx-21-gap-board-sign-in-approve.svg', title: P('GAP: approving the board sign-in in Tessero Keyring (US-56)'),
+  file: 'kx-21-gap-board-sign-in-approve.svg', title: P('approving the board sign-in in Tessero Keyring (US-56)'),
   draw: (s) => {
     s.header(undefined, { placeholder: '<sign-in title>', assumed: 'the title of the existing sign-in screen (SignIn.tsx) is not in either plan.' })
     let y = s.label('First sign-in to control.example.org', TOPK)
@@ -1061,18 +1067,18 @@ K({
     s.primaryButton('<approve>', BOTTOM, { assumed: 'the approve button of the existing sign-in screen; its label is not in either plan.' })
   },
   omits: { tabBar: 'the sign-in screen is pushed over the tabs (existing screen).' },
-  notes: ['The phone side is agent-connect-plan step 7.32 ("to draw, no mockup yet"); its words: "First sign-in to <origin>" and "Signs you in on this browser until <date, time>." (7 days ahead). Site name and layout PROPOSED.'],
+  notes: ['The phone side is agent-connect-plan step 7.32 ("to draw, no mockup yet"); its words: "First sign-in to <origin>" and "Signs you in on this browser until <date, time>." (7 days ahead). The site name and layout are the drawing\'s.'],
 })
 
 K({
-  file: 'kx-22-gap-j4d-accepted.svg', title: P('GAP: after "Accept 4 decisions"'),
+  file: 'kx-22-gap-j4d-accepted.svg', title: P('after "Accept 4 decisions"'),
   draw: (s) => {
     s.header('Control room')
     const y = band(s, '4 decisions accepted.', TOPK)
     LIST(s, y)
   },
   omits: { tabBar: ABOVE, primary: 'a list; the result message is kept until dismissed.' },
-  notes: ['GAP: §6.3 Results has no message for a batch. Drawn: back on the list, the decision row gone, "4 decisions accepted." (PROPOSED words) kept until dismissed.'],
+  notes: ['§6.3 Results: after "Accept <n> decisions", back on the agents list, the decision row gone, "4 decisions accepted." kept until dismissed.'],
 })
 
 export const WEB = web

@@ -82,7 +82,7 @@ const AG3 = { step: '7.6 Room port', word: 'Waiting for you', where: "Ana's mach
 export const CR: Mockup[] = [
   {
     file: '01-connect.svg',
-    title: 'PROPOSED · Connect (control room F0, "to draw"; copy from the plan)',
+    title: 'Connect (control room F0, §6.3; copy from the plan)',
     draw: (s) => {
       s.header('Control room')
       let y = s.body('Scan the code your team\'s control room shows.', TOP + 10) + 12
@@ -91,11 +91,11 @@ export const CR: Mockup[] = [
       s.secondaryButton('Paste code', y + 12)
     },
     omits: { tabBar: ABOVE },
-    notes: ['Reached from My Agent → AI agents → "Control room" while the Developer switch is on and no service is connected. Reads the service DID from the code, then fetches its DID document over HTTPS.', 'Layout PROPOSED; copy from the plan.'],
+    notes: ['Reached from My Agent → AI agents → "Control room" while the Developer switch is on and no service is connected. Reads the service DID from the code, then fetches its DID document over HTTPS.', 'Copy from the plan (§6.3, Connect); the layout is this drawing\'s, the plan\'s F0 screen (§6.0).'],
   },
   {
     file: '02-confirm-connect.svg',
-    title: 'PROPOSED · Confirm connect (control room F0c, "to draw"; copy from the plan)',
+    title: 'Confirm connect (control room F0c, §6.3; copy from the plan)',
     draw: (s) => {
       s.header('Control room')
       s.bottomSheet((sh, y) => {
@@ -106,11 +106,11 @@ export const CR: Mockup[] = [
       })
     },
     omits: { tabBar: ABOVE },
-    notes: ['"Connect" asks for the app\'s step-up (Face ID or passcode). The VTA then signs the authenticate document naming the service (recipient, domain).', 'The plan has no "Cancel" here. It is PROPOSED, as every sheet has a way out.'],
+    notes: ['"Connect" asks for the app\'s step-up (Face ID or passcode). The VTA then signs the authenticate document naming the service (recipient, domain).', '"Cancel" is the sheet\'s secondary action (§6.3, Confirm connect).'],
   },
   {
     file: '03-cant-verify.svg',
-    title: 'PROPOSED · Can\'t verify (control room F0x, "to draw"; copy from the plan)',
+    title: 'Can\'t verify (control room F0x, §6.3; copy from the plan)',
     draw: (s) => {
       s.header('Control room')
       const y = s.errorNotice('Keyring can\'t verify this control room.', TOP, 'Check the code on the board\'s More page, or ask a maintainer.')
@@ -124,7 +124,7 @@ export const CR: Mockup[] = [
 
   {
     file: '06-pause-one.svg',
-    title: 'PROPOSED · Pause one agent (J1, "to redraw as the one-agent sheet"; copy from the plan)',
+    title: 'Pause one agent (control room J1, §6.3; copy from the plan)',
     draw: (s) => {
       s.header('agent-5')
       s.bottomSheet((sh, y) => {
@@ -139,7 +139,7 @@ export const CR: Mockup[] = [
   },
   {
     file: '07-resume.svg',
-    title: 'PROPOSED · Resume (J2, "to draw"; copy from the plan)',
+    title: 'Resume (control room J2, §6.3; copy from the plan)',
     draw: (s) => {
       s.header('agent-9')
       s.bottomSheet((sh, y) => {

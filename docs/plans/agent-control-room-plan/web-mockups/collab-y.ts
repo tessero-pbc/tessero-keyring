@@ -4,7 +4,7 @@
 // import WEB and KEYRING and write them under the names in collab-screens.ts.
 import {
   A3, A5, A7, A9, BAR, BECOMES, C, Canvas, DECISIONS, DH, DW, FENCE, M, MH, MONO, MW, OVERNIGHT, PACKET, PR57, PW, PX, Q76, Q76_CARD,
-  RIGHT, RISK, RISK_CARD, SINCE, SINCE_TITLE, TOP, alertCard, desktopChrome, desktopNotifications, desktopNow, desktopPlan, desktopReviewSession, esc, listRow,
+  RIGHT, RISK, RISK_CARD, SINCE, SINCE_TITLE, TOP, alertCard, desktopChrome, desktopNotifications, desktopNow, desktopPlan, esc, listRow,
   monoLines, option, pageTitle, phoneBottom, phoneNowBody, phoneSheet, phoneTop, sectionHead, sheet, subHead, tone, tw, wrap,
   type Agent, type AlertCard, type Tone,
 } from './web-mockups.ts'
@@ -13,8 +13,8 @@ import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
 
 const out: [string, () => string][] = []
 const put = (file: string, svg: string): void => { out.push([file, () => svg]) }
-const T = (frame: string, what: string): string => `PROPOSED drawing · ${frame}: ${what} (control room §6.1; the plan's words)`
-const D = (desc: string): string => `PROPOSED, not one of the plan's pictures. ${desc} Invented example data (§6.0).`
+const T = (frame: string, what: string): string => `${frame}: ${what} (control room §6.1; the plan's words)`
+const D = (desc: string): string => `${desc} Invented example data (§6.0).`
 
 const desk = (file: string, frame: string, what: string, desc: string, draw: (c: Canvas) => void): void => {
   const c = new Canvas(file)
@@ -318,7 +318,7 @@ const pauseScopesNote = 'After "Pause" on "My agents" (web 08).'
 
 // US-11 B2r
 overlay('wy-01-b2r-received.svg', (() => { const c = new Canvas('x'); phoneTop(c, 'Now'); phoneNowBody(c); phoneBottom(c, 'Now'); return c.svg(MW, MH, '', '') })(),
-  'B2r', 'the toast "Received" after a pause', `${pauseScopesNote} The passkey prompt (B2) is the device's own and not drawn; once the request is in the room the toast "Received" shows within 1 s. That the sheet closes on confirming is PROPOSED.`,
+  'B2r', 'the toast "Received" after a pause', `${pauseScopesNote} The passkey prompt (B2) is the device's own and not drawn; once the request is in the room the toast "Received" shows within 1 s. That the sheet closes on confirming is the drawing\'s choice.`,
   (c) => toastP(c, 'Received'))
 
 // US-11 B3
@@ -338,7 +338,7 @@ phone('wy-02-b3-pausing.svg', 'B3', 'pausing, the top bar chip and the cards', `
 })
 
 // US-11 gap: the chip's list per runner
-phone('wy-03-gap-b3-chip-list.svg', 'B3 (gap)', 'the list per runner the pause chip opens', 'Tapping the chip "opens the list per runner" (§6.2), which the plan never shows. PROPOSED: a sheet titled with the chip\'s count, one group per runner of the pause\'s scope, each agent with its card state words (§6.2 "Agent card").', (c) => {
+phone('wy-03-gap-b3-chip-list.svg', 'B3', 'the list per runner the pause chip opens', 'Tapping the chip opens a sheet titled as the chip, listing the agents per runner with their states (§6.2 "Confirmations"): one group per runner of the pause\'s scope, each agent with its card state words (§6.2 "Agent card").', (c) => {
   phoneTop(c, 'Now')
   phoneNowBody(c)
   phoneBottom(c, 'Now')
@@ -363,7 +363,7 @@ phone('wy-03-gap-b3-chip-list.svg', 'B3 (gap)', 'the list per runner the pause c
 })
 
 // US-11 gap: the paused-by-other notice
-desk('wy-04-gap-b3-paused-by-other.svg', 'B3 (gap)', 'the `paused-by-other` notice in "Since you last looked"', 'A person whose agents someone else paused is told by a `notice`, which goes to "Since you last looked" (§3.14), but the strip shows counts only. PROPOSED: each notice as a row under the counts, with its §6.5 subject, why line and actions ("Resume", "Open"). Ana is told that Ben paused agent-9 at 09:12 (§6.0); Ben, a developer, may pause "Everyone\'s" (§3.5).', (c) => {
+desk('wy-04-gap-b3-paused-by-other.svg', 'B3', 'the `paused-by-other` notice in "Since you last looked"', 'A person whose agents someone else paused is told by a `notice`, which goes to "Since you last looked" (§3.14) as a row labelled "Notice" with its §6.5 subject, why line and actions, "Resume" and "Open" (§6.2 "Now"). Ana is told that Ben paused agent-9 at 09:12 (§6.0); Ben, a developer, may pause "Everyone\'s" (§3.5).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   const y = since(c, PX, TOP + 64, PW, { rows: [noticeRow(PX, PW, 'Ben paused 1 of your agents.', "At 09:12, scope Everyone's.", [['Resume', 'primary'], ['Open', 'quiet']])] }) + 24
@@ -373,7 +373,7 @@ desk('wy-04-gap-b3-paused-by-other.svg', 'B3 (gap)', 'the `paused-by-other` noti
 })
 
 // US-12 B4u
-phone('wy-05-b4u-stopped-undo.svg', 'B4u', 'the toast "Stopped agent-7." with "Undo: resume"', 'After "Stop and hold the step" on agent-7 (web 09) with no reason typed: the toast "Stopped agent-7." with "Undo: resume" for 10 s; the card "Stopped" (after "Stopping…"), and the held step. "Held by Ana" with no reason after it is PROPOSED: the plan writes only "Held by <person>: <reason>", and the reason is optional.', (c) => {
+phone('wy-05-b4u-stopped-undo.svg', 'B4u', 'the toast "Stopped agent-7." with "Undo: resume"', 'After "Stop and hold the step" on agent-7 (web 09) with no reason typed: the toast "Stopped agent-7." with "Undo: resume" for 10 s; the card "Stopped" (after "Stopping…"), and the held step. "Held by Ana", with no reason after it, is the plan\'s form when no reason was typed (§6.2 "Agent card").', (c) => {
   phoneTop(c, 'Agents')
   const w = MW - 2 * M
   c.toggle(MW - M - 112, 110, 'All')
@@ -396,14 +396,14 @@ const HAND: RunnerRow[] = [
 ]
 
 // US-13 B5 after
-desk('wy-06-b5-reassigned.svg', 'B5', 'after "Reassign": the toast and the old agent handing off', 'After "Reassign" of 7.8 to "Any free agent" (web 17): the toast "Reassigned to <agent>"; agent-5, the old holder, "Pausing: finishing its current change" before it hands off, then it ends and frees its slot. Decided (D25 5): the runner with the most free slots that accepts handoffs takes the step, here Ana\'s machine 2 (1 free slot, accepts handoffs; Ben\'s machine 1 has 1 free slot but does not). Each runner\'s "Accepts handoffs" value is PROPOSED (§6.0 gives none); the plan does not name new agents, so the toast keeps "<agent>". The new agent continuing is wy-44.', (c) => {
+desk('wy-06-b5-reassigned.svg', 'B5', 'after "Reassign": the toast and the old agent handing off', 'After "Reassign" of 7.8 to "Any free agent" (web 17): the toast "Reassigned to <agent>"; agent-5, the old holder, "Pausing: finishing its current change" before it hands off, then it ends and frees its slot. Decided (D25 5): the runner with the most free slots that accepts handoffs takes the step, here Ana\'s machine 2 (1 free slot, accepts handoffs; Ben\'s machine 1 has 1 free slot but does not). Each runner\'s "Accepts handoffs" value is an invented example (§6.0 gives none); the plan does not name new agents, so the toast keeps "<agent>". The new agent continuing is wy-44.', (c) => {
   desktopChrome(c, 'Agents')
   agentsPage(c, [["Ana's machine 1", [{ ...A3, btns: BTN }, { ...A5, phase: 'Pausing: finishing its current change', extra: undefined, btns: BTN }]], ["Ana's machine 2", [{ ...A9, btns: BTN9 }]], ["Ben's machine 1", [{ ...A7, btns: BTN }]]], { toggle: 'All', runners: HAND, capacity: 'Capacity: 4 of 6 slots in use · 2 free' })
   toastD(c, 'Reassigned to <agent>')
 })
 
 // US-14 B2d (D25 3: on the board a button a role cannot use is shown disabled, with its rule)
-phone('wy-07-gap-b2d-not-allowed.svg', 'B2d', 'a developer\'s agent card: "Reassign" disabled with "Only a maintainer can reassign a step"', 'Ben, a developer, on Agents (Mine): his agent-7 with "Pause" and "Stop", and "Reassign" shown disabled with its rule under the buttons (decided, D25 3). In a dashed annotation, the moment "Not allowed: only a maintainer can reassign a step" still shows: a request from a page loaded before Ben\'s role changed, kept until dismissed at the top of the page (§6.2). The rule line\'s place and the words after "Only a maintainer can" are PROPOSED (the template is decided).', (c) => {
+phone('wy-07-gap-b2d-not-allowed.svg', 'B2d', 'a developer\'s agent card: "Reassign" disabled with "Only a maintainer can reassign a step"', 'Ben, a developer, on Agents (Mine): his agent-7 with "Pause" and "Stop", and "Reassign" shown disabled with its rule under the buttons (decided, D25 3). In a dashed annotation, the moment "Not allowed: only a maintainer can reassign a step" still shows: a request from a page loaded before Ben\'s role changed, kept until dismissed at the top of the page (§6.2). The rule line\'s place is the drawing\'s; its words are the "Not allowed" message\'s (§6.5 "Actions per reason").', (c) => {
   phoneTop(c, 'Agents')
   const w = MW - 2 * M
   c.toggle(MW - M - 112, 110, 'Mine')
@@ -447,7 +447,7 @@ desk('wy-10-b6-already-paused.svg', 'B6', 'the second device: "Paused" within 5 
 })
 
 // US-23 B6 Already done
-overlay('wy-11-b6-already-done.svg', desktopNow(), 'B6', '"Already done by <person> <age> ago: <action>"', 'Ana acts on agent-7\'s fence alert from a page that had not caught up; Ben stopped and held agent-7 8 min ago. The toast names him. The `<action>` words, here the button\'s label "Stop and hold the step", are PROPOSED: the plan does not say whether <action> is a button label or a request type.', (c) => toastD(c, 'Already done by Ben 8 min ago: Stop and hold the step', undefined, { x: PX, y: DH - 72 }))
+overlay('wy-11-b6-already-done.svg', desktopNow(), 'B6', '"Already done by <person> <age> ago: <action>"', 'Ana acts on agent-7\'s fence alert from a page that had not caught up; Ben stopped and held agent-7 8 min ago. The toast names him. The `<action>` is the button\'s label, here "Stop and hold the step" (§6.2 "After a request").', (c) => toastD(c, 'Already done by Ben 8 min ago: Stop and hold the step', undefined, { x: PX, y: DH - 72 }))
 
 // US-18 C1 web push
 phone('wy-12-c1-web-push.svg', 'C1', 'the urgent web push on a locked phone', 'The plan names this system screen and does not draw it (§6.1); drawn because US-18 reaches the person here. Text as §6.1 C1 and §6.2 "Push and Signal text": "<subject>. <why> Open: <link>", with the buttons "I\'ll take it" and "Open". The lock screen is the phone\'s own; the installed board\'s name "Control room" heads the notification.', (c) => {
@@ -475,7 +475,7 @@ phone('wy-13-c3-has-it.svg', 'C3', '"<person> has it · <age>" on another person
 })
 
 // US-33 C3 resolved
-phone('wy-14-c3-resolved.svg', 'C3', 'a link to an alert that has cleared: "Resolved <time> by <person>: <action>"', 'A pushed link to the 7.6 alert, opened after Ana accepted the assumption: it opens with "Resolved 09:42 by Ana: Accept assumption". The time is PROPOSED, and so is dropping the action buttons from a resolved alert (the plan does not say).', (c) => {
+phone('wy-14-c3-resolved.svg', 'C3', 'a link to an alert that has cleared: "Resolved <time> by <person>: <action>"', 'A pushed link to the 7.6 alert, opened after Ana accepted the assumption: it opens with "Resolved 09:42 by Ana: Accept assumption". The time is an invented example; a resolved alert keeps only "Open" (§6.2 "Alert detail").', (c) => {
   phoneTop(c, 'Now')
   const w = MW - 2 * M
   const y = 116
@@ -490,7 +490,7 @@ phone('wy-14-c3-resolved.svg', 'C3', 'a link to an alert that has cleared: "Reso
 })
 
 // US-33 gap: Hand to
-phone('wy-15-gap-c3-hand-to.svg', 'C3 (gap)', 'choosing the person for "Hand to <person>"', '"Hand to <person>" moves an alert (§3.14), but the plan never says how the person is chosen or whether one who may not act can be chosen. PROPOSED: a sheet listing the roster, each with their role, and §6.3\'s words "Only a maintainer can accept this." under a person who may not take the alert\'s primary action (Ben may not accept 7.6: he is not its owner of record, §3.5).', (c) => {
+phone('wy-15-gap-c3-hand-to.svg', 'C3', 'choosing the person for "Hand to <person>"', '"Hand to <person>" moves an alert (§3.14). It opens a sheet "Hand to" listing the roster, each with their role, and "Only a maintainer can accept this." under a person who may not take the alert\'s primary action, who can still be chosen (§6.2 "Alert detail"; Ben may not accept 7.6: he is not its owner of record, §3.5).', (c) => {
   phoneTop(c, 'Now')
   phoneNowBody(c, { since: false })
   phoneBottom(c, 'Now')
@@ -519,7 +519,7 @@ desk('wy-16-c0-empty.svg', 'C0', 'empty: "Nothing new since you last looked."', 
 })
 
 // US-34 gap: a count's list
-desk('wy-17-gap-c0-count-list.svg', 'C0 (gap)', 'the list a count of "Since you last looked" opens', '"each count opening its list" (US-34) has no layout or words in the plan. PROPOSED: a side sheet titled with the count\'s own words, one row per item in the alert-row style of "Team" (subject, facts, owner or resolver). Drawn for "1 stop (fence)": agent-7\'s fence refusal.', (c) => {
+desk('wy-17-gap-c0-count-list.svg', 'C0', 'the list a count of "Since you last looked" opens', 'Each count (US-34) opens a side sheet titled with the count that lists its items as alert-style rows (§6.2 "Now"), here in the style of "Team" (subject, facts, owner or resolver). Drawn for "1 stop (fence)": agent-7\'s fence refusal.', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   since(c, PX, TOP + 64, PW)
@@ -532,7 +532,7 @@ desk('wy-17-gap-c0-count-list.svg', 'C0 (gap)', 'the list a count of "Since you 
 })
 
 // US-17 C2w
-desk('wy-18-c2w-took-over.svg', 'C2w', '"Took over <step> from <developer>\'s <machine label> (usage limit until <time>)"', 'A later moment than §6.0 (PROPOSED scenario): Ben\'s machine 1 reached its usage cap, and Ana\'s machine 2, with a free slot, took agent-7\'s step. Ana, the receiving developer, is told in "Since you last looked" (a `handoff-received` notice) with its action "Open step". The new agent\'s name is not in the plan, so its card keeps "<agent>"; its phase is a placeholder too.', (c) => {
+desk('wy-18-c2w-took-over.svg', 'C2w', '"Took over <step> from <developer>\'s <machine label> (usage limit until <time>)"', 'A later moment than §6.0 (an invented scenario): Ben\'s machine 1 reached its usage cap, and Ana\'s machine 2, with a free slot, took agent-7\'s step. Ana, the receiving developer, is told in "Since you last looked" (a `handoff-received` notice) with its action "Open step". The new agent\'s name is not in the plan, so its card keeps "<agent>"; its phase is a placeholder too.', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   const y = since(c, PX, TOP + 64, PW, { title: 'Since you last looked (<duration>)', lines: [['1 handoff', C.ink]], rows: [noticeRow(PX, PW, "Took over 7.3 from Ben's machine 1 (usage limit until 14:00).", undefined, [['Open step', 'primary']])] }) + 30
@@ -545,7 +545,7 @@ desk('wy-18-c2w-took-over.svg', 'C2w', '"Took over <step> from <developer>\'s <m
 })
 
 // US-17 A2h
-desk('wy-19-a2h-handed-off.svg', 'A2h', '"Continued on <developer>\'s <machine label>: uses <developer>\'s usage", and the runners', 'The same PROPOSED moment as wy-18: agent-7\'s card says where its step went and whose usage it now uses; Runners shows Ben\'s machine 1 "Usage limit until 14:00", the capacity line\'s "limited until" part, and each runner\'s "Accepts handoffs" (§6.2 "Runners"), whose values are PROPOSED. The plan does not say whether this line sits on the old agent\'s card (drawn) or the new one\'s.', (c) => {
+desk('wy-19-a2h-handed-off.svg', 'A2h', '"Continued on <developer>\'s <machine label>: uses <developer>\'s usage", and the runners', 'The same invented moment as wy-18: agent-7\'s card says where its step went and whose usage it now uses; Runners shows Ben\'s machine 1 "Usage limit until 14:00", the capacity line\'s "limited until" part, and each runner\'s "Accepts handoffs" (§6.2 "Runners"), whose values are invented examples. The line sits on the old agent\'s card (§6.2 "Agent card").', (c) => {
   desktopChrome(c, 'Agents')
   agentsPage(c, [["Ana's machine 1", [{ ...A3, btns: BTN }, { ...A5, btns: BTN }]], ["Ana's machine 2", [{ ...A9, vdc: undefined, btns: BTN9 }]], ["Ben's machine 1", [{ ...A7, phase: "Continued on Ana's machine 2: uses Ana's usage", dot: 'paused' }]]], {
     toggle: 'All', capacity: 'Capacity: 4 of 6 slots in use · 0 free · Ben limited until 14:00 · restores 2 slots at 14:00', runners: [
@@ -557,12 +557,12 @@ desk('wy-19-a2h-handed-off.svg', 'A2h', '"Continued on <developer>\'s <machine l
 })
 
 // US-20 C5 queue
-desk('wy-20-c5-escalated-queue.svg', 'C5', 'the review queue with an escalated item in red', 'A PROPOSED later moment: tomorrow 10:00, PR #57\'s slack reached one working day, so the item is urgent and reads "<subject>. Waiting on you is now making P0 late." in red. "Slack 1 working day" (the singular) and the age are PROPOSED.', (c) => {
+desk('wy-20-c5-escalated-queue.svg', 'C5', 'the review queue with an escalated item in red', 'An invented later moment: tomorrow 10:00, PR #57\'s slack reached one working day, so the item is urgent and reads "<subject>. Waiting on you is now making P0 late." in red. "Slack 1 working day" is the plan\'s singular (§6.2 "Review queue"); the age is an invented example.', (c) => {
   queuePage(c, [{ ...Q_PR57, facts: 'Another example plan · controls · P0 · 1 day · +212 −40 in 6 files', slack: 'Slack 1 working day', becomes: undefined, red: 'PR #57 crosses a security boundary and needs your read. Waiting on you is now making P0 late.' }, Q_DEC, Q_PKT, Q_DRAFT])
 })
 
 // US-20 C5 on Now
-phone('wy-21-c5-escalated-now.svg', 'C5', 'the escalated item under "Urgent" on Now', 'The same moment on Ana\'s phone: the `escalated` alert keeps the subject and adds "Waiting on you is now making P0 late."; its why line is §6.5\'s "Slack used up: <tier> forecast <p50>, deadline <date>."; it carries `sec-read`\'s actions ("Read on GitHub", "Hold step"). Its age and owner line are PROPOSED values.', (c) => {
+phone('wy-21-c5-escalated-now.svg', 'C5', 'the escalated item under "Urgent" on Now', 'The same moment on Ana\'s phone: the `escalated` alert keeps the subject and adds "Waiting on you is now making P0 late."; its why line is §6.5\'s "Slack used up: <tier> forecast <p50>, deadline <date>."; it carries `sec-read`\'s actions ("Read on GitHub", "Hold step"). Its age and owner line are invented values.', (c) => {
   phoneTop(c, 'Now')
   sectionHead(c, 'Urgent', M, 130, 'red')
   subHead(c, 'Yours', M, 160)
@@ -572,7 +572,7 @@ phone('wy-21-c5-escalated-now.svg', 'C5', 'the escalated item under "Urgent" on 
 })
 
 // US-24 C6
-desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "P0 built: exit demonstration due."', '§6.2\'s Now has no place for milestones (Urgent, At risk, Waiting for you, Agents). PROPOSED: a "Milestones" section under the strip. The card carries §6.5 `tier-built`\'s actions "Open checklist" and "Record demo"; the link words "Demo" and "UAT script" are PROPOSED. Below a dashed line, an annotation of another moment: `gate-passed` for Third example plan (in §6.0 its gate is still pending).', (c) => {
+desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "P0 built: exit demonstration due."', 'A new milestone shows in a "Milestones" section under the strip, with, for a built tier, the links "Demo" and "UAT script" (§6.2 "Now"). The card carries §6.5 `tier-built`\'s actions "Open checklist" and "Record demo". Below a dashed line, an annotation of another moment: `gate-passed` for Third example plan (in §6.0 its gate is still pending).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   let y = since(c, PX, TOP + 64, PW) + 34
@@ -597,7 +597,7 @@ desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "P0 built: exit demonst
 })
 
 // US-36 C7 snooze anyway
-phone('wy-23-c7-snooze-anyway.svg', 'C7', '"Snooze (becomes urgent at <time> anyway)"', 'PR #57 opened on Ana\'s phone tomorrow at 09:30 (a PROPOSED moment): it becomes urgent at 10:00, so a snooze would outlive its slack and the snooze button reads "Snooze (becomes urgent at 10:00 anyway)". The plan says "the button" (one); whether both snooze choices collapse into it is PROPOSED. "Becomes urgent 10:00" follows §6.2\'s clock rule for today.', (c) => {
+phone('wy-23-c7-snooze-anyway.svg', 'C7', '"Snooze (becomes urgent at <time> anyway)"', 'PR #57 opened on Ana\'s phone tomorrow at 09:30 (an invented moment): it becomes urgent at 10:00, so a snooze would outlive its slack and the snooze button reads "Snooze (becomes urgent at 10:00 anyway)". The one button takes the place of both snooze choices (§6.2 "Snooze"). "Becomes urgent 10:00" follows §6.2\'s clock rule for today.', (c) => {
   phoneTop(c, 'Now')
   const w = MW - 2 * M
   const ix = M + 18
@@ -625,7 +625,7 @@ phone('wy-23-c7-snooze-anyway.svg', 'C7', '"Snooze (becomes urgent at <time> any
 overlay('wy-24-c7-saved.svg', desktopNotifications(), 'C7', '"Notification settings saved."', 'Web 16 after "Save": the toast "Notification settings saved." (§6.2 "Notifications").', (c) => toastD(c, 'Notification settings saved.'))
 
 // US-36 gap: web push blocked
-overlay('wy-25-gap-c7-push-blocked.svg', desktopNotifications(), 'C7 (gap)', 'web push blocked by the browser', 'The plan has no state for a browser that blocks notifications, though "Web push" is the urgent channel until Signal\'s input exists (§3.14). PROPOSED words and placement: a notice beside the channels.', (c) => {
+overlay('wy-25-gap-c7-push-blocked.svg', desktopNotifications(), 'C7', 'web push blocked by the browser', 'A browser that blocks notifications, while "Web push" is the urgent channel until Signal\'s input exists (§3.14): a notice beside the channels, in §6.2\'s words ("Notifications").', (c) => {
   const x = PX + 784
   const w = RIGHT - x
   c.rect(x, TOP + 76, w, 104, { r: 10, fill: C.amberSoft, stroke: '#EFD9AE' })
@@ -634,14 +634,14 @@ overlay('wy-25-gap-c7-push-blocked.svg', desktopNotifications(), 'C7 (gap)', 'we
 })
 
 // US-19 C4 empty
-desk('wy-26-c4-empty.svg', 'C4', 'empty: "The queue is empty."', 'The review queue with nothing in it. Hiding "Start reviewing" and "Clear what blocks <tier>" when empty is PROPOSED.', (c) => {
+desk('wy-26-c4-empty.svg', 'C4', 'empty: "The queue is empty."', 'The review queue with nothing in it. Hiding "Start reviewing" and "Clear what blocks <tier>" when empty is the drawing\'s choice.', (c) => {
   desktopChrome(c, 'Review queue')
   pageTitle(c, 'Review queue')
   c.text('The queue is empty.', PX, TOP + 120, { size: 16, fill: C.muted })
 })
 
 // US-37 C4s end
-desk('wy-27-c4s-end.svg', 'C4s', 'the end of a review session: "Queue clear."', 'The review session after its last item: "Queue clear." Below a dashed line, the other ending of §6.2, "<n> left, none urgent.", with a PROPOSED count.', (c) => {
+desk('wy-27-c4s-end.svg', 'C4s', 'the end of a review session: "Queue clear."', 'The review session after its last item: "Queue clear." Below a dashed line, the other ending of §6.2, "<n> left, none urgent.", with an invented count.', (c) => {
   desktopChrome(c, 'Review queue')
   c.card(PX, TOP + 60, 740, 200)
   c.text('Queue clear.', PX + 370, TOP + 170, { size: 24, weight: 650, anchor: 'middle' })
@@ -652,17 +652,17 @@ desk('wy-27-c4s-end.svg', 'C4s', 'the end of a review session: "Queue clear."', 
 })
 
 // US-41 C4b ticked
-desk('wy-28-c4b-ticked.svg', 'C4b', 'review queue items ticked: "Approve <n> · one passkey"', 'From P2, a tick box per approval (§6.2). Decided (D25 7): only review packets can be ticked; a decision batch is opened, read and accepted at its end, so it has no box (nor do PR #57\'s read, a GitHub review, or the draft, a PR). The packet is ticked: "Approve 1 · one passkey". The button\'s place beside "Start reviewing" is PROPOSED.', (c) => {
+desk('wy-28-c4b-ticked.svg', 'C4b', 'review queue items ticked: "Approve <n> · one passkey"', 'From P2, a tick box per approval (§6.2). Decided (D25 7): only review packets can be ticked; a decision batch is opened, read and accepted at its end, so it has no box (nor do PR #57\'s read, a GitHub review, or the draft, a PR). The packet is ticked: "Approve 1 · one passkey". The button\'s place beside "Start reviewing" is the drawing\'s choice.', (c) => {
   queuePage(c, [Q_PR57, Q_DEC, { ...Q_PKT, tick: true }, Q_DRAFT], { top: (x) => { c.button('Approve 1 · one passkey', x, TOP + 70, { kind: 'primary', h: 36, size: 14 }) } })
 })
 
 // US-41 gap: per-item results
-desk('wy-29-gap-c4b-results.svg', 'C4b (gap)', 'each item\'s own result after a batch approval', '"each shows its own result" (US-41) has no words. PROPOSED: a chip on each approved item in place of its slack, "Approved" for the packet. The decision batch is not part of a ticked approval (decided, D25 7), so it keeps its slack and is accepted only at the end of the batch itself.', (c) => {
+desk('wy-29-gap-c4b-results.svg', 'C4b', 'each item\'s own result after a batch approval', 'After approving, each ticked packet shows its own result, "Approved" (§6.2 "Review queue", US-41), drawn as a chip in place of its slack. The decision batch is not part of a ticked approval (decided, D25 7), so it keeps its slack and is accepted only at the end of the batch itself.', (c) => {
   queuePage(c, [Q_PR57, Q_DEC, { ...Q_PKT, tick: true, result: ['Approved', 'green'] }, Q_DRAFT])
 })
 
 // US-49 gap: retro draft row
-desk('wy-30-gap-c4-retro-draft.svg', 'C4 (gap)', 'the weekly slip retro as a `draft` in the review queue', 'US-49\'s draft is queued as a `draft` ("<kind> draft ready for <plan>.", §6.5) but its kind has no name. PROPOSED: "Slip retro". Its age is "just now"; its read time keeps the plan\'s "~<m> min". The split and the three largest waits are in the draft itself (a PR), not on the board.', (c) => {
+desk('wy-30-gap-c4-retro-draft.svg', 'C4', 'the weekly slip retro as a `draft` in the review queue', 'US-49\'s retro reaches the board only as a `draft`: "Slip retro draft ready for <plan>." (§6.5). Its age is "just now"; its read time keeps the plan\'s "~<m> min". The split and the three largest waits are in the draft itself (a PR), not on the board.', (c) => {
   queuePage(c, [Q_PR57, Q_DEC, Q_PKT, Q_DRAFT, { group: 'Drafts to approve', subject: 'Slip retro draft ready for Example plan.', facts: 'Example plan · just now', slack: 'No deadline', read: '~<m> min' }])
 })
 
@@ -704,7 +704,7 @@ const deadlinesAnother = (c: Canvas, p0: string, p0focus: boolean, p1: string, p
 }
 
 // US-22 D4
-desk('wy-32-d4-revising.svg', 'D4', 'revising a deadline: "Reason (required) · Why is it moving?"', 'Another example plan\'s P0 moved from 5 Apr 2030 to its likely date, 10 Apr 2030 (the "Use likely date (10 Apr)" lever of web 14). Once the date differs from its deadline the reason is required. Under a dashed line, an annotation of what the tier shows after saving; its "+3 working days" and the "<why>" are PROPOSED values.', (c) => {
+desk('wy-32-d4-revising.svg', 'D4', 'revising a deadline: "Reason (required) · Why is it moving?"', 'Another example plan\'s P0 moved from 5 Apr 2030 to its likely date, 10 Apr 2030 (the "Use likely date (10 Apr)" lever of web 14). Once the date differs from its deadline the reason is required. Under a dashed line, an annotation of what the tier shows after saving; its "+3 working days" and the "<why>" are invented values.', (c) => {
   deadlinesAnother(c, '10 Apr 2030', true, 'No deadline', false, (y) => {
     const fx = DW - 600 + 72
     const w = DW - 32 - fx
@@ -732,35 +732,35 @@ desk('wy-33-d4d-refused.svg', 'D4d', '"P1\'s deadline can\'t be before P0\'s."',
 })
 
 // US-27 gap E4
-desk('wy-34-gap-e4-refused.svg', 'E4 (gap)', '"Refused: <agent>\'s invitation does not allow merging", on the agent\'s card', 'The merge gate refused agent-9\'s merge, and the dispatcher a claim outside its invitation. The plan lists both lines among request outcomes (§6.2) but the refused action is the agent\'s, not a person\'s request, so who sees them, and where, is open. PROPOSED: on the invited agent\'s card, kept until the PR moves on. A PROPOSED moment: agent-9 working, not paused.', (c) => {
+desk('wy-34-gap-e4-refused.svg', 'E4', '"Refused: <agent>\'s invitation does not allow merging", on the agent\'s card', 'The merge gate refused agent-9\'s merge, and the dispatcher a claim outside its invitation. An invited agent\'s refused requests show in red on its card and its step row (§6.2 "Agent card"); keeping them until the PR moves on is the drawing\'s choice. An invented moment: agent-9 working, not paused.', (c) => {
   desktopChrome(c, 'Agents')
   agentsPage(c, [["Ana's machine 1", [{ ...A3, btns: BTN }, { ...A5, btns: BTN }]], ["Ana's machine 2", [{ ...A9, phase: 'Writing code for <duration>', dot: 'writing', paused: false, notes: [["Refused: agent-9's invitation does not allow merging", C.red], ["Refused: step 7.21 is outside agent-9's invitation", C.red]], btns: BTN }]]], { toggle: 'Mine', runners: RUNNERS.slice(0, 2) })
 })
 
 // US-28 E5 board
-desk('wy-35-e5-board-revoked.svg', 'E5', 'the board after "Revoke": the agent "Revoked", its step "Free"', 'Ana revoked agent-9 from Keyring: the card reads "Revoked" and its step "Free"; the toast "Revoked" is §6.2\'s outcome message. Dropping the buttons on a revoked agent\'s card, and writing the step state on the card, are PROPOSED.', (c) => {
+desk('wy-35-e5-board-revoked.svg', 'E5', 'the board after "Revoke": the agent "Revoked", its step "Free"', 'Ana revoked agent-9 from Keyring: the card reads "Revoked" and its step "Free"; the toast "Revoked" is §6.2\'s outcome message. Writing the step\'s state on the card is §6.2\'s ("Agent card"); dropping the buttons on a revoked agent\'s card is the drawing\'s choice.', (c) => {
   desktopChrome(c, 'Agents')
   agentsPage(c, [["Ana's machine 1", [{ ...A3, btns: BTN }, { ...A5, btns: BTN }]], ["Ana's machine 2", [{ ...A9, phase: 'Revoked', dot: 'paused', notes: [['7.18 People room: Free', C.muted]] }]]], { toggle: 'Mine', runners: RUNNERS.slice(0, 2) })
   toastD(c, 'Revoked')
 })
 
 // US-25 I3
-desk('wy-36-i3-answered.svg', 'I3', '"Answered by <person>: Accept assumption"', 'agent-3\'s ask after Ana tapped "Accept assumption" and confirmed the passkey: the chip "Answered by Ana: Accept assumption" replaces "Waiting for Ana · 25 min"; removing the buttons from an answered ask is PROPOSED. Ben\'s typed reply stays, marked "(not asked)".', (c) => peopleRoom(c, 'answered'))
+desk('wy-36-i3-answered.svg', 'I3', '"Answered by <person>: Accept assumption"', 'agent-3\'s ask after Ana tapped "Accept assumption" and confirmed the passkey: the chip "Answered by Ana: Accept assumption" replaces "Waiting for Ana · 25 min"; the answer takes the buttons\' place (§6.2 "People room"). Ben\'s typed reply stays, marked "(not asked)".', (c) => peopleRoom(c, 'answered'))
 
 // US-25 I empty
 desk('wy-37-i-empty.svg', 'I1', 'empty: "No messages yet."', 'A people room before any message (Flow I alternate states).', (c) => peopleRoom(c, 'empty'))
 
 // US-26 G2 waiting
-desk('wy-38-g2-taking-in.svg', 'G2', '"Taking in 2 branches…"', 'After "Take in 2" and the passkey: the maintainer\'s runner re-commits each branch; until its `ack` the group reads "Taking in 2 branches…". The disabled button is PROPOSED.', (c) => queuePage(c, [Q_PR57, Q_DEC, Q_PKT, Q_DRAFT], { takeIn: 'taking' }))
+desk('wy-38-g2-taking-in.svg', 'G2', '"Taking in 2 branches…"', 'After "Take in 2" and the passkey: the maintainer\'s runner re-commits each branch; until its `ack` the group reads "Taking in 2 branches…". The disabled button is the drawing\'s choice.', (c) => queuePage(c, [Q_PR57, Q_DEC, Q_PKT, Q_DRAFT], { takeIn: 'taking' }))
 
 // US-26 G3
-desk('wy-39-g3-taken-in.svg', 'G3', '"Taken in: 1. Skipped: 1." with "Changed after you approved it"', 'The result, drawn with one skip to show both lines of §6.2: 7.10 taken in, its PR open; 7.11 skipped because its branch moved after the approval. The PR link\'s place and its "PR #<n> open" words (from the graph\'s step states) are PROPOSED.', (c) => {
+desk('wy-39-g3-taken-in.svg', 'G3', '"Taken in: 1. Skipped: 1." with "Changed after you approved it"', 'The result, drawn with one skip to show both lines of §6.2: 7.10 taken in, its PR open; 7.11 skipped because its branch moved after the approval. A taken branch shows its new PR as "PR #<n> open" (§6.2 "Review queue"); the link\'s place is the drawing\'s.', (c) => {
   queuePage(c, [Q_PR57, Q_DEC, Q_PKT, Q_DRAFT], { takeIn: 'done' })
   toastD(c, 'Taken in: 1. Skipped: 1.')
 })
 
 // US-55 C1/C2
-desk('wy-40-c55-integrity-alerts.svg', 'C2', 'urgent "<room> went back in time…" and "<writer> signed two different versions of <key>."', 'Two urgent integrity alerts (§6.5 `room-rollback`, `equivocation`), plan-wide, so owned by nobody until a maintainer takes one. The room name follows §3.3 ("<plan> · agents"); the versions, the writer and the key are PROPOSED values. Unowned urgent integrity alerts show as full cards for every maintainer (decided, D25 8); placing them under "Yours" is PROPOSED.', (c) => {
+desk('wy-40-c55-integrity-alerts.svg', 'C2', 'urgent "<room> went back in time…" and "<writer> signed two different versions of <key>."', 'Two urgent integrity alerts (§6.5 `room-rollback`, `equivocation`), plan-wide, so owned by nobody until a maintainer takes one. The room name follows §3.3 ("<plan> · agents"); the versions, the writer and the key are invented values. A maintainer sees an urgent integrity alert nobody owns as a full card under "Yours" (§6.2 "Now"; D25 8).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   let y = TOP + 76
@@ -772,7 +772,7 @@ desk('wy-40-c55-integrity-alerts.svg', 'C2', 'urgent "<room> went back in time�
 })
 
 // US-55 gap: the objects
-desk('wy-41-gap-c55-objects.svg', 'C2 (gap)', '"Open the objects": the two signed versions', '"Open the objects", "Open the room" and "Open the anchor" (§6.5) lead to screens the plan never describes. PROPOSED: a side sheet with the alert\'s subject and why line, and the two versions side by side, each with its writer and signing time; their content stands as grey bars. The labels "Version 1", "Version 2" and "Signed <time>" are PROPOSED.', (c) => {
+desk('wy-41-gap-c55-objects.svg', 'C2', '"Open the objects": the two signed versions', '"Open the objects" opens a side sheet "Two versions of <key>" with "Version 1" and "Version 2", each "<writer> · Signed <time>" (§6.5 `equivocation`). Drawn with the alert\'s subject and why line and the two versions side by side; their content stands as grey bars.', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   c.card(PX, TOP + 70, 720, 300)
@@ -792,7 +792,7 @@ desk('wy-41-gap-c55-objects.svg', 'C2 (gap)', '"Open the objects": the two signe
 })
 
 // US-13: no free slot (D25 5)
-desk('wy-42-gap-b5-no-free-slot.svg', 'B5', 'Reassign when no runner has a free slot, and the step waiting', 'A PROPOSED moment: no runner that accepts handoffs has a free slot. The sheet offers "Any free agent" with §6.0\'s line "No runner has a free slot now. The step goes to the first slot that frees."; "Reassign" may still be sent. In a dashed annotation, the step\'s row in the graph afterwards: 7.8 Dispatcher "Waiting for a free agent" until the next slot frees, when it starts there (decided, D25 5).', (c) => {
+desk('wy-42-gap-b5-no-free-slot.svg', 'B5', 'Reassign when no runner has a free slot, and the step waiting', 'An invented moment: no runner that accepts handoffs has a free slot. The sheet offers "Any free agent" with §6.2\'s line "No runner has a free slot now. The step goes to the first slot that frees."; "Reassign" may still be sent. In a dashed annotation, the step\'s row in the graph afterwards: 7.8 Dispatcher "Waiting for a free agent" until the next slot frees, when it starts there (decided, D25 5).', (c) => {
   desktopChrome(c, 'Plans')
   dimmed(c, 'Example plan')
   const sx = sheet(c, 'Reassign 7.8')
@@ -817,7 +817,7 @@ desk('wy-42-gap-b5-no-free-slot.svg', 'B5', 'Reassign when no runner has a free 
 })
 
 // US-13: the new agent continues after a reassign (D25 5)
-desk('wy-44-b5-new-agent-continues.svg', 'B5', 'the new agent continuing on 7.8 after a reassign', 'The moment after wy-06: agent-5 handed off, ended and freed its slot (Ana\'s machine 1 now "1 of 2 agents"); Ana\'s machine 2, the runner with the most free slots that accepts handoffs (D25 5), runs the new agent on 7.8 Dispatcher, which starts by reading the pushed branch and agent-5\'s handoff note ("Reading", §3.8). The plan does not name new agents, so its card keeps "<agent>"; its age and "Last push 12 min ago" (the branch\'s last push, agent-5\'s at 09:28) are PROPOSED, and so are the "Accepts handoffs" values.', (c) => {
+desk('wy-44-b5-new-agent-continues.svg', 'B5', 'the new agent continuing on 7.8 after a reassign', 'The moment after wy-06: agent-5 handed off, ended and freed its slot (Ana\'s machine 1 now "1 of 2 agents"); Ana\'s machine 2, the runner with the most free slots that accepts handoffs (D25 5), runs the new agent on 7.8 Dispatcher, which starts by reading the pushed branch and agent-5\'s handoff note ("Reading", §3.8). The plan does not name new agents, so its card keeps "<agent>"; its age and "Last push 12 min ago" (the branch\'s last push, agent-5\'s at 09:28) are invented examples, and so are the "Accepts handoffs" values.', (c) => {
   desktopChrome(c, 'Agents')
   agentsPage(c, [["Ana's machine 1", [{ ...A3, btns: BTN }]], ["Ana's machine 2", [{ ...A9, btns: BTN9 }, { name: '<agent>', where: "Ana's machine 2", step: '7.8 Dispatcher', phase: 'Reading for 1 min', dot: 'writing', push: 'Last push 12 min ago', lastSeen: '', btns: BTN }]], ["Ben's machine 1", [{ ...A7, btns: BTN }]]], {
     toggle: 'All', capacity: 'Capacity: 4 of 6 slots in use · 2 free',
@@ -826,7 +826,7 @@ desk('wy-44-b5-new-agent-continues.svg', 'B5', 'the new agent continuing on 7.8 
 })
 
 // US-22: the deadline move as the other maintainer sees it (Dana, §6.0's second maintainer)
-desk('wy-45-d4-deadline-moved-notice.svg', 'D4', 'the `deadline-moved` notice on the other maintainer\'s Now', 'Dana, §6.0\'s second maintainer (she has no runner), the next time she opens Now after Ana moved P1 of Example plan: the `deadline-moved` notice "Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host" with its action "Open deadlines" (§6.5), in "Since you last looked"; under it, the urgent items she does not own as Team lines. The notice row\'s layout is PROPOSED (the same as wy-04\'s).', (c) => {
+desk('wy-45-d4-deadline-moved-notice.svg', 'D4', 'the `deadline-moved` notice on the other maintainer\'s Now', 'Dana, §6.0\'s second maintainer (she has no runner), the next time she opens Now after Ana moved P1 of Example plan: the `deadline-moved` notice "Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host" with its action "Open deadlines" (§6.5), in "Since you last looked"; under it, the urgent items she does not own as Team lines. The notice row\'s layout is the drawing\'s (the same as wy-04\'s).', (c) => {
   desktopChrome(c, 'Now', { who: 'Dana' })
   pageTitle(c, 'Now')
   let y = since(c, PX, TOP + 64, PW, { title: 'Since you last looked (<duration>)', lines: [], rows: [noticeRow(PX, PW, 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', undefined, [['Open deadlines', 'primary']])] }) + 40
@@ -841,25 +841,8 @@ desk('wy-45-d4-deadline-moved-notice.svg', 'D4', 'the `deadline-moved` notice on
   listRow(c, PX, y, w, FENCE.subject, 'Another example plan · P0', [FENCE.owner, C.green])
 })
 
-// US-37: "?" help, the review session's key line enlarged
-overlay('wy-46-c4s-help.svg', desktopReviewSession(), 'C4s', '"?" help: the key line enlarged', 'Web 15 after pressing "?": the help is the session\'s key line enlarged, the same eight keys and words (§6.2 "Review session": j next, k previous, a the primary action, h hold, o open on GitHub, t take, s snooze, ? help), over the session. The dialog\'s title "Keys" and its close mark are PROPOSED.', (c) => {
-  c.scrim(DW, DH)
-  const w = 760, h = 330, x = PX + (PW - w) / 2, y = 250
-  c.card(x, y, w, h)
-  c.text('Keys', x + 32, y + 48, { size: 20, weight: 650 })
-  c.close(x + w - 34, y + 40)
-  const keys: [string, string][] = [['j', 'next'], ['k', 'previous'], ['a', 'the primary action'], ['h', 'hold'], ['o', 'open on GitHub'], ['t', 'take'], ['s', 'snooze'], ['?', 'help']]
-  keys.forEach(([k, l], i) => {
-    const kx = x + 32 + (i % 2) * 360
-    const ky = y + 96 + Math.floor(i / 2) * 56
-    c.rect(kx, ky, 40, 40, { r: 7, fill: C.surface, stroke: '#B8BEC7' })
-    c.text(k, kx + 20, ky + 27, { size: 20, weight: 600, anchor: 'middle', family: MONO })
-    c.text(l, kx + 56, ky + 27, { size: 18 })
-  })
-})
-
 // US-55: "Open the room" and "Open the anchor" (the side sheets beside wy-41's "Open the objects")
-desk('wy-47-gap-c55-room.svg', 'C2 (gap)', '"Open the room": the room\'s history around the rollback', '"Open the room" (§6.5 `room-rollback`) opens a side sheet like wy-41\'s: the alert\'s subject and why line, then the room\'s versions as the service last saw them beside what the room holds now. PROPOSED: the sheet\'s title, the column heads, the rows (writers and keys in §3.4\'s key shapes) and the line naming the missing versions; the record bodies stand as grey bars. No action: a maintainer checks the room\'s host (§6.5).', (c) => {
+desk('wy-47-gap-c55-room.svg', 'C2', '"Open the room": the room\'s history around the rollback', '"Open the room" (§6.5 `room-rollback`) opens a side sheet like wy-41\'s: the alert\'s subject and why line, then the room\'s versions as the service last saw them beside what the room holds now. The sheet\'s title, the column heads, the rows (writers and keys in §3.4\'s key shapes) and the line naming the missing versions are the drawing\'s; the record bodies stand as grey bars. No action: a maintainer checks the room\'s host (§6.5).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   c.card(PX, TOP + 70, 720, 300)
@@ -884,7 +867,7 @@ desk('wy-47-gap-c55-room.svg', 'C2 (gap)', '"Open the room": the room\'s history
     r.forEach((v, i) => c.text(v, cx[i], ry, { size: 13, family: i === 2 ? MONO : undefined }))
   })
 })
-desk('wy-48-gap-c55-anchor.svg', 'C2 (gap)', '"Open the anchor": the room\'s checkpoints beside the git anchor', '"Open the anchor" (§6.5 `checkpoint-mismatch`) opens a side sheet like wy-41\'s: the alert\'s subject and why line, then the room\'s own checkpoints beside the git anchor\'s, the first that differs marked. PROPOSED: the sheet\'s title, the column heads, the checkpoint numbers and short hashes, and the "Differs" mark. No action: a maintainer compares the room with the anchor (§6.5; `crctl verify <plan>` does it in the terminal).', (c) => {
+desk('wy-48-gap-c55-anchor.svg', 'C2', '"Open the anchor": the room\'s checkpoints beside the git anchor', '"Open the anchor" (§6.5 `checkpoint-mismatch`) opens a side sheet like wy-41\'s: the alert\'s subject and why line, then the room\'s own checkpoints beside the git anchor\'s, the first that differs marked. The sheet\'s title, the column heads, the checkpoint numbers and short hashes, and the "Differs" mark are the drawing\'s. No action: a maintainer compares the room with the anchor (§6.5; `crctl verify <plan>` does it in the terminal).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   c.card(PX, TOP + 70, 720, 300)
@@ -910,7 +893,7 @@ desk('wy-48-gap-c55-anchor.svg', 'C2 (gap)', '"Open the anchor": the room\'s che
 })
 
 // US-35 gap: after taking an at-risk alert
-desk('wy-43-gap-c5r-risk-accepted.svg', 'C5r (gap)', 'the at-risk card after "Take it" with "Accept the risk until"', 'After Ana takes the at-risk alert and accepts the risk until 3 Apr 2030 (web 14), the plan does not say what the card shows. PROPOSED: the owner line "Ana has it · just now" (§3.14\'s form) and the line "Risk accepted until 3 Apr 2030" in amber.', (c) => {
+desk('wy-43-gap-c5r-risk-accepted.svg', 'C5r', 'the at-risk card after "Take it" with "Accept the risk until"', 'After Ana takes the at-risk alert and accepts the risk until 3 Apr 2030 (web 14), the card stays under "At risk" with "Risk accepted until 3 Apr 2030" (§6.2 "Alert detail"), drawn in amber, and the owner line "Ana has it · just now" (§3.14\'s form).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   const y = since(c, PX, TOP + 64, PW) + 40
@@ -976,7 +959,7 @@ const band = (s: Screen, text: string, y: number): number => {
 const KY: Mockup[] = [
   {
     file: 'ky-01-e-agents-list-invite.svg',
-    title: 'PROPOSED drawing · E entry: the agents list with "Invite an agent" (control room §6.1 Flow E, §6.3; the plan\'s words)',
+    title: 'E entry: the agents list with "Invite an agent" (control room §6.1 Flow E, §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('Control room')
       let y = agentsList(s, KTOP)
@@ -984,11 +967,11 @@ const KY: Mockup[] = [
       linkRow(s, 'Invite an agent', y)
     },
     omits: { tabBar: ABOVE, primary: 'a list; rows open the agent, the batch or the invitation.' },
-    notes: ['Flow E\'s entry: "Invite an agent", the last row of the agents list, for maintainers only (P2; hidden from developers, as D25 3 decides for Keyring). Rows and words from §6.0\'s Keyring list: "Yours", then "Team" (D25 1), under the team\'s name (D25 2), with P1\'s "4 decisions to accept" under it.', 'The row style of the last two rows, the team line\'s place and the section labels\' style are PROPOSED.'],
+    notes: ['Flow E\'s entry: "Invite an agent", the last row of the agents list, for maintainers only (P2; hidden from developers, as D25 3 decides for Keyring). Rows and words from §6.0\'s Keyring list: "Yours", then "Team" (D25 1), under the team\'s name (D25 2), with P1\'s "4 decisions to accept" under it.', 'The row style of the last two rows, the team line\'s place and the section labels\' style are the drawing\'s.'],
   },
   {
     file: 'ky-02-gap-e1-pre-scan.svg',
-    title: 'PROPOSED drawing · E1 (gap): Invite an agent before scanning (control room §6.3; PROPOSED buttons)',
+    title: 'E1: Invite an agent before scanning (control room §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('Invite an agent')
       s.body("Scan the code your agent's machine shows, or paste it.", KTOP + 10)
@@ -996,11 +979,11 @@ const KY: Mockup[] = [
       s.secondaryButton('Paste code', y + 12)
     },
     omits: { tabBar: ABOVE },
-    notes: ['Keyring 07 draws this screen after scanning; the plan gives its first state no buttons. PROPOSED: Connect\'s "Scan code" and "Paste code" (§6.3), so both scan screens read alike.', 'The line is the plan\'s.'],
+    notes: ['Keyring 07 draws this screen after scanning. Before it, "Scan code" and "Paste code", as Connect (§6.3, Invite an agent), so both scan screens read alike.', 'The line is the plan\'s.'],
   },
   {
     file: 'ky-03-e1w-waiting.svg',
-    title: 'PROPOSED drawing · E1: Waiting for approval (control room §6.3; the plan\'s words)',
+    title: 'E1: Waiting for approval (control room §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('Invite an agent')
       let y = spinner(s, KTOP + 40)
@@ -1013,7 +996,7 @@ const KY: Mockup[] = [
   },
   {
     file: 'ky-04-e1w-didnt-arrive.svg',
-    title: 'PROPOSED drawing · E1: the approval request didn\'t arrive (control room §6.3; the plan\'s words)',
+    title: 'E1: the approval request didn\'t arrive (control room §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('Invite an agent')
       s.errorNotice("The approval request didn't arrive.", KTOP, 'Check that the agent\'s machine is online and still shows the code, then try again.')
@@ -1021,22 +1004,22 @@ const KY: Mockup[] = [
       s.secondaryButton('Cancel', y + 12)
     },
     omits: { tabBar: ABOVE },
-    notes: ['After 60 s with no consent request. "Try again" sends the code again; "Cancel" grants nothing.', 'Drawn as an error notice: PROPOSED; the plan gives the words, not the component.'],
+    notes: ['After 60 s with no consent request. "Try again" sends the code again; "Cancel" grants nothing.', 'Drawn as an error notice, the drawing\'s choice; the plan gives the words, not the component.'],
   },
   {
     file: 'ky-05-gap-e2-declined.svg',
-    title: 'PROPOSED drawing · E2 (gap): after "Decline" (control room §6.1 Flow E; PROPOSED words)',
+    title: 'E2: after "Decline" (control room §6.1 Flow E, §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('Control room')
       const y = band(s, 'Declined. Nothing was granted.', KTOP)
       agentsList(s, y + 4)
     },
     omits: { tabBar: ABOVE, primary: 'a list; rows open the agent\'s page.' },
-    notes: ['The plan says what "Decline" does (nothing granted; the runner\'s code prints "Declined") but not what Keyring shows next. PROPOSED: back on the agents list with the message "Declined. Nothing was granted.", kept until dismissed like §6.3\'s Results.'],
+    notes: ['"Decline" grants nothing (the runner\'s code prints "Declined") and returns to the agents list with "Declined. Nothing was granted." (§6.3, Approve), drawn kept until dismissed like §6.3\'s Results.'],
   },
   {
     file: 'ky-06-e5-agent-page-invited.svg',
-    title: 'PROPOSED drawing · E5: an invited agent\'s page, for a maintainer (control room §6.1, §6.3; the plan\'s words)',
+    title: 'E5: an invited agent\'s page, for a maintainer (control room §6.1, §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('agent-9')
       let y = s.heading('7.18 People room', KTOP)
@@ -1048,11 +1031,11 @@ const KY: Mockup[] = [
       destructive(s, 'Revoke', b + 36)
     },
     omits: { tabBar: ABOVE },
-    notes: ['Keyring 04 is "to redraw" without Stop and Reassign. agent-9 is paused, so its button is "Resume"; "Revoke", apart from it and destructive, shows to maintainers only.', 'The "Where" and "Last push" labels follow our proposed page (proposed 05): PROPOSED.'],
+    notes: ['Keyring 04 is "to redraw" without Stop and Reassign. agent-9 is paused, so its button is "Resume"; "Revoke", apart from it and destructive, shows to maintainers only.', 'The "Where" and "Last push" labels follow our earlier page (proposed 05); they are the drawing\'s.'],
   },
   {
     file: 'ky-07-e5-revoke-invited.svg',
-    title: 'PROPOSED drawing · E5: Revoke an invited agent (control room §6.3; the plan\'s words)',
+    title: 'E5: Revoke an invited agent (control room §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('agent-9')
       s.bottomSheet((sh, y) => {
@@ -1068,7 +1051,7 @@ const KY: Mockup[] = [
   },
   {
     file: 'ky-08-e5-revoked.svg',
-    title: 'PROPOSED drawing · E5: the agent\'s page after revoking (control room §6.3; the plan\'s words)',
+    title: 'E5: the agent\'s page after revoking (control room §6.3; the plan\'s words)',
     draw: (s) => {
       s.header('agent-9')
       let y = s.heading('7.18 People room', KTOP)
@@ -1077,11 +1060,11 @@ const KY: Mockup[] = [
       fact(s, 'Last push', '40 min ago', y)
     },
     omits: { tabBar: ABOVE, primary: 'a revoked agent has nothing left to do (§6.3 lists no action for it).' },
-    notes: ['§6.3: "a revoked one \'Revoked\'". The agents list shows only running agents, so after this page the agent leaves the list.', 'The red word and the labels are PROPOSED.'],
+    notes: ['§6.3 (Agent): a revoked one reads "Revoked", in red, and stays on the agents list as "Revoked" until the next refresh drops it.', 'The labels are the drawing\'s.'],
   },
   {
     file: 'ky-09-gap-c1-locked-push.svg',
-    title: 'PROPOSED drawing · C1 (gap): an urgent alert on a locked phone, from Keyring (control room §7.26; PROPOSED words)',
+    title: 'C1: an urgent alert on a locked phone, from Keyring (control room §6.3, §7.26; the plan\'s words)',
     draw: (s) => {
       s.parts.push(`<rect x="20" y="20" width="360" height="780" fill="#1E2229"/>`)
       s.text('9:41', 110, { size: 64, color: '#FFFFFF', anchor: 'middle', lineHeight: 70 })
@@ -1092,11 +1075,11 @@ const KY: Mockup[] = [
       s.text('An urgent item is waiting in Keyring.', 296, { size: 16, x: CONTENT_X + 14, width: CONTENT_W - 28, lineHeight: 21 })
     },
     omits: { title: 'the phone\'s lock screen, not a Keyring screen.', tabBar: 'the lock screen.', primary: 'a notification; tapping it opens Keyring after unlocking.' },
-    notes: ['US-48\'s "generic text while the phone is locked": §6.0\'s line "An urgent item is waiting in Keyring.", naming no plan, step or person.', 'Decided (D25 10): tapping it opens the agent\'s page when the alert concerns one agent (agent-3\'s question: kx-14), else the agents list with "Details are on the board" and a link (ky-10).'],
+    notes: ['US-48\'s "generic text while the phone is locked": §6.3\'s line "An urgent item is waiting in Keyring.", naming no plan, step or person.', 'Decided (D25 10): tapping it opens the agent\'s page when the alert concerns one agent (agent-3\'s question: kx-14), else the agents list with "Details are on the board" and a link (ky-10).'],
   },
   {
     file: 'ky-10-c1-locked-alert-landing.svg',
-    title: 'PROPOSED drawing · C1: after tapping the locked-phone alert, for an item that is not one agent\'s (control room §7.26, D25 10; the plan\'s words)',
+    title: 'C1: after tapping the locked-phone alert, for an item that is not one agent\'s (control room §7.26, D25 10; the plan\'s words)',
     draw: (s) => {
       s.header('Control room')
       let y = band(s, 'Details are on the board', KTOP) - 8
@@ -1104,7 +1087,7 @@ const KY: Mockup[] = [
       agentsList(s, y)
     },
     omits: { tabBar: ABOVE, primary: 'a list; the link opens the board on the item.' },
-    notes: ['Decided (D25 10): an urgent alert that is not about one agent (here PR #57\'s security read, which is board-only) opens the agents list with "Details are on the board" and a link to the item on the board.', 'The link\'s words "Open on the board" (§6.3\'s, from the question card) and the band\'s style are PROPOSED.'],
+    notes: ['Decided (D25 10): an urgent alert that is not about one agent (here PR #57\'s security read, which is board-only) opens the agents list with "Details are on the board" and a link to the item on the board.', 'The link\'s words "Open on the board" are §6.3\'s (Locked-phone alert); the band\'s style is the drawing\'s.'],
   },
 ]
 export const WEB = out
