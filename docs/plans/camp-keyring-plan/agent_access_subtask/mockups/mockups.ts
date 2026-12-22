@@ -901,6 +901,7 @@ const FRAMES: Frame[] = [
   }, notes: [TAB_NOTE, 'Between "Approved." (H2) and the revoke sheet (H3). "Revoke" opens the sheet of D1 (screen 54); "Done" on the outcome (screen 09) ends the guided start on the "Your agent" home (screen 39).'] },
   // ---- Flow J: the closed-app alert
   { n: 81, slug: 'closed-app-alert', frame: 'J1', what: 'The closed-app alert on the lock screen', draw: (s) => {
+    s.components.add('the OS lock screen and its notification, drawn plainly (not a Keyring component)')
     s.parts.push(`<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" fill="#2B2733"/>`)
     s.parts.push(`<text x="${PX + PW / 2}" y="${PY + 150}" font-family="system-ui, sans-serif" font-size="64" font-weight="300" fill="#FFFFFF" text-anchor="middle">9:41</text>`)
     const y = PY + 230

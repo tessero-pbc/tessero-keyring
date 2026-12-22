@@ -7,7 +7,7 @@
   "height": 28536,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "3aca2ba3271353e61eae683a4c8b5dd244b8c53b721c26565d102fb2107e3f06"
+    "sha256": "860f485ca68fcd247ff94b09d9ab166f91374c467e41c84e6c7590f7495602b6"
   },
   "svgs": {
     "01-approve-request.svg": "a9498cd87956284d18715cb29aac4779d4393eb33ab997b7af62184fe7883e51",
@@ -90,7 +90,7 @@
     "78-only-linked-phone.svg": "0c27656b9d23b030b3748eac74782172cba52a83ae48396f2e9fa03f6e38bfd8",
     "79-first-request.svg": "d30b89f7b1172d0913c17db3dc728cb8ce92a32385d3cac9372b661e2c353f4a",
     "80-practice-revoke.svg": "13ce187d670f83ff6953ac896b9e89e9b522bc1ae470b56f4cd140dd3f03e7e0",
-    "81-closed-app-alert.svg": "2ff72c166073325d82470db326b7324828f3fa4163fb1b7e04ee79b5dbf2570d",
+    "81-closed-app-alert.svg": "c0251259bdd04b317b35841eac61ac74cf67306b170b960a1bc61bd5d1087c4c",
     "82-refused-term.svg": "7ffe108be53fa027f01c79321c846c46a6c1aaac4ee571a12938079e7e1b5110",
     "83-your-agent-not-in-plan.svg": "706efd369dbc89ee2f43a03d0ffd93549dde0103612bcc3e7faddfe94f8c844f",
     "84-grant-details-not-in-plan.svg": "f7bc319dc11f7e41ba40bcf833fee0e151ad025b6e9e2e809b71beb43ba4cc4f",
