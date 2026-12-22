@@ -190,7 +190,7 @@ Status: **met** (Keyring does it at the baseline), **planned** (a step in a name
 | 74 | Manage personal data rooms | the person's web space: web space plan 7.2, 7.3 (grants) | planned |
 | 75 | Create a personal data room | the VTA provisions the space (web space plan 7.2, VTI-Q59) | planned, as an assumption of that plan |
 | 76 to 79 | Add content, edit contents, search, delete a personal data room | this plan 7.3, after the open decision (§5 item 1) | FPC step |
-| 80, 81 | Add a personal data room to, or remove it from, a personal group | nearest would be copying a draft into a group room, which is not planned (web_space_subtask §1) | not planned (personal groups) |
+| 80, 81 | Add a personal data room to, or remove it from, a personal group | nearest: copy a draft into a group room, web space plan step 7.6 (not in this plan; in its Appendix) | not planned (personal groups) |
 | 82 | Manage personal AI agents | access: the access plan; adding: `agent-connect-plan.md` | planned |
 | 83 | Understand what a personal agent can do | `screens/agents/AgentDetailsScreen.tsx`; the guided start, access plan 7.10 | partly; planned |
 | 84 | Add a personal agent | `agent-connect-plan.md` (pairing) | planned |

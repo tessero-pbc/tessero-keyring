@@ -4,10 +4,10 @@
   "tokens": "d74c55633a62",
   "columns": 3,
   "width": 1968,
-  "height": 5208,
+  "height": 6072,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "41113bbf2d0120e57064eec3e56e95e45e40b18164e008d8b59a93aad821fe7f"
+    "sha256": "dfca2ec0affe6c44e0915dbde52ac8f1e6e6accf93fe801401237dcf8e0cd735"
   },
   "svgs": {
     "01-approve-folder-grant.svg": "e5464ebfbc4444fbc935ed282a03a9abbc4e4ed9bf30c5ea55f09142d513c897",
@@ -15,11 +15,16 @@
     "03-who-can-read-it-empty.svg": "6b05e26f43ef2baef6454d512efb3ed17d804491fbe423bb89625b4b80d1bb56",
     "04-grant-details.svg": "2310c054a51f7ad27fff1285e9aca0eeccb352a8432d708ff62619debec62a62",
     "05-host-unreachable.svg": "ed8dd6d19eb71213f6967ce1ca1d34e6a7820bb2bee6a31872f75f199c1fbe7c",
-    "06-your-web-space.svg": "7c8f2c7f376f1c2df9171d9a7433e0649719e3bd17ff2451547d80da99409bb4",
+    "06-your-web-space.svg": "886b9577cc9f2befbe3c1f22d3c5ecc40bfa88a6b4a8fe6ead3d7855cb56962e",
     "07-export.svg": "7fb3b29daab92c1fd7c8d3c6733dd7bc2c30c522f5aac87110ba9df6f9124f2c",
     "08-export-ready.svg": "dcf453b8b098f0eb2804ef6d585dc643496a1056f8a5ab7377cfaccff1822e78",
     "09-export-error.svg": "190ac28c5ac4d7af75711b571d09210fa2401e1d9fdfc4a3f6d0b0b7e6b56e10",
     "10-import.svg": "59d6adea46a02dc809c5d06572edc2f1cd230072e5fb13424afb8e7b18950270",
+    "11-room-picker.svg": "49b0fde7d2060f8f0947444aea033976a58256f2c3af222aafdb24ebeba9d522",
+    "12-room-picker-empty.svg": "66c4c24b4e771d5248c857f8244c738d1977c3fb02e85f20d0cf9997d70220d1",
+    "13-copy-confirm.svg": "04a9fa443616f8b05fa2167771ccc8f23c9f4b3ee7b95ad40acc279bfe290210",
+    "14-copy-done.svg": "1185fdf615024578d2457ead3ebe4b6f37095e7e6efefff6c71e3f686c06bf62",
+    "15-copy-error.svg": "29174b7e2d62c750673fc5b24256c619d0e3a2b4e908ea2250f2d4955e1ede01",
     "16-activity-web-space.svg": "5c1f721c989937cb6dd253d9281246fe5139abf3f7c0bcf4566bf4d154310619",
     "17-approve-revoked-earlier.svg": "c0fc39c8ef3e14a7743d93ce242b9a989e7bb1bc1f0731b2f1715ac4f1c21585",
     "18-import-unsigned.svg": "98fb3babf952cf108dec7d22fd90d3c8b4f8d4a5f78762aa19214bf4ce39e9cf",

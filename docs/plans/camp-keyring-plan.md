@@ -54,6 +54,8 @@ How the plans fit. This plan owns the two subtask plans; the sheet plan points t
 
 The First Person Cooperative's capabilities sheet is planned in [`fpc-keyring-plan.md`](./fpc-keyring-plan.md) and is not scheduled here: its timing is agreed separately with the sheet's owners, the CAMP demonstration comes first, and individual sheet items can be pulled earlier by agreement, in the order that plan gives. No CAMP step depends on a sheet plan step; the sheet plan builds on these steps, never the reverse.
 
+**Not in this plan, but drawn and written up:** tools adding notes to a profile, copying a draft into a group room, the key view and the extension contract stubs ([Appendix](#appendix--not-in-this-plan) and the subtask plans' appendices).
+
 **What it claims, and what it does not.** Keyring shows, approves and revokes; the person's VTA enforces. Revoke refuses the next request and tells the tool; **work already running is not guaranteed to stop**, and the screens say so. CAMP's model selection (step 4), the data room (step 5), checking which agents may connect (step 7), and the checks a third-party product makes on agent actions (steps 3, 6, 7) are not Keyring's; each is named in this plan's §3 with its owner or the extension point it would use. Where the subtask plans differ from the CAMP plan is listed in agent_access_subtask §1.2.1 and web_space_subtask §1.2.1, and summarised in this plan's §3.3.
 
 **How we'll know it works**
@@ -89,7 +91,7 @@ The First Person Cooperative's capabilities sheet is planned in [`fpc-keyring-pl
 |---|---|---|---|
 | CAMP and the First Person Cooperative's sheet each get a top-level plan; CAMP's plan owns the two subtask plans, and the sheet's plan points to them and adds only its own rows | Keyring maintainers | Rev 1 (§12) | A reader can tell which work is a CAMP commitment and which serves the sheet (§1.2) |
 | Everything the CAMP plan requests is part of the deliverable; steps beyond the core flows are marked by what they serve (a CAMP deliverable or measure, the sheet, or ours) | Keyring maintainers | Rev 1 (§12) | Several CAMP deliverables and measures are met only by those steps (§7.0) |
-| The plans drive straight to completion, with no intermediate releases: one release gate at the end, non-blocking tryouts as each flow becomes usable, screens and logic built in parallel, and real devices required only at the gate; what is valuable but not requested is not in the plans | Keyring maintainers | Rev 3 (§12) | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
+| The plans drive straight to completion, with no intermediate releases: one release gate at the end, non-blocking tryouts as each flow becomes usable, screens and logic built in parallel, and real devices required only at the gate; what is valuable but not requested is not scheduled, and is written up in each plan's appendix | Keyring maintainers | Rev 3 (§12) | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
 | The capabilities sheet's timing is agreed separately with its owners; the CAMP demonstration comes first; sheet items can be pulled earlier by agreement, in the sheet plan's order; no CAMP step depends on a sheet plan step | Keyring maintainers | Rev 1 (this plan's §12) | The CAMP demonstration is the first priority, and the sheet plan builds on CAMP's steps, never the reverse (`fpc-keyring-plan.md`) |
 | The two CAMP asks that sat outside the plans are built: Keyring's tests in the combined regression suite (this plan's 7.4) and a one-tap revoke from the list row (access plan 7.24); the coding-tool client at step 7 is not in this plan, and is a swap candidate | Keyring maintainers | Rev 1 (§12) | Everything the CAMP plan requests is built (§7.0) |
 | Group rooms (CAMP step 5) stay with the rooms plan and are not a subtask of this plan | Keyring maintainers | Rev 1 (§12) | The rooms plan already owns them; this plan names the dependency (§3.2) |
@@ -117,11 +119,13 @@ Step ids in this plan are the subtask plans' own and are stable (agent_access_su
 
 **Not in this plan:**
 
-- Tools adding notes to a profile under a write grant, which the person confirms or rejects (VTI-Q60).
-- Copying a draft from the web space into a group room.
-- The key view (which keys the VTA holds and who uses each).
-- The extension contract stubs X-1 to X-4 (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65).
+- Tools adding notes to a profile under a write grant, which the person confirms or rejects (VTI-Q60): access plan steps 7.20 and 7.20a.
+- Copying a draft from the web space into a group room: web space plan step 7.6.
+- The key view (which keys the VTA holds and who uses each): access plan step 7.11.
+- The extension contract stubs X-1 to X-4 (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65): access plan step 7.21.
 - A coding-tool HCP client from the agent-connect work in place of the second demo page at CAMP step 7; it can be swapped into the walk if Glenn asks.
+
+Unscheduled; all are written up in the [Appendix](#appendix--not-in-this-plan) and in the subtask plans' appendices.
 
 ### 1.1 User stories
 
@@ -163,7 +167,7 @@ What exists at the baseline, from the subtask plans' §2: the HCP approve screen
 | An agent host or tool author | A contract to build against: the HCP client requests, the one-scan start, the revocation notice, directives; the web space host contract | The extension points; our demo client as the reference client | access plan 7.5, 7.9, extension point 3.9.1 (agent_access_subtask §3.9); web space plan 7.2 (web_space_subtask §3.6) | the demo client and the fixture host's suites; the second client in access plan 7.13 |
 | A web space host implementer, and the PWS draft's editors | The host contract and the mapping onto the W3C CCG Portable Web Spaces draft | web_space_subtask §3.6 | web space plan 7.2, 7.5 | the journey against the reference host (web space plan 7.5) |
 | A community running a VTC | Members sign in at the demo page through the community, as today | Sign-in through a VTC | access plan 7.6 | `e2e/run-signin-member.mjs` and the access plan's whole journey (7.13) |
-| Enforcement and extension collaborators | Somewhere concrete to connect, ending at the VTA or a VTC, with nothing on any step's path | Extension points and contracts X-1 to X-4 (agent_access_subtask §3.9) | none (the contract stubs are not in this plan, this plan's §1) | the contracts as written; nothing is built |
+| Enforcement and extension collaborators | Somewhere concrete to connect, ending at the VTA or a VTC, with nothing on any step's path | Extension points and contracts X-1 to X-4 (agent_access_subtask §3.9) | none (the contract stubs are not in this plan; they are in the Appendix) | the contracts as written; nothing is built |
 | The reviewers of the demonstration: user sessions, the security review, the HCP review, a second team repeating the setup | Reproducible runs, the CAMP edge-case tests, fixes from sessions and from the review, a signed export another host can import | The CAMP walk records; §8 mapping; the fixes | access plan 7.12, 7.13, 7.17, 7.18; web space plan 7.5, 7.7; this plan's 7.1, 7.2, and 7.3 (Keyring's part of the replication guide and onboarding kit) | runs recorded in dated companions; the edge-case tests of §8.2; the cold read of the guide (7.3) |
 
 ### 3.2 The CAMP steps
@@ -191,7 +195,7 @@ Beyond the steps, the CAMP plan's other asks of Keyring:
 | Onboarding for a person 1 (install, create or join a VTA) | existing screens, no change |
 | Onboarding 2 to 4 (what it protects; a first low-risk request; simple limits from examples) | access plan 7.10, Flow H |
 | Onboarding 5 (practise revoking and recovering a lost phone) | practising revoke: access plan 7.10; recovery with no second device: access plan 7.14 |
-| "Keyring holds the keys for the person's device" | a recorded decision of the access plan (a statement, not a screen the CAMP plan asks for); the key view is not in the plans (§1) |
+| "Keyring holds the keys for the person's device" | a recorded decision of the access plan (a statement, not a screen the CAMP plan asks for); the key view is not in this plan (Appendix) |
 | Ease of use and understanding (sessions) | fixes from observed use, access plan 7.17 |
 | Security: no unresolved critical or high findings | fixes from the security review, access plan 7.18 |
 
@@ -651,10 +655,84 @@ Owner: the PWS draft's editors; the reference host's maintainers.
 
 | Rev | Companion |
 |---|---|
-| 3 | [`2026-12-22-bam.md`](./camp-keyring-plan/2026-12-22-bam.md): straight to completion with no intermediate releases, one release gate, non-blocking tryouts, screens and logic in parallel; what was valuable but not requested moved out of the plans |
+| 3 | [`2026-12-22-bam.md`](./camp-keyring-plan/2026-12-22-bam.md): straight to completion with no intermediate releases, one release gate, non-blocking tryouts, screens and logic in parallel; what is valuable but not requested is unscheduled and kept in the appendices |
 | 2 | [`2026-12-16-bam.md`](./camp-keyring-plan/2026-12-16-bam.md): building in parallel with layered testing: the planning gate, the implementation graphs, review by area, and the setup work items |
 | 1 | [`2026-12-15-bam.md`](./camp-keyring-plan/2026-12-15-bam.md): what the CAMP plan requests is planned here and the sheet plan is timed separately; step 7.3, Keyring's part of the replication guide and onboarding kit; the two CAMP asks added (7.4 and the access plan's one-tap revoke); the open decision on how the draft reaches the web space; the backend dependency tables of this plan's §10 and the audit of every step for backend work, each row citing its ask (VTI-Q67 to VTI-Q69, VTI-Q72 to VTI-Q74); the demo client's harness pin |
 
 The human checkpoints and UAT of this plan's §8.4 follow the subtask plans' own, recorded in agent_access_subtask's companion [`2026-12-15-bam.md`](./camp-keyring-plan/agent_access_subtask/2026-12-15-bam.md); this plan's companion records the reordering that followed.
 
 The **Decisions made** register credits the Keyring maintainers and dates each decision by the review that adopted it (§12); the person and the day are in that review's companion and its commit.
+
+## Appendix — Not in this plan
+
+Unscheduled: in no step list, stack table, graph, phase, release gate or UAT run, and nothing scheduled depends on it. This appendix holds only what concerns the CAMP deliverable as a whole. The steps themselves, with their acceptance criteria, stories, flows, screens and tests, are in the subtask plans: [the access plan's appendix](./camp-keyring-plan/agent_access_subtask.md#appendix--not-in-this-plan) (steps 7.11, 7.20, 7.20a and 7.21) and [the web space plan's appendix](./camp-keyring-plan/web_space_subtask.md#appendix--not-in-this-plan) (step 7.6, copying a draft into a group room).
+
+### What each would give
+
+In the order of preference they were listed in: notes a tool adds, copying a draft into a group room, the key view, the contract stubs. All are ours: valuable, not requested.
+
+| Step | Serves | What it gives a person |
+|---|---|---|
+| access plan steps 7.20 and 7.20a notes a tool adds | ours: step 7's draft and attachments reach the next tool as files of the web space folder (web space plan 7.5) | a tool can add notes to your profile, which you confirm or reject |
+| web space plan step 7.6 copy a draft into a group room | ours (step 5 is the rooms plan's; the sheet's rows 80 and 81 are personal groups, not planned) | put a copy of a draft into a group room |
+| access plan step 7.11 key view | ours (the CAMP plan's custody statement is met by a recorded decision) | see which keys your VTA holds and who uses each |
+| access plan step 7.21 contract stubs X-1 to X-4 | ours, for extension collaborators | nothing visible; outside parties get tested contracts to build against |
+
+### What it would change in the CAMP trace
+
+| CAMP item | What the step would add |
+|---|---|
+| Step 5, secure collaboration | web space plan step 7.6 can copy a draft into a group room; the data room stays `openvtc-rooms-plan.md`'s |
+| Step 7, application switch, and "the draft and its attachments included" | a note a tool added can be reviewed (access plan steps 7.20 and 7.20a) |
+| Step 7, unverified agents denied | the X-4 stub (access plan step 7.21); still not Keyring's, an extension |
+| "Keyring holds the keys for the person's device" | the key view (access plan step 7.11) shows which keys the VTA holds |
+| Enforcement and extension collaborators | tested contracts X-1 to X-4, one stub test per contract (access plan step 7.21) |
+
+### Runs, checks and UAT
+
+- **The CAMP walk (7.2) would add their legs:** the demo page writing a note under a write grant and the person confirming or rejecting it (access plan steps 7.20 and 7.20a), and a draft copied into a lab group room (web space plan step 7.6). The four contract stub tests would run in CI (access plan step 7.21).
+- **Security-boundary reads, by a person:** access plan steps 7.11 and 7.20, and web space plan step 7.6.
+- **UAT:** the access plan's rows for US-24 and US-29 to US-33, and the web space plan's rows for US-24 to US-26, each in its plan's appendix, then those legs of the walk.
+
+### The coding-tool client at CAMP step 7
+
+A real coding-tool HCP client from the agent-connect work in place of the second demo page, as a swap in the walk if Glenn asks for it, recorded in a dated companion when run. Pros: closer to CAMP's story. Cons: it is outside these plans (§5 item 3).
+
+### Upstream asks
+
+| Ask | Id | Would block | Fallback meanwhile |
+|---|---|---|---|
+| A tool's inference written under a write grant (step 7's draft) | VTI-Q60 | access plan step 7.20 | inferences adopted with "Add to my profile?" |
+| Safety preferences found and read by a permitted enforcer (step 3) | VTI-Q61 | access plan step 7.21 (X-1 stub) | the enforcer as an ordinary HCP client |
+| Action receipts in the VTA audit log (step 8) | VTI-Q62 | access plan step 7.21 (X-2 stub) | Activity from the VTA and HCP logs |
+| A permission-change feed (step 8) | VTI-Q63 | access plan step 7.21 (X-3 stub) | polling the audit read; the revocation notice |
+| An agent's verification state (step 7) | VTI-Q65 | access plan step 7.21 (X-4 stub) | no verification line |
+
+Copying into a group room is part of VTI-Q59 (`pws/copy/request`).
+
+### Backend dependencies
+
+As the tables of §10.1. "Needed by" is the step that could not ship as specified without the row.
+
+**The VTA** (owner: the VTI team)
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| Notes a tool adds: `hcp/entries/create` 0.1 and 0.2 (served to HCP clients), `confirm/0.1`, `revise` and `withdraw` 0.3, the per-tool entry limit, `vta/memory` writes kept from tools as `model-inferred` | lab pin | access plan step 7.20 | a tool's inferences reach the person only through `vta/memory` (VTI-Q60) | none |
+| Copy a draft into a group room: `pws/copy/request`, then the member write `rooms/keys/act` (0.8 to 0.12 at the lab pin, 0.13 at main) | `rooms/keys/act` at the lab pin; `pws/copy/request` not yet | web space plan step 7.6 | the fixture handler serves the copy; without the rooms write phase the action is hidden (VTI-Q59, AS-11) | none |
+| The keys the VTA holds, for the key view: `keys/list/0.2` | lab pin; 0.3, 0.5 and `dids/keys/list` at main only | access plan step 7.11 | nothing: 0.2 is enough | none |
+| An enforcer finds the person's preferences, action receipts in the audit log, a permission-change feed, an agent's verification state | not yet | access plan step 7.21 (stubs only) | each contract's own fallback (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65) | none |
+
+**The VTC** (owner: the VTI team)
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| Group rooms the VTC hosts, a member posting a record (`rooms/records/put`, `vtc/rooms/community/*`) | lab pin; newer versions for post-quantum member keys at main | web space plan step 7.6 | the copy action is hidden (AS-11) | none |
+
+**The agent memory harness** (owner: its maintainers)
+
+| Function | Exists today? | Needed by | What happens if it is late | Optional unblock |
+|---|---|---|---|---|
+| The client writes a note: `hcp/entries/create` 0.2 with a purpose | the VTA serves it to HCP clients; the crate does not offer it | access plan step 7.20a | the demo page sends the task itself over the client's session | a pull request adding create to the crate |
+
+Access plan step 7.20a, on our demo page, is built on the harness row. In order of need these add notes written by a tool (present at the VTA; the client crate lacks create), room member write (present), the key list (present) and the extension contracts' asks (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65).

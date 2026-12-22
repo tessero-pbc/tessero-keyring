@@ -817,10 +817,10 @@ carries it; it is opt-in so older plans keep passing until converted) follows
 these rules, and the checker enforces what it can.
 
 **A plan drives straight to completion.** Everything requested is built in one
-run, with no intermediate releases or stages. Work that is valuable but that no
-stakeholder asked for is not a step: list it in one line each under **Not in
-this plan** in §1, so the idea is kept, unscheduled. The accepted tradeoff is
-that there is no guaranteed releasable point before the end.
+run, with no intermediate releases or stages. The accepted tradeoff is that
+there is no guaranteed releasable point before the end.
+
+**Stretch work is kept in full, unscheduled** ("Not in this plan", below).
 
 **Screens and logic together.** Every plan follows this instruction:
 
@@ -873,6 +873,38 @@ companion.
 Plans not yet converted carry `<!-- plan-format: tiers -->`; the checker still
 holds them to that older format (described at the top of `check-plans.ts`). Do
 not use it for a new plan.
+
+## Not in this plan: stretch work
+
+Work that is valuable but that no stakeholder asked for is **stretch**. It is
+kept **in full**, not reduced to a line: its stories, flows, mockups and steps
+with acceptance criteria and tests are written to the same standard as the rest,
+so it can be scheduled later without being designed again. It is unscheduled:
+outside the build graph, the stack table, the phases, §7 and the release gate,
+and no scheduled step depends on it. No label ranks it.
+
+- **§1** carries the index: `**Not in this plan:**`, one line per item, pointing
+  to where it is written up.
+- **Design and UX sections** that are wholly stretch stay in their numbered
+  place, opening with `**Not in this plan.** Unscheduled; nothing scheduled
+  depends on it.`
+- **Everything else** goes in one trailing `## Appendix — Not in this plan`: the
+  stories (a table of 5 columns, `| Story id | Persona | Story | Acceptance |
+  Flow, step, test |`), the flows (`#### Flow <id>: <name>` with their frames
+  tables), the steps (`### Step 7.n — <title>`, each saying what it builds on),
+  their tests and UAT rows, their upstream asks, and what they would change in
+  scheduled screens or code.
+- **Ids stay unique** (step, story, flow, frame, mockup number) and never change
+  when an item is scheduled; scheduling moves it into §1.1, §6.1, §7, the stack
+  table and the graph.
+- **In the §1.1 stories table** the story keeps a row marked `dropped: not in
+  this plan; in the Appendix`.
+- **Mockups** are in the same spec and contact sheet, marked "Not in this plan"
+  in their notes and alt text.
+
+The `### Step` heading and the 5-column table are what keep the checker and the
+graph tool from reading stretch work as scheduled; `### 7.n` in the appendix
+would be read as a step.
 
 ## Tryouts and the release gate
 

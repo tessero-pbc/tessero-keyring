@@ -96,7 +96,7 @@ or expires. Or the video link and its length. Or "No user-facing flow (§6.1)." 
 
 <Scope, non-goals and what the plan does not claim; the baseline commits.>
 
-**Not in this plan:** <ideas worth keeping that nobody asked for, one line each, unscheduled. Or delete.>
+**Not in this plan:** <stretch work nobody asked for: one line each, pointing to its full write-up (the Appendix below, or a numbered design section). Unscheduled, never only a line (CLAUDE.md, "Not in this plan: stretch work"). Or delete.>
 
 ### 1.1 User stories
 
@@ -222,6 +222,26 @@ Anything else this plan is blocked on, and on whom (people, decisions, devices),
 
 | Rev | Companion |
 |---|---|
+
+## Appendix — Not in this plan
+
+<!-- Only when the plan holds stretch work (CLAUDE.md, "Not in this plan: stretch work"). Kept in full and unscheduled: outside the graph, stack table, phases, §7 and the release gate; nothing scheduled depends on it. Delete when there is none. -->
+
+| Story id | Persona | Story | Acceptance | Flow, step, test |
+|---|---|---|---|---|
+| US-9 | <persona> | As a <persona>, I want <goal>, so that <reason> | <observable sentence> | X, step 7.9, <test> |
+
+#### Flow X: <name>
+
+<The same fields, frames table and alternate states as in §6.1; its screens are mockups marked "Not in this plan".>
+
+### Step 7.9 — <title>
+
+**Owner:** <name or role>
+
+**Builds on:** <scheduled steps it would follow>
+
+<What changes, the acceptance criteria, the tests and UAT rows, any upstream ask with what works without it, and what it would change in scheduled screens or code.>
 ````
 
 ## A dated companion (`<plan-name>/YYYY-MM-DD-<initials>.md`)

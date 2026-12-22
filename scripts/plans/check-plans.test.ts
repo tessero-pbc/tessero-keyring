@@ -796,6 +796,14 @@ test('steps: an upstream-blocked step says what works without it, and the asks t
   assert.ok(tmsgs(flat(FLAT_STEPS, ASKS)).some((m) => m.includes(STEP_ASKS_COLUMNS.join(' | '))))
 })
 
+test('steps: stretch work written in full in an appendix is not read as scheduled', () => {
+  const appendix =
+    '\n## Appendix — Not in this plan\n\n| Story id | Persona | Story | Acceptance | Flow, step, test |\n|---|---|---|---|---|\n' +
+    '| US-9 | holder | As a holder, I want more, so that I can | More | X, step 7.9 |\n\n#### Flow X: More\n\nFrames.\n\n' +
+    '### Step 7.9 — Later work\n\n**Owner:** bam\n\nDo it later.\n'
+  assert.deepEqual(tmsgs(flat() + appendix), [])
+})
+
 test('steps: a plan carries one format marker', () => {
   assert.ok(tmsgs(flat(FLAT_STEPS, FLAT_ASKS, `${STEPS_MARKER}\n${TIERS_MARKER}`)).some((m) => m.includes('one format marker')))
 })
