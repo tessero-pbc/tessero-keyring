@@ -6,10 +6,10 @@
 // Regenerate after any change here or to the tokens (from the repository root):
 //   node --experimental-strip-types docs/plans/camp-keyring-plan/web_space_subtask/proposed/screens/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/web_space_subtask/proposed/screens
-// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1, the kit on docs/plans-agent-control-room). This
-// branch's kit predates release/tessero's brand-neutral tokens and would draw another brand's colours, so these
-// pictures sit outside a mockups/ folder and are not regenerated from this branch's kit. Once this branch takes
-// release/tessero, rename the folder to mockups/ and regenerate with the commands below.
+// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1): scripts/plans/mockup-kit/kit.ts and
+// brands/tessero/mockup-tokens.mjs as they are on docs/plans-agent-control-room. This branch does not have them yet,
+// and its kit draws the framework's purple buttons, so these proposals stay outside mockups/ folders: take those two
+// files from that branch to regenerate with the commands above, and do not commit them here.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,9 +22,9 @@ const WEB_OUT = path.join(OUT, '..', 'web')
 const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), like the plan\'s other web space screens (§6).'
-const P1 = 'P1 (7.8).'
-const P2 = 'P2 (7.7): not built yet.'
-const P3 = 'P3 (stretch, 7.6): not built yet.'
+const STEP_ACTIVITY = '7.8.'
+const STEP_EXPORT = '7.7: not built yet.'
+const NOT_IN_PLAN = 'Not in this plan: step 7.6, unscheduled (web_space_subtask, Appendix).'
 const NO_LIST_ACTION = 'a list with no main action; a row opens its details (§6.3).'
 
 type S = Parameters<Mockup['draw']>[0]
@@ -233,7 +233,7 @@ export const KEYRING: Mockup[] = [
       s.primaryButton('Revoke', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, '"Passed on to" is absent when there is no sub-agent (C3). The "Activity" row is P1 and opens Activity filtered to this grant (§6.4).', '"Revoke" is the critical button style in the app; the kit draws it as primary.'],
+    notes: [TAB_NOTE, '"Passed on to" is absent when there is no sub-agent (C3). The "Activity" row opens Activity filtered to this grant (§6.4).', '"Revoke" is the critical button style in the app; the kit draws it as primary.'],
   },
   {
     file: '13-d1-revoke-sheet-gap.svg',
@@ -274,7 +274,7 @@ export const KEYRING: Mockup[] = [
       s.layerRow('<second grantee>', y, { muted: 'Opens <folder> until <time>' })
     },
     omits: { primary: NO_LIST_ACTION },
-    notes: [TAB_NOTE, 'Frames D2w and D2e: the row state "Revoking…" stays while offline; the revoke is retried at app start, on opening the list and on "Try again" (§3.4 step 4). P1 for the restart (US-10).', 'PROPOSED: the stand-in "<second grantee>".'],
+    notes: [TAB_NOTE, 'Frames D2w and D2e: the row state "Revoking…" stays while offline; the revoke is retried at app start, on opening the list and on "Try again" (§3.4 step 4). The restart retry is US-10.', 'PROPOSED: the stand-in "<second grantee>".'],
   },
   {
     file: '16-d2e-not-reached-gap.svg',
@@ -315,7 +315,7 @@ export const KEYRING: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'Frame D3m (P1, US-19): §3.6\'s fallback, a host with no per-request check; the host-reported check mode picks this first line.'],
+    notes: [TAB_NOTE, 'Frame D3m (US-19): §3.6\'s fallback, a host with no per-request check; the host-reported check mode picks this first line.'],
   },
   {
     file: '19-d4-incomplete.svg',
@@ -332,7 +332,7 @@ export const KEYRING: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, 'Frame D4 (P1, US-15): one row per remaining grantee, here a sub-agent named as in the list. "Close" is the delegated-access outcome\'s (its §6.5); web space D4 lists only "Try again".'],
+    notes: [TAB_NOTE, 'Frame D4 (US-15): one row per remaining grantee, here a sub-agent named as in the list. "Close" is the delegated-access outcome\'s (its §6.5); web space D4 lists only "Try again".'],
   },
   {
     file: '20-e1w-retrying.svg',
@@ -361,11 +361,11 @@ export const KEYRING: Mockup[] = [
       s.tertiaryButton('Import', y + 16)
     },
     omits: { primary: 'as screen 6: rarely used actions, drawn as tertiary buttons.' },
-    notes: [TAB_NOTE, P2, 'Frame F1n (US-23). Whether "Export" still shows on an empty space is not said; it is left out here (gap).'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F1n (US-23). Whether "Export" still shows on an empty space is not said; it is left out here (gap).'],
   },
   {
     file: '22-f1-file-row-copy.svg',
-    title: t('F1', 'Your web space: a file row with "Copy to a group room"'),
+    title: t('F1', 'Not in this plan: Your web space: a file row with "Copy to a group room"'),
     draw: (s) => {
       s.header('Your web space')
       s.tabBar('myAgent')
@@ -378,7 +378,7 @@ export const KEYRING: Mockup[] = [
       s.tertiaryButton('Import', y + 8)
     },
     omits: { primary: 'as screen 6: rarely used actions, drawn as tertiary buttons.' },
-    notes: [TAB_NOTE, P3, 'The entry of Flow G (US-24): a file row offers "Copy to a group room" (§6.6, §6.7); hidden when the rooms write phase has not shipped. Drawn as a row action under the file, as the delegated-access mockup 28 draws "Revoke".'],
+    notes: [TAB_NOTE, NOT_IN_PLAN, 'The entry of Flow G (US-24): a file row offers "Copy to a group room" (§6.6, §6.7); hidden when the rooms write phase has not shipped. Drawn as a row action under the file, as the delegated-access mockup 28 draws "Revoke".'],
   },
   {
     file: '23-f1-folder-opened-gap.svg',
@@ -390,7 +390,7 @@ export const KEYRING: Mockup[] = [
       s.layerRow('<file>', y)
     },
     omits: { primary: 'a list of names with no main action.' },
-    notes: [TAB_NOTE, P2, 'GAP (no screen): §6.6 says "a folder opening to its names" but no frame shows it. PROPOSED: the folder name as the title and its names as rows, as screen 6\'s Files.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'GAP (no screen): §6.6 says "a folder opening to its names" but no frame shows it. PROPOSED: the folder name as the title and its names as rows, as screen 6\'s Files.'],
   },
   {
     file: '24-f2w-exporting.svg',
@@ -403,7 +403,7 @@ export const KEYRING: Mockup[] = [
       spinner(s, CONTENT_X + CONTENT_W - 12, z - 14)
     },
     omits: { primary: 'while the VTA works, the action is replaced by the line and the existing spinner (mockup 07\'s note).' },
-    notes: [TAB_NOTE, P2, 'Frame F2w: then F3, or F2e.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F2w: then F3, or F2e.'],
   },
   {
     file: '25-f3c-link-copied.svg',
@@ -417,7 +417,7 @@ export const KEYRING: Mockup[] = [
       s.secondaryButton('Copy link', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, P2, 'Frame F3c (US-29): the link is on the clipboard, marked sensitive where the OS allows; nothing is fetched, so the link stays unused.', 'PROPOSED: the line\'s place under the heading; the plan does not say where it shows.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F3c (US-29): the link is on the clipboard, marked sensitive where the OS allows; nothing is fetched, so the link stays unused.', 'PROPOSED: the line\'s place under the heading; the plan does not say where it shows.'],
   },
   {
     file: '26-f5-importing.svg',
@@ -430,7 +430,7 @@ export const KEYRING: Mockup[] = [
       spinner(s, CONTENT_X + 40, BOTTOM + 26, 9, '#FFFFFF', '#FFFFFF', 0.35)
     },
     omits: {},
-    notes: [TAB_NOTE, P2, 'Frame F5 working: "Import" reads "Importing…" (drawn enabled: the kit has no disabled style). Then F6, F5u, F5x or F5e.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F5 working: "Import" reads "Importing…" (drawn enabled: the kit has no disabled style). Then F6, F5u, F5x or F5e.'],
   },
   {
     file: '27-f6-imported.svg',
@@ -441,7 +441,7 @@ export const KEYRING: Mockup[] = [
       s.heading('Your files are in the new space. Your old space and its grants are unchanged.', TOP)
     },
     omits: { primary: 'F6 gives no action; the person goes back (gap: no "Done").' },
-    notes: [TAB_NOTE, P2, 'Frame F6 (US-21): no grant moved, the old space is not changed or retired, and the #pws pointer still names the old host (§3.7). Mockup 10\'s note quotes only the first sentence.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F6 (US-21): no grant moved, the old space is not changed or retired, and the #pws pointer still names the old host (§3.7). Mockup 10\'s note quotes only the first sentence.'],
   },
   {
     file: '28-f5e-not-empty.svg',
@@ -454,7 +454,7 @@ export const KEYRING: Mockup[] = [
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2, 'Frame F5e: nothing written; the person changes the host address, or goes back.', 'PROPOSED: the error above the form.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F5e: nothing written; the person changes the host address, or goes back.', 'PROPOSED: the error above the form.'],
   },
   {
     file: '29-f5e-host-refused.svg',
@@ -467,7 +467,7 @@ export const KEYRING: Mockup[] = [
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2, 'Frame F5e: nothing written.', 'PROPOSED: the error above the form.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F5e: nothing written.', 'PROPOSED: the error above the form.'],
   },
   {
     file: '30-f5e-not-checked.svg',
@@ -480,11 +480,11 @@ export const KEYRING: Mockup[] = [
       s.primaryButton('Import', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P2, 'Frame F5e (US-21): the signature or the digest does not match; never offered as unsigned (F5u).', 'PROPOSED: the error above the form.'],
+    notes: [TAB_NOTE, STEP_EXPORT, 'Frame F5e (US-21): the signature or the digest does not match; never offered as unsigned (F5u).', 'PROPOSED: the error above the form.'],
   },
   {
     file: '31-g2-copying.svg',
-    title: t('G2', 'Copy to a group room: copying'),
+    title: t('G2', 'Not in this plan: Copy to a group room: copying'),
     draw: (s) => {
       picker(s)
       s.bottomSheet((q, y) => {
@@ -495,7 +495,7 @@ export const KEYRING: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P3, 'Frame G2 working: "Copy to room" reads "Copying…" while the VTA reads the file and writes it to the room\'s VTC (drawn enabled: the kit has no disabled style).'],
+    notes: [TAB_NOTE, NOT_IN_PLAN, 'Frame G2 working: "Copy to room" reads "Copying…" while the VTA reads the file and writes it to the room\'s VTC (drawn enabled: the kit has no disabled style).'],
   },
   {
     file: '32-h1-activity-loading.svg',
@@ -506,7 +506,7 @@ export const KEYRING: Mockup[] = [
       spinner(s, CONTENT_X + CONTENT_W / 2, TOP + 60, 14)
     },
     omits: { primary: 'a read-only timeline with no action.' },
-    notes: [TAB_NOTE, P1, 'Frame H1: the existing spinner while the pws adapter reads the VTA audit log beside the context events.'],
+    notes: [TAB_NOTE, STEP_ACTIVITY, 'Frame H1: the existing spinner while the pws adapter reads the VTA audit log beside the context events.'],
   },
   {
     file: '33-h1e-activity-not-loaded.svg',
@@ -518,7 +518,7 @@ export const KEYRING: Mockup[] = [
       s.primaryButton('Try again', BOTTOM)
     },
     omits: {},
-    notes: [TAB_NOTE, P1, 'Frame H1e (US-18), the delegated-access frame E1e: "Try again" reads again (H1).'],
+    notes: [TAB_NOTE, STEP_ACTIVITY, 'Frame H1e (US-18), the delegated-access frame E1e: "Try again" reads again (H1).'],
   },
 ]
 
@@ -550,7 +550,7 @@ const WEB: { file: string; svg: string }[] = [
     file: '01-export-link-expired.svg',
     svg: webFrame(
       "PROPOSED drawing · F3x the browser, export link used or older than an hour (web space §6.1; the plan's words)",
-      'PROPOSED drawing, web frame F3x (US-20, P2): the VTA answers a used or hour-old export link. The page text is the plan\'s; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).',
+      'PROPOSED drawing, web frame F3x (US-20): the VTA answers a used or hour-old export link. The page text is the plan\'s; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).',
       '<export link>',
       ['This link has expired.'],
     ),

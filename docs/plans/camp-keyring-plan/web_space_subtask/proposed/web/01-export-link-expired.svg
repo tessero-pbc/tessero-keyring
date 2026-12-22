@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Helvetica, Arial, sans-serif">
   <title>PROPOSED drawing · F3x the browser, export link used or older than an hour (web space §6.1; the plan's words)</title>
-  <desc>PROPOSED drawing, web frame F3x (US-20, P2): the VTA answers a used or hour-old export link. The page text is the plan's; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).</desc>
+  <desc>PROPOSED drawing, web frame F3x (US-20): the VTA answers a used or hour-old export link. The page text is the plan's; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).</desc>
   <rect width="1440" height="900" fill="#FFFFFF"/>
   <rect x="0" y="0" width="1440" height="64" fill="#EDEDED"/>
   <circle cx="28" cy="32" r="7" fill="#C8C8C8"/><circle cx="50" cy="32" r="7" fill="#C8C8C8"/><circle cx="72" cy="32" r="7" fill="#C8C8C8"/>
@@ -9,5 +9,5 @@
   <rect x="420" y="250" width="600" height="154" rx="12" fill="#F7F7F7" stroke="#DDDDDD"/>
   <rect x="420" y="250" width="8" height="154" fill="#3B5BDB"/>
   <text x="470" y="320" font-size="28" font-weight="700" fill="#202020">This link has expired.</text>
-  <text x="40" y="870" font-size="14" fill="#909090">PROPOSED drawing, web frame F3x (US-20, P2): the VTA answers a used or hour-old export link. The page text is the plan's; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).</text>
+  <text x="40" y="870" font-size="14" fill="#909090">PROPOSED drawing, web frame F3x (US-20): the VTA answers a used or hour-old export link. The page text is the plan's; its layout and the link stand-in are PROPOSED. Served by the VTA, never the host (§3.7).</text>
 </svg>

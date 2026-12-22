@@ -3,10 +3,10 @@
 // every other word is PROPOSED. Drawn with scripts/plans/mockup-kit. Regenerate after any change here or to the tokens:
 //   node --experimental-strip-types docs/plans/fpc-keyring-plan/proposed/screens/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/fpc-keyring-plan/proposed/screens
-// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1, the kit on docs/plans-agent-control-room). This
-// branch's kit predates release/tessero's brand-neutral tokens and would draw another brand's colours, so these
-// pictures sit outside a mockups/ folder and are not regenerated from this branch's kit. Once this branch takes
-// release/tessero, rename the folder to mockups/ and regenerate with the commands below.
+// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1): scripts/plans/mockup-kit/kit.ts and
+// brands/tessero/mockup-tokens.mjs as they are on docs/plans-agent-control-room. This branch does not have them yet,
+// and its kit draws the framework's purple buttons, so these proposals stay outside mockups/ folders: take those two
+// files from that branch to regenerate with the commands above, and do not commit them here.
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, textWidth, writeMockups } from '../../../../../scripts/plans/mockup-kit/kit.ts'
@@ -133,7 +133,7 @@ const FPC: Mockup[] = [
   },
   {
     file: '05-web-space-files.svg',
-    title: 'PROPOSED · Your web space with file actions (FPC C1, P2; copy from the plan)',
+    title: 'PROPOSED · Your web space with file actions (FPC C1; copy from the plan)',
     draw: (s) => {
       s.header('Your web space')
       let y = field(s, 'Search files', TOP - 8)

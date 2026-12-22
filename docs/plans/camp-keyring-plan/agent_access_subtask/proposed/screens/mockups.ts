@@ -6,10 +6,10 @@
 // Regenerate after any change here or to the tokens (from the repository root):
 //   node --experimental-strip-types docs/plans/camp-keyring-plan/agent_access_subtask/proposed/screens/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/agent_access_subtask/proposed/screens
-// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1, the kit on docs/plans-agent-control-room). This
-// branch's kit predates release/tessero's brand-neutral tokens and would draw another brand's colours, so these
-// pictures sit outside a mockups/ folder and are not regenerated from this branch's kit. Once this branch takes
-// release/tessero, rename the folder to mockups/ and regenerate with the commands below.
+// Drawn with the Tessero brand pack (mockup kit tokens 3ff7e8dd78a1): scripts/plans/mockup-kit/kit.ts and
+// brands/tessero/mockup-tokens.mjs as they are on docs/plans-agent-control-room. This branch does not have them yet,
+// and its kit draws the framework's purple buttons, so these proposals stay outside mockups/ folders: take those two
+// files from that branch to regenerate with the commands above, and do not commit them here.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,7 +32,7 @@ const BTN_H = 2 * (tok('button.primary.paddingVertical') as number) + (tok('butt
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are (§6).'
 const NOT_REACHED = 'Your VTA could not be reached. Nothing is shown until it answers.'
 const APPROVE_NOTICE = 'Approving lets this tool read what is listed, for this purpose. What it does with what it reads is up to the tool.'
-const P3 = 'P3 (stretch) in the plan (§7.0).'
+const NOT_IN_PLAN = 'Not in this plan: unscheduled (agent_access_subtask, Appendix).'
 const SPIN = 'The spinner stands for the existing spinner (§6); the plan does not draw loading states.'
 
 // ---------------------------------------------------------------- helpers (copied from the subtask's mockups.ts, then extended)
@@ -212,10 +212,8 @@ const K: K[] = [
     y = s.placeholder(y + 8, [CONTENT_W * 0.6, CONTENT_W * 0.45])
     y = navRow(s, 'Who can read it', y + 10)
     y = navRow(s, 'Safety settings', y)
-    y = navRow(s, 'Activity', y)
-    y = navRow(s, 'Keys on your VTA', y)
-    navRow(s, 'What tools added', y)
-  }, omits: { primary: 'a home of rows; each opens its screen (§6.3, §6.4, §6.6, §6.8, §6.10).' }, notes: [TAB_NOTE, 'GAP: the entry rows are named in §6.3 to §6.10 but no picture shows them; order is PROPOSED. "Keys on your VTA" and "What tools added" are P3.', 'GAP (US-1 to US-3): "Keyring lists it as a pending request" (A2s) has no screen. PROPOSED: a row with the alert\'s words (§6.9) that opens screen 01. Grey bars: the home\'s existing content.'] },
+    navRow(s, 'Activity', y)
+  }, omits: { primary: 'a home of rows; each opens its screen (§6.3, §6.4, §6.6).' }, notes: [TAB_NOTE, 'GAP: the entry rows are named in §6.3, §6.4 and §6.6 but no picture shows them; order is PROPOSED.', 'GAP (US-1 to US-3): "Keyring lists it as a pending request" (A2s) has no screen. PROPOSED: a row with the alert\'s words (§6.9) that opens screen 01. Grey bars: the home\'s existing content.'] },
   // ---- Flow C: safety settings
   { n: 11, frame: 'C1', slug: 'settings-loading', what: 'Safety settings, loading', words: "the plan's words", draw: (s) => {
     s.header('Safety settings'); s.tabBar('myAgent'); loading(s)
@@ -288,9 +286,9 @@ const K: K[] = [
     detailsBehind(s)
     let y = s.placeholder(TOP, [CONTENT_W * 0.7, CONTENT_W * 0.5, CONTENT_W * 0.6])
     rule(s, y + 10)
-    y = propose(s, y + 18, (yy) => navRow(s, 'What it added', navRow(s, 'Activity', yy)))
+    y = propose(s, y + 18, (yy) => navRow(s, 'Activity', yy))
     s.primaryButton('Revoke', BOTTOM)
-  }, notes: [TAB_NOTE, 'The existing HcpAgentDetailsScreen; grey bars stand for its existing rows. GAP: §6.6 adds "Activity" and §6.10 "What it added" (write grants, P3) to it; no picture shows them. Place PROPOSED.'] },
+  }, notes: [TAB_NOTE, 'The existing HcpAgentDetailsScreen; grey bars stand for its existing rows. GAP: §6.6 adds "Activity" to it; no picture shows it. Place PROPOSED.'] },
   { n: 23, frame: 'D1', slug: 'revoke-sheet', what: 'The revoke sheet', words: "the plan's words", draw: (s) => {
     detailsBehind(s)
     s.bottomSheet((q, y) => {
@@ -501,16 +499,16 @@ const K: K[] = [
     propose(s, TOP, (yy) => s.body('Now end the access you just gave. Revoke "<client>".', yy))
     s.primaryButton('Revoke', BOTTOM)
   }, notes: [TAB_NOTE, 'GAP (US-15): between "Approved." (H2) and the revoke sheet (H3) nothing tells the person to practise a revoke. PROPOSED words; "Revoke" opens the sheet of D1. Where "Done" on screen 09 leads at the end is not said either.'] },
-  // ---- Flow I: keys (P3)
+  // ---- Flow I: keys (not in this plan)
   { n: 55, frame: 'I1', slug: 'keys-loading', what: 'Keys on your VTA, loading', words: "the plan's words", draw: (s) => {
     s.header('Keys on your VTA'); s.tabBar('myAgent'); loading(s)
-  }, omits: { primary: 'read-only (§6.8).' }, notes: [TAB_NOTE, P3, SPIN] },
+  }, omits: { primary: 'read-only (§6.8).' }, notes: [TAB_NOTE, NOT_IN_PLAN, SPIN] },
   { n: 56, frame: 'I2n', slug: 'no-other-keys', what: 'Keys on your VTA, empty', words: "the plan's words", draw: (s) => {
     s.header('Keys on your VTA'); s.tabBar('myAgent'); s.body('No other keys yet.', TOP)
-  }, omits: { primary: 'read-only (§6.8).' }, notes: [TAB_NOTE, P3, 'The empty state (§6.8); screen 15 shows it only as a note.'] },
+  }, omits: { primary: 'read-only (§6.8).' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The empty state (§6.8); screen 15 shows it only as a note.'] },
   { n: 57, frame: 'I1e', slug: 'keys-not-loaded', what: 'Keys on your VTA, not loaded', words: "the plan's words", draw: (s) => {
     s.header('Keys on your VTA'); s.tabBar('myAgent'); notLoaded(s)
-  }, notes: [TAB_NOTE, P3, '"Try again" lists again.'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, '"Try again" lists again.'] },
   // ---- Flow J: the closed-app alert
   { n: 58, frame: 'J1', slug: 'closed-app-alert', what: 'The closed-app alert on the lock screen', words: "the plan's words", draw: (s) => {
     s.parts.push(`<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" fill="#2B2733"/>`)
@@ -520,23 +518,23 @@ const K: K[] = [
     s.parts.push(`<rect x="${PX + 28}" y="${y + 14}" width="22" height="22" rx="5" fill="${INK}"/>`)
     s.text('TESSERO KEYRING', y + 14, { size: 12, x: PX + 58, width: 200, color: '#3A3A3A' })
     s.text('A request is waiting for your answer. Open Keyring to see it.', y + 42, { size: 15, x: PX + 28, width: PW - 56, lineHeight: 19, color: '#111111' })
-  }, omits: { title: 'the OS lock screen, not a Keyring screen (J1).', tabBar: 'the OS lock screen (J1).', primary: 'the OS lock screen; tapping the alert opens the request (J1).' }, notes: ['P2, 7.15. The alert\'s words are §6.9\'s; it names no tool because it shows on the lock screen. The app name line and the lock screen are the OS\'s, drawn plainly.', 'Tapping opens screen 01, 16, 26 or 05.'] },
-  // ---- Flow K: what tools added (P3)
+  }, omits: { title: 'the OS lock screen, not a Keyring screen (J1).', tabBar: 'the OS lock screen (J1).', primary: 'the OS lock screen; tapping the alert opens the request (J1).' }, notes: ['7.15. The alert\'s words are §6.9\'s; it names no tool because it shows on the lock screen. The app name line and the lock screen are the OS\'s, drawn plainly.', 'Tapping opens screen 01, 16, 26 or 05.'] },
+  // ---- Flow K: what tools added (not in this plan)
   { n: 59, frame: 'K0s', slug: 'write-approved', what: 'Approved, a write grant', words: "the plan's words", draw: (s) => {
     s.header('Approve a request'); s.tabBar('myAgent')
     const y = s.heading('Approved.', TOP)
     s.body('<client> can read and add notes to what is listed until <time>.', y + 8)
     s.primaryButton('Done', BOTTOM)
-  }, notes: [TAB_NOTE, P3, 'Screen 03 with the write variant\'s body (§6.2).'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, 'Screen 03 with the write variant\'s body (§6.2).'] },
   { n: 60, frame: 'K1', slug: 'added-loading', what: 'What tools added, loading', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent'); loading(s)
-  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, P3, SPIN] },
+  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, NOT_IN_PLAN, SPIN] },
   { n: 61, frame: 'K1e', slug: 'added-not-loaded', what: 'What tools added, not loaded', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent'); notLoaded(s)
-  }, notes: [TAB_NOTE, P3, '"Try again" reads again.'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, '"Try again" reads again.'] },
   { n: 62, frame: 'K2n', slug: 'nothing-to-review', what: 'What tools added, empty', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent'); s.body('Nothing to review. Notes a tool adds show here.', TOP)
-  }, omits: { primary: 'nothing to review (§6.10).' }, notes: [TAB_NOTE, P3, 'The empty state (§6.10); screen 22 shows it only as a note.'] },
+  }, omits: { primary: 'nothing to review (§6.10).' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The empty state (§6.10); screen 22 shows it only as a note.'] },
   { n: 63, frame: 'K2h', slug: 'only-you-sheet', what: 'What tools added, the sheet of a note only the person can see', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     addedRows(s, TOP)
@@ -547,7 +545,7 @@ const K: K[] = [
       const b = q.primaryButton('Add to my profile', y + 16)
       return q.secondaryButton('Reject', b + 12)
     })
-  }, notes: [TAB_NOTE, P3, 'US-31: an agent\'s inference, withheld from every tool (§3.10). Screen 22 names this variant only in a note. "Only you can see this." in the sheet is PROPOSED placement.'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, 'US-31: an agent\'s inference, withheld from every tool (§3.10). Screen 22 names this variant only in a note. "Only you can see this." in the sheet is PROPOSED placement.'] },
   { n: 64, frame: 'K3w', slug: 'saving', what: 'What tools added, sending', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     addedRows(s, TOP)
@@ -558,31 +556,31 @@ const K: K[] = [
       const b = disabled(q, 'Confirm', y + 14)
       return disabled(q, 'Reject', b + 12, 'secondary')
     })
-  }, omits: { primary: 'both actions disabled while sending, "Saving…" (§6.10); drawn greyed.' }, notes: [TAB_NOTE, P3, 'confirmEntry sends hcp/entries/confirm 0.1 with the version shown.'] },
+  }, omits: { primary: 'both actions disabled while sending, "Saving…" (§6.10); drawn greyed.' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'confirmEntry sends hcp/entries/confirm 0.1 with the version shown.'] },
   { n: 65, frame: 'K3c', slug: 'confirmed', what: 'What tools added, confirmed', words: "the plan's words, PROPOSED placement", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     const y = propose(s, TOP, (yy) => s.body('Confirmed. Tools that can read it see that you confirmed it.', yy))
     s.layerRow('<note>', y + 8, { muted: 'Added by <client>' })
-  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, P3, 'The row has left the list. Where the line shows (here, above the list) and for how long is PROPOSED.'] },
+  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The row has left the list. Where the line shows (here, above the list) and for how long is PROPOSED.'] },
   { n: 66, frame: 'K3r', slug: 'rejected', what: 'What tools added, rejected', words: "the plan's words, PROPOSED placement", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     const y = propose(s, TOP, (yy) => s.body('Rejected. The note was deleted.', yy))
     s.layerRow('<note>', y + 8, { muted: 'Added by <client>' })
-  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, P3, 'The VTA sets the entry deleted. Placement of the line is PROPOSED. Reject asks nothing first: see the gap list.'] },
+  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The VTA sets the entry deleted. Placement of the line is PROPOSED. Reject asks nothing first: see the gap list.'] },
   { n: 67, frame: 'K3g', slug: 'note-gone', what: 'What tools added, the note is gone', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     s.bottomSheet((q, y) => {
       y = q.body('This note is no longer there.', y)
       return q.primaryButton('Done', y + 16)
     })
-  }, notes: [TAB_NOTE, P3, 'The tool withdrew it meanwhile; "Done" lists again (K1).'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The tool withdrew it meanwhile; "Done" lists again (K1).'] },
   { n: 68, frame: 'K3e', slug: 'not-confirmed', what: 'What tools added, answer not confirmed', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     s.bottomSheet((q, y) => {
       y = q.errorNotice("We couldn't confirm your answer.", y, 'Look at the note again before choosing.')
       return q.primaryButton('Look again', y + 16)
     })
-  }, notes: [TAB_NOTE, P3, '"same notice as 06" (K3e). "Look again" lists the notes from the VTA and sends nothing again.'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, '"same notice as 06" (K3e). "Look again" lists the notes from the VTA and sends nothing again.'] },
   { n: 69, frame: 'K4', slug: 'add-to-profile', what: '"Add to my profile?"', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     s.bottomSheet((q, y) => {
@@ -594,12 +592,12 @@ const K: K[] = [
       const b = q.primaryButton('Add', y + 14)
       return q.secondaryButton("Don't add", b + 12)
     })
-  }, notes: [TAB_NOTE, P3, 'The existing AddToProfileSheet. Title and buttons are the plan\'s; the two lines are the sheet\'s existing en.json strings, not the plan\'s (the first says "Apps and schools", schools-demo words).'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The existing AddToProfileSheet. Title and buttons are the plan\'s; the two lines are the sheet\'s existing en.json strings, not the plan\'s (the first says "Apps and schools", schools-demo words).'] },
   { n: 70, frame: 'K4s', slug: 'added', what: 'What tools added, added to the profile', words: "the plan's words, PROPOSED placement", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     const y = propose(s, TOP, (yy) => s.body('Added to your profile.', yy))
     s.layerRow('<note>', y + 8, { muted: 'Added by <client>' })
-  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, P3, 'The copy is written, listed back, and only then the original withdrawn. GAP: the existing sheet\'s own done line reads "Added. It\'s under Notes about you."; two done lines.'] },
+  }, omits: { primary: 'a list; a row opens its sheet (§6.10).' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'The copy is written, listed back, and only then the original withdrawn. GAP: the existing sheet\'s own done line reads "Added. It\'s under Notes about you."; two done lines.'] },
   { n: 71, frame: 'K4e', slug: 'not-added', what: '"Add to my profile?", not saved', words: "the plan's words", draw: (s) => {
     s.header('What tools added'); s.tabBar('myAgent')
     s.bottomSheet((q, y) => {
@@ -608,7 +606,7 @@ const K: K[] = [
       const b = q.primaryButton('Add', y + 16)
       return q.secondaryButton("Don't add", b + 12)
     })
-  }, notes: [TAB_NOTE, P3, '"the existing not-saved line of the sheet" (K4e): en.json AddToProfileFailed. The original is kept. GAP: the sheet\'s other line, "Your VTA didn\'t answer, so we don\'t know if it was added.", has no frame here.'] },
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, '"the existing not-saved line of the sheet" (K4e): en.json AddToProfileFailed. The original is kept. GAP: the sheet\'s other line, "Your VTA didn\'t answer, so we don\'t know if it was added.", has no frame here.'] },
   // ---- US-34: which model provider reads
   { n: 72, frame: 'A3m', slug: 'model-providers', what: 'Approve, naming the model providers', words: 'PROPOSED words', draw: (s) => {
     s.header('Approve a request'); s.tabBar('myAgent')
@@ -624,6 +622,24 @@ const K: K[] = [
     s.errorNotice('"<client>" asked for access ending at a time Tessero Keyring can\'t approve, so it was declined.', TOP)
     s.primaryButton('Done', BOTTOM)
   }, notes: [TAB_NOTE, 'GAP (US-5): 7.2 refuses a one-use term over 60 minutes, and §3.2 a non-temporary term or one over 24 h "as today", but §6 has no words. Drawn with the existing ApproveBadTerm string (hcp/copy.ts, itself marked PROPOSED there); "Done" is PROPOSED.'] },
+  // ---- not in this plan: the rows the unscheduled screens would add to screens 10 and 22 (Appendix)
+  { n: 74, frame: 'M0', slug: 'my-agent-home-not-in-plan', what: 'Not in this plan: My Agent home with the key view and notes rows', words: "the plan's words, PROPOSED placement", draw: (s) => {
+    s.header('My Agent', { assumed: 'the plan names "the My Agent home" but not its title; the tab reads "AI agents" when agent connect is on.' })
+    s.tabBar('myAgent')
+    let y = s.placeholder(TOP, [CONTENT_W * 0.6, CONTENT_W * 0.45])
+    y = navRow(s, 'Who can read it', y + 10)
+    y = navRow(s, 'Safety settings', y)
+    y = navRow(s, 'Activity', y)
+    propose(s, y, (yy) => navRow(s, 'What tools added', navRow(s, 'Keys on your VTA', yy)))
+  }, omits: { primary: 'a home of rows; each opens its screen.' }, notes: [TAB_NOTE, NOT_IN_PLAN, 'Screen 10 with "Keys on your VTA" (§6.8) and "What tools added" (§6.10). Their place is PROPOSED.'] },
+  { n: 75, frame: 'D0d', slug: 'grant-details-not-in-plan', what: 'Not in this plan: a write grant\'s details with "What it added"', words: "the plan's words, PROPOSED placement", draw: (s) => {
+    detailsBehind(s)
+    let y = s.placeholder(TOP, [CONTENT_W * 0.7, CONTENT_W * 0.5, CONTENT_W * 0.6])
+    rule(s, y + 10)
+    y = navRow(s, 'Activity', y + 18)
+    propose(s, y, (yy) => navRow(s, 'What it added', yy))
+    s.primaryButton('Revoke', BOTTOM)
+  }, notes: [TAB_NOTE, NOT_IN_PLAN, 'Screen 22 with "What it added" (§6.10), shown for a write grant. Its place is PROPOSED.'] },
 ]
 
 // ---------------------------------------------------------------- web frames (the demo assistant page, the community's member portal)
@@ -732,7 +748,7 @@ const WEB: WF[] = [
     w.box(120, y + 8, 900, 110, '#F04438', '#FEF3F2')
     w.text('Not sent. Your VTA refused: the approval was revoked before this page used it.', 144, y + 26, { size: 18, bold: true, color: '#B42318', width: 840 })
     w.text('VTA answer: invalid-token. Nothing was read and nothing was sent.', 144, y + 74, { size: 15, color: WMUTE, width: 840 })
-    w.note('PROPOSED: the lab P0 journey\'s action leg revokes one approved action before use and records the refusal (7.4). Activity shows the approval and the revoke with no read (proposed 35).', 760)
+    w.note('PROPOSED: the lab journey\'s action leg revokes one approved action before use and records the refusal (7.4). Activity shows the approval and the revoke with no read (proposed 35).', 760)
   }) },
 ]
 
