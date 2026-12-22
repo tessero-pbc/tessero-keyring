@@ -34,8 +34,8 @@ parts apart"); copy them from `PLAN_TEMPLATE.md`.
    names); a term that cannot be avoided gets a plain gloss.
    Then **"Who this is for"**, when the plan has user stories (§1.1): a short
    list with each persona and its one line from the personas list, and one line
-   counting the stories per tier ("Stories: 6 in P0, 3 in P1, 2 in P2, 1
-   dropped"). Copy the personas' words and count the table's rows; add no
+   counting the stories ("Stories: 11, and 1 dropped"; a plan not yet converted
+   from the older format counts them as its table groups them). Copy the personas' words and count the table's rows; add no
    persona, need or story the precision section lacks. A plan with no
    user-facing flow says so in a line.
 2. **The journey diagram**, before any other picture: a `flowchart LR` of what
@@ -375,7 +375,7 @@ whom. It does not re-summarise the plan.
       (not the SVGs in an editor) and, next to a real screenshot, it reads as
       Keyring.
 - [ ] "Who this is for" lists the personas of §1.1 in their own words and the
-      story counts per tier match the table; or the plan says it has no
+      story count matches the table; or the plan says it has no
       user-facing flow.
 - [ ] Each user-facing flow has a walkthrough whose frames use §6's copy and the
       mockups' screens, account for empty, error, waiting, expired, cancel and

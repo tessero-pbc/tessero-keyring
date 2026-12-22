@@ -108,7 +108,7 @@ flowchart LR
 
 **Open decisions**
 
-None blocks the plan. The four questions the planning gate held are decided; see Decisions made, Rev 7. One proposal waits for Brendan and Alberto to agree, not applied: the build order, a slice that gets the team into a room first ([`2026-12-21-bam-merge-review.md`](./agent-control-room-plan/2026-12-21-bam-merge-review.md)); the phases of §7.0 do not apply it. The one thing outside this plan is the phone side of the board sign-in, step 7.32 of the agent connect plan: until it is built the board signs in with GitHub and nothing here waits (this plan's §10).
+None blocks the plan. The four questions the planning gate held are decided; see Decisions made, Rev 7. One proposal waits for Brendan and Alberto to agree, not applied: the build order, a slice that gets the team into a room first ([`2026-12-21-bam-merge-review.md`](./agent-control-room-plan/2026-12-21-bam-merge-review.md)); the phases of this plan's §7.0 do not apply it. The one thing outside this plan is the phone side of the board sign-in, step 7.32 of the agent connect plan: until it is built the board signs in with GitHub and nothing here waits (this plan's §10).
 
 The Farm's answers are an ask with a fallback, not an open decision: the five questions of §3.19 that the Farm's public documents leave open go to the Farm's operator, and the stand-in rooms stay the rooms until they are answered, so only 7.21 on the Farm waits (§10, §11).
 
@@ -365,7 +365,7 @@ flowchart LR
 
 **The plan, read as data.** The service parses graphs with its own copy of the graph functions (graph loading, readiness, chains), vendored into the tool repository from `scripts/plans/graph/plan-graph.ts` and updated only by a maintainer-reviewed PR there; it never imports or runs code from a plan repository's clone. What decides work and merges (each node's type, `needs`, `touches` and the plan section an agent's brief quotes) is read at the commit named by the plan's latest `plan-sign-off` request (§3.5), never at a feature branch head or a PR head; a graph or plan changed after sign-off takes effect only when a maintainer signs off again, and until then the plan shows "The graph changed after sign-off. Steps follow the signed-off graph until a maintainer signs off again." (§6.5 `graph-changed`). Before a plan is signed off (and until the merge gate of 7.12 exists, while the tool merges nothing) the board shows the graph at the head of the branch configured for the plan, for display only. The control paths and the security paths the gate uses (§3.10) come from the service's own configuration and from the signed-off commit, never from a PR.
 
-**Where the tool's own code comes from.** The service, every runner and `crctl` run only from a release of `vti-agent-control-room` that a maintainer has tagged with a signed tag; the installer and `crctl runner start` verify the tag's signature against the maintainers' keys in the runner's configuration (`git verify-tag` with an allowed-signers file) and refuse anything else (setup S13). Agents build the tool on its own feature branch like any plan, but nothing they merge runs on a developer's machine or the service host until a maintainer has merged it into the tool's `main` and released it. **Each phase reaches `main` when it is built.** So that each flow can be tried as soon as it is built, rather than only once the whole plan has merged, `vti-agent-control-room` merges `feat/agent-control-room` into its `main` at the end of each phase of this plan's §7.0: once the phase's tool steps have merged and the packets of the areas they change are approved at that commit, through a PR a maintainer reviews and merges, and a maintainer then tags a signed release on `main`; the phase's tryouts run on that release, and the feature branch carries on into the next phase. No step waits for a tryout, and these releases are not the release gate (§8.2). This is a deliberate exception, for this repository only, to one merge into `main` per plan ([`CLAUDE.md`](./CLAUDE.md), "Implementing a plan: stacked PRs"); the Keyring steps keep the one merge. The Keyring maintainers decided the merge into `main` (this plan's §11, Rev 7); it was decided for each intermediate release, and with the plan now driving straight to completion it happens per phase. Should they reverse it, the alternative is that a maintainer signs release tags on reviewed commits of the tool's feature branch, which the installer verifies the same way; with neither, the tool runs only after its last step merges, and no flow can be tried and no agent can use it to build the rest until then. In the tool repository the runner, the fence, the merge gate, the request checks and the sandbox settings generator are control paths (this plan's §3.10). **Assumption:** signed tags, verified by the installer, are enough to tie a running tool to a maintainer's release; fallback: a maintainer installs by hand from a reviewed commit whose sha the service's configuration records, and each runner reports its build's sha in its heartbeat for the board to compare.
+**Where the tool's own code comes from.** The service, every runner and `crctl` run only from a release of `vti-agent-control-room` that a maintainer has tagged with a signed tag; the installer and `crctl runner start` verify the tag's signature against the maintainers' keys in the runner's configuration (`git verify-tag` with an allowed-signers file) and refuse anything else (setup S13). Agents build the tool on its own feature branch like any plan, but nothing they merge runs on a developer's machine or the service host until a maintainer has merged it into the tool's `main` and released it. **Each phase reaches `main` when it is built.** So that each flow can be tried as soon as it is built, rather than only once the whole plan has merged, `vti-agent-control-room` merges `feat/agent-control-room` into its `main` at the end of each phase of this plan's §7.0: once the phase's tool steps have merged and the packets of the areas they change are approved at that commit, through a PR a maintainer reviews and merges, and a maintainer then tags a signed release on `main`; the phase's tryouts run on that release, and the feature branch carries on into the next phase. No step waits for a tryout, and these releases are not the release gate (this plan's §8.2). This is a deliberate exception, for this repository only, to one merge into `main` per plan ([`CLAUDE.md`](./CLAUDE.md), "Implementing a plan: stacked PRs"); the Keyring steps keep the one merge. The Keyring maintainers decided the merge into `main` (this plan's §11, Rev 7); it was decided for each intermediate release, and with the plan now driving straight to completion it happens per phase. Should they reverse it, the alternative is that a maintainer signs release tags on reviewed commits of the tool's feature branch, which the installer verifies the same way; with neither, the tool runs only after its last step merges, and no flow can be tried and no agent can use it to build the rest until then. In the tool repository the runner, the fence, the merge gate, the request checks and the sandbox settings generator are control paths (this plan's §3.10). **Assumption:** signed tags, verified by the installer, are enough to tie a running tool to a maintainer's release; fallback: a maintainer installs by hand from a reviewed commit whose sha the service's configuration records, and each runner reports its build's sha in its heartbeat for the board to compare.
 
 **Assumption:** the service runs on a small host the team controls, reachable over HTTPS from phones, with a TLS certificate. It needs about the resources of a small web app. Fallback: it runs on a maintainer's machine behind a tunnel, with the board unreachable when that machine sleeps; the runners keep their agents going on their own and catch up when it returns (§3.7, "When the service is away").
 
@@ -1166,7 +1166,6 @@ Screens marked "web" are the board's (desktop or phone), in [`web-mockups/`](./a
 | A1e | [web 12 First run, desktop](./agent-control-room-plan/web-mockups/12-desktop-first-run.svg) | "Get set up": "Signed in", "Your SSH key is on the roster" (or "Ask a maintainer to add your SSH key: `crctl roster add <your key>`"), "Runner up" with `crctl runner start`, "Caps set" | copies a command | ticks each item as it becomes true | H1 | 7.3, `board/empty.test.ts` |
 | A1w | [web 10 Not live, phone](./agent-control-room-plan/web-mockups/10-phone-not-live.svg) | "You're offline." or "The control room isn't answering since <time>. Your runners keep working; nothing new starts."; data marked "as of <time>"; agent cards "Last seen <time>: <phase>" | opens a plan (pages stay open) | reconnects the live feed with backoff; requests are off until it is live | A1 | 7.3, `board/live.e2e.ts` |
 | A1v | A plan on VTC rooms (web, on A2) | "Rooms: VTC, sealed" in the plan header | reads | the service reads the plan's rooms through the VTC adapter | A2 | 7.21, `rooms-port.test.ts` |
-
 | A2 | [web 02 A plan, desktop](./agent-control-room-plan/web-mockups/02-desktop-plan.svg) | the plan strip; agent rows "<agent> · <developer>'s <machine label>", "Writing unit tests for 3 min", "Last push <age> ago"; the job "Investigator pass" with its activity | watches | each `activity` change reaches the board within 5 s | A3 | 7.5, 7.6, `runner/activity.test.ts`, `jobs/investigate.test.ts` |
 | A2d | [web 13 Step drawer, desktop](./agent-control-room-plan/web-mockups/13-desktop-step-drawer.svg) | the step's timeline: claims, phase runs, pushes "Pushed <sha>, <n> files, <time>", checks, verdicts, handoffs, requests with who made them, and "Not merged: <reason>" word for word | reads, closes | serves the step's timeline | A2 | 7.17, `board/step-drawer.test.ts` |
 | A2h | A plan, a step handed off (web, on A2) | "Continued on <developer>'s <machine label>: uses <developer>'s usage" | reads | the service released the claim with `limit` and claimed it for another runner that accepts handoffs | A2 | 7.13, `limits.test.ts` |
@@ -1559,7 +1558,7 @@ don't spend time on elaborate stand-ins. Order the steps so that a person can tr
 each flow, as far as it is built, as early as possible. Each step states what a
 person can newly see or do when it merges, or "nothing visible" with the reason.
 
-The plan drives straight to completion of everything requested: there are no intermediate releases or stages, and the accepted tradeoff is that there is no guaranteed releasable point before the one release gate (§8.2). No step waits for a tryout. So that flows can be tried as they are built, the tool's feature branch is merged into the tool's `main` and a signed release is tagged at the end of each phase (§3.1, "Each phase reaches `main` when it is built"). Stretch work is in the [Appendix](#appendix--not-in-this-plan) and nothing here depends on it. Every step but 7.22, 7.23 and 7.24 is a PR in the tool's own repository (`vti-agent-control-room`); those three are PRs in this repository.
+The plan drives straight to completion of everything requested: there are no intermediate releases or stages, and the accepted tradeoff is that there is no guaranteed releasable point before the one release gate (this plan's §8.2). No step waits for a tryout. So that flows can be tried as they are built, the tool's feature branch is merged into the tool's `main` and a signed release is tagged at the end of each phase (this plan's §3.1, "Each phase reaches `main` when it is built"). Stretch work is in the [Appendix](#appendix--not-in-this-plan) and nothing here depends on it. Every step but 7.22, 7.23 and 7.24 is a PR in the tool's own repository (`vti-agent-control-room`); those three are PRs in this repository.
 
 | Lane | Owner | Steps |
 |---|---|---|
@@ -1575,9 +1574,82 @@ The plan drives straight to completion of everything requested: there are no int
 **Assumption:** the Keyring maintainers work as a parallel lane while the tool maintainers build the service. Reason: 7.22 needs only the roster, the board's read routes and the runner's activity. Fallback: the phone view shrinks to connect and the list, with no agent page, and 7.22's remaining screens are built with 7.23; the board's flows can be tried without them.
 
 <!-- plan-graph:diagram acr: generated by scripts/plans/graph/plan-graph.ts write; do not edit -->
+```mermaid
+flowchart LR
+    acr_7_1["7.1 Plan and GitHub reader"]
+    acr_7_4["7.4 Room port and the stand-in rooms"]
+    acr_7_2["7.2 Sign-in and roster"]
+    acr_7_3["7.3 The board, read-only"]
+    acr_7_5["7.5 Runner, observe mode, and live activity"]
+    acr_7_22["7.22 Keyring: connect and agent status"]
+    acr_7_31["7.31 Sign in to the board with Keyring"]
+    acr_7_6["7.6 First job: the planning-gate investigator pass"]
+    acr_7_7["7.7 Signed requests"]
+    acr_7_8["7.8 Dispatcher: claims and leases"]
+    acr_7_9["7.9 Runner, automatic mode, the sandbox and the fence"]
+    acr_7_10["7.10 Pause, stop, resume and reassign"]
+    acr_7_13["7.13 Limits: usage, machine strain and stalls"]
+    acr_7_11["7.11 Verifiers and the reviewing agent"]
+    acr_7_12["7.12 Merge gate and restacking"]
+    acr_7_28["7.28 Tamper evidence: hash links, checkpoints and the git anchor"]
+    acr_7_14["7.14 Deadlines, forecast and slip"]
+    acr_7_15["7.15 Alerts and escalation"]
+    acr_7_16["7.16 The process jobs"]
+    acr_7_17["7.17 The review queue, the review session and the step drawer"]
+    acr_7_23["7.23 Keyring: pause, resume, revoke and approvals"]
+    acr_7_18["7.18 The people room"]
+    acr_7_19["7.19 Cloud take-in and batch approvals"]
+    acr_7_20["7.20 The open interface and a second adapter"]
+    acr_7_21["7.21 VTC data rooms adapter"]
+    acr_7_24["7.24 Inviting an agent over HCP with a VDC"]
+    acr_7_1 --> acr_7_2
+    acr_7_1 --> acr_7_3
+    acr_7_2 --> acr_7_3
+    acr_7_2 --> acr_7_5
+    acr_7_4 -. contract .-> acr_7_5
+    acr_7_2 --> acr_7_31
+    acr_7_3 --> acr_7_31
+    acr_7_5 --> acr_7_6
+    acr_7_2 --> acr_7_7
+    acr_7_4 --> acr_7_7
+    acr_7_5 --> acr_7_8
+    acr_7_7 --> acr_7_8
+    acr_7_8 --> acr_7_9
+    acr_7_9 --> acr_7_10
+    acr_7_10 --> acr_7_13
+    acr_7_1 --> acr_7_11
+    acr_7_8 --> acr_7_11
+    acr_7_9 --> acr_7_11
+    acr_7_9 --> acr_7_12
+    acr_7_11 --> acr_7_12
+    acr_7_4 --> acr_7_28
+    acr_7_8 --> acr_7_28
+    acr_7_3 --> acr_7_14
+    acr_7_7 --> acr_7_14
+    acr_7_11 --> acr_7_15
+    acr_7_14 --> acr_7_15
+    acr_7_8 --> acr_7_16
+    acr_7_11 --> acr_7_16
+    acr_7_9 --> acr_7_16
+    acr_7_7 --> acr_7_17
+    acr_7_15 --> acr_7_17
+    acr_7_22 --> acr_7_23
+    acr_7_4 --> acr_7_18
+    acr_7_7 --> acr_7_18
+    acr_7_15 --> acr_7_18
+    acr_7_7 --> acr_7_19
+    acr_7_9 --> acr_7_19
+    acr_7_9 --> acr_7_20
+    acr_7_4 --> acr_7_21
+    acr_7_28 --> acr_7_21
+    acr_7_23 --> acr_7_24
+    linkStyle 0,3,10,12,17,24,30 stroke-width:4px
+```
+
+Longest chain of PRs in which each can start only after the one before (8 PRs, thick above; counted in PRs, not effort): 7.1 → 7.2 → 7.5 → 7.8 → 7.9 → 7.11 → 7.15 → 7.17.
 <!-- /plan-graph:diagram -->
 
-*The diagram and its longest chain are generated from [`agent-control-room-plan.graph.json`](./agent-control-room-plan.graph.json); the chain runs through the roster, the runner, the dispatcher, the reviewing agent, the alerts and the review queue to Keyring's actions (7.23) and the invitation (7.24). Steps that are not in each other's "can start after" run in parallel.*
+*The diagram and its longest chain are generated from [`agent-control-room-plan.graph.json`](./agent-control-room-plan.graph.json); the chain runs through the roster, the runner, the dispatcher, the reviewing agent and the alerts to the review queue (7.17); Keyring's screens start beside it and merge after their service side. Steps that are not in each other's "can start after" run in parallel.*
 
 | PR n of N | Step | Base | Can start after |
 |---|---|---|---|
