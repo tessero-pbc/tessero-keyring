@@ -5,7 +5,7 @@
 // import WEB and KEYRING and write them under the names in collab-screens.ts.
 import {
   A3, A5, A9, C, Canvas, DH, DW, M, MH, MONO, MW, PW, PX, RIGHT, TOP, alertCard, desktopChrome, desktopReviewSession, dimmedPlan, esc,
-  key, pageTitle, phoneBottom, phoneTop, round, sectionHead, sheet, subHead, tone, tw, wordmark, wrap, type AlertCard, type Phase, type Tone,
+  key, pageTitle, phoneBottom, phoneTop, round, sectionHead, sheet, subHead, tw, wordmark, wrap, type AlertCard, type Phase, type Tone,
 } from './web-mockups.ts'
 import { CONTENT_W, CONTENT_X, HEADER_BOTTOM, render, textWidth, wrap as kwrap, type Mockup, type Screen } from '../../../../scripts/plans/mockup-kit/kit.ts'
 import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
@@ -150,36 +150,30 @@ const termPanel = (file: string, n: number, what: string, desc: string, lines: [
 
 // ================================================================ web frames
 
-// 1 and 3 · US-1, US-4: P0 Plans cards with a forecast per tier, and "No forecast yet"
-desk('wr-01-p0-plans-forecast.svg', 1, 'P0 Plans cards with "Forecast <date> at the current pace" per tier, and "No forecast yet" (decisions 1 and 3)',
-  'Plans in P0: each card lists its tiers, each with its bar, "<merged> of <total> steps" and, under it, "Forecast <date> at the current pace" (the plan\'s P0 words, §6.2), with no deadline and no status chip until P1; a built tier keeps "Built" and "P0 built: demo due". Third example plan has no merged step to measure a pace from, so its tier reads "No forecast yet" (§6.2 "Plans"). The dates are §6.0\'s p50 forecasts. The layout is the drawing\'s.',
+// 1 and 3 · US-1, US-4: Plans cards before deadlines exist, with a forecast at the current pace, and "No forecast yet"
+desk('wr-01-p0-plans-forecast.svg', 1, 'Plans cards before deadlines exist (7.14), with "Forecast <date> at the current pace", and "No forecast yet" (decisions 1 and 3)',
+  'Plans before deadlines exist (7.14): each card reads "<merged> of <total> steps" over its bar and, under it, "Forecast <date> at the current pace" (§6.2 "Plans"), with no deadline or status chip until 7.14. Third example plan has no merged step to measure a pace from, so it reads "No forecast yet" (§6.2 "Plans"). The dates are §6.0\'s p50 forecasts. The layout is the drawing\'s.',
   (c) => {
     desktopChrome(c, 'Plans')
     pageTitle(c, 'Plans')
-    type TierP = { t: string; m: number; n: number; fc: string; built?: boolean }
-    const plans: { name: string; tiers: TierP[]; need: string; working: string; dots: Phase[]; gate?: string }[] = [
-      { name: 'Another example plan', tiers: [{ t: 'P0', m: 4, n: 6, fc: 'Forecast 3 Apr at the current pace' }, { t: 'P1', m: 0, n: 8, fc: 'Forecast 24 Apr at the current pace' }], need: '2 need a person', working: '1 agent working', dots: ['writing'] },
-      { name: 'Example plan', tiers: [{ t: 'P0', m: 5, n: 5, fc: 'P0 built: demo due', built: true }, { t: 'P1', m: 5, n: 9, fc: 'Forecast 8 Apr at the current pace' }, { t: 'P2', m: 0, n: 7, fc: 'Forecast 20 May at the current pace' }], need: '3 need a person', working: '2 agents working', dots: ['waiting', 'fixing', 'paused'] },
-      { name: 'Third example plan', tiers: [{ t: 'P0', m: 0, n: 5, fc: 'No forecast yet' }], need: '1 needs a person', working: 'No agents working', dots: [], gate: 'Planning gate pending' },
+    const plans: { name: string; m: number; n: number; fc: string; need: string; working: string; dots: Phase[]; gate?: string }[] = [
+      { name: 'Another example plan', m: 4, n: 6, fc: 'Forecast 3 Apr at the current pace', need: '2 need a person', working: '1 agent working', dots: ['writing'] },
+      { name: 'Example plan', m: 10, n: 21, fc: 'Forecast 8 Apr at the current pace', need: '3 need a person', working: '2 agents working', dots: ['waiting', 'fixing', 'paused'] },
+      { name: 'Third example plan', m: 0, n: 5, fc: 'No forecast yet', need: '1 needs a person', working: 'No agents working', dots: [], gate: 'Planning gate pending' },
     ]
     const cw = (PW - 2 * 24) / 3
-    const ch = 400
+    const ch = 240
     plans.forEach((p, i) => {
       const x = PX + i * (cw + 24)
       const y = TOP + 76
       c.card(x, y, cw, ch)
       c.fit(p.name, x + 24, y + 38, cw - 48, { size: 18, weight: 650 })
       if (p.gate) c.text(p.gate, x + 24, y + 64, { size: 14, weight: 600, fill: C.muted })
-      let ty = y + (p.gate ? 104 : 84)
-      for (const t of p.tiers) {
-        c.text(t.t, x + 24, ty, { size: 13, weight: 700 })
-        c.text(`${t.m} of ${t.n} steps`, x + 52, ty, { size: 13, fill: C.muted })
-        if (t.built) c.chip('Built', x + cw - 24 - c.chipW('Built'), ty - 15, tone('Built'))
-        c.bar(x + 24, ty + 10, cw - 48, t.m / t.n, t.m === t.n ? C.green : C.accent)
-        const none = t.fc === 'No forecast yet'
-        c.fit(t.fc, x + 24, ty + 36, cw - 48, { size: 12, weight: t.built || none ? 600 : 400, fill: t.built ? C.green : none ? C.muted : C.ink })
-        ty += 70
-      }
+      const ty = y + (p.gate ? 104 : 84)
+      c.text(`${p.m} of ${p.n} steps`, x + 24, ty, { size: 13, fill: C.muted })
+      c.bar(x + 24, ty + 10, cw - 48, p.m / p.n, p.m === p.n ? C.green : C.accent)
+      const none = p.fc === 'No forecast yet'
+      c.fit(p.fc, x + 24, ty + 36, cw - 48, { size: 12, weight: none ? 600 : 400, fill: none ? C.muted : C.ink })
       const ly = y + ch - 36
       c.line(x + 24, ly - 30, x + cw - 24, ly - 30)
       c.text(p.need, x + 24, ly, { size: 13, weight: 600, fill: C.accent })
@@ -188,7 +182,7 @@ desk('wr-01-p0-plans-forecast.svg', 1, 'P0 Plans cards with "Forecast <date> at 
       p.dots.forEach((d) => { c.dot(wx + 4, ly - 5, d, false, 4.5); wx += 13 })
       c.text(p.working, wx + 6, ly, { size: 13, fill: C.muted })
     })
-    c.text('In P0 there are no deadlines, so no headline, status chip or trend; from P1 the cards are web 01\'s.', PX, TOP + 520, { size: 13, fill: C.faint })
+    c.text('Before deadlines exist (7.14) there is no headline, deadline, status chip or trend; from 7.14 the cards are web 01\'s.', PX, TOP + 76 + ch + 44, { size: 13, fill: C.faint })
   })
 
 // 2 · US-2: Agents, Mine, empty
@@ -222,7 +216,7 @@ phone('wr-09-fence-alert-resolved.svg', 9, 'the fence-refused alert resolved by 
     c.text(res, M + 28, yy + 40, { size: 13, weight: 650, fill: C.green, max: w - 56, lh: 18 })
     yy += 38 + rl * 18 + 26
     yy = c.text('Raised 09:31 · pushed to Ben 09:31 · Ben took it 09:32', M + 20, yy, { size: 12, fill: C.muted, max: w - 40, lh: 17 })
-    c.text('Another example plan · P0', M + 20, yy + 24, { size: 12, fill: C.muted })
+    c.text('Another example plan', M + 20, yy + 24, { size: 12, fill: C.muted })
     c.button('Open', M + 20, y + h - 52, { kind: 'quiet', h: 40, size: 14 })
     phoneBottom(c, 'Now')
   })
@@ -280,26 +274,24 @@ desk('wr-12-handoff-machine-strained.svg', 12, 'the handoff notice for machine s
 
 // 15 · US-21: the deadline preview while computing, and when it fails
 desk('wr-15-deadline-preview-states.svg', 15, 'the deadline preview while the what-if forecast is computed, and when it fails',
-  'Deadlines for Example plan (web 04\'s sheet) while P2\'s new date is being previewed: "→ Forecasting…" with a spinner while the what-if forecast is computed, and, in the inset, "→ No preview for this date. You can still save." when it fails (§6.2 "Set deadlines"). "Save deadlines" stays on in both: the service recomputes the forecast on save anyway (D3).',
+  'Deadlines for Example plan (web 04\'s sheet) while its new date, 10 Apr 2030 as in web 04, is being previewed: "→ Forecasting…" with a spinner while the what-if forecast is computed, and, in the inset, "→ No preview for this date. You can still save." when it fails (§6.2 "Set deadlines"). "Save deadlines" stays on in both: the service recomputes the forecast on save anyway (D3). The date differs from the deadline, so the reason is asked for (§6.2).',
   (c) => {
     desktopChrome(c, 'Plans')
     dimmedPlan(c)
     const sx = sheet(c, 'Deadlines for Example plan', 600)
     const X = sx + 32
     const fw = 600 - 64
-    const tier = (t: string, y: number, date: string, fc: string, focus = false): void => {
-      c.text(t, X, y, { size: 15, weight: 700 })
-      c.field(X + 40, y - 22, 200, date, { focus })
-      c.text(fc, X + 260, y - 2, { size: 13, fill: C.muted })
-    }
-    tier('P0', 120, '20 Mar 2030', 'Built')
-    tier('P1', 180, '15 Apr 2030', 'Forecast 8 Apr, likely by 15 Apr')
-    tier('P2', 240, '31 May 2030', 'Forecast 20 May, likely by 3 Jun', true)
-    const py = 290
-    c.add(`<path d="M${X + 36} ${py - 5} a7 7 0 1 1 7 7" fill="none" stroke="${C.accent}" stroke-width="2.2" stroke-linecap="round"/>`)
-    c.text('→ Forecasting…', X + 62, py, { size: 14, weight: 600, fill: C.ink })
+    c.text('Deadline', X, 120, { size: 15, weight: 700 })
+    c.field(X + 98, 98, 150, '10 Apr 2030', { focus: true })
+    c.text('Forecast 8 Apr, likely by 15 Apr', X, 166, { size: 13, fill: C.muted })
+    c.text('Moved 1 time · First set 1 Apr 2030 · +10 working days', X, 188, { size: 12, weight: 600, fill: C.amber })
+    const py = 236
+    c.add(`<path d="M${X + 4} ${py - 5} a7 7 0 1 1 7 7" fill="none" stroke="${C.accent}" stroke-width="2.2" stroke-linecap="round"/>`)
+    c.text('→ Forecasting…', X + 30, py, { size: 14, weight: 600, fill: C.ink })
     inset(c, X, py + 30, fw, 70, 'If the what-if forecast fails')
-    c.text('→ No preview for this date. You can still save.', X + 40, py + 78, { size: 14, weight: 600, fill: C.muted })
+    c.text('→ No preview for this date. You can still save.', X + 14, py + 78, { size: 14, weight: 600, fill: C.muted })
+    c.text('Reason (required) · Why is it moving?', X, py + 140, { size: 13, weight: 600 })
+    c.field(X, py + 152, fw, '')
     c.button('Save deadlines', X, DH - 90, { kind: 'primary', h: 38, size: 14 })
     c.button('Cancel', X + c.btnW('Save deadlines', 14) + 12, DH - 90, { h: 38, size: 14 })
   })
@@ -364,15 +356,14 @@ desk('wr-18-restack-conflict.svg', 18, 'a restack conflict the agent could not r
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
     c.chip('Rooms: stand-in', PX + tw('Example plan', 24, 650) + 16, TOP + 26, 'grey')
     const rows: GRow[] = [
-      { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, open: true, dots: ['waiting', 'waiting'] },
-      { indent: 1, label: 'controls', count: '1 of 3', frac: 1 / 3, open: true, dots: ['waiting'] },
-      { indent: 2, label: '7.8 Dispatcher', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`', stateTone: C.amber },
-      { indent: 2, label: '7.9 Sandbox', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
-      { indent: 2, label: '7.10 Pause and stop', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+      { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, open: true, dots: ['waiting'] },
+      { indent: 1, label: '7.8 Dispatcher', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`', stateTone: C.amber },
+      { indent: 1, label: '7.9 Sandbox', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
+      { indent: 1, label: '7.10 Pause and stop', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
     ]
     const gb = graph(c, PX, TOP + 76, PW, rows, 270)
     sectionHead(c, 'Waiting for you', PX, gb + 50, 'accent')
-    const card: AlertCard = { subject: '7.8 can\'t restack on feat/example-plan: `packages/core/src/dispatch/claims.ts` conflicts.', why: 'Its agent could not merge the new base. A person resolves it, or another agent tries.', buttons: [['Open PR', 'primary'], ['Reassign', 'secondary']], ownerTake: true, meta: 'Example plan · P1 · just now', tone: 'amber' }
+    const card: AlertCard = { subject: '7.8 can\'t restack on feat/example-plan: `packages/core/src/dispatch/claims.ts` conflicts.', why: 'Its agent could not merge the new base. A person resolves it, or another agent tries.', buttons: [['Open PR', 'primary'], ['Reassign', 'secondary']], ownerTake: true, meta: 'Example plan · just now', tone: 'amber' }
     alertCard(c, card, PX, gb + 66, 860)
   })
 
@@ -423,25 +414,26 @@ desk('wr-20-signed-off-at.svg', 20, 'the graph-changed banner with "Signed off a
     const vx = PX + 18 + tw('Signed off at ', 13) + 70
     c.text('· View changes', vx, y + 56, { size: 13, weight: 600, fill: C.accent })
     c.button('Sign off plan', RIGHT - 12 - c.btnW('Sign off plan'), y + 22, { kind: 'primary' })
-    ;[0, 1, 2].forEach((i) => c.card(PX + i * ((PW - 32) / 3 + 16), y + 92, (PW - 32) / 3, 118))
+    c.card(PX, y + 92, PW, 118)
     c.card(PX, y + 226, 640, DH - y - 250)
     c.card(PX + 664, y + 226, PW - 664, DH - y - 250)
   })
 
 // 23 · US-53: "Free" as a step-row state
 desk('wr-23-step-row-free.svg', 23, 'the step-row state "Free"',
-  'Example plan\'s graph opened to P2 after agent-9 was revoked: 7.18\'s row reads "Free" (the word the agent card, US-12 and US-53 already use) until an agent claims it; the dispatcher offers it as it offers "Ready". Grouping 7.18–7.20 under one area is the drawing\'s choice (§6.0 gives no areas for P2); 7.19\'s "Blocked by 7.14" and 7.20\'s "Ready" follow Keyring 07.',
+  'Example plan\'s graph with rooms open after agent-9 was revoked: 7.18\'s row reads "Free" (the word the agent card, US-12 and US-53 already use) until an agent claims it; the dispatcher offers it as it offers "Ready". 7.18 sits in rooms as in web 02, with 7.6, 7.7 and 7.11 (§6.0); the area\'s three other steps, merged ones §6.0 does not name, are not drawn.',
   (c) => {
     desktopChrome(c, 'Plans')
     c.text('Example plan', PX, TOP + 44, { size: 24, weight: 650 })
     c.chip('Rooms: stand-in', PX + tw('Example plan', 24, 650) + 16, TOP + 26, 'grey')
     graph(c, PX, TOP + 76, 900, [
-      { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, dots: ['waiting', 'fixing'] },
-      { indent: 0, label: 'P2', count: '0 of 7', frac: 0, open: true, dots: [] },
-      { indent: 1, label: 'board', count: '0 of 3', frac: 0, open: true, dots: [] },
-      { indent: 2, label: '7.18 People room', count: '0 of 1', frac: 0, dots: [], state: 'Free', stateTone: C.accent },
-      { indent: 2, label: '7.19 Cloud take-in', count: '0 of 1', frac: 0, dots: [], state: 'Blocked by 7.14', stateTone: C.muted },
-      { indent: 2, label: '7.20 Open interface', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+      { indent: 0, label: 'rooms', count: '4 of 7', frac: 4 / 7, open: true, dots: ['waiting'] },
+      { indent: 1, label: '7.6 Room port', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person', stateTone: C.amber },
+      { indent: 1, label: '7.7 Signed requests', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
+      { indent: 1, label: '7.11 Verifiers', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+      { indent: 1, label: '7.18 People room', count: '0 of 1', frac: 0, dots: [], state: 'Free', stateTone: C.accent },
+      { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, dots: ['fixing'] },
+      { indent: 0, label: 'board', count: '3 of 6', frac: 3 / 6, dots: [] },
     ])
   })
 
@@ -497,7 +489,7 @@ desk('wr-28-ask-card-refused.svg', 28, 'a runner\'s refusal shown on the ask car
     c.text('agent-3 asks Ana:', PX + 66, y + 30, { size: 14, weight: 650 })
     c.text('Waiting for Ana · 25 min', PX + mw - 20, y + 30, { size: 13, weight: 600, fill: C.amber, anchor: 'end' })
     c.text('Keep the old endpoint?', PX + 66, y + 56, { size: 14 })
-    c.text('Recommendation: keep it for now and remove it in P2', PX + 66, y + 82, { size: 14, fill: C.muted })
+    c.text('Recommendation: keep it for now and remove it once clients have moved', PX + 66, y + 82, { size: 14, fill: C.muted })
     let bx = c.button('Accept assumption', PX + 66, y + 104, { kind: 'primary' }) + 8
     bx = c.button('Hold step', bx, y + 104) + 8
     c.button('Reassign', bx, y + 104)
@@ -539,7 +531,7 @@ desk('wr-32-stand-in-kept.svg', 32, 'the queued alert when a host keeps its sign
     desktopChrome(c, 'Now')
     pageTitle(c, 'Now')
     sectionHead(c, 'Waiting for you', PX, TOP + 90, 'accent', '· 1 · just now')
-    alertCard(c, { subject: 'Example plan stays on the stand-in rooms: the host keeps its signal delay.', why: "Live updates would wait for the host's delay.", buttons: [['Open plan', 'primary']], ownerTake: true, meta: 'Example plan · P2 · just now', tone: 'amber' }, PX, TOP + 106, 860)
+    alertCard(c, { subject: 'Example plan stays on the stand-in rooms: the host keeps its signal delay.', why: "Live updates would wait for the host's delay.", buttons: [['Open plan', 'primary']], ownerTake: true, meta: 'Example plan · just now', tone: 'amber' }, PX, TOP + 106, 860)
   })
 
 // ================================================================ terminal panels

@@ -24,30 +24,30 @@
   <text font-size="24" font-weight="650" fill="#1D2330"><tspan x="256" y="100">Review queue</tspan></text>
   <rect x="256" y="126" width="249" height="36" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
   <text font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="380.5" y="149.04">Start reviewing (4, ~45 min)</tspan></text>
-  <rect x="515" y="126" width="186" height="36" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
-  <text font-size="14" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="608" y="149.04">Clear what blocks P0</tspan></text>
+  <rect x="515" y="126" width="194" height="36" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+  <text font-size="14" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="612" y="149.04">Clear the critical path</tspan></text>
   <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="256" y="196">Security reads</tspan></text>
   <rect x="256" y="207" width="720" height="106" rx="10" fill="#000000" opacity="0.04"/>
   <rect x="256" y="206" width="720" height="106" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="276" y="234">PR #57 crosses a security boundary and needs your read.</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="256">Another example plan · controls · P0 · 50 min · +212 −40 in 6 files</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="256">Another example plan · controls · 50 min · +212 −40 in 6 files</tspan></text>
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="end"><tspan x="956" y="234">Slack 2 working days</tspan></text>
   <text font-size="12" fill="#5F6B7A" text-anchor="end"><tspan x="956" y="256">~10 min</tspan></text>
-  <text font-size="12" fill="#1D2330"><tspan x="276" y="278">Costs P0 ~1.5 days per day waiting</tspan></text>
+  <text font-size="12" fill="#1D2330"><tspan x="276" y="278">Costs the plan ~1.5 days per day waiting</tspan></text>
   <text font-size="12" font-weight="600" fill="#3B5BDB" text-anchor="end"><tspan x="956" y="278">View diff</tspan></text>
   <text font-size="12" font-weight="600" fill="#A35F00"><tspan x="276" y="296">Becomes urgent tomorrow 10:00</tspan></text>
   <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="256" y="338">Decision batches</tspan></text>
   <rect x="256" y="349" width="720" height="74" rx="10" fill="#000000" opacity="0.04"/>
   <rect x="256" y="348" width="720" height="74" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="276" y="376">4 decisions to accept or reject.</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="398">Example plan · P1 · 3 h</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="398">Example plan · 3 h</tspan></text>
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="end"><tspan x="956" y="376">Slack 5 working days</tspan></text>
   <text font-size="12" fill="#5F6B7A" text-anchor="end"><tspan x="956" y="398">~10 min</tspan></text>
   <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="256" y="448">Review packets</tspan></text>
   <rect x="256" y="459" width="720" height="74" rx="10" fill="#000000" opacity="0.04"/>
   <rect x="256" y="458" width="720" height="74" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="276" y="486">Review packet for board is ready.</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="508">Example plan · board · P1 · 20 min</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="276" y="508">Example plan · board · 20 min</tspan></text>
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="end"><tspan x="956" y="486">Slack 5 working days</tspan></text>
   <text font-size="12" fill="#5F6B7A" text-anchor="end"><tspan x="956" y="508">~20 min</tspan></text>
   <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="256" y="558">Drafts to approve</tspan></text>

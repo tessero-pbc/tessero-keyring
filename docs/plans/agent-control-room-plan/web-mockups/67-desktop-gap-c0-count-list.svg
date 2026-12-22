@@ -40,6 +40,6 @@
   <rect x="912" y="90" width="496" height="58" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <rect x="913" y="98" width="4" height="42" rx="2" fill="#C0352B"/>
   <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="932" y="114">agent-7 tried to push to main and was stopped.</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="932" y="134">Another example plan · P0</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="932" y="134">Another example plan</tspan></text>
   <text font-size="13" font-weight="600" fill="#1E7A46" text-anchor="end"><tspan x="1392" y="134">Ben has it · 8 min</tspan></text>
 </svg>

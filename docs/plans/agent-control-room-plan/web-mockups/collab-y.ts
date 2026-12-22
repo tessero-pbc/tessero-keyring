@@ -177,7 +177,7 @@ const noticeRow = (x: number, w: number, subject: string, why: string | undefine
 
 const dimmed = (c: Canvas, title: string): void => {
   pageTitle(c, title)
-  ;[0, 1, 2].forEach((i) => c.card(PX + i * ((PW - 32) / 3 + 16), TOP + 70, (PW - 32) / 3, 118))
+  c.card(PX, TOP + 70, PW, 118)
   c.card(PX, TOP + 204, 640, DH - TOP - 228)
   c.card(PX + 664, TOP + 204, PW - 664, DH - TOP - 228)
   c.scrim(DW, DH)
@@ -185,9 +185,9 @@ const dimmed = (c: Canvas, title: string): void => {
 
 // ---------------------------------------------------------------- review queue, parameterised (web 05's layout)
 interface QI { group: string; subject: string; facts: string; slack: string; read: string; cost?: string; diff?: boolean; becomes?: string; red?: string; tick?: boolean; result?: [string, Tone] }
-const Q_PR57: QI = { group: 'Security reads', subject: PR57, facts: 'Another example plan · controls · P0 · 50 min · +212 −40 in 6 files', diff: true, slack: 'Slack 2 working days', cost: 'Costs P0 ~1.5 days per day waiting', read: '~10 min', becomes: BECOMES }
-const Q_DEC: QI = { group: 'Decision batches', subject: DECISIONS, facts: 'Example plan · P1 · 3 h', slack: 'Slack 5 working days', read: '~10 min' }
-const Q_PKT: QI = { group: 'Review packets', subject: PACKET, facts: 'Example plan · board · P1 · 20 min', slack: 'Slack 5 working days', read: '~20 min' }
+const Q_PR57: QI = { group: 'Security reads', subject: PR57, facts: 'Another example plan · controls · 50 min · +212 −40 in 6 files', diff: true, slack: 'Slack 2 working days', cost: 'Costs the plan ~1.5 days per day waiting', read: '~10 min', becomes: BECOMES }
+const Q_DEC: QI = { group: 'Decision batches', subject: DECISIONS, facts: 'Example plan · 3 h', slack: 'Slack 5 working days', read: '~10 min' }
+const Q_PKT: QI = { group: 'Review packets', subject: PACKET, facts: 'Example plan · board · 20 min', slack: 'Slack 5 working days', read: '~20 min' }
 const Q_DRAFT: QI = { group: 'Drafts to approve', subject: 'Upstream check draft ready for Third example plan.', facts: 'Third example plan · 1 day', slack: 'No deadline', read: '~5 min' }
 type TakeIn = 'ready' | 'taking' | 'done' | 'none'
 const queuePage = (c: Canvas, items: QI[], o: { takeIn?: TakeIn; top?: (y: number) => void; start?: boolean } = {}): void => {
@@ -195,7 +195,7 @@ const queuePage = (c: Canvas, items: QI[], o: { takeIn?: TakeIn; top?: (y: numbe
   pageTitle(c, 'Review queue')
   if (o.start ?? true) {
     const bx = c.button('Start reviewing (4, ~45 min)', PX, TOP + 70, { kind: 'primary', h: 36, size: 14 }) + 10
-    const bx2 = c.button('Clear what blocks P0', bx, TOP + 70, { h: 36, size: 14 }) + 10
+    const bx2 = c.button('Clear the critical path', bx, TOP + 70, { h: 36, size: 14 }) + 10
     o.top?.(bx2)
   }
   const lw = 720
@@ -271,8 +271,8 @@ const peopleRoom = (c: Canvas, mode: 'answered' | 'empty'): void => {
       const end = text ? c.text(text, PX + 44, y + 36, { size: 14, max: mw - 60 }) : y + 12
       y = end + 30
     }
-    msg('Control room', 'service', '', 'P0 built: 12 PRs merged, 9 working days, 2 working days early against its deadline', 'system')
-    msg('Control room', 'service', '25 Mar 2030', 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', 'system')
+    msg('Control room', 'service', '', 'Example plan: 10 of 21 steps merged, 2 in flight, 3 waiting on people, forecast 8 Apr', 'system')
+    msg('Control room', 'service', '25 Mar 2030', 'Ana moved the deadline of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', 'system')
     msg("agent-3 · Ana's machine 1", 'agent', '09:15', '', 'agent')
     y -= 18
     const h = 196
@@ -281,7 +281,7 @@ const peopleRoom = (c: Canvas, mode: 'answered' | 'empty'): void => {
     const wl = 'Answered by Ana: Accept assumption'
     c.chip(wl, PX + mw - 20 - c.chipW(wl), y + 13, 'green')
     c.text('Keep the old endpoint?', PX + 66, y + 56, { size: 14 })
-    c.text('Recommendation: keep it for now and remove it in P2', PX + 66, y + 82, { size: 14, fill: C.muted })
+    c.text('Recommendation: keep it for now and remove it once clients have moved', PX + 66, y + 82, { size: 14, fill: C.muted })
     c.line(PX + 66, y + 108, PX + mw - 20, y + 108)
     c.avatar(PX + 80, y + 140, 'Ben', 'person', 13)
     c.text('Ben (not asked)', PX + 102, y + 134, { size: 13, weight: 650 })
@@ -294,7 +294,7 @@ const peopleRoom = (c: Canvas, mode: 'answered' | 'empty'): void => {
 }
 
 // ---------------------------------------------------------------- Ben's Now on a phone (developer view)
-const FENCE_CARD: AlertCard = { subject: FENCE.subject, why: 'Stop and hold keeps the step from another agent.', buttons: [['Stop agent…', 'primary'], ['Pause agent', 'secondary']], owner: FENCE.owner, meta: 'Another example plan · P0', tone: 'red' }
+const FENCE_CARD: AlertCard = { subject: FENCE.subject, why: 'Stop and hold keeps the step from another agent.', buttons: [['Stop agent…', 'primary'], ['Pause agent', 'secondary']], owner: FENCE.owner, meta: 'Another example plan', tone: 'red' }
 const benNow = (c: Canvas, y: number): number => {
   const w = MW - 2 * M
   sectionHead(c, 'Urgent', M, y + 18, 'red')
@@ -460,7 +460,7 @@ phone('wy-12-c1-web-push.svg', 'C1', 'the urgent web push on a locked phone', 'T
   c.rect(M + 16, y + 16, 22, 22, { r: 6, fill: C.accent })
   c.text('Control room', M + 48, y + 33, { size: 13, weight: 650 })
   c.text('now', M + w - 16, y + 33, { size: 12, fill: C.muted, anchor: 'end' })
-  c.text('PR #57 security read. Slack used up: P0 forecast 3 Apr, deadline 5 Apr. Open: …', M + 16, y + 62, { size: 15, max: w - 32, lh: 21 })
+  c.text('PR #57 security read. Slack used up: forecast 3 Apr, deadline 5 Apr. Open: …', M + 16, y + 62, { size: 15, max: w - 32, lh: 21 })
   const half = (w - 40) / 2
   c.button("I'll take it", M + 16, y + 136, { h: 44, size: 15, w: half })
   c.button('Open', M + 24 + half, y + 136, { h: 44, size: 15, w: half })
@@ -528,7 +528,7 @@ desk('wy-17-gap-c0-count-list.svg', 'C0', 'the list a count of "Since you last l
   c.scrim(DW, DH)
   const sx = sheet(c, '1 stop (fence)')
   c.card(sx + 32, 90, 560 - 64, 58, { left: C.red })
-  listRow(c, sx + 36, 90, 560 - 68, FENCE.subject, 'Another example plan · P0', [FENCE.owner, C.green])
+  listRow(c, sx + 36, 90, 560 - 68, FENCE.subject, 'Another example plan', [FENCE.owner, C.green])
 })
 
 // US-17 C2w
@@ -557,22 +557,22 @@ desk('wy-19-a2h-handed-off.svg', 'A2h', '"Continued on <developer>\'s <machine l
 })
 
 // US-20 C5 queue
-desk('wy-20-c5-escalated-queue.svg', 'C5', 'the review queue with an escalated item in red', 'An invented later moment: tomorrow 10:00, PR #57\'s slack reached one working day, so the item is urgent and reads "<subject>. Waiting on you is now making P0 late." in red. "Slack 1 working day" is the plan\'s singular (§6.2 "Review queue"); the age is an invented example.', (c) => {
-  queuePage(c, [{ ...Q_PR57, facts: 'Another example plan · controls · P0 · 1 day · +212 −40 in 6 files', slack: 'Slack 1 working day', becomes: undefined, red: 'PR #57 crosses a security boundary and needs your read. Waiting on you is now making P0 late.' }, Q_DEC, Q_PKT, Q_DRAFT])
+desk('wy-20-c5-escalated-queue.svg', 'C5', 'the review queue with an escalated item in red', 'An invented later moment: tomorrow 10:00, PR #57\'s slack reached one working day, so the item is urgent and reads "<subject>. Waiting on you is now making Another example plan late." in red. "Slack 1 working day" is the plan\'s singular (§6.2 "Review queue"); the age is an invented example.', (c) => {
+  queuePage(c, [{ ...Q_PR57, facts: 'Another example plan · controls · 1 day · +212 −40 in 6 files', slack: 'Slack 1 working day', becomes: undefined, red: 'PR #57 crosses a security boundary and needs your read. Waiting on you is now making Another example plan late.' }, Q_DEC, Q_PKT, Q_DRAFT])
 })
 
 // US-20 C5 on Now
-phone('wy-21-c5-escalated-now.svg', 'C5', 'the escalated item under "Urgent" on Now', 'The same moment on Ana\'s phone: the `escalated` alert keeps the subject and adds "Waiting on you is now making P0 late."; its why line is §6.5\'s "Slack used up: <tier> forecast <p50>, deadline <date>."; it carries `sec-read`\'s actions ("Read on GitHub", "Hold step"). Its age and owner line are invented values.', (c) => {
+phone('wy-21-c5-escalated-now.svg', 'C5', 'the escalated item under "Urgent" on Now', 'The same moment on Ana\'s phone: the `escalated` alert keeps the subject and adds "Waiting on you is now making Another example plan late."; its why line is §6.5\'s "Slack used up: forecast <p50>, deadline <date>."; it carries `sec-read`\'s actions ("Read on GitHub", "Hold step"). Its age and owner line are invented values.', (c) => {
   phoneTop(c, 'Now')
   sectionHead(c, 'Urgent', M, 130, 'red')
   subHead(c, 'Yours', M, 160)
-  const y = alertCard(c, { subject: `${PR57} Waiting on you is now making P0 late.`, why: 'Slack used up: P0 forecast 3 Apr, deadline 5 Apr.', buttons: [['Read on GitHub', 'primary'], ['Hold step', 'secondary']], owner: 'Ana has it · 1 day', meta: '1 day · Another example plan · P0', tone: 'red' }, M, 168, MW - 2 * M, { size: 15, btnH: 44, stack: true }) + 16
+  const y = alertCard(c, { subject: `${PR57} Waiting on you is now making Another example plan late.`, why: 'Slack used up: forecast 3 Apr, deadline 5 Apr.', buttons: [['Read on GitHub', 'primary'], ['Hold step', 'secondary']], owner: 'Ana has it · 1 day', meta: '1 day · Another example plan', tone: 'red' }, M, 168, MW - 2 * M, { size: 15, btnH: 44, stack: true }) + 16
   alertCard(c, Q76_CARD(), M, y, MW - 2 * M, { size: 15, btnH: 44, stack: true })
   phoneBottom(c, 'Now')
 })
 
 // US-24 C6
-desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "P0 built: exit demonstration due."', 'A new milestone shows in a "Milestones" section under the strip, with, for a built tier, the links "Demo" and "UAT script" (§6.2 "Now"). The card carries §6.5 `tier-built`\'s actions "Open checklist" and "Record demo". Below a dashed line, an annotation of another moment: `gate-passed` for Third example plan (in §6.0 its gate is still pending).', (c) => {
+desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "<plan> built: release gate due."', 'An invented later moment, when Example plan is built (in §6.0 it is at 10 of 21): a new milestone shows in a "Milestones" section under the strip, with the gate\'s demonstration and UAT script linked, "Demo" and "UAT script" (§6.1 C6, §6.2 "Now"). The card carries §6.5 `plan-built`\'s subject and its actions "Open checklist" and "Record demo". Below a dashed line, an annotation of another moment: `gate-passed` for Third example plan (in §6.0 its gate is still pending).', (c) => {
   desktopChrome(c, 'Now')
   pageTitle(c, 'Now')
   let y = since(c, PX, TOP + 64, PW) + 34
@@ -590,7 +590,7 @@ desk('wy-22-c6-milestone.svg', 'C6', 'the milestone card "P0 built: exit demonst
     c.button('Open', bx, yy + h - 48, { kind: 'quiet' })
     return yy + h
   }
-  y = ms(y + 14, 'P0 built: exit demonstration due.', 'Example plan · P0', ['Demo', 'UAT script'], [['Open checklist', 'primary'], ['Record demo', 'secondary']]) + 30
+  y = ms(y + 14, 'Example plan built: release gate due.', 'Example plan', ['Demo', 'UAT script'], [['Open checklist', 'primary'], ['Record demo', 'secondary']]) + 30
   c.line(PX, y, PX + w, y, C.faint, 'stroke-dasharray="6 5"')
   c.text('Annotation: another moment', PX + w + 16, y + 4, { size: 11, weight: 600, fill: C.faint })
   ms(y + 22, 'Third example plan passed its planning gate.', 'Third example plan', [], [['Sign off plan', 'primary'], ['Open plan', 'secondary']])
@@ -616,7 +616,7 @@ phone('wy-23-c7-snooze-anyway.svg', 'C7', '"Snooze (becomes urgent at <time> any
   y += 52
   c.button('Snooze (becomes urgent at 10:00 anyway)', ix, y, { h: 44, size: 14, w: iw })
   y += 70
-  c.text('1 day · Another example plan · P0', ix, y, { size: 13, fill: C.muted })
+  c.text('1 day · Another example plan', ix, y, { size: 13, fill: C.muted })
   c.text('Ana has it · 1 day', ix, y + 20, { size: 13, weight: 600, fill: C.green })
   phoneBottom(c, 'Now')
 })
@@ -634,7 +634,7 @@ overlay('wy-25-gap-c7-push-blocked.svg', desktopNotifications(), 'C7', 'web push
 })
 
 // US-19 C4 empty
-desk('wy-26-c4-empty.svg', 'C4', 'empty: "The queue is empty."', 'The review queue with nothing in it. Hiding "Start reviewing" and "Clear what blocks <tier>" when empty is the drawing\'s choice.', (c) => {
+desk('wy-26-c4-empty.svg', 'C4', 'empty: "The queue is empty."', 'The review queue with nothing in it. Hiding "Start reviewing" and "Clear the critical path" when empty is the drawing\'s choice.', (c) => {
   desktopChrome(c, 'Review queue')
   pageTitle(c, 'Review queue')
   c.text('The queue is empty.', PX, TOP + 120, { size: 16, fill: C.muted })
@@ -652,7 +652,7 @@ desk('wy-27-c4s-end.svg', 'C4s', 'the end of a review session: "Queue clear."', 
 })
 
 // US-41 C4b ticked
-desk('wy-28-c4b-ticked.svg', 'C4b', 'review queue items ticked: "Approve <n> · one passkey"', 'From P2, a tick box per approval (§6.2). Decided (D25 7): only review packets can be ticked; a decision batch is opened, read and accepted at its end, so it has no box (nor do PR #57\'s read, a GitHub review, or the draft, a PR). The packet is ticked: "Approve 1 · one passkey". The button\'s place beside "Start reviewing" is the drawing\'s choice.', (c) => {
+desk('wy-28-c4b-ticked.svg', 'C4b', 'review queue items ticked: "Approve <n> · one passkey"', 'From 7.19, a tick box per approval (§6.2). Decided (D25 7): only review packets can be ticked; a decision batch is opened, read and accepted at its end, so it has no box (nor do PR #57\'s read, a GitHub review, or the draft, a PR). The packet is ticked: "Approve 1 · one passkey". The button\'s place beside "Start reviewing" is the drawing\'s choice.', (c) => {
   queuePage(c, [Q_PR57, Q_DEC, { ...Q_PKT, tick: true }, Q_DRAFT], { top: (x) => { c.button('Approve 1 · one passkey', x, TOP + 70, { kind: 'primary', h: 36, size: 14 }) } })
 })
 
@@ -667,46 +667,40 @@ desk('wy-30-gap-c4-retro-draft.svg', 'C4', 'the weekly slip retro as a `draft` i
 })
 
 // US-21 D3
-overlay('wy-31-d3-saved.svg', desktopPlan(), 'D3', '"Deadlines saved. Forecast updated." and the new P2 deadline', 'After "Save deadlines" with P2 set to 31 May 2030 (web 04): the toast, and the P2 tile now with "Deadline 31 May 2030" and the chip "At risk" (forecast 20 May, likely by 3 Jun, as web 04 previewed). The other maintainers get a `notice` (Dana\'s, wy-45).', (c) => {
-  const tW = (PW - 32) / 3
-  const x = PX + 2 * (tW + 16)
+overlay('wy-31-d3-saved.svg', desktopPlan(), 'D3', '"Deadlines saved. Forecast updated." and the new deadline', 'After "Save deadlines" with Example plan\'s deadline moved to 10 Apr 2030 (web 04): the toast, and the plan strip now with "Deadline 10 Apr 2030", the chip "At risk" (forecast 8 Apr, likely by 15 Apr, as web 04 previewed), "Why at risk", and the revision line counting the second move in §6.2\'s form, "Moved 2 times · First set 1 Apr 2030 · +7 working days". The other maintainers get a `notice` (Dana\'s, wy-45).', (c) => {
   const sy = TOP + 70
-  c.card(x, sy, tW, 132)
-  c.text('P2', x + 16, sy + 26, { size: 15, weight: 700 })
-  c.text('0 of 7 steps', x + 46, sy + 26, { size: 13, fill: C.muted })
-  c.chip('At risk', x + tW - 16 - c.chipW('At risk'), sy + 10, 'amber')
-  c.bar(x + 16, sy + 38, tW - 32, 0)
-  c.fit('Forecast 20 May, likely by 3 Jun', x + 16, sy + 66, tW - 32, { size: 12, fill: C.muted })
-  c.text('Deadline 31 May 2030', x + 16, sy + 86, { size: 12, weight: 600 })
-  c.text('Why at risk', x + 16, sy + 108, { size: 12, weight: 600, fill: C.accent })
+  c.card(PX, sy, PW, 132)
+  c.text('10 of 21 steps', PX + 16, sy + 26, { size: 15, weight: 700 })
+  c.chip('At risk', RIGHT - 16 - c.chipW('At risk'), sy + 10, 'amber')
+  c.bar(PX + 16, sy + 38, PW - 32, 10 / 21, C.accent)
+  c.text('Forecast 8 Apr, likely by 15 Apr', PX + 16, sy + 68, { size: 13, fill: C.muted })
+  c.text('Deadline 10 Apr 2030', PX + 16, sy + 90, { size: 13, weight: 600 })
+  c.text('Why at risk', RIGHT - 16, sy + 90, { size: 13, weight: 600, fill: C.accent, anchor: 'end' })
+  c.text('Moved 2 times · First set 1 Apr 2030 · +7 working days', PX + 16, sy + 112, { size: 12, weight: 600, fill: C.amber })
   toastD(c, 'Deadlines saved. Forecast updated.', undefined, { x: PX + 330, y: DH - 92 })
 })
 
 // deadlines sheet for Another example plan
-const deadlinesAnother = (c: Canvas, p0: string, p0focus: boolean, p1: string, p1focus: boolean, mid: (y: number) => number): void => {
+const deadlinesAnother = (c: Canvas, date: string, focus: boolean, mid: (y: number) => number): void => {
   desktopChrome(c, 'Plans')
   dimmed(c, 'Another example plan')
   const sx = sheet(c, 'Deadlines for Another example plan', 600)
-  const fx = sx + 72
-  const ix = sx + 240
+  const fx = sx + 130
+  const ix = sx + 300
   const iw = DW - 32 - ix
   let y = 96
-  c.text('P0', sx + 32, y + 24, { size: 15, weight: 700 })
-  c.field(fx, y, 150, p0, { focus: p0focus })
+  c.text('Deadline', sx + 32, y + 24, { size: 15, weight: 700 })
+  c.field(fx, y, 150, date, { focus })
   c.fit('Forecast 3 Apr, likely by 10 Apr', ix, y + 23, iw, { size: 13, fill: C.muted })
-  y = mid(y + 50)
-  c.text('P1', sx + 32, y + 24, { size: 15, weight: 700 })
-  c.field(fx, y, 150, p1, { focus: p1focus, hint: p1 === 'No deadline' })
-  c.fit('Forecast 24 Apr, likely by 3 May', ix, y + 23, iw, { size: 13, fill: C.muted })
-  y += 70
+  y = mid(y + 66) + 10
   c.button('Save deadlines', sx + 32, y, { kind: 'primary', h: 38, size: 14 })
   c.button('Cancel', sx + 32 + c.btnW('Save deadlines', 14) + 10, y, { h: 38, size: 14 })
 }
 
 // US-22 D4
-desk('wy-32-d4-revising.svg', 'D4', 'revising a deadline: "Reason (required) · Why is it moving?"', 'Another example plan\'s P0 moved from 5 Apr 2030 to its likely date, 10 Apr 2030 (the "Use likely date (10 Apr)" lever of web 14). Once the date differs from its deadline the reason is required. Under a dashed line, an annotation of what the tier shows after saving; its "+3 working days" and the "<why>" are invented values.', (c) => {
-  deadlinesAnother(c, '10 Apr 2030', true, 'No deadline', false, (y) => {
-    const fx = DW - 600 + 72
+desk('wy-32-d4-revising.svg', 'D4', 'revising a deadline: "Reason (required) · Why is it moving?"', 'Another example plan\'s deadline moved from 5 Apr 2030 to its likely date, 10 Apr 2030 (the "Use likely date (10 Apr)" lever of web 14). Once the date differs from its deadline the reason is required. Under a dashed line, an annotation of what the plan strip shows after saving; its "+3 working days" and the "<why>" are invented values.', (c) => {
+  deadlinesAnother(c, '10 Apr 2030', true, (y) => {
+    const fx = DW - 600 + 32
     const w = DW - 32 - fx
     c.rect(fx, y, w, 46, { r: 8, fill: C.greenSoft })
     c.fit('→ On track (likely by 10 Apr)', fx + 14, y + 29, w - 28, { size: 13, weight: 600, fill: C.green })
@@ -724,10 +718,10 @@ desk('wy-32-d4-revising.svg', 'D4', 'revising a deadline: "Reason (required) · 
 })
 
 // US-22 D4d
-desk('wy-33-d4d-refused.svg', 'D4d', '"P1\'s deadline can\'t be before P0\'s."', 'Ana enters 1 Apr 2030 for P1 of Another example plan, before P0\'s 5 Apr 2030; the refusal stays on the sheet until dismissed and nothing changes. (A developer sees "Set deadlines" disabled with its rule, decided by D25 3, so "Not allowed: only a maintainer can set deadlines" comes only from a page loaded before a role change.)', (c) => {
-  deadlinesAnother(c, '5 Apr 2030', false, '1 Apr 2030', true, (y) => {
-    const fx = DW - 600 + 72
-    return kept(c, "P1's deadline can't be before P0's.", fx, y, DW - 32 - fx) + 24
+desk('wy-33-d4d-refused.svg', 'D4d', '"Not allowed: only a maintainer can set deadlines"', 'D4d, the plan\'s only refusal on this sheet: a request to move Another example plan\'s deadline to 10 Apr 2030 is refused with "Not allowed: only a maintainer can set deadlines", kept on the sheet until dismissed; nothing changes (§6.1 Flow D). A person who is not a maintainer sees "Set deadlines" disabled with its rule (decided by D25 3), so the message answers only a page loaded before a role change (§6.5 "Actions per reason"); drawn on Ana\'s page as though her role had changed (an invented moment).', (c) => {
+  deadlinesAnother(c, '10 Apr 2030', false, (y) => {
+    const fx = DW - 600 + 32
+    return kept(c, 'Not allowed: only a maintainer can set deadlines', fx, y, DW - 32 - fx) + 24
   })
 })
 
@@ -826,19 +820,19 @@ desk('wy-44-b5-new-agent-continues.svg', 'B5', 'the new agent continuing on 7.8 
 })
 
 // US-22: the deadline move as the other maintainer sees it (Dana, §6.0's second maintainer)
-desk('wy-45-d4-deadline-moved-notice.svg', 'D4', 'the `deadline-moved` notice on the other maintainer\'s Now', 'Dana, §6.0\'s second maintainer (she has no runner), the next time she opens Now after Ana moved P1 of Example plan: the `deadline-moved` notice "Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host" with its action "Open deadlines" (§6.5), in "Since you last looked"; under it, the urgent items she does not own as Team lines. The notice row\'s layout is the drawing\'s (the same as wy-04\'s).', (c) => {
+desk('wy-45-d4-deadline-moved-notice.svg', 'D4', 'the `deadline-moved` notice on the other maintainer\'s Now', 'Dana, §6.0\'s second maintainer (she has no runner), the next time she opens Now after Ana moved the deadline of Example plan: the `deadline-moved` notice "Ana moved the deadline of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host" with its action "Open deadlines" (§6.5), in "Since you last looked"; under it, the urgent items she does not own as Team lines. The notice row\'s layout is the drawing\'s (the same as wy-04\'s).', (c) => {
   desktopChrome(c, 'Now', { who: 'Dana' })
   pageTitle(c, 'Now')
-  let y = since(c, PX, TOP + 64, PW, { title: 'Since you last looked (<duration>)', lines: [], rows: [noticeRow(PX, PW, 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', undefined, [['Open deadlines', 'primary']])] }) + 40
+  let y = since(c, PX, TOP + 64, PW, { title: 'Since you last looked (<duration>)', lines: [], rows: [noticeRow(PX, PW, 'Ana moved the deadline of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', undefined, [['Open deadlines', 'primary']])] }) + 40
   sectionHead(c, 'Urgent', PX, y, 'red')
   subHead(c, 'Team (owned by others)', PX, y + 28)
   y += 38
   const w = 760
   c.card(PX, y, w, 58, { left: C.red })
-  listRow(c, PX, y, w, Q76.subject, 'Example plan · P1', [Q76.owner, C.green])
+  listRow(c, PX, y, w, Q76.subject, 'Example plan', [Q76.owner, C.green])
   y += 70
   c.card(PX, y, w, 58, { left: C.red })
-  listRow(c, PX, y, w, FENCE.subject, 'Another example plan · P0', [FENCE.owner, C.green])
+  listRow(c, PX, y, w, FENCE.subject, 'Another example plan', [FENCE.owner, C.green])
 })
 
 // US-55: "Open the room" and "Open the anchor" (the side sheets beside wy-41's "Open the objects")
@@ -967,7 +961,7 @@ const KY: Mockup[] = [
       linkRow(s, 'Invite an agent', y)
     },
     omits: { tabBar: ABOVE, primary: 'a list; rows open the agent, the batch or the invitation.' },
-    notes: ['Flow E\'s entry: "Invite an agent", the last row of the agents list, for maintainers only (P2; hidden from developers, as D25 3 decides for Keyring). Rows and words from §6.0\'s Keyring list: "Yours", then "Team" (D25 1), under the team\'s name (D25 2), with P1\'s "4 decisions to accept" under it.', 'The row style of the last two rows, the team line\'s place and the section labels\' style are the drawing\'s.'],
+    notes: ['Flow E\'s entry: "Invite an agent", the last row of the agents list, for maintainers only (from 7.24; hidden from developers, as D25 3 decides for Keyring). Rows and words from §6.0\'s Keyring list: "Yours", then "Team" (D25 1), under the team\'s name (D25 2), with 7.23\'s "4 decisions to accept" under it.', 'The row style of the last two rows, the team line\'s place and the section labels\' style are the drawing\'s.'],
   },
   {
     file: 'ky-02-gap-e1-pre-scan.svg',
@@ -1075,7 +1069,7 @@ const KY: Mockup[] = [
       s.text('An urgent item is waiting in Keyring.', 296, { size: 16, x: CONTENT_X + 14, width: CONTENT_W - 28, lineHeight: 21 })
     },
     omits: { title: 'the phone\'s lock screen, not a Keyring screen.', tabBar: 'the lock screen.', primary: 'a notification; tapping it opens Keyring after unlocking.' },
-    notes: ['US-48\'s "generic text while the phone is locked": §6.3\'s line "An urgent item is waiting in Keyring.", naming no plan, step or person.', 'Decided (D25 10): tapping it opens the agent\'s page when the alert concerns one agent (agent-3\'s question: kx-14), else the agents list with "Details are on the board" and a link (ky-10).'],
+    notes: ['Not in this plan (Appendix): step 7.26.', 'US-48\'s "generic text while the phone is locked": §6.3\'s line "An urgent item is waiting in Keyring.", naming no plan, step or person.', 'Decided (D25 10): tapping it opens the agent\'s page when the alert concerns one agent (agent-3\'s question: kx-14), else the agents list with "Details are on the board" and a link (ky-10).'],
   },
   {
     file: 'ky-10-c1-locked-alert-landing.svg',
@@ -1087,7 +1081,7 @@ const KY: Mockup[] = [
       agentsList(s, y)
     },
     omits: { tabBar: ABOVE, primary: 'a list; the link opens the board on the item.' },
-    notes: ['Decided (D25 10): an urgent alert that is not about one agent (here PR #57\'s security read, which is board-only) opens the agents list with "Details are on the board" and a link to the item on the board.', 'The link\'s words "Open on the board" are §6.3\'s (Locked-phone alert); the band\'s style is the drawing\'s.'],
+    notes: ['Not in this plan (Appendix): step 7.26.', 'Decided (D25 10): an urgent alert that is not about one agent (here PR #57\'s security read, which is board-only) opens the agents list with "Details are on the board" and a link to the item on the board.', 'The link\'s words "Open on the board" are §6.3\'s (Locked-phone alert); the band\'s style is the drawing\'s.'],
   },
 ]
 export const WEB = out

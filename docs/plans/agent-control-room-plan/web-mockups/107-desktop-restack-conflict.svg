@@ -25,8 +25,8 @@
   <rect x="434.30719999999997" y="82" width="133" height="24" rx="12" fill="#EEF0F3"/>
   <ellipse cx="445.30719999999997" cy="94" rx="3.5" ry="3.5" fill="#5F6B7A"/>
   <text font-size="12" font-weight="600" fill="#5F6B7A"><tspan x="454.30719999999997" y="98.32">Rooms: stand-in</tspan></text>
-  <rect x="256" y="133" width="1152" height="236" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="132" width="1152" height="236" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <rect x="256" y="133" width="1152" height="202" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="132" width="1152" height="202" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <rect x="272" y="146" width="74" height="28" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="309" y="164.32">Fold all</tspan></text>
   <rect x="354" y="146" width="77" height="28" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
@@ -35,53 +35,45 @@
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="508" y="164.32">Critical path only</tspan></text>
   <line x1="257" y1="190" x2="1407" y2="190" stroke="#E3E6EA"/>
   <path d="M273 204.5 l5 5 l5 -5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="212">P1</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="212">5 of 9</tspan></text>
+  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="212">controls</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="212">3 of 8</tspan></text>
   <rect x="1292" y="204" width="60" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="1292" y="204" width="33.333333333333336" height="6" rx="3" fill="#3B5BDB"/>
+  <rect x="1292" y="204" width="22.5" height="6" rx="3" fill="#3B5BDB"/>
   <ellipse cx="1382" cy="207" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
-  <ellipse cx="1366" cy="207" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
   <line x1="257" y1="224" x2="1407" y2="224" stroke="#E3E6EA"/>
-  <path d="M295 238.5 l5 5 l5 -5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="246">controls</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="246">1 of 3</tspan></text>
+  <path d="M300 236 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
+  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="246">7.8 Dispatcher</tspan></text>
+  <text font-size="12" font-weight="600" fill="#A35F00"><tspan x="526" y="246">Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="246">0 of 1</tspan></text>
   <rect x="1292" y="238" width="60" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="1292" y="238" width="20" height="6" rx="3" fill="#3B5BDB"/>
   <ellipse cx="1382" cy="241" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
   <line x1="257" y1="258" x2="1407" y2="258" stroke="#E3E6EA"/>
-  <path d="M322 270 l5 5 l-5 5" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" fill="#1D2330"><tspan x="336" y="280">7.8 Dispatcher</tspan></text>
-  <text font-size="12" font-weight="600" fill="#A35F00"><tspan x="526" y="280">Waiting for a person: restack conflict in `packages/core/src/dispatch/claims.ts`</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="280">0 of 1</tspan></text>
+  <path d="M300 270 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
+  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="280">7.9 Sandbox</tspan></text>
+  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="526" y="280">Merged</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="280">1 of 1</tspan></text>
   <rect x="1292" y="272" width="60" height="6" rx="3" fill="#EEF0F3"/>
-  <ellipse cx="1382" cy="275" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
+  <rect x="1292" y="272" width="60" height="6" rx="3" fill="#1E7A46"/>
   <line x1="257" y1="292" x2="1407" y2="292" stroke="#E3E6EA"/>
-  <path d="M322 304 l5 5 l-5 5" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" fill="#1D2330"><tspan x="336" y="314">7.9 Sandbox</tspan></text>
-  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="526" y="314">Merged</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="314">1 of 1</tspan></text>
+  <path d="M300 304 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
+  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="314">7.10 Pause and stop</tspan></text>
+  <text font-size="12" font-weight="600" fill="#1D2330"><tspan x="526" y="314">Ready</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="314">0 of 1</tspan></text>
   <rect x="1292" y="306" width="60" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="1292" y="306" width="60" height="6" rx="3" fill="#1E7A46"/>
-  <line x1="257" y1="326" x2="1407" y2="326" stroke="#E3E6EA"/>
-  <path d="M322 338 l5 5 l-5 5" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" fill="#1D2330"><tspan x="336" y="348">7.10 Pause and stop</tspan></text>
-  <text font-size="12" font-weight="600" fill="#1D2330"><tspan x="526" y="348">Ready</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1248" y="348">0 of 1</tspan></text>
-  <rect x="1292" y="340" width="60" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="256" y="401" width="136" height="25" rx="12.5" fill="#EDF1FD"/>
-  <ellipse cx="267" cy="413.5" rx="3.5" ry="3.5" fill="#3B5BDB"/>
-  <text font-size="13" font-weight="600" fill="#3B5BDB"><tspan x="276" y="418.18">Waiting for you</tspan></text>
-  <rect x="256" y="435" width="860" height="162" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="434" width="860" height="162" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <rect x="257" y="442" width="4" height="146" rx="2" fill="#A35F00"/>
-  <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="276" y="462">7.8 can't restack on feat/example-plan: `packages/core/src/dispatch/claims.ts` conflicts.</tspan></text>
-  <text font-size="13" fill="#1D2330"><tspan x="276" y="482">Its agent could not merge the new base. A person resolves it, or another agent tries.</tspan></text>
-  <rect x="276" y="498" width="84" height="32" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
-  <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="318" y="518.68">Open PR</tspan></text>
-  <rect x="368" y="498" width="88" height="32" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
-  <text font-size="13" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="412" y="518.68">Reassign</tspan></text>
-  <rect x="464" y="498" width="61" height="32" rx="8" fill="#FFFFFF"/>
-  <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="middle"><tspan x="494.5" y="518.68">Open</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="276" y="554">Example plan · P1 · just now</tspan></text>
-  <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="end"><tspan x="1096" y="554">I'll take it</tspan></text>
+  <rect x="256" y="367" width="136" height="25" rx="12.5" fill="#EDF1FD"/>
+  <ellipse cx="267" cy="379.5" rx="3.5" ry="3.5" fill="#3B5BDB"/>
+  <text font-size="13" font-weight="600" fill="#3B5BDB"><tspan x="276" y="384.18">Waiting for you</tspan></text>
+  <rect x="256" y="401" width="860" height="162" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="400" width="860" height="162" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <rect x="257" y="408" width="4" height="146" rx="2" fill="#A35F00"/>
+  <text font-size="14" font-weight="600" fill="#1D2330"><tspan x="276" y="428">7.8 can't restack on feat/example-plan: `packages/core/src/dispatch/claims.ts` conflicts.</tspan></text>
+  <text font-size="13" fill="#1D2330"><tspan x="276" y="448">Its agent could not merge the new base. A person resolves it, or another agent tries.</tspan></text>
+  <rect x="276" y="464" width="84" height="32" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
+  <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="318" y="484.68">Open PR</tspan></text>
+  <rect x="368" y="464" width="88" height="32" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+  <text font-size="13" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="412" y="484.68">Reassign</tspan></text>
+  <rect x="464" y="464" width="61" height="32" rx="8" fill="#FFFFFF"/>
+  <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="middle"><tspan x="494.5" y="484.68">Open</tspan></text>
+  <text font-size="13" fill="#5F6B7A"><tspan x="276" y="520">Example plan · just now</tspan></text>
+  <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="end"><tspan x="1096" y="520">I'll take it</tspan></text>
 </svg>

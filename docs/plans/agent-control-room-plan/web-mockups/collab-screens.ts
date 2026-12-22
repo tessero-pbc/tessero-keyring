@@ -1,6 +1,6 @@
 // Where each frame added on 2026-12-22 is written: [the name its generator gives it, its file here or in ../mockups/].
 // The generators are collab-x.ts, collab-y.ts and collab-rd.ts (board and Keyring frames) and ../mockups/collab-earlier.ts
-// (the first Keyring frames). wx-05, the More page from P1, is web 19 itself, redrawn. A three-digit number sorts after
+// (the first Keyring frames). wx-05, the More page from 7.31, is web 19 itself, redrawn. A three-digit number sorts after
 // 99 (sheet.ts orders by number). 96 is unused: its frame (wy-46, "?" help) gave way to wr-16's "Keys" dialog (105).
 import * as RD from './collab-rd.ts'
 import * as X from './collab-x.ts'

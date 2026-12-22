@@ -103,7 +103,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Continue', BOTTOM)
     },
     omits: { tabBar: ABOVE_TABS },
-    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off, with its off line; on, the line reads "On: it may merge its PRs into feat/<plan> once the merge gate passes." "Until" defaults to the tier\'s deadline, at most 7 days ahead.', '"Continue" shows "Waiting for the approval request…" until the VTA\'s consent request arrives, then 08; after 60 s, "The approval request didn\'t arrive." with "Try again" and "Cancel" (§6.3, step 7.24).'],
+    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off, with its off line; on, the line reads "On: it may merge its PRs into feat/<plan> once the merge gate passes." "Until" defaults to the plan\'s deadline, at most 7 days ahead.', '"Continue" shows "Waiting for the approval request…" until the VTA\'s consent request arrives, then 08; after 60 s, "The approval request didn\'t arrive." with "Try again" and "Cancel" (§6.3, step 7.24).'],
   },
   {
     file: '08-approve.svg',

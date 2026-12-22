@@ -35,6 +35,6 @@
   <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="322" y="246.68">Open plan</tspan></text>
   <rect x="376" y="226" width="61" height="32" rx="8" fill="#FFFFFF"/>
   <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="middle"><tspan x="406.5" y="246.68">Open</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="276" y="282">Example plan · P2 · just now</tspan></text>
+  <text font-size="13" fill="#5F6B7A"><tspan x="276" y="282">Example plan · just now</tspan></text>
   <text font-size="13" font-weight="600" fill="#3B5BDB" text-anchor="end"><tspan x="1096" y="282">I'll take it</tspan></text>
 </svg>

@@ -36,12 +36,8 @@
   <text font-size="13" font-weight="600" fill="#3B5BDB"><tspan x="433.96000000000004" y="182">· View changes</tspan></text>
   <rect x="1280" y="148" width="116" height="32" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
   <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="1338" y="168.68">Sign off plan</tspan></text>
-  <rect x="256" y="219" width="373.3333333333333" height="118" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="218" width="373.3333333333333" height="118" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <rect x="645.3333333333333" y="219" width="373.3333333333333" height="118" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="645.3333333333333" y="218" width="373.3333333333333" height="118" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <rect x="1034.6666666666665" y="219" width="373.3333333333333" height="118" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="1034.6666666666665" y="218" width="373.3333333333333" height="118" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <rect x="256" y="219" width="1152" height="118" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="218" width="1152" height="118" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <rect x="256" y="353" width="640" height="524" rx="10" fill="#000000" opacity="0.04"/>
   <rect x="256" y="352" width="640" height="524" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <rect x="920" y="353" width="488" height="524" rx="10" fill="#000000" opacity="0.04"/>

@@ -46,12 +46,12 @@ const chrome = (c: Canvas, active: string, o: { who?: string; notLive?: string }
   }
 }
 
-interface Tier { t: string; m: number; n: number; fc: string; dl: string; st: string; note?: string }
+interface Strip { m: number; n: number; fc: string; dl: string; st: string; note?: string }
 interface GRow { indent: number; label: string; count: string; frac: number; open?: boolean; dots: Phase[]; state?: string; stateTone?: string }
 interface PlanOpts {
   file: string; title: string; desc: string; name: string; chipText: string; maintainer?: boolean
   banner?: { text: string; button?: string; tone: 'amber' | 'accent' }
-  tiers: Tier[]; rows: GRow[]; graphW?: number
+  strip: Strip; rows: GRow[]; graphW?: number
   velocity?: { label: string; rate: string; deadline?: string; forecast?: string }
   agentsTitle?: string; agents?: Agent[]; agentsDraw?: (c: Canvas, x: number, y: number, w: number) => void
   notLive?: string; asOf?: string; who?: string
@@ -80,18 +80,15 @@ const planPage = (o: PlanOpts): string => {
     if (o.banner.button) c.button(o.banner.button, RIGHT - 12 - c.btnW(o.banner.button), sy + 8, { kind: 'primary' })
     sy += 64
   }
-  const tW = (PW - (o.tiers.length - 1) * 16) / o.tiers.length
-  o.tiers.forEach((t, i) => {
-    const x = PX + i * (tW + 16)
-    c.card(x, sy, tW, 132)
-    c.text(t.t, x + 16, sy + 26, { size: 15, weight: 700 })
-    c.text(`${t.m} of ${t.n} steps`, x + 46, sy + 26, { size: 13, fill: C.muted })
-    if (t.st) c.chip(t.st, x + tW - 16 - c.chipW(t.st), sy + 10, tone(t.st))
-    c.bar(x + 16, sy + 38, tW - 32, t.m / t.n, grey ? C.grey : t.m === t.n ? C.green : C.accent)
-    if (t.fc) c.fit(t.fc, x + 16, sy + 66, tW - 32, { size: 12, fill: C.muted })
-    c.text(t.dl, x + 16, sy + 86, { size: 12, weight: 600 })
-    if (t.note) c.text(t.note, x + 16, sy + 106, { size: 12, weight: 600, fill: t.st === 'Built' ? C.green : C.amber, max: tW - 32, lh: 16 })
-  })
+  // the plan strip, as web 02 draws it
+  const t = o.strip
+  c.card(PX, sy, PW, 132)
+  c.text(`${t.m} of ${t.n} steps`, PX + 16, sy + 26, { size: 15, weight: 700 })
+  if (t.st) c.chip(t.st, RIGHT - 16 - c.chipW(t.st), sy + 10, tone(t.st))
+  c.bar(PX + 16, sy + 38, PW - 32, t.m / t.n, grey ? C.grey : t.m === t.n ? C.green : C.accent)
+  if (t.fc) c.fit(t.fc, PX + 16, sy + 68, PW - 32, { size: 13, fill: C.muted })
+  c.text(t.dl, PX + 16, sy + 90, { size: 13, weight: 600 })
+  if (t.note) c.text(t.note, PX + 16, sy + 112, { size: 12, weight: 600, fill: C.amber })
   const gx = PX
   const gy = sy + 148
   const gw = o.graphW ?? 640
@@ -151,35 +148,26 @@ const planPage = (o: PlanOpts): string => {
   return c.svg(DW, DH, o.title, o.desc)
 }
 
-const EX_TIERS: Tier[] = [
-  { t: 'P0', m: 5, n: 5, fc: '', dl: 'Deadline 20 Mar 2030', st: 'Built', note: 'P0 built: demo due' },
-  { t: 'P1', m: 5, n: 9, fc: 'Forecast 8 Apr, likely by 15 Apr', dl: 'Deadline 15 Apr 2030', st: 'On track', note: 'Moved 1 time · First set 1 Apr 2030 · +10 working days' },
-  { t: 'P2', m: 0, n: 7, fc: 'Forecast 20 May, likely by 3 Jun', dl: 'No deadline', st: 'No deadline' },
-]
+/** Example plan's strip, graph rows and velocity, as web 02 draws them (§6.0: one deadline, forecast and status). */
+const EX_STRIP: Strip = { m: 10, n: 21, fc: 'Forecast 8 Apr, likely by 15 Apr', dl: 'Deadline 15 Apr 2030', st: 'On track', note: 'Moved 1 time · First set 1 Apr 2030 · +10 working days' }
 const EX_ROWS: GRow[] = [
-  { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
-  { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, open: true, dots: ['waiting', 'fixing'] },
-  { indent: 1, label: 'rooms', count: '1 of 3', frac: 1 / 3, dots: ['waiting'] },
-  { indent: 1, label: 'controls', count: '1 of 3', frac: 1 / 3, dots: ['fixing'] },
-  { indent: 1, label: 'board', count: '3 of 3', frac: 1, dots: [] },
-  { indent: 0, label: 'P2', count: '0 of 7', frac: 0, dots: ['paused'] },
+  { indent: 0, label: 'rooms', count: '4 of 7', frac: 4 / 7, dots: ['waiting', 'paused'] },
+  { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, dots: ['fixing'] },
+  { indent: 0, label: 'board', count: '3 of 6', frac: 3 / 6, dots: [] },
 ]
-const EX_VEL = { label: 'P1 burn-up · 5 of 9 steps merged', rate: '0.8 steps merged per working day over the last 10 working days', deadline: 'Deadline 15 Apr 2030' }
+const EX_VEL = { label: 'Burn-up · 10 of 21 steps merged', rate: '0.8 steps merged per working day over the last 10 working days', deadline: 'Deadline 15 Apr 2030' }
 
-/** The graph opened to steps (A3): P1 → its three areas → their steps, as §6.0 now gives them (rooms 7.6, 7.7, 7.11; controls 7.8–7.10; board 7.12–7.14). */
+/** The graph opened to steps (A3): the areas rooms and controls open to the steps §6.0 names in them (rooms 7.6, 7.7, 7.11; controls 7.8–7.10); their other steps are not drawn. */
 const stepRows = (o: { s78?: string; s78Tone?: string; s711?: string; s711Tone?: string } = {}): GRow[] => [
-  { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
-  { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, open: true, dots: ['waiting', 'fixing'] },
-  { indent: 1, label: 'rooms', count: '1 of 3', frac: 1 / 3, open: true, dots: ['waiting'] },
-  { indent: 2, label: '7.6 Room port', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person', stateTone: C.amber },
-  { indent: 2, label: '7.7 Signed requests', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
-  { indent: 2, label: '7.11 Verifiers', count: '0 of 1', frac: 0, dots: [], state: o.s711 ?? 'Ready', stateTone: o.s711Tone },
-  { indent: 1, label: 'controls', count: '1 of 3', frac: 1 / 3, open: true, dots: ['fixing'] },
-  { indent: 2, label: '7.8 Dispatcher', count: '0 of 1', frac: 0, dots: ['fixing'], state: o.s78 ?? 'Checks red (round 1 of 2)', stateTone: o.s78Tone ?? C.red },
-  { indent: 2, label: '7.9 Sandbox', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
-  { indent: 2, label: '7.10 Pause and stop', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
-  { indent: 1, label: 'board', count: '3 of 3', frac: 1, dots: [] },
-  { indent: 0, label: 'P2', count: '0 of 7', frac: 0, dots: ['paused'] },
+  { indent: 0, label: 'rooms', count: '4 of 7', frac: 4 / 7, open: true, dots: ['waiting', 'paused'] },
+  { indent: 1, label: '7.6 Room port', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person', stateTone: C.amber },
+  { indent: 1, label: '7.7 Signed requests', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
+  { indent: 1, label: '7.11 Verifiers', count: '0 of 1', frac: 0, dots: [], state: o.s711 ?? 'Ready', stateTone: o.s711Tone },
+  { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, open: true, dots: ['fixing'] },
+  { indent: 1, label: '7.8 Dispatcher', count: '0 of 1', frac: 0, dots: ['fixing'], state: o.s78 ?? 'Checks red (round 1 of 2)', stateTone: o.s78Tone ?? C.red },
+  { indent: 1, label: '7.9 Sandbox', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
+  { indent: 1, label: '7.10 Pause and stop', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+  { indent: 0, label: 'board', count: '3 of 6', frac: 3 / 6, dots: [] },
 ]
 
 /** A pseudo QR code: three finder squares and a fixed module pattern (a picture of a code, not a real one). */
@@ -212,7 +200,7 @@ const startCard = (c: Canvas, x: number, y: number, w: number, h: number, body: 
 const web: [string, () => string][] = []
 const W = (file: string, fn: () => string): void => { web.push([file, fn]) }
 
-// ---- A0 (P1): the start page with Tessero Keyring first -------------------------------------------------------------
+// ---- A0 (7.31): the start page with Tessero Keyring first -----------------------------------------------------------
 W('wx-01-a0-sign-in-keyring.svg', () => {
   const c = new Canvas('wx-01')
   const w = 460, h = 300, x = (DW - w) / 2, y = (DH - h) / 2
@@ -222,7 +210,7 @@ W('wx-01-a0-sign-in-keyring.svg', () => {
     c.text('Other ways to sign in', x + w / 2, yy + 106, { size: 13, weight: 600, fill: C.muted, anchor: 'middle' })
     c.button('Sign in with GitHub', x + 60, yy + 122, { h: 40, size: 14, w: w - 120 })
   })
-  return c.svg(DW, DH, P('A0, P1 start page'), 'The start page from P1: the wordmark Control room and its line, Sign in with Tessero Keyring first, then Other ways to sign in with Sign in with GitHub under it (§6.2 Sign-in). §6.2 names this drawing P1\'s start page.')
+  return c.svg(DW, DH, P('A0, the start page from 7.31'), 'The start page from 7.31: the wordmark Control room and its line, Sign in with Tessero Keyring first, then Other ways to sign in with Sign in with GitHub under it (§6.2 Sign-in). §6.2 names this drawing the start page from 7.31.')
 })
 
 // ---- A0k: the code, the number, waiting --------------------------------------------------------------------------
@@ -343,7 +331,7 @@ W('wx-05-a0s-signed-in-on.svg', () => {
   phoneTopX(c, 'More', true)
   moreWithSessions(c)
   phoneBottom(c, 'More')
-  return c.svg(MW, MH, P('A0s, Signed in on (More, phone)'), 'More from P1: Signed in as Ana (maintainer); Keyring, Runners, Notifications; Signed in on with each of Ana\'s sessions as <browser>, <device> · signed in <age> ago · ends <date>, This device on the current one, and Sign out on each; the red Sign out row last. The browsers, devices and dates are invented examples (§6.0 has none).')
+  return c.svg(MW, MH, P('A0s, Signed in on (More, phone)'), 'More from 7.31: Signed in as Ana (maintainer); Keyring, Runners, Notifications; Signed in on with each of Ana\'s sessions as <browser>, <device> · signed in <age> ago · ends <date>, This device on the current one, and Sign out on each; the red Sign out row last. The browsers, devices and dates are invented examples (§6.0 has none).')
 })
 W('wx-06-gap-a0s-signed-out.svg', () => {
   const c = new Canvas('wx-06')
@@ -392,7 +380,7 @@ W('wx-08-a1w-offline-phone.svg', () => {
   c.text('as of 09:31', MW - M, y + 12, { size: 12, weight: 600, fill: C.muted, anchor: 'end' })
   sectionHead(c, 'Urgent', M, y + 18, 'red')
   y += 34
-  y = alertCard(c, { subject: 'Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?', why: "On P1's critical path.", rec: 'Recommendation: keep it for now and remove it in P2', buttons: [['Accept assumption', 'primary'], ['Hold step', 'secondary']], owner: 'Ana has it · 20 min', meta: '25 min · Example plan · P1', tone: 'red' }, M, y, w, { size: 15, btnH: 44, stack: true, disabled: true }) + 20
+  y = alertCard(c, { subject: 'Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?', why: "On the plan's critical path.", rec: 'Recommendation: keep it for now and remove it once clients have moved', buttons: [['Accept assumption', 'primary'], ['Hold step', 'secondary']], owner: 'Ana has it · 20 min', meta: '25 min · Example plan', tone: 'red' }, M, y, w, { size: 15, btnH: 44, stack: true, disabled: true }) + 20
   sectionHead(c, 'Agents', M, y + 18, 'grey')
   y += 32
   for (const a of [A5, A3]) y = agentCard(c, a, M, y, w, { buttons: false, grey: true }) + 10
@@ -403,7 +391,7 @@ W('wx-09-a1w-desktop-plan.svg', () => planPage({
   file: 'wx-09', title: P('A1w on a plan page, desktop'),
   desc: 'Example plan while the control room is not answering: the top bar reads The control room isn\'t answering since 09:31. Your runners keep working; nothing new starts. with a grey dot; the page stays open, marked as of 09:31; Pause plan, Set deadlines and every agent button are off; agent cards read Last seen 09:31: <phase>; the live dots are grey. Plan words.',
   name: 'Example plan', chipText: 'Rooms: stand-in', asOf: 'as of 09:31', notLive: "The control room isn't answering since 09:31. Your runners keep working; nothing new starts.",
-  tiers: EX_TIERS, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5, A9],
+  strip: EX_STRIP, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5, A9],
 }))
 
 // ---- A5: Plans on a phone ------------------------------------------------------------------------------------------
@@ -412,29 +400,26 @@ W('wx-10-a5-phone-plans.svg', () => {
   phoneTopX(c, 'Plans', true)
   const w = MW - 2 * M
   const plans = [
-    { name: 'Another example plan', head: 'P0 at risk: forecast 3 Apr vs deadline 5 Apr (likely by 10 Apr)', ht: C.amber, tiers: [['P0', 4, 6, 'At risk'], ['P1', 0, 8, 'No deadline']] as [string, number, number, string][], need: '2 need a person', working: '1 agent working' },
-    { name: 'Example plan', head: 'P1 on track: forecast 8 Apr, likely by 15 Apr, deadline 15 Apr', ht: C.green, tiers: [['P0', 5, 5, 'Built'], ['P1', 5, 9, 'On track'], ['P2', 0, 7, 'No deadline']] as [string, number, number, string][], need: '3 need a person', working: '2 agents working' },
-    { name: 'Third example plan', head: 'Planning gate pending · Investigator pass queued', ht: C.muted, tiers: [['P0', 0, 5, 'No deadline']] as [string, number, number, string][], need: '1 needs a person', working: 'No agents working' },
+    { name: 'Another example plan', head: 'At risk: forecast 3 Apr vs deadline 5 Apr (likely by 10 Apr)', ht: C.amber, m: 4, n: 6, st: 'At risk', need: '2 need a person', working: '1 agent working' },
+    { name: 'Example plan', head: 'On track: forecast 8 Apr, likely by 15 Apr, deadline 15 Apr', ht: C.green, m: 10, n: 21, st: 'On track', need: '3 need a person', working: '2 agents working' },
+    { name: 'Third example plan', head: 'Planning gate pending · Investigator pass queued', ht: C.muted, m: 0, n: 5, st: 'No deadline', need: '1 needs a person', working: 'No agents working' },
   ]
   let y = 114
   for (const p of plans) {
-    const h = 20 + 26 + wrap(p.head, w - 32, 13, 600).length * 18 + p.tiers.length * 40 + 40
+    const h = 20 + 26 + wrap(p.head, w - 32, 13, 600).length * 18 + 40 + 40
     c.card(M, y, w, h)
     c.fit(p.name, M + 16, y + 30, w - 32, { size: 16, weight: 650 })
     let yy = c.text(p.head, M + 16, y + 52, { size: 13, weight: 600, fill: p.ht, max: w - 32, lh: 18 }) + 14
-    for (const [t, m, n, st] of p.tiers) {
-      c.text(t, M + 16, yy + 12, { size: 12, weight: 700 })
-      c.text(`${m} of ${n} steps`, M + 42, yy + 12, { size: 12, fill: C.muted })
-      c.chip(st, M + w - 16 - c.chipW(st, 11), yy, tone(st), 11)
-      c.bar(M + 16, yy + 22, w - 32, m / n, m === n ? C.green : C.accent, 5)
-      yy += 40
-    }
+    c.text(`${p.m} of ${p.n} steps`, M + 16, yy + 12, { size: 12, fill: C.muted })
+    c.chip(p.st, M + w - 16 - c.chipW(p.st, 11), yy, tone(p.st), 11)
+    c.bar(M + 16, yy + 22, w - 32, p.m / p.n, p.m === p.n ? C.green : C.accent, 5)
+    yy += 40
     c.text(p.need, M + 16, yy + 14, { size: 13, weight: 600, fill: C.accent })
     c.text(p.working, M + w - 16, yy + 14, { size: 13, fill: C.muted, anchor: 'end' })
     y += h + 12
   }
   phoneBottom(c, 'Plans')
-  return c.svg(MW, MH, P('A5, Plans on a phone'), 'Plans at 390 px: the three plan cards in urgency order, each with its headline, a bar per tier with <merged> of <total> steps and the status chip, <n> need a person and <n> agents working; nothing wider than the screen. Plan words; the compact card leaves the deadline and trend lines to the plan page (§6.2 Plans).')
+  return c.svg(MW, MH, P('A5, Plans on a phone'), 'Plans at 390 px: the three plan cards in urgency order, each with its headline, its progress bar with <merged> of <total> steps and the status chip, <n> need a person and <n> agents working; nothing wider than the screen. Plan words; the compact card leaves the deadline and trend lines to the plan page (§6.2 Plans).')
 })
 W('wx-11-gap-a5-phone-plan-tree.svg', () => {
   const c = new Canvas('wx-11')
@@ -444,17 +429,17 @@ W('wx-11-gap-a5-phone-plan-tree.svg', () => {
   c.chip('Rooms: stand-in', M, y, 'grey')
   y += 40
   const rows: [number, string, string, string, Phase[]][] = [
-    [0, 'P0', '5 of 5', '', []], [0, 'P1', '5 of 9', '', ['waiting', 'fixing']], [1, 'rooms', '1 of 3', '', ['waiting']],
-    [2, '7.6 Room port', '', 'Waiting for a person', ['waiting']], [2, '7.7 Signed requests', '', 'Merged', []], [2, '7.11 Verifiers', '', 'Ready', []],
-    [1, 'controls', '1 of 3', '', ['fixing']], [2, '7.8 Dispatcher', '', 'Checks red (round 1 of 2)', ['fixing']], [2, '7.9 Sandbox', '', 'Merged', []],
-    [2, '7.10 Pause and stop', '', 'Ready', []], [1, 'board', '3 of 3', '', []], [0, 'P2', '0 of 7', '', ['paused']],
+    [0, 'rooms', '4 of 7', '', ['waiting', 'paused']],
+    [1, '7.6 Room port', '', 'Waiting for a person', ['waiting']], [1, '7.7 Signed requests', '', 'Merged', []], [1, '7.11 Verifiers', '', 'Ready', []],
+    [0, 'controls', '3 of 8', '', ['fixing']], [1, '7.8 Dispatcher', '', 'Checks red (round 1 of 2)', ['fixing']], [1, '7.9 Sandbox', '', 'Merged', []],
+    [1, '7.10 Pause and stop', '', 'Ready', []], [0, 'board', '3 of 6', '', []],
   ]
   c.card(M, y, w, rows.length * 50 + 8)
   rows.forEach(([ind, label, count, state, dots], i) => {
     const ry = y + 4 + i * 50
     if (i) c.line(M + 12, ry, M + w - 12, ry)
     const ix = M + 14 + ind * 18
-    c.chevron(ix + 4, ry + 25, ind < 2 && (label === 'P1' || label === 'rooms' || label === 'controls') ? 'down' : 'right', ind === 2 ? C.faint : C.muted)
+    c.chevron(ix + 4, ry + 25, ind === 0 && (label === 'rooms' || label === 'controls') ? 'down' : 'right', ind === 1 ? C.faint : C.muted)
     if (state) {
       c.fit(label, ix + 18, ry + 21, w - (ix - M) - 70, { size: 14 })
       c.fit(state, ix + 18, ry + 39, w - (ix - M) - 70, { size: 12, weight: 600, fill: state === 'Merged' ? C.green : state.startsWith('Checks') ? C.red : state.startsWith('Waiting') ? C.amber : C.ink })
@@ -465,36 +450,36 @@ W('wx-11-gap-a5-phone-plan-tree.svg', () => {
     dots.forEach((d, k) => c.dot(M + w - 24 - k * 16, ry + 25, d, false, 5))
   })
   phoneBottom(c, 'Plans')
-  return c.svg(MW, MH, P('the plan graph on a phone'), '§6.2 says the graph is "the same tree as a list" on a phone; this is that list. Example plan: P1 open to rooms and controls and their steps, each row 50 px with its state in words and its live dots. The tiers strip and velocity sit below (not shown). Steps, titles and areas are §6.0\'s; the row layout is the drawing\'s.')
+  return c.svg(MW, MH, P('the plan graph on a phone'), '§6.2 says the graph is "the same tree as a list" on a phone; this is that list. Example plan: rooms and controls open to their steps, each row 50 px with its state in words and its live dots; each open area lists the steps §6.0 names in it, and its other steps are not drawn. The plan strip and velocity sit below (not shown). Steps, titles, areas and their counts are §6.0\'s; the row layout is the drawing\'s.')
 })
 
 // ---- A3, A3r, A3s, A1v, A2c, A4 ---------------------------------------------------------------------------------
 const AGENTS_NARROW = [A3, A5, A9]
 W('wx-12-a3-graph-steps.svg', () => planPage({
   file: 'wx-12', title: P('A3, the graph opened to steps'),
-  desc: 'Example plan with P1 open to its areas rooms and controls, and those to their steps: 7.6 Room port Waiting for a person, 7.7 Signed requests Merged, 7.11 Verifiers Ready; 7.8 Dispatcher Checks red (round 1 of 2), 7.9 Sandbox Merged, 7.10 Pause and stop Ready; each row with <merged> of <total>, a bar and live dots. 7.7 Signed requests and 7.9 Sandbox, which steps are in which area, and one PR per step are §6.0\'s.',
-  name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, rows: stepRows(), graphW: 800, agents: AGENTS_NARROW,
+  desc: 'Example plan with its areas rooms and controls open to their steps: 7.6 Room port Waiting for a person, 7.7 Signed requests Merged, 7.11 Verifiers Ready; 7.8 Dispatcher Checks red (round 1 of 2), 7.9 Sandbox Merged, 7.10 Pause and stop Ready; each row with <merged> of <total>, a bar and live dots. 7.7 Signed requests and 7.9 Sandbox, which steps are in which area, the areas\' counts and one PR per step are §6.0\'s; each open area lists the steps §6.0 names in it, and its other steps are not drawn.',
+  name: 'Example plan', chipText: 'Rooms: stand-in', strip: EX_STRIP, rows: stepRows(), graphW: 800, agents: AGENTS_NARROW,
 }))
 W('wx-13-a3r-restacked.svg', () => planPage({
   file: 'wx-13', title: P('A3r, a restacked step'),
   desc: 'The same graph a moment after a lower PR merged: 7.8 Dispatcher reads Restacked on feat/example-plan at 9f8e7d6. The sha and the choice of 7.8 are invented examples (§6.0 has no restacked step).',
-  name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, rows: stepRows({ s78: 'Restacked on feat/example-plan at 9f8e7d6', s78Tone: C.accent }), graphW: 800, agents: AGENTS_NARROW,
+  name: 'Example plan', chipText: 'Rooms: stand-in', strip: EX_STRIP, rows: stepRows({ s78: 'Restacked on feat/example-plan at 9f8e7d6', s78Tone: C.accent }), graphW: 800, agents: AGENTS_NARROW,
 }))
 W('wx-14-a3s-graph-changed.svg', () => planPage({
   file: 'wx-14', title: P('A3s, the graph changed after sign-off'),
   desc: 'Example plan for a maintainer: the banner The graph changed after sign-off. Steps follow the signed-off graph until a maintainer signs off again. with Sign off plan (a developer sees the banner without the button). Plan words.',
   name: 'Example plan', chipText: 'Rooms: stand-in', banner: { text: 'The graph changed after sign-off. Steps follow the signed-off graph until a maintainer signs off again.', button: 'Sign off plan', tone: 'amber' },
-  tiers: EX_TIERS, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5],
+  strip: EX_STRIP, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5],
 }))
 W('wx-15-a1v-vtc-sealed.svg', () => planPage({
   file: 'wx-15', title: P('A1v, a plan on VTC rooms'),
   desc: 'Example plan after it was switched to VTC rooms: the header chip reads Rooms: VTC, sealed; everything else is as on the stand-in. Plan words.',
-  name: 'Example plan', chipText: 'Rooms: VTC, sealed', tiers: EX_TIERS, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5, A9],
+  name: 'Example plan', chipText: 'Rooms: VTC, sealed', strip: EX_STRIP, rows: EX_ROWS, velocity: EX_VEL, agents: [A3, A5, A9],
 }))
 W('wx-16-a2c-refused-change.svg', () => planPage({
   file: 'wx-16', title: P('A2c, a refused change'),
   desc: 'Example plan: agent-5\'s card says Not pushed: c4d5e6f changes .claude/settings.json, which agents may not change; the 7.11 step row says Waiting for a maintainer\'s read: changes CLAUDE.md. Plan words; the sha, agent-5 and 7.11 are invented examples (§6.0 has none).',
-  name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, graphW: 800,
+  name: 'Example plan', chipText: 'Rooms: stand-in', strip: EX_STRIP, graphW: 800,
   rows: stepRows({ s711: "Waiting for a maintainer's read: changes CLAUDE.md", s711Tone: C.amber }),
   agentsDraw: (c, x, y, w) => {
     let yy = agentCard(c, A3, x, y, w, { buttons: false, brief: true }) + 12
@@ -509,15 +494,12 @@ W('wx-16-a2c-refused-change.svg', () => planPage({
   },
 }))
 W('wx-17-a4-p0-forecast.svg', () => planPage({
-  file: 'wx-17', title: P('A4 in P0: the projection at the current pace'),
-  desc: 'Another example plan as P0 shows it: each tier reads Forecast <date> at the current pace with No deadline; Velocity shows P0 burn-up · 4 of 6 steps merged, the steps-per-day line and Forecast 3 Apr at the current pace, with no deadline line. The P0-era line (0.6 steps merged per working day, Forecast 3 Apr and 24 Apr at the current pace) is §6.0\'s.',
+  file: 'wx-17', title: P('A4 before deadlines exist (7.14): the projection at the current pace'),
+  desc: 'Another example plan before deadlines exist (7.14): the strip reads 4 of 6 steps, Forecast 3 Apr at the current pace and No deadline; Velocity shows Burn-up · 4 of 6 steps merged, the steps-per-day line and Forecast 3 Apr at the current pace, with no deadline line. These numbers (0.6 steps merged per working day, Forecast 3 Apr at the current pace) are §6.0\'s "Numbers before deadlines exist". §6.0 gives this plan no areas, so the graph\'s one row keeps the stand-in <area>.',
   name: 'Another example plan', chipText: 'Rooms: stand-in', maintainer: false,
-  tiers: [
-    { t: 'P0', m: 4, n: 6, fc: 'Forecast 3 Apr at the current pace', dl: 'No deadline', st: 'No deadline' },
-    { t: 'P1', m: 0, n: 8, fc: 'Forecast 24 Apr at the current pace', dl: 'No deadline', st: 'No deadline' },
-  ],
-  rows: [{ indent: 0, label: 'P0', count: '4 of 6', frac: 4 / 6, dots: ['writing'] }, { indent: 0, label: 'P1', count: '0 of 8', frac: 0, dots: [] }],
-  velocity: { label: 'P0 burn-up · 4 of 6 steps merged', rate: '0.6 steps merged per working day over the last 10 working days', forecast: 'Forecast 3 Apr at the current pace' },
+  strip: { m: 4, n: 6, fc: 'Forecast 3 Apr at the current pace', dl: 'No deadline', st: 'No deadline' },
+  rows: [{ indent: 0, label: '<area>', count: '4 of 6', frac: 4 / 6, dots: ['writing'] }],
+  velocity: { label: 'Burn-up · 4 of 6 steps merged', rate: '0.6 steps merged per working day over the last 10 working days', forecast: 'Forecast 3 Apr at the current pace' },
   agents: [A7],
 }))
 
@@ -560,12 +542,12 @@ W('wx-19-unknown-push-alert.svg', () => {
   y += 46
   subHead(c, 'Yours', M, y)
   const UP = { subject: 'wip/another-example-plan/7.3 got a push the control room did not make (f1e2d3c).', why: 'Nothing merges from it until a maintainer has looked.', buttons: [['Hold step', 'primary'], ['Open step', 'secondary']] as [string, 'primary' | 'secondary'][], ownerTake: true, tone: 'red' as const }
-  y = alertCard(c, { ...UP, meta: 'just now · Another example plan · P0' }, M, y + 8, w, { size: 15, btnH: 44, stack: true }) + 34
+  y = alertCard(c, { ...UP, meta: 'just now · Another example plan' }, M, y + 8, w, { size: 15, btnH: 44, stack: true }) + 34
   // annotation: the same alert 15 minutes later, on a maintainer's Now (D25 8)
   c.rect(M - 6, y - 22, w + 12, 300, { r: 10, stroke: C.faint, dash: '5 4' })
   c.text("Annotation: Dana's Now, 15 min later, nobody has taken it", M + 4, y - 4, { size: 11, weight: 600, fill: C.faint })
   subHead(c, 'Yours', M, y + 20)
-  alertCard(c, { ...UP, meta: '15 min · Another example plan · P0' }, M, y + 28, w, { size: 13, btnH: 36 })
+  alertCard(c, { ...UP, meta: '15 min · Another example plan' }, M, y + 28, w, { size: 13, btnH: 36 })
   phoneBottom(c, 'Now')
   return c.svg(MW, MH, P('the unknown-push alert (US-50), to the step\'s developer first'), 'Ben\'s Now (he is the developer of agent-7\'s step 7.3): Urgent, Yours: wip/another-example-plan/7.3 got a push the control room did not make (f1e2d3c). Nothing merges from it until a maintainer has looked. Hold step first, Open step, Open; I\'ll take it. In a dashed annotation, the same alert on the Now of Dana, the second maintainer (§6.0), 15 min later when nobody has taken it. Who gets it and when is §3.14\'s (D25 8: the step\'s developer first, the maintainers after 15 minutes). §6.5 words; the branch, sha, ages and the choice of 7.3 are invented examples.')
 })
@@ -573,10 +555,10 @@ W('wx-19-unknown-push-alert.svg', () => {
 // ---- A2 job: the investigator pass -----------------------------------------------------------------------------
 W('wx-20-a2-investigator-pass.svg', () => planPage({
   file: 'wx-20', title: P('A2, the investigator pass as a job'),
-  desc: 'Third example plan before its gate: "Agents on this plan" (No agents working), and beside it the panel "Jobs on this plan" with the job Investigator pass running on Ben\'s machine 1 and its live activity (Reading for 4 min), then, in a dashed inset that is an annotation, its two ends: Findings: PR #<n>, or Nothing to do. The panel and its end words are §6.2\'s (Jobs on this plan; D25 4, and the third ending Failed: <reason> of wr-19), as is its place beside the agents; the PR number 61 and the card\'s lines are invented examples.',
+  desc: 'Third example plan before its gate: "Agents on this plan" (No agents working), and beside it the panel "Jobs on this plan" with the job Investigator pass running on Ben\'s machine 1 and its live activity (Reading for 4 min), then, in a dashed inset that is an annotation, its two ends: Findings: PR #<n>, or Nothing to do. The panel and its end words are §6.2\'s (Jobs on this plan; D25 4, and the third ending Failed: <reason> of wr-19), as is its place beside the agents; the PR number 61 and the card\'s lines are invented examples. §6.0 gives this plan no areas, so the graph\'s one row keeps the stand-in <area>.',
   name: 'Third example plan', chipText: 'Rooms: stand-in',
-  tiers: [{ t: 'P0', m: 0, n: 5, fc: 'Planning gate pending · Investigator pass queued', dl: 'No deadline', st: 'No deadline' }],
-  rows: [{ indent: 0, label: 'P0', count: '0 of 5', frac: 0, dots: ['waiting'] }], graphW: 540,
+  strip: { m: 0, n: 5, fc: 'Planning gate pending · Investigator pass queued', dl: 'No deadline', st: 'No deadline' },
+  rows: [{ indent: 0, label: '<area>', count: '0 of 5', frac: 0, dots: ['waiting'] }], graphW: 540,
   agentsDraw: (c, ax, y0, aw) => {
     c.text('No agents working', ax, y0 + 18, { size: 13, fill: C.muted })
     // "Jobs on this plan" beside the agents (§6.2): its own column, its title on the agents title's line
@@ -712,7 +694,7 @@ W('wx-26-a1d-demo.svg', () => {
   c.add(...body.map((l) => l.trim()))
   c.rect(PX, 10, 640, 36, { r: 10, fill: C.amberSoft, stroke: C.amber })
   c.text('Demo: invented data', PX + 320, 33, { size: 14, weight: 650, fill: C.amber, anchor: 'middle' })
-  return c.svg(DW, DH, P('A1d, Plans in demo mode'), 'Plans from crctl demo: the banner Demo: invented data above the plans (plan words), over web 01\'s plans. The banner sits in the top bar, so it is on every page (§6.2 A plan, §7.25); its tone and place are the drawing\'s.')
+  return c.svg(DW, DH, P('A1d, Plans in demo mode'), 'Plans from crctl demo: the banner Demo: invented data above the plans (plan words), over web 01\'s plans. The banner sits in the top bar, so it is on every page (§6.2 A plan, §7.25); its tone and place are the drawing\'s. Step 7.25, demo mode, is not in this plan (Appendix).')
 })
 W('wx-27-gap-runners-empty.svg', () => {
   const c = new Canvas('wx-27')
@@ -727,16 +709,16 @@ W('wx-27-gap-runners-empty.svg', () => {
 // ---- D25: the "Free" step row; a failed sandbox check on Now and on Runners -----------------------------------
 W('wx-28-step-free.svg', () => planPage({
   file: 'wx-28', title: P('a freed step\'s row: "Free" (US-53)'),
-  desc: 'Example plan after agent-9 was revoked from Keyring (kx-13): P2 open, and its step 7.18 People room reads Free, drawn exactly like Ready (ink, no live dot), above 7.19 Cloud take-in Blocked by 7.14 and 7.20 Open interface Ready. "Free" is a step-row state (§6.2 Graph), drawn like Ready. §6.0 gives P2 no areas, so the area row keeps the stand-in <area>; the 3-step count is an invented example.',
-  name: 'Example plan', chipText: 'Rooms: stand-in', tiers: EX_TIERS, graphW: 800,
+  desc: 'Example plan after agent-9 was revoked from Keyring (kx-13): rooms open, and its step 7.18 People room reads Free, drawn exactly like Ready (ink, no live dot), under 7.6 Room port Waiting for a person, 7.7 Signed requests Merged and 7.11 Verifiers Ready. "Free" is a step-row state (§6.2 Graph), drawn like Ready. 7.18 sits in rooms as in web 02; the area\'s three other steps, merged ones §6.0 does not name, are not drawn.',
+  name: 'Example plan', chipText: 'Rooms: stand-in', strip: EX_STRIP, graphW: 800,
   rows: [
-    { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
-    { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, dots: ['waiting', 'fixing'] },
-    { indent: 0, label: 'P2', count: '0 of 7', frac: 0, open: true, dots: [] },
-    { indent: 1, label: '<area>', count: '0 of 3', frac: 0, open: true, dots: [] },
-    { indent: 2, label: '7.18 People room', count: '0 of 1', frac: 0, dots: [], state: 'Free' },
-    { indent: 2, label: '7.19 Cloud take-in', count: '0 of 1', frac: 0, dots: [], state: 'Blocked by 7.14', stateTone: C.muted },
-    { indent: 2, label: '7.20 Open interface', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+    { indent: 0, label: 'rooms', count: '4 of 7', frac: 4 / 7, open: true, dots: ['waiting'] },
+    { indent: 1, label: '7.6 Room port', count: '0 of 1', frac: 0, dots: ['waiting'], state: 'Waiting for a person', stateTone: C.amber },
+    { indent: 1, label: '7.7 Signed requests', count: '1 of 1', frac: 1, dots: [], state: 'Merged', stateTone: C.green },
+    { indent: 1, label: '7.11 Verifiers', count: '0 of 1', frac: 0, dots: [], state: 'Ready' },
+    { indent: 1, label: '7.18 People room', count: '0 of 1', frac: 0, dots: [], state: 'Free' },
+    { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, dots: ['fixing'] },
+    { indent: 0, label: 'board', count: '3 of 6', frac: 3 / 6, dots: [] },
   ],
   agents: [A3, A5],
 }))
@@ -888,7 +870,7 @@ K({
   notes: ['After connecting the row shows the team\'s name and "<n> agents" (§6.3): "Example team" · "4 agents" (§6.0; the four running agents of the team, D25 1).', 'Decided (D25 2): the name is the `name` the service publishes in its DID document and in GET /agents; until it publishes one, the row shows the service\'s origin ("control.example.org").'],
 })
 K({
-  file: 'kx-04-f1-agents-list-p1.svg', title: P('F1 from P1: the agents list with the decision row'),
+  file: 'kx-04-f1-agents-list-p1.svg', title: P('F1 from 7.23: the agents list with the decision row'),
   draw: (s) => {
     s.header('Control room')
     let y = LIST(s, TOPK) + 6
@@ -899,13 +881,13 @@ K({
   notes: ['Decided (D25 1): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (agent-7, Ben\'s). Rows in §6.0\'s words (7.8 "Dispatcher"; last pushes 25, 12, 40 and 12 min). Over the list the team\'s name, "Example team" (D25 2; the origin until a name is published); that line\'s place and the section labels\' style are the drawing\'s.', 'Under the list, "4 decisions to accept" (§6.0: it counts decisions) opens the batch (J4d).'],
 })
 K({
-  file: 'kx-23-f1-agents-list-p0.svg', title: P('F1 in P0: the agents list, no decision row'),
+  file: 'kx-23-f1-agents-list-p0.svg', title: P('F1 at 7.22: the agents list, no decision row'),
   draw: (s) => {
     s.header('Control room')
     LIST(s, TOPK)
   },
   omits: { tabBar: ABOVE, primary: 'a list; each row opens the agent\'s page.' },
-  notes: ['P0 (US-30): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (D25 1), under the team\'s name (D25 2; the origin until a name is published). §6.0\'s Keyring list word for word. No decision row before P1 (kx-04 adds it). Replaces our earlier 04 and the first design\'s Keyring 02 for P0.'],
+  notes: ['At 7.22 (US-30): the whole team\'s running agents, the viewer\'s own under "Yours", then "Team" (D25 1), under the team\'s name (D25 2; the origin until a name is published). §6.0\'s Keyring list word for word. No decision row before 7.23 (kx-04 adds it). Replaces our earlier 04 and the first design\'s Keyring 02 at 7.22.'],
 })
 K({
   file: 'kx-05-f1-empty.svg', title: P('F1, empty'),
@@ -934,7 +916,7 @@ K({
   notes: ['While "Try again" retries, the button is a spinner with no words, until an answer replaces the list or the banner comes back with its time (§6.3, Can\'t reach).'],
 })
 K({
-  file: 'kx-08-f2-p1-agent5-maintainer.svg', title: P('F2 from P1: agent-5, a maintainer\'s view'),
+  file: 'kx-08-f2-p1-agent5-maintainer.svg', title: P('F2 from 7.23: agent-5, a maintainer\'s view'),
   draw: (s) => {
     s.header('agent-5')
     page(s, AG5)
@@ -942,19 +924,19 @@ K({
     destructive(s, 'Revoke', y + 40)
   },
   omits: { tabBar: ABOVE },
-  notes: ['From P1: "Pause" (no step-up) and, apart from it, for maintainers only, a red "Revoke" (§6.3). Step title "7.8 Dispatcher" and push age are §6.0\'s Keyring list words.'],
+  notes: ['From 7.23: "Pause" (no step-up) and, apart from it, for maintainers only, a red "Revoke" (§6.3). Step title "7.8 Dispatcher" and push age are §6.0\'s Keyring list words.'],
 })
 K({
-  file: 'kx-24-f2-p0-agent5.svg', title: P('F2 in P0: agent-5, no buttons'),
+  file: 'kx-24-f2-p0-agent5.svg', title: P('F2 at 7.22: agent-5, no buttons'),
   draw: (s) => {
     s.header('agent-5')
     page(s, AG5)
   },
-  omits: { tabBar: ABOVE, primary: 'P0 has no buttons on this page (F2).' },
-  notes: ['P0: agent-5 in §6.0\'s words ("7.8 Dispatcher", last push 12 min ago). F2 says "Doing: <phase in words>". The label-and-value layout is the drawing\'s. From P1, Pause and (maintainers) Revoke (kx-08). Replaces our earlier 05 and the first design\'s Keyring 04 for P0.'],
+  omits: { tabBar: ABOVE, primary: 'at 7.22 this page has no buttons (F2).' },
+  notes: ['At 7.22: agent-5 in §6.0\'s words ("7.8 Dispatcher", last push 12 min ago). F2 says "Doing: <phase in words>". The label-and-value layout is the drawing\'s. From 7.23, Pause and (maintainers) Revoke (kx-08). Replaces our earlier 05 and the first design\'s Keyring 04 at 7.22.'],
 })
 K({
-  file: 'kx-09-f2-p1-agent9-paused.svg', title: P('F2 from P1: agent-9 paused'),
+  file: 'kx-09-f2-p1-agent9-paused.svg', title: P('F2 from 7.23: agent-9 paused'),
   draw: (s) => {
     s.header('agent-9')
     page(s, AG9)
@@ -962,10 +944,10 @@ K({
     destructive(s, 'Revoke', y + 40)
   },
   omits: { tabBar: ABOVE },
-  notes: ['"Resume" in Pause\'s place while paused, with the step-up; "Revoke" for a maintainer. The "May: …" line is P2 (agent-9 is invited, §6.0).'],
+  notes: ['"Resume" in Pause\'s place while paused, with the step-up; "Revoke" for a maintainer. The "May: …" line is 7.24\'s (agent-9 is invited, §6.0).'],
 })
 K({
-  file: 'kx-10-f2-p1-developer.svg', title: P('F2 from P1: a developer\'s view, no Revoke'),
+  file: 'kx-10-f2-p1-developer.svg', title: P('F2 from 7.23: a developer\'s view, no Revoke'),
   draw: (s) => {
     s.header('agent-7')
     page(s, { step: '7.3 Sign-in', word: 'Working', doing: 'Writing code', where: "Ben's machine 1", push: '12 min ago' })
@@ -1008,7 +990,7 @@ K({
     let y = page(s, AG3)
     y = s.text('agent-3 asks:', y + 4, { bold: true })
     y = s.body('Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?', y + 6) + 8
-    y = s.body('Its recommendation: keep it for now and remove it in P2', y, MUTED) + 6
+    y = s.body('Its recommendation: keep it for now and remove it once clients have moved', y, MUTED) + 6
     s.label('Example plan · 25 min', y)
     const b = s.primaryButton('Accept assumption', BOTTOM - 112)
     const b2 = s.secondaryButton('Not now', b + 10)
@@ -1024,7 +1006,7 @@ K({
     let y = page(s, AG3)
     y = s.text('agent-3 asks:', y + 4, { bold: true })
     y = s.body('Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?', y + 6) + 8
-    y = s.body('Its recommendation: keep it for now and remove it in P2', y, MUTED) + 12
+    y = s.body('Its recommendation: keep it for now and remove it once clients have moved', y, MUTED) + 12
     band(s, 'Only a maintainer can accept this.', y)
     s.primaryButton('Open on the board', BOTTOM)
   },

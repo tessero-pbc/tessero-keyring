@@ -10,7 +10,7 @@
   <rect x="32" y="266" width="22" height="22" rx="6" fill="#3B5BDB"/>
   <text font-size="13" font-weight="650" fill="#1D2330"><tspan x="64" y="283">Control room</tspan></text>
   <text font-size="12" fill="#5F6B7A" text-anchor="end"><tspan x="358" y="283">now</tspan></text>
-  <text font-size="15" fill="#1D2330"><tspan x="32" y="312">PR #57 security read. Slack used up: P0</tspan><tspan x="32" dy="21">forecast 3 Apr, deadline 5 Apr. Open: …</tspan></text>
+  <text font-size="15" fill="#1D2330"><tspan x="32" y="312">PR #57 security read. Slack used up:</tspan><tspan x="32" dy="21">forecast 3 Apr, deadline 5 Apr. Open: …</tspan></text>
   <rect x="32" y="386" width="159" height="44" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
   <text font-size="15" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="111.5" y="413.4">I'll take it</tspan></text>
   <rect x="199" y="386" width="159" height="44" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>

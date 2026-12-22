@@ -20,7 +20,7 @@
   <rect x="32" y="245" width="326" height="58" rx="8" fill="#E5F4EA"/>
   <text font-size="13" font-weight="650" fill="#1E7A46"><tspan x="44" y="269">Resolved 09:48 by Ben: Stop and hold the</tspan><tspan x="44" dy="18">step</tspan></text>
   <text font-size="12" fill="#5F6B7A"><tspan x="36" y="329">Raised 09:31 · pushed to Ben 09:31 · Ben took it</tspan><tspan x="36" dy="17">09:32</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="36" y="370">Another example plan · P0</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="36" y="370">Another example plan</tspan></text>
   <rect x="36" y="382" width="64" height="40" rx="8" fill="#FFFFFF"/>
   <text font-size="14" font-weight="600" fill="#3B5BDB" text-anchor="middle"><tspan x="68" y="407.04">Open</tspan></text>
   <rect x="0" y="760" width="390" height="84" fill="#FFFFFF"/>

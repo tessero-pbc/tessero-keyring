@@ -33,41 +33,19 @@
   <text font-size="14" font-weight="600" fill="#A35F00"><tspan x="274" y="155">The graph changed after sign-off. Steps follow the signed-off graph until a maintainer signs off again.</tspan></text>
   <rect x="1280" y="134" width="116" height="32" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
   <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="1338" y="154.68">Sign off plan</tspan></text>
-  <rect x="256" y="191" width="373.3333333333333" height="132" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="190" width="373.3333333333333" height="132" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <text font-size="15" font-weight="700" fill="#1D2330"><tspan x="272" y="216">P0</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="302" y="216">5 of 5 steps</tspan></text>
-  <rect x="552.3333333333333" y="200" width="61" height="24" rx="12" fill="#E5F4EA"/>
-  <ellipse cx="563.3333333333333" cy="212" rx="3.5" ry="3.5" fill="#1E7A46"/>
-  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="572.3333333333333" y="216.32">Built</tspan></text>
-  <rect x="272" y="228" width="341.3333333333333" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="272" y="228" width="341.3333333333333" height="6" rx="3" fill="#1E7A46"/>
-  <text font-size="12" font-weight="600" fill="#1D2330"><tspan x="272" y="276">Deadline 20 Mar 2030</tspan></text>
-  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="272" y="296">P0 built: demo due</tspan></text>
-  <rect x="645.3333333333333" y="191" width="373.3333333333333" height="132" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="645.3333333333333" y="190" width="373.3333333333333" height="132" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <text font-size="15" font-weight="700" fill="#1D2330"><tspan x="661.3333333333333" y="216">P1</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="691.3333333333333" y="216">5 of 9 steps</tspan></text>
-  <rect x="916.6666666666665" y="200" width="86" height="24" rx="12" fill="#E5F4EA"/>
-  <ellipse cx="927.6666666666665" cy="212" rx="3.5" ry="3.5" fill="#1E7A46"/>
-  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="936.6666666666665" y="216.32">On track</tspan></text>
-  <rect x="661.3333333333333" y="228" width="341.3333333333333" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="661.3333333333333" y="228" width="189.62962962962962" height="6" rx="3" fill="#3B5BDB"/>
-  <text font-size="12" fill="#5F6B7A"><tspan x="661.3333333333333" y="256">Forecast 8 Apr, likely by 15 Apr</tspan></text>
-  <text font-size="12" font-weight="600" fill="#1D2330"><tspan x="661.3333333333333" y="276">Deadline 15 Apr 2030</tspan></text>
-  <text font-size="12" font-weight="600" fill="#A35F00"><tspan x="661.3333333333333" y="296">Moved 1 time · First set 1 Apr 2030 · +10 working</tspan><tspan x="661.3333333333333" dy="16">days</tspan></text>
-  <rect x="1034.6666666666665" y="191" width="373.3333333333333" height="132" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="1034.6666666666665" y="190" width="373.3333333333333" height="132" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <text font-size="15" font-weight="700" fill="#1D2330"><tspan x="1050.6666666666665" y="216">P2</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="1080.6666666666665" y="216">0 of 7 steps</tspan></text>
-  <rect x="1291.9999999999998" y="200" width="100" height="24" rx="12" fill="#EEF0F3"/>
-  <ellipse cx="1302.9999999999998" cy="212" rx="3.5" ry="3.5" fill="#5F6B7A"/>
-  <text font-size="12" font-weight="600" fill="#5F6B7A"><tspan x="1311.9999999999998" y="216.32">No deadline</tspan></text>
-  <rect x="1050.6666666666665" y="228" width="341.3333333333333" height="6" rx="3" fill="#EEF0F3"/>
-  <text font-size="12" fill="#5F6B7A"><tspan x="1050.6666666666665" y="256">Forecast 20 May, likely by 3 Jun</tspan></text>
-  <text font-size="12" font-weight="600" fill="#1D2330"><tspan x="1050.6666666666665" y="276">No deadline</tspan></text>
-  <rect x="256" y="339" width="640" height="302" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="338" width="640" height="302" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <rect x="256" y="191" width="1152" height="132" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="190" width="1152" height="132" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <text font-size="15" font-weight="700" fill="#1D2330"><tspan x="272" y="216">10 of 21 steps</tspan></text>
+  <rect x="1306" y="200" width="86" height="24" rx="12" fill="#E5F4EA"/>
+  <ellipse cx="1317" cy="212" rx="3.5" ry="3.5" fill="#1E7A46"/>
+  <text font-size="12" font-weight="600" fill="#1E7A46"><tspan x="1326" y="216.32">On track</tspan></text>
+  <rect x="272" y="228" width="1120" height="6" rx="3" fill="#EEF0F3"/>
+  <rect x="272" y="228" width="533.3333333333333" height="6" rx="3" fill="#3B5BDB"/>
+  <text font-size="13" fill="#5F6B7A"><tspan x="272" y="258">Forecast 8 Apr, likely by 15 Apr</tspan></text>
+  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="272" y="280">Deadline 15 Apr 2030</tspan></text>
+  <text font-size="12" font-weight="600" fill="#A35F00"><tspan x="272" y="302">Moved 1 time · First set 1 Apr 2030 · +10 working days</tspan></text>
+  <rect x="256" y="339" width="640" height="200" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="338" width="640" height="200" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
   <rect x="272" y="352" width="74" height="28" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="309" y="370.32">Fold all</tspan></text>
   <rect x="354" y="352" width="77" height="28" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
@@ -76,67 +54,48 @@
   <text font-size="12" font-weight="600" fill="#1D2330" text-anchor="middle"><tspan x="508" y="370.32">Critical path only</tspan></text>
   <line x1="257" y1="396" x2="895" y2="396" stroke="#E3E6EA"/>
   <path d="M278 408 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="418">P0</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="418">5 of 5</tspan></text>
+  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="418">rooms</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="418">4 of 7</tspan></text>
   <rect x="600" y="410" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="600" y="410" width="140" height="6" rx="3" fill="#1E7A46"/>
+  <rect x="600" y="410" width="80" height="6" rx="3" fill="#3B5BDB"/>
+  <ellipse cx="870" cy="413" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
+  <ellipse cx="854" cy="413" rx="4.25" ry="4.25" fill="none" stroke="#5F6B7A" stroke-width="1.5"/>
+  <path d="M852.4 410.8 v4.4 M855.6 410.8 v4.4" stroke="#5F6B7A" stroke-width="1.3"/>
   <line x1="257" y1="430" x2="895" y2="430" stroke="#E3E6EA"/>
-  <path d="M273 444.5 l5 5 l5 -5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="452">P1</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="452">5 of 9</tspan></text>
+  <path d="M278 442 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
+  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="452">controls</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="452">3 of 8</tspan></text>
   <rect x="600" y="444" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="600" y="444" width="77.77777777777779" height="6" rx="3" fill="#3B5BDB"/>
-  <ellipse cx="870" cy="447" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
-  <path d="M854 441.5 L859.5 451.5 L848.5 451.5 Z" fill="#E0761B"/>
+  <rect x="600" y="444" width="52.5" height="6" rx="3" fill="#3B5BDB"/>
+  <path d="M870 441.5 L875.5 451.5 L864.5 451.5 Z" fill="#E0761B"/>
   <line x1="257" y1="464" x2="895" y2="464" stroke="#E3E6EA"/>
-  <path d="M300 476 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="486">rooms</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="486">1 of 3</tspan></text>
+  <path d="M278 476 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
+  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="486">board</tspan></text>
+  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="486">3 of 6</tspan></text>
   <rect x="600" y="478" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="600" y="478" width="46.666666666666664" height="6" rx="3" fill="#3B5BDB"/>
-  <ellipse cx="870" cy="481" rx="4" ry="4" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
+  <rect x="600" y="478" width="70" height="6" rx="3" fill="#3B5BDB"/>
   <line x1="257" y1="498" x2="895" y2="498" stroke="#E3E6EA"/>
-  <path d="M300 510 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="520">controls</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="520">1 of 3</tspan></text>
-  <rect x="600" y="512" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="600" y="512" width="46.666666666666664" height="6" rx="3" fill="#3B5BDB"/>
-  <path d="M870 509.5 L875.5 519.5 L864.5 519.5 Z" fill="#E0761B"/>
-  <line x1="257" y1="532" x2="895" y2="532" stroke="#E3E6EA"/>
-  <path d="M300 544 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="600" fill="#1D2330"><tspan x="314" y="554">board</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="554">3 of 3</tspan></text>
-  <rect x="600" y="546" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <rect x="600" y="546" width="140" height="6" rx="3" fill="#1E7A46"/>
-  <line x1="257" y1="566" x2="895" y2="566" stroke="#E3E6EA"/>
-  <path d="M278 578 l5 5 l-5 5" fill="none" stroke="#5F6B7A" stroke-width="1.6" stroke-linecap="round"/>
-  <text font-size="13" font-weight="700" fill="#1D2330"><tspan x="292" y="588">P2</tspan></text>
-  <text font-size="12" fill="#5F6B7A"><tspan x="556" y="588">0 of 7</tspan></text>
-  <rect x="600" y="580" width="140" height="6" rx="3" fill="#EEF0F3"/>
-  <ellipse cx="870" cy="583" rx="4.25" ry="4.25" fill="none" stroke="#5F6B7A" stroke-width="1.5"/>
-  <path d="M868.4 580.8 v4.4 M871.6 580.8 v4.4" stroke="#5F6B7A" stroke-width="1.3"/>
-  <line x1="257" y1="600" x2="895" y2="600" stroke="#E3E6EA"/>
-  <ellipse cx="278" cy="622" rx="4.5" ry="4.5" fill="#2F6FEB"/>
-  <text font-size="11" fill="#5F6B7A"><tspan x="287" y="626">writing</tspan></text>
-  <rect x="341.91999999999996" y="618" width="8" height="8" rx="1.5" fill="#7C4DDB"/>
-  <text font-size="11" fill="#5F6B7A"><tspan x="354.91999999999996" y="626">testing</tspan></text>
-  <path d="M413.17999999999995 617 L418.17999999999995 626 L408.17999999999995 626 Z" fill="#E0761B"/>
-  <text font-size="11" fill="#5F6B7A"><tspan x="422.17999999999995" y="626">fixing</tspan></text>
-  <ellipse cx="471.41999999999996" cy="622" rx="3.5" ry="3.5" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
-  <text font-size="11" fill="#5F6B7A"><tspan x="480.41999999999996" y="626">waiting</tspan></text>
-  <ellipse cx="539.3399999999999" cy="622" rx="3.75" ry="3.75" fill="none" stroke="#5F6B7A" stroke-width="1.5"/>
-  <path d="M537.7399999999999 619.8 v4.4 M540.9399999999999 619.8 v4.4" stroke="#5F6B7A" stroke-width="1.3"/>
-  <text font-size="11" fill="#5F6B7A"><tspan x="548.3399999999999" y="626">paused</tspan></text>
-  <rect x="256" y="657" width="640" height="220" rx="10" fill="#000000" opacity="0.04"/>
-  <rect x="256" y="656" width="640" height="220" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
-  <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="272" y="682">Velocity</tspan></text>
-  <text font-size="12" font-weight="600" fill="#5F6B7A"><tspan x="344.54720000000003" y="682">P1 burn-up · 5 of 9 steps merged</tspan></text>
+  <ellipse cx="278" cy="520" rx="4.5" ry="4.5" fill="#2F6FEB"/>
+  <text font-size="11" fill="#5F6B7A"><tspan x="287" y="524">writing</tspan></text>
+  <rect x="341.91999999999996" y="516" width="8" height="8" rx="1.5" fill="#7C4DDB"/>
+  <text font-size="11" fill="#5F6B7A"><tspan x="354.91999999999996" y="524">testing</tspan></text>
+  <path d="M413.17999999999995 515 L418.17999999999995 524 L408.17999999999995 524 Z" fill="#E0761B"/>
+  <text font-size="11" fill="#5F6B7A"><tspan x="422.17999999999995" y="524">fixing</tspan></text>
+  <ellipse cx="471.41999999999996" cy="520" rx="3.5" ry="3.5" fill="none" stroke="#8A94A3" stroke-width="2.2"/>
+  <text font-size="11" fill="#5F6B7A"><tspan x="480.41999999999996" y="524">waiting</tspan></text>
+  <ellipse cx="539.3399999999999" cy="520" rx="3.75" ry="3.75" fill="none" stroke="#5F6B7A" stroke-width="1.5"/>
+  <path d="M537.7399999999999 517.8 v4.4 M540.9399999999999 517.8 v4.4" stroke="#5F6B7A" stroke-width="1.3"/>
+  <text font-size="11" fill="#5F6B7A"><tspan x="548.3399999999999" y="524">paused</tspan></text>
+  <rect x="256" y="555" width="640" height="322" rx="10" fill="#000000" opacity="0.04"/>
+  <rect x="256" y="554" width="640" height="322" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>
+  <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="272" y="580">Velocity</tspan></text>
+  <text font-size="12" font-weight="600" fill="#5F6B7A"><tspan x="344.54720000000003" y="580">Burn-up · 10 of 21 steps merged</tspan></text>
   <line x1="272" y1="860" x2="552" y2="860" stroke="#E3E6EA"/>
-  <polyline points="272,860 300,833.3333333333334 328,833.3333333333334 356,806.6666666666666 384,780 412,780 440,753.3333333333334" fill="none" stroke="#3B5BDB" stroke-width="2"/>
-  <polyline points="440,753.3333333333334 524,700" fill="none" stroke="#3B5BDB" stroke-width="1.5" stroke-dasharray="4 4"/>
-  <line x1="524" y1="696" x2="524" y2="860" stroke="#A35F00" stroke-width="1.5"/>
-  <text font-size="10" fill="#A35F00" text-anchor="end"><tspan x="518" y="708">Deadline 15 Apr 2030</tspan></text>
-  <text font-size="13" fill="#5F6B7A"><tspan x="580" y="716">0.8 steps merged per working day over the</tspan><tspan x="580" dy="19">last 10 working days</tspan></text>
+  <polyline points="272,860 300,816.3333333333334 328,816.3333333333334 356,772.6666666666666 384,729 412,729 440,685.3333333333334" fill="none" stroke="#3B5BDB" stroke-width="2"/>
+  <polyline points="440,685.3333333333334 524,598" fill="none" stroke="#3B5BDB" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="524" y1="594" x2="524" y2="860" stroke="#A35F00" stroke-width="1.5"/>
+  <text font-size="10" fill="#A35F00" text-anchor="end"><tspan x="518" y="606">Deadline 15 Apr 2030</tspan></text>
+  <text font-size="13" fill="#5F6B7A"><tspan x="580" y="614">0.8 steps merged per working day over the</tspan><tspan x="580" dy="19">last 10 working days</tspan></text>
   <text font-size="15" font-weight="650" fill="#1D2330"><tspan x="920" y="356">Agents on this plan</tspan></text>
   <rect x="920" y="371" width="488" height="154" rx="10" fill="#000000" opacity="0.04"/>
   <rect x="920" y="370" width="488" height="154" rx="10" fill="#FFFFFF" stroke="#E3E6EA" stroke-width="1"/>

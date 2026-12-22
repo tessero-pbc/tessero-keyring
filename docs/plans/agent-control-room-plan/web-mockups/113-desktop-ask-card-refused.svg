@@ -38,7 +38,7 @@
   <text font-size="14" font-weight="650" fill="#1D2330"><tspan x="322" y="210">agent-3 asks Ana:</tspan></text>
   <text font-size="13" font-weight="600" fill="#A35F00" text-anchor="end"><tspan x="1096" y="210">Waiting for Ana · 25 min</tspan></text>
   <text font-size="14" fill="#1D2330"><tspan x="322" y="236">Keep the old endpoint?</tspan></text>
-  <text font-size="14" fill="#5F6B7A"><tspan x="322" y="262">Recommendation: keep it for now and remove it in P2</tspan></text>
+  <text font-size="14" fill="#5F6B7A"><tspan x="322" y="262">Recommendation: keep it for now and remove it once clients have moved</tspan></text>
   <rect x="322" y="284" width="159" height="32" rx="8" fill="#3B5BDB" stroke="#3B5BDB" stroke-width="1"/>
   <text font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle"><tspan x="401.5" y="304.68">Accept assumption</tspan></text>
   <rect x="489" y="284" width="92" height="32" rx="8" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
