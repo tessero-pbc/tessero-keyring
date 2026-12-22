@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readdirSync} from 'node:fs'
 import {dirname, resolve} from 'node:path'
 import {test} from 'node:test'
 import {fileURLToPath} from 'node:url'
@@ -158,8 +159,13 @@ test('a split step is one box, a reference to it means all its PRs, and stale di
 })
 
 test('the graphs in docs/plans agree with their plans', () => {
-  const loaded = load(resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/plans'))
-  assert.ok(loaded.length >= 4)
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/plans')
+  const loaded = load(dir)
+  // Every *.graph.json in docs/plans is loaded and checked, however many a branch has;
+  // a fixed count held this test to one branch's set of plans.
+  const files = (readdirSync(dir, {recursive: true}) as string[]).filter((f) => f.endsWith('.graph.json'))
+  assert.ok(files.length >= 1, 'docs/plans has no graph to check')
+  assert.equal(loaded.length, files.length)
   assert.deepEqual(check(loaded), [])
   assert.deepEqual(staleDiagrams(loaded), [])
 })
