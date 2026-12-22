@@ -261,19 +261,12 @@ const VtaCreateAgent: React.FC = () => {
   }
 
   /**
-   * What Scan read: an agent's address fills the field, for Continue; a
-   * host's automatic-connection QR goes to that flow, which asks the person
-   * on the link screen before anything is sent.
+   * What Scan read: an agent's address fills the field, for Continue.
    */
   const onAddressScanned = (scanned: ScannedAgent) => {
-    if (scanned.kind === 'address') {
-      // Read: on to the next step straight away, with no Continue to press (IN-125).
-      setAddress(scanned.vtaDid)
-      void onAddressContinue(scanned.vtaDid)
-      return
-    }
-    vtaAgent.scanHostOffer(scanned.offer)
-    navigation.navigate(Screens.VtaLink as never)
+    // Read: on to the next step straight away, with no Continue to press (IN-125).
+    setAddress(scanned.vtaDid)
+    void onAddressContinue(scanned.vtaDid)
   }
 
   /** Step 2 → 3: resolve the agent and make this phone's key (it names the agent's mediator). */
@@ -541,8 +534,7 @@ const VtaCreateAgent: React.FC = () => {
             testID={testIdWithKey(VtaCreateAgentIds.createSwitchToExisting)}
           />
         ) : null}
-        {/* The host's page shows the agent's address as a QR, or its
-            automatic-connection QR: Scan takes either (228). */}
+        {/* The host's page shows the agent's address as a QR: Scan takes it (228). */}
         <Button
           title={t('CreateAgent.ScanAddress')}
           buttonType={ButtonType.Secondary}

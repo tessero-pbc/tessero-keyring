@@ -35,9 +35,9 @@ adb -s $E root >/dev/null 2>&1; sleep 3; adb_wait $E || broken "$E did not come 
 # (#513: link-address-resume failed once and nothing showed whether the app's resume ran). 16M so a case cannot wrap.
 adb -s $E logcat -G 16M >/dev/null 2>&1
 cd "$E2E"
-# The host-code cases (link-host-sleep, link-host-lock-after-grant, host-code-lapsed, link-try-again) need an https
-# callback on ic3.dev or firstperson.dev (agentHostConnection.ts, AGENT_HOST_SITES): the gate's local http page cannot
-# serve one, so for 239 they are unit-only (vtaAgentHostLink) plus manual. LINK_CASES overrides.
+# The enrol-* cases (enrol-link-sleep, enrol-lock-after-grant, enrol-offer-lapsed, enrol-try-again) are enrolment-offer
+# cases for the lab's tessero://vta/enrol path. They run by hand with LINK_CASE or LINK_CASES and are not in this
+# default list. LINK_CASES overrides.
 # W1: a nightly or changed run keeps the background and force-close cases (link_trimmed); the store gate runs all five.
 WAIT_CASES="link-address-resume link-address-resume-later create-window-paused link-no-answer create-wait-no-lock"
 WAIT_TRIMMED="create-window-paused link-address-resume"

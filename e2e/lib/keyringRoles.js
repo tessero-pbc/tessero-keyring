@@ -1,5 +1,5 @@
-// Tessero Keyring's side of a vetting ceremony, one step per function, for any
-// counterpart: another Tessero Keyring (run-vti-vetting.js) or an openvtc bot (the
+// Keyring's side of a vetting ceremony, one step per function, for any
+// counterpart: another Keyring (run-vti-vetting.js) or an openvtc bot (the
 // interop harness, openvti-keyring#150).
 //
 // The caller owns the sessions and the order. Each function does ONE step on
@@ -449,7 +449,7 @@ export function installedHash({ platform, udid, bundleId = "network.tessero.open
 
 /**
  * Hand a link to the OS, as a tap on it in a message does: Android's VIEW
- * intent, or the simulator's openurl. iOS then asks "Open in Tessero Keyring?" the
+ * intent, or the simulator's openurl. iOS then asks "Open in Keyring?" the
  * first time; the answer is Open. The app decides what to do with it.
  */
 export async function openLinkViaOs(d, uri) {

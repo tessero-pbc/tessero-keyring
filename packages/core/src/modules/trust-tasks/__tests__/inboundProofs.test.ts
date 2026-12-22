@@ -6,14 +6,14 @@
  * `verify_trust_task_proof_with` verifies one (`trust_task_proof/verify.rs:136`),
  * and the proven signer is that sender.
  *
- * Found by the conformance inventory (2026-09-25): both Tessero Keyring seats took a
+ * Found by the conformance inventory (2026-09-25): both Keyring seats took a
  * peer's identity from `body.issuer ?? m.from` and checked neither, so an
  * unsigned document — or one naming someone else — was acted on. A ticket's
  * rule 4 (bound to its first issuer) rested on that unverified issuer.
  *
  * Every document here is really signed (eddsa-jcs-2022 over did:key keys,
- * through the shipping signer), and the Tessero Keyring↔Tessero Keyring round trip at the end
- * uses the shipping producers, so the check cannot refuse what Tessero Keyring sends.
+ * through the shipping signer), and the Keyring↔Keyring round trip at the end
+ * uses the shipping producers, so the check cannot refuse what Keyring sends.
  */
 const sent: { to: string; type: string; body: Record<string, unknown>; options?: unknown }[] = []
 
@@ -496,7 +496,7 @@ describe("Tessero Keyring's vetter opens a request before it spends a ticket on 
 })
 
 // ---------------------------------------------------------------------------
-// Tessero Keyring to Tessero Keyring: what the shipping producers send, the check accepts
+// Keyring to Keyring: what the shipping producers send, the check accepts
 // ---------------------------------------------------------------------------
 
 describe('Tessero Keyring to Tessero Keyring, through the shipping producers', () => {

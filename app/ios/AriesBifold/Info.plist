@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Keyring</string>
+	<string>$(BRAND_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>tessero</string>
+				<string>$(BRAND_URL_SCHEME)</string>
 				<string>vetting-ticket</string>
 			</array>
 		</dict>
@@ -64,6 +64,10 @@
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>KeyringURLScheme</key>
+	<string>$(BRAND_URL_SCHEME)</string>
+	<key>KeyringLegacyWakeKeys</key>
+	<string>$(BRAND_LEGACY_WAKE_KEYS)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>ca.bc.gov.id.servicescard</string>

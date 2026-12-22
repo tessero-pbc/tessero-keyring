@@ -2,8 +2,8 @@
 # Every staging build and every promotion uses this file, changed or not.
 # Lines starting with # are ignored.
 
-• A short notice and the Terms of Use now come first; please agree to continue. Your wallet stays as it is.
-• New in Settings: delete your mailbox data, or wipe this phone (this deletes everything in the app and cannot be undone).
-• Messages are confirmed only after they are saved.
-• Try: update, then exchange messages with another tester, some while the app is closed.
-• Notifications are not on yet. Feedback: keyring@tessero.network
+• The app is now called "Keyring".
+• Notifications are on: when a message comes in while the app is closed, you get a notice. Several can arrive at once.
+• Try: allow notifications, fully close the app, ask another tester to message you, then tap the notice.
+• New intro tour on a fresh install.
+• Demonstration app, testing only. Feedback: keyring@tessero.network

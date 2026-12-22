@@ -11,7 +11,7 @@ exports[`EmptyList Component renders correctly 1`] = `
         "paddingHorizontal": 40,
       },
       {
-        "backgroundColor": "#FAF7F2",
+        "backgroundColor": "#F0F0F0",
       },
     ]
   }
@@ -20,7 +20,7 @@ exports[`EmptyList Component renders correctly 1`] = `
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "#EFE8DC",
+        "backgroundColor": "#E0E0E0",
         "borderRadius": 90,
         "height": 180,
         "justifyContent": "center",
@@ -40,8 +40,8 @@ exports[`EmptyList Component renders correctly 1`] = `
     style={
       [
         {
-          "color": "#1E1A16",
-          "fontFamily": "IBMPlexSans-SmBld",
+          "color": "#101010",
+          "fontFamily": "TestSans-SemiBold",
           "fontSize": 26,
         },
         [
@@ -65,8 +65,8 @@ exports[`EmptyList Component renders correctly 1`] = `
     style={
       [
         {
-          "color": "#1E1A16",
-          "fontFamily": "IBMPlexSans",
+          "color": "#101010",
+          "fontFamily": "TestSans-Regular",
           "fontSize": 18,
         },
         [
@@ -75,7 +75,7 @@ exports[`EmptyList Component renders correctly 1`] = `
             "textAlign": "center",
           },
           {
-            "color": "#75695B",
+            "color": "#606060",
             "fontSize": 16,
             "lineHeight": 22,
           },
@@ -127,14 +127,14 @@ exports[`EmptyList Component renders correctly 1`] = `
       onStartShouldSetResponder={[Function]}
       style={
         {
-          "backgroundColor": "#1E1A16",
+          "backgroundColor": "#101010",
           "borderRadius": 10,
           "elevation": 4,
           "opacity": 1,
           "padding": 16,
           "paddingHorizontal": 16,
           "paddingVertical": 12,
-          "shadowColor": "#1E1A16",
+          "shadowColor": "#101010",
           "shadowOffset": {
             "height": 4,
             "width": 0,
@@ -159,14 +159,14 @@ exports[`EmptyList Component renders correctly 1`] = `
           style={
             [
               {
-                "color": "#1E1A16",
-                "fontFamily": "IBMPlexSans",
+                "color": "#101010",
+                "fontFamily": "TestSans-Regular",
                 "fontSize": 18,
               },
               [
                 {
                   "color": "#FFFFFF",
-                  "fontFamily": "IBMPlexSans-SmBld",
+                  "fontFamily": "TestSans-SemiBold",
                   "fontSize": 18,
                   "lineHeight": 24,
                   "textAlign": "center",

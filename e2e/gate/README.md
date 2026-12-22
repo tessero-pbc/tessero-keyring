@@ -24,7 +24,7 @@ Each part below removes one of those.
 | `watch.sh` | The auto-start poller: one pin PR (`gate.plist.example`) or main for ever (`gate-main.plist.example`) |
 | `green.mjs` | Is a commit's test build green? The one tested answer every watcher uses (`node --test e2e/gate/green.test.mjs`) |
 | `sleeps.mjs` | Did the Mac sleep during a leg? Read from `pmset -g log` (`node --test e2e/gate/sleeps.test.mjs`) |
-| `tokenlines.mjs` | Tessero Keyring's own Firebase / FCM token lines in an Android logcat, by its pids (`node --test e2e/gate/tokenlines.test.mjs`) |
+| `tokenlines.mjs` | Keyring's own Firebase / FCM token lines in an Android logcat, by its pids (`node --test e2e/gate/tokenlines.test.mjs`) |
 | `stable.mjs` | Is the Mac stable enough to start a gate? Lid, external displays, battery, one verdict (`node --test e2e/gate/stable.test.mjs`, fixtures under `fixtures/stable/`) |
 
 The drivers stay where they are (`e2e/run-*.js|mjs`) and use the shared helpers in `e2e/lib/`: `rows.js`,
@@ -42,9 +42,12 @@ Farm DID, slug or secret. A leg reads `RUNNER_A_SLUG`, `C_DID` and the rest from
 ## A worktree's packages
 
 The gate runs from a git worktree, which has no installed packages of its own. Two links are needed: `e2e/node_modules`
-for the drivers, and `node_modules` at the root for the enrolment page, which loads `qrcode` relative to the repo root
-(`scripts/openvtc/local-vti-stack/enrol-page/server.mjs`). Without the root one, every host-code link fails with
-"Cannot find module 'qrcode'" and a 500 from `/api/offers` (239 gate, linkwait).
+for the drivers, and `node_modules` at the root for the lab enrolment page, which loads `qrcode` relative to the repo
+root (`scripts/openvtc/local-vti-stack/enrol-page/server.mjs`). The page needs that root link only for
+`GET /api/offers` and its QR, which the `LINK_MODE=qr` journey, `run-tester-journey.js` and the `enrol-*` cases use.
+Those cases are enrolment-offer cases (the lab's `tessero://vta/enrol` path) that run by hand with `LINK_CASE` or
+`LINK_CASES`; they are not in the gate's default list, and the gate legs do not use the page. Without the root link
+they fail with "Cannot find module 'qrcode'" and a 500 from `/api/offers`.
 
 ## State
 

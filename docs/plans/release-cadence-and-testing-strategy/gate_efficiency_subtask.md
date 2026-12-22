@@ -109,8 +109,9 @@ Two things keep this honest:
 
 `linkfail`'s hold is the agent's consent wait (about 181 s, on the VTA), not
 the app's; nothing in the app shortens it. The lab's enrol page offer TTL
-(`OFFER_TTL`, 300 s) is an environment variable and is set short for the
-host-code cases when they return to the default list.
+(`OFFER_TTL`, 300 s) is an environment variable. The enrolment-offer cases
+(`enrol-*` in `e2e/run-vta-link.js`) that need it short run by hand with
+`LINK_CASE`/`LINK_CASES` and are not in any leg's default list.
 
 The store build is unchanged: a test build differs from it by configuration
 only, as it already does for the push-off and push-on variants, and

@@ -19,6 +19,8 @@
  * LINK_MODE=manual: the no-QR fallback instead — the phone shows its key, the
  *   runner grants it with enrol-manager.sh (the online grant), then
  *   "I've been added"; the first check before the grant must say "not yet".
+ * The gate's legs link with LINK_MODE=manual (or LINK_CASE); the QR journey above is run by hand and by
+ * run-tester-journey.js, never by a gate leg.
  * Both modes end on the agent screen: introduction, then status Online.
  * JOURNEY=1: after linking, walk what a tester does next with the LINKED agent
  *   (run it on a store-config build — Release, no VTI_VTA_DID, no probe): back
@@ -111,7 +113,7 @@ const SWAP_FAILED = {
   swapRefused: { words: /refused to finish linking this phone/, waitMs: 180000 },
 };
 const ENROL_MANAGER = path.resolve(here, "../scripts/openvtc/local-vti-stack/enrol-manager.sh");
-// What an expected refusal must say, and how long it may take. 236: "This is a community's agent. Link Tessero Keyring…";
+// What an expected refusal must say, and how long it may take. 236: "This is a community's agent. Link Keyring…";
 // 239: "This code is for a community's agent. …".
 const REFUSAL_WANTED = EXPECT_REFUSAL === "communityAgent" ? { words: /community's agent/i, waitMs: 120000 } : SWAP_FAILED[EXPECT_REFUSAL];
 const refusedLine = (said) => (EXPECT_REFUSAL === "communityAgent" ? `[e2e] refused as a community's agent: "${said}"` : `[e2e] swap failed as expected (${EXPECT_REFUSAL}): "${said}"`);
@@ -408,19 +410,19 @@ async function afterRefusal(driver, said, temporaryDid) {
  * IN-135 (bifold #351-#355, 239): a link that survives the phone going away, and says when it can't. One case per
  * run (LINK_CASE); prints `ROW <case> PASS|FAIL — …` and returns whether it passed. Android emulator; the leg roots it
  * for the mediator block (BLOCK_HOST: the agent's own mediator, f7) and lifts every rule in its cleanup.
- *   link-host-sleep            host code: lock the phone PAUSE_S (150) right after Link, then unlock: it links, with no
+ *   enrol-link-sleep           enrolment offer: lock the phone PAUSE_S (150) right after Link, then unlock: it links, with no
  *                              "This phone was not linked"
- *   link-host-lock-after-grant host code: lock right after the host grants (the phone awaited), unlock: it links
+ *   enrol-lock-after-grant     enrolment offer: lock right after the host grants (the phone awaited), unlock: it links
  *   link-address-resume        address path: the code shown, the app force-stopped, the grant made, the app
  *                              relaunched: My Agent offers MyAgentContinueLink, VtaLink shows VtaLinkResumed with the
  *                              same key, and it links; the ACL grows by one
  *   link-no-answer             address path: the agent's mediator blocked through Connect: "didn't answer" with
  *                              AgentCreateCheckAgain (not a failure, the same key); unblocked, Check again links; ACL +1
- *   host-code-lapsed           host code: on the confirm screen for 5 min 30 s, then Link: "expired or was already
- *                              used", no Try again, and the host's offer never submitted
+ *   enrol-offer-lapsed         enrolment offer: on the confirm screen for 5 min 30 s, then Link: "expired or was already
+ *                              used", no Try again, and the page's offer never submitted
  *   create-window-paused       address path: Copy the code, the app in the background 15 min: still waiting
  *                              (AgentCreateWaiting), not Check again
- *   link-try-again             host code: the mediator blocked once granted, until "This phone was not linked" with
+ *   enrol-try-again            enrolment offer: the mediator blocked once granted, until "This phone was not linked" with
  *                              VtaLinkTryAgain (about 14 min); unblocked, Try again links with the same key, no ACL growth
  * 241 (pnmlink.sh), each by the scanner:
  *   pnmqr-scan                 the SVG `pnm vta qr` wrote (PNM_QR_SVG) decodes to the runner's DID, which the scanner
@@ -479,7 +481,7 @@ async function linkCase(driver, which, timing) {
   /** The case's row, which rows.js prints as `ROW <case> PASS|FAIL — <detail>`. */
   const row = (ok, detail) => ({ ok, detail });
   const before = aclSize();
-  const hostLink = async ({ afterLink, afterGrant } = {}) => {
+  const enrolLink = async ({ afterLink, afterGrant } = {}) => {
     const offered = await api("POST", "/api/offers");
     assertOfferForRunner(offered.link);
     await link.open();
@@ -508,15 +510,15 @@ async function linkCase(driver, which, timing) {
   await openMyVta(driver, 30000);
   await sleep(1500);
 
-  if (which === "link-host-sleep" || which === "link-host-lock-after-grant") {
-    const pauseAt = which === "link-host-sleep" ? "afterLink" : "afterGrant";
-    await hostLink({ [pauseAt]: async () => { console.log(`[e2e] locking the phone ${PAUSE_S} s (${pauseAt})`); await lockFor(PAUSE_S); } });
+  if (which === "enrol-link-sleep" || which === "enrol-lock-after-grant") {
+    const pauseAt = which === "enrol-link-sleep" ? "afterLink" : "afterGrant";
+    await enrolLink({ [pauseAt]: async () => { console.log(`[e2e] locking the phone ${PAUSE_S} s (${pauseAt})`); await lockFor(PAUSE_S); } });
     const done = await waitForTestId(driver, "VtaLinkDone", 180000).then(() => true, () => false);
     const bad = await notLinked();
     await screenshot(driver, which);
     return row(done && !bad, `locked ${PAUSE_S} s ${pauseAt === "afterLink" ? "while setting up" : "after the grant"}; Linked ${done}; "was not linked" ${bad}`);
   }
-  if (which === "host-code-lapsed") {
+  if (which === "enrol-offer-lapsed") {
     const offered = await api("POST", "/api/offers");
     await link.open();
     await link.pasteCode(offered.link);
@@ -528,7 +530,7 @@ async function linkCase(driver, which, timing) {
     const tryAgain = await existsTestId(driver, "VtaLinkTryAgain", 1500);
     const state = (await api("GET", `/api/offers/${offered.offer.n}`).catch(() => ({})))?.state ?? "?";
     await screenshot(driver, which);
-    return row(Boolean(said) && !tryAgain && state !== "submitted", `said "${said.slice(0, 90)}" · Try again ${tryAgain} · host offer ${state}`);
+    return row(Boolean(said) && !tryAgain && state !== "submitted", `said "${said.slice(0, 90)}" · Try again ${tryAgain} · page offer ${state}`);
   }
   if (which === "link-address-resume" || which === "link-address-resume-later") {
     // #355's resume (UI/UX, 10-08): on relaunch the app finds no link but a young temporary key, shows it again and
@@ -749,8 +751,8 @@ async function linkCase(driver, which, timing) {
     await screenshot(driver, which);
     return row(cont && same && !tryAgain && !checkAgain && !failed, `after ${longS} s away (past the ${t.clocks.grantWindowS} s window and the ${t.clocks.autoLockS} s lock, which signed out): MyAgentContinueLink ${cont} · the same key on VtaLink ${same} · Try again ${tryAgain} · Check again ${checkAgain} · an error ${failed} · ${clocksSaid(t.clocks)}`);
   }
-  if (which === "link-try-again") {
-    const view = await hostLink({ afterGrant: async () => block(true) });
+  if (which === "enrol-try-again") {
+    const view = await enrolLink({ afterGrant: async () => block(true) });
     let tryAgain = false;
     for (const until = Date.now() + 1080000; Date.now() < until && !tryAgain; await sleep(10000)) tryAgain = (await existsTestId(driver, "VtaLinkTryAgain", 2000)) && (await notLinked());
     await screenshot(driver, `${which}-failed`);
@@ -881,7 +883,7 @@ function linkCaseSkip(which) {
 class CaseSkipped extends Error {}
 
 /**
- * Cases expected to fail until a Tessero Keyring fix lands: a failure is a SKIP that says what was seen, a pass is a PASS.
+ * Cases expected to fail until a Keyring fix lands: a failure is a SKIP that says what was seen, a pass is a PASS.
  * Kept here: rows.js has no tracked option (another branch may add one; move this onto it then).
  */
 const TRACKED = { "scan-agent-no-rest": "tracked: expected until the scanner fix" };
@@ -1123,7 +1125,11 @@ async function unlinkAndRelink(driver) {
   await tapTestId(driver, "AgentUnlinkConfirm", 10000);
   let onLink = false;
   for (let i = 0; i < 20 && !onLink; i++) {
-    onLink = (await existsTestId(driver, "VtaLinkAgentAddress", 1000)) || (await existsTestId(driver, "VtaLinkWithoutQr", 1000));
+    // The current unlinked landing offers one of the first four (MyAgent.ids.ts, VtaLink.ids.ts); the last two ids are
+    // older-build fallbacks.
+    for (const id of ["LinkYourAgentButton", "LinkByAddressButton", "VtaLinkByAddress", "VtaLinkScanAgain", "VtaLinkAgentAddress", "VtaLinkWithoutQr"]) {
+      if (!onLink && (await existsTestId(driver, id, 300))) onLink = true;
+    }
   }
   if (!onLink) {
     await screenshot(driver, "journey-unlinked");

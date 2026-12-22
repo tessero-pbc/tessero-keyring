@@ -628,7 +628,7 @@ describe('a bare DID, scanned or pasted', () => {
 })
 
 // Alberto's iPhone on 242, 10-11: a community portal's sign-in code ended on
-// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". Tessero Keyring reads no
+// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". Keyring reads no
 // trigger-link flow yet, so it says so in the spec's words and sends nothing.
 describe('a one-scan trigger link (sign-in, agent claim)', () => {
   // The code the test community's member portal showed (request id made up).
@@ -780,102 +780,23 @@ describe('a bare DID of another method, as the browser plugin shows beside every
   })
 })
 
-describe("an agent host's automatic-connection QR", () => {
+describe("an old agent host's automatic-connection QR (the protocol is gone)", () => {
   const vtaDid = 'did:webvh:QmAgent:dids.ic3.dev:alice-vta'
   const callback = 'https://vtafarm-api.ic3.dev/api/v1/mobile-connections/callback/req.SECRET'
   const qr = (value: Record<string, unknown>) => JSON.stringify(value)
-  const controller = vtaAgent as unknown as { set(next: Record<string, unknown>): void }
 
-  beforeEach(() => controller.set({ link: { kind: 'notLinked' } }))
-  afterEach(() => jest.restoreAllMocks())
-
-  it('is ours, before anything else reads it', () => {
-    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: callback }))).toBe('agentHost')
-    // One that fails its checks is still claimed, so the scanner explains it.
-    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: 'http://x.example/cb' }))).toBe('agentHost')
+  it('is no longer ours: the link reader leaves it for the normal unrecognised-code handling', () => {
+    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: callback }))).toBeUndefined()
+    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: 'http://x.example/cb' }))).toBeUndefined()
     expect(keyringAgentLinkKind('{"some":"json"}')).toBeUndefined()
   })
 
-  it('opens the link screen, asking the person, with nothing sent', async () => {
-    const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
+  it('routing it throws a plain error, sends nothing and starts no link', async () => {
     const navigate = jest.fn()
-    await routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
-    expect(scan).toHaveBeenCalledWith({ vtaDid, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
-    expect(navigate).toHaveBeenCalledWith('VtaLink')
-    expect(vtaAgent.getState().link).toMatchObject({ kind: 'confirming', via: 'host' })
-  })
-
-  it('a callback on a site Tessero Keyring does not connect to is refused in words, and never called', async () => {
-    const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
-    const route = routeKeyringAgentLink(
-      qr({ vta_did: vtaDid, callback_url: 'https://vtafarm-api.example.com/cb/x' }),
-      {} as never,
-      jest.fn()
-    )
-    await expect(route).rejects.toBeInstanceOf(KeyringLinkError)
-    await expect(route).rejects.toThrow(/site Tessero Keyring doesn.t connect to/)
-    expect(scan).not.toHaveBeenCalled()
-  })
-
-  it('a QR that is not quite one is explained, not routed', async () => {
     await expect(
-      routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback, extra: 1 }), {} as never, jest.fn())
-    ).rejects.toBeInstanceOf(KeyringLinkError)
-  })
-
-  describe('on a phone already linked to another agent', () => {
-    const linkedTo = (did: string) =>
-      controller.set({
-        link: {
-          kind: 'linked',
-          vtaDid: did,
-          label: 'x',
-          linkedAt: '2026-10-01T00:00:00Z',
-          connection: { kind: 'online', since: 0 },
-        },
-        agents: [{ vtaDid: did, label: 'x' }],
-      })
-    afterEach(() => controller.set({ agents: undefined }))
-
-    it("adds the host's agent beside it: the current one is left first, then the person is asked", async () => {
-      linkedTo('did:webvh:Qm:other')
-      const order: string[] = []
-      jest.spyOn(vtaAgent, 'startAddingAgent').mockImplementation(async () => {
-        order.push('add')
-        controller.set({ link: { kind: 'notLinked' } })
-      })
-      const scan = jest.spyOn(vtaAgent, 'scanHostOffer').mockImplementation(() => {
-        order.push('ask')
-      })
-      const navigate = jest.fn()
-      await routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
-      expect(order).toEqual(['add', 'ask'])
-      expect(scan).toHaveBeenCalledWith({ vtaDid, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
-      expect(navigate).toHaveBeenCalledWith('VtaLink')
-    })
-
-    it('a code for the agent this phone already has is said so, and nothing starts', async () => {
-      linkedTo(vtaDid)
-      const add = jest.spyOn(vtaAgent, 'startAddingAgent').mockResolvedValue(undefined)
-      const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
-      await expect(
-        routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, jest.fn())
-      ).rejects.toThrow(/already has that agent/)
-      expect(add).not.toHaveBeenCalled()
-      expect(scan).not.toHaveBeenCalled()
-    })
-
-    it('a code from a site Tessero Keyring does not connect to leaves the current agent where it was', async () => {
-      linkedTo('did:webvh:Qm:other')
-      const add = jest.spyOn(vtaAgent, 'startAddingAgent').mockResolvedValue(undefined)
-      await expect(
-        routeKeyringAgentLink(
-          qr({ vta_did: vtaDid, callback_url: 'https://vtafarm-api.example.com/cb/x' }),
-          {} as never,
-          jest.fn()
-        )
-      ).rejects.toBeInstanceOf(KeyringLinkError)
-      expect(add).not.toHaveBeenCalled()
-    })
+      routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
+    ).rejects.toThrow('not a Tessero Keyring agent link')
+    expect(navigate).not.toHaveBeenCalled()
+    expect(vtaAgent.getState().link).not.toMatchObject({ kind: 'confirming' })
   })
 })

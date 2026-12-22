@@ -1,0 +1,41 @@
+{
+  "identity": {
+    "appName": "OpenVTI Keyring",
+    "shortName": "OpenVTI Keyring",
+    "publisher": "OpenVTC",
+    "legacyWakeKeys": ["OPENVTI_KEYRING_WAKE"]
+  },
+  "links": {
+    "urlScheme": "openvti",
+    "inviteBase": "https://wallet.openvti.example/invite",
+    "universalLinkHosts": ["wallet.openvti.example", "witness.openvti.example"],
+    "helpUrl": null,
+    "privacyUrl": null,
+    "termsUrl": null,
+    "storeUrls": {
+      "ios": null,
+      "android": null
+    }
+  },
+  "endpoints": {
+    "defaultMediator": null,
+    "otaHost": null,
+    "pushRelay": null,
+    "witness": null,
+    "remoteLogs": null
+  },
+  "native": {
+    "android": { "applicationId": "org.openvti.keyring" },
+    "ios": {
+      "bundleId": "org.openvti.keyring",
+      "teamId": null,
+      "associatedDomains": [
+        "applinks:wallet.openvti.example",
+        "applinks:wallet.openvti.example?mode=developer",
+        "applinks:witness.openvti.example",
+        "applinks:witness.openvti.example?mode=developer"
+      ]
+    },
+    "displayName": "OpenVTI Keyring"
+  }
+}

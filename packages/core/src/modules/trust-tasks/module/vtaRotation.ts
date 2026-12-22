@@ -12,8 +12,6 @@
  *
  * @module trust-tasks/module/vtaRotation
  */
-import type { Agent } from '@credo-ts/core'
-
 import type { VtiPersona } from './VtiIdentityStore'
 
 export const ROTATE_KEYS_TASK = 'https://trusttasks.org/spec/vta/webvh/dids/rotate-keys/1.0'
@@ -30,28 +28,44 @@ export function rotationSupport(version: string | undefined): RotationSupport {
   return 'agentTooOld'
 }
 
+/** `vta/restore/status/0.1`: the agent's software version (vta-service since #1790). Administrators only. */
+export const RESTORE_STATUS_TASK = 'https://trusttasks.org/spec/vta/restore/status/0.1'
+
 /**
- * The agent's version, from its own REST description (`VTARest` in its DID
- * document, then `/openapi.json`'s `info.version`). Undefined when the agent
- * does not say — never guessed.
+ * The agent's version, asked of the agent itself over the transport this phone
+ * already uses to reach it (the mediator), through `vta/restore/status/0.1`.
+ * No REST endpoint is read: a private agent (vtafarm 0.25.0 and later) has none
+ * in its DID document. The task is for administrators; an agent that refuses
+ * this phone, does not serve the task (before #1790) or answers without a
+ * version gives undefined — never guessed, never thrown.
  */
-export async function agentVersion(
-  agent: Agent,
-  vtaDid: string,
-  fetchImpl: typeof fetch = fetch
-): Promise<string | undefined> {
+export async function agentVersion(port: VersionPort): Promise<string | undefined> {
   try {
-    const doc = await agent.dids.resolveDidDocument(vtaDid)
-    const service = (doc.service ?? []).find((s) => s.type === 'VTARest')
-    const base = typeof service?.serviceEndpoint === 'string' ? service.serviceEndpoint : undefined
-    if (!base) return undefined
-    const response = await fetchImpl(`${base.replace(/\/+$/, '')}/openapi.json`, { method: 'GET' })
-    if (!response.ok) return undefined
-    const body = (await response.json()) as { info?: { version?: unknown } }
-    return typeof body?.info?.version === 'string' ? body.info.version : undefined
+    // A read this phone sends about itself, so it is on PHONE_SENDS (approvalRules.ts) and never waits for consent: a
+    // rule that held it would otherwise ask the rule's approvers each time the Devices screen or the Developer row
+    // reads the version. Held, it is refused at once and reads as undefined.
+    type Answer = { version?: unknown } | undefined
+    const answer = await port.task<Answer>(RESTORE_STATUS_TASK, {}, undefined, {}, undefined, { waitForConsent: false })
+    const version = answer?.version
+    return typeof version === 'string' && version.trim() ? version.trim() : undefined
   } catch {
     return undefined
   }
+}
+
+/**
+ * What reading the version needs from the agent client: its task call, with the client's send options.
+ * A VtaClient satisfies it.
+ */
+export interface VersionPort {
+  task<T = unknown>(
+    type: string,
+    payload: Record<string, unknown>,
+    timeoutMs?: number,
+    documentExtras?: Record<string, unknown>,
+    onSent?: () => void,
+    sendOptions?: { waitForConsent?: boolean }
+  ): Promise<T>
 }
 
 /** What rotation needs from the agent client. A VtaClient satisfies it. */

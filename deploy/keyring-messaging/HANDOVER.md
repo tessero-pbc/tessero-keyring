@@ -572,6 +572,10 @@ GATEWAY_FCM_SERVICE_ACCOUNT_FILE=/run/secrets/gateway/fcm-service-account.json
 # shown by the phone's system as a notification, using the app's own string
 # for this key, in the phone's language. Background wakes stay silent.
 # Blank = every wake silent (upstream behaviour).
+# The app now also defines the neutral KEYRING_WAKE. Keep TESSERO_KEYRING_WAKE
+# until testers' phones run a store build that defines KEYRING_WAKE (an app
+# without the key shows the raw key, or no text, as the notification); moving
+# the gateway is a separate decision.
 GATEWAY_ALERT_LOC_KEY=TESSERO_KEYRING_WAKE
 GATEWAY_ALERT_TITLE_LOC_KEY=
 # Repeated wakes replace each other on the phone instead of stacking up.

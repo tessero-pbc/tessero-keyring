@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTheme } from '../contexts/theme'
 import { Screens } from '../types/navigators'
 import { testIdWithKey } from '../utils/testable'
+import { brand } from '@keyring/brand'
 
 const About: React.FC = () => {
   const { ColorPalette, TextTheme } = useTheme()
@@ -80,8 +81,8 @@ const About: React.FC = () => {
         </Text>
 
         <Text style={styles.body}>
-          <Text style={styles.bold}>Tessero Keyring</Text> is an open-source digital wallet that gives you full control
-          over your digital identity.
+          <Text style={styles.bold}>{brand.identity.appName}</Text> is an open-source digital wallet that gives you full
+          control over your digital identity.
         </Text>
 
         <Text style={styles.body}>
@@ -121,14 +122,12 @@ const About: React.FC = () => {
         </Text>
 
         <Text style={styles.body}>
-          Built with React Native for iOS and Android, Tessero Keyring is Apache 2.0 licensed open source software. It is
-          a fork of the{' '}
-          {/* origin:start */}
+          Built with React Native for iOS and Android, {brand.identity.appName} is Apache 2.0 licensed open source
+          software. It is a fork of the {/* origin:start */}
           <Text style={styles.link} onPress={() => openLink('https://github.com/berkmancenter/keyring-wallet')}>
             original project
           </Text>
-          {/* origin:end */}
-          , which began at the{' '}
+          {/* origin:end */}, which began at the{' '}
           <Text style={styles.link} onPress={() => openLink('https://asml.cyber.harvard.edu/')}>
             Applied Social Media Lab
           </Text>{' '}
@@ -160,7 +159,7 @@ const About: React.FC = () => {
         <Text style={styles.bullet}>
           {'\u2022 '}
           <Text style={styles.link} onPress={() => openLink('https://github.com/tessero-pbc/openvti-keyring')}>
-            Tessero Keyring (wallet and framework)
+            {brand.identity.appName} (wallet and framework)
           </Text>
         </Text>
 
