@@ -64,7 +64,10 @@ channel do not need a plan; see [Hot fixes and quick fixes](#hot-fixes-and-quick
 
 A plan is implemented on a **feature branch** cut from `main`
 (`feat/<plan-name>`). Each step of the plan is one PR, stacked in the plan's
-order: the first step's PR targets the feature branch, and each later one is
+order, and each major phase (a group of steps the plan names as a phase: a slice of
+flows a person can try, screens and logic together) is a PR stacked on top of the previous phase's work so it can be reviewed on its
+own. Open the stacked PRs as you go, each when its phase is finished, not all at the
+end of the development work. The first step's PR targets the feature branch, and each later one is
 based on the previous step's branch. Each links the plan section it implements
 and its place in the stack. Steps merge into the feature branch in order, and
 when the last one has merged, the feature branch merges into `main` once, as
@@ -142,8 +145,10 @@ commands are there too.
 
 ## 5. Review
 
-A person reviews each PR in the stack in order, and then the feature branch's
-PR into `main`.
+Agents review each PR in the stack in order, and check its unit tests. A person
+also reads every PR that crosses a security boundary (grants, revoke, keys,
+signing, the purpose a request carries), and the feature branch's PR into
+`main`. See [How a change is tested, and where people come in](#how-a-change-is-tested-and-where-people-come-in).
 
 ## 6. Merge and release
 
@@ -158,6 +163,68 @@ weekly Friday store build (anything it grades `store`), and the release gate:
   [`../e2e/gate/README.md`](../e2e/gate/README.md): the per-change smoke and the
   full gate on frozen heads.
 - [`TESTING.md`](./TESTING.md): post-release smoke and the OTA brake.
+
+## How a change is tested, and where people come in
+
+We use a scoped, multilevel testing and validation strategy built on extensive
+unit and integration tests. Individual PRs are reviewed by agents, their unit
+tests are checked, and they are merged into feature branches, sometimes without
+a full integration run, in the interest of speed. Nightly and pre-release
+integration runs catch and address cross-cutting issues. People test at the
+level of major feature groups and releases.
+
+People review and test at these points in the path above; what each involves,
+who does it and where it is recorded is in [`TESTING.md`](./TESTING.md), "The
+regime, and where people review and test":
+
+1. **Plan sign-off (step 1),** before the build: the plan's stories, flows and
+   mockups, read by the maintainers and, where possible, one outside reader.
+2. **Security-boundary PRs (step 5):** read by a person, not by agents alone.
+3. **Nightly triage,** every working day, of the nightly results. A plan's
+   feature branch is added to the nightly run before its build starts; the
+   nightly covers `main` only until the maintainers set that up, and each plan
+   records the setup as an item with an owner.
+4. **Flow tryouts,** each time a flow becomes usable, on an emulator, simulator
+   or real device. They block nothing.
+5. **Upstream check,** weekly while a plan is built, of upstream `main` for the
+   specs and services the plan relies on.
+6. **Joint runs** with other parties, when their service or client takes part.
+7. **The release gate,** once per plan: the exit demonstration on real devices,
+   UAT from a script with one check per user story, the person review of every
+   product area and the "fix before release" bar. Real devices are not required
+   before it.
+
+A plan ends with a freeze, after which only fixes land in its feature branch,
+and then the release candidate and the release gate on it (step 6). A plan has
+no intermediate releases, so there is no guaranteed releasable point before the
+gate. Each plan
+names its own checkpoints and UAT script in its §8
+([`plans/CLAUDE.md`](./plans/CLAUDE.md), "The test plan").
+
+## Building a plan with agents in parallel
+
+A plan with an implementation graph is built by several agents at once, and
+reviewed by people by area of the app, not PR by PR. The rules are in
+[`plans/CLAUDE.md`](./plans/CLAUDE.md), "Building in parallel", and the test
+layers in [`TESTING.md`](./TESTING.md), "Layered testing for parallel agent
+builds". In short:
+
+1. **Questions are settled when the plan is written.** A plan passes its planning
+   gate before any of its work is ready to start.
+2. **The graph says what is ready.** Work is taken from a shared backlog, in
+   the order that lets a person try each flow soonest; a step that waits only on an agreed contract can start
+   before the code behind it merges. Each maintainer keeps only as many steps in
+   flight as they can read the evidence for.
+3. **Each agent works in its own clone or worktree,** with its own ports,
+   environment, lab stack and emulator, so agents never share a device or a
+   server.
+4. **Agents assume and continue.** A question nobody could have seen at plan time
+   gets an assumption, a log entry and more work, not a stop. Only a security
+   boundary, a public interface or an irreversible action blocks.
+5. **Evidence travels with the PR:** what ran, its result and, for UI, the
+   screenshots beside the mocks. An agent reviews every PR; a person reads
+   security-boundary PRs before they merge and everything else by review area. A PR
+   still red after two CI rounds goes to a person.
 
 ## Hot fixes and quick fixes
 
