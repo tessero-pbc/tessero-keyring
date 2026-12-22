@@ -4,10 +4,10 @@
   "tokens": "3ff7e8dd78a1",
   "columns": 3,
   "width": 1968,
-  "height": 19896,
+  "height": 20760,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "ad8ac87f336b3606e505fbf49dad4516cfebbfd285013d4d8a811998afc4d1a5"
+    "sha256": "0c1cd3b6f49661a003ae96fed13ed3528785d8388fa1998d146444a2c76fc64a"
   },
   "svgs": {
     "01-e1-switch-killed.svg": "1912ce8727ad1497eee83832b7c6864aa7f5596bd02701e861220d44b349d401",
@@ -76,6 +76,9 @@
     "64-d1r-approval-refused.svg": "a949863dbd325bd39076f344d5fd52bcc6621ca6ec1a0ea2748bfc3b70c982b9",
     "65-d-budgets-for-agents.svg": "b21516d0816448bf84f5111c9c77d783cee337f8d3cc7ad94ac3a649c276820f",
     "66-d-remove-card.svg": "2798cc7d6ed8df7e76ed9274aab0ef5991b192510d9fcc2bf30260f2ad097d8a",
-    "67-b2s-signing-unsupported-in-this-version.svg": "2a0ad99bb68cfe65f49b9d63f8eccd0f7681b6113cb397e0eefef312923ae6e7"
+    "67-b2s-signing-unsupported-in-this-version.svg": "2a0ad99bb68cfe65f49b9d63f8eccd0f7681b6113cb397e0eefef312923ae6e7",
+    "68-a4c-already-a-device.svg": "3a5a43d9a5df965103212b463ce932a648a69aae6f293d358e2babe982b69586",
+    "69-b2m-not-a-member.svg": "3e312de1ba9e2d55a4f79b1b6e4ff8d13b7010ae7d81aee5adc3f7733217fa97",
+    "70-b3d-declined.svg": "58ca5554b39bbdcf6ea65f707f353478accd7288ff1c812b55605fc8c8c67c6a"
   }
 }

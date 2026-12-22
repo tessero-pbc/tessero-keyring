@@ -619,6 +619,13 @@ const M: Mockup[] = [
   notice('67-b2s-signing-unsupported-in-this-version.svg', T('B2s', "this version can't check how the request is signed", '§6.1 B2s'), '',
     "Tessero Keyring can't check how this request is signed in this version of the app. Nothing was approved. Update the app, then get a new code from the website.", ['Done'],
     ['Flow B over the tabs, as B2v. Nothing is approved; after the update the website gives a new code.']),
+  result('68-a4c-already-a-device.svg', T('A4c (K4c)', 'this phone is already an approval device there', '§6.1 A4c'), 'This phone is already an approval device at Riverside FC.', ['Done'],
+    ['Found from this phone\'s own record before enrol/start, so nothing is asked and nothing is sent (§6.1 A4c, US-10). Drawn like A4, on the tabs.'], { header: AD }),
+  notice('69-b2m-not-a-member.svg', T('B2m (K8c)', 'a code from a community this phone is not a member of', '§6.1 B2m'), '',
+    "You're not a member of this community in Keyring.", ['Done'],
+    ['Nothing is sent (§6.1 B2m, US-8). Flow B over the tabs, as B2b.']),
+  result('70-b3d-declined.svg', T('B3d (K7)', 'declined', '§6.1 B3d'), 'Declined. Nothing will be paid.', ['Done'],
+    ['After "Decline" on the approval screen; leaving the screen also sends nothing (§6.1 B3d, US-5). Drawn like the B4 result, over the tabs.']),
   {
     file: '66-d-remove-card.svg', title: T('D (o6)', 'removing a card names its waiting payments (own card)', 'D29 B7'),
     draw: (s) => {
