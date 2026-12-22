@@ -7,7 +7,7 @@ import path from 'node:path'
 
 import { sha256, sheetManifest } from './mockup-kit/kit.ts'
 import { fingerprint } from './mockup-kit/tokens.ts'
-import { ALTERNATE_STATES, ASKS_COLUMNS, checkText, FLOW_WALKTHROUGH_ALLOW, NON_HAPPY, STORY_COLUMNS, USER_STORIES_ALLOW, UI_MARKER, classify, ROLE_CHECK_START, ROLE_CREDIT_ALLOW, ROLE_HINT, TIERS_MARKER, mockupProblem, FORMAT_START, HUMAN_MARKER, isExternalRef, namedDocuments, PRECISION_MARKER, run, sectionRefs } from './check-plans.ts'
+import { ALTERNATE_STATES, ASKS_COLUMNS, checkText, FLOW_WALKTHROUGH_ALLOW, NON_HAPPY, STORY_COLUMNS, STEP_ASKS_COLUMNS, STEPS_MARKER, USER_STORIES_ALLOW, UI_MARKER, classify, ROLE_CHECK_START, ROLE_CREDIT_ALLOW, ROLE_HINT, TIERS_MARKER, mockupProblem, FORMAT_START, HUMAN_MARKER, isExternalRef, namedDocuments, PRECISION_MARKER, run, sectionRefs } from './check-plans.ts'
 
 const HUMAN = `${HUMAN_MARKER}\n\n> **Human part: for people deciding and reviewing.** The precision part wins.\n`
 const PRECISION = `${PRECISION_MARKER}\n\n> **Precision part: for implementers and agents.** Implement from this.\n`
@@ -637,10 +637,10 @@ test('walkthroughs: a flow whose screens are unchanged links the walkthrough it 
 
 const STORIES =
   '### 1.1 User stories\n\n**Personas:** holder: a person with the app who connects their own agent.\n\n' +
-  `| ${STORY_COLUMNS.join(' | ')} |\n|---|---|---|---|---|---|---|\n` +
-  '| US-1 | holder | As a holder, I want to connect my agent, so that it can act for me | P0 | The agent shows as connected | A | 7.1, ConnectAgent.test.tsx |\n' +
-  '| US-2 | holder | As a holder, I want to know when the connection is lost mid-scan, so that I can retry | P0 | An error with Try again | A2e | 7.2, e2e connect |\n' +
-  '| US-3 | holder | As a holder, I want to connect a second agent, so that each device has one | P2 | Two agents listed | A | not claimed, because P2 is not built yet |\n'
+  `| ${STORY_COLUMNS.join(' | ')} |\n|---|---|---|---|---|---|\n` +
+  '| US-1 | holder | As a holder, I want to connect my agent, so that it can act for me | The agent shows as connected | A | 7.1, ConnectAgent.test.tsx |\n' +
+  '| US-2 | holder | As a holder, I want to know when the connection is lost mid-scan, so that I can retry | An error with Try again | A2e | 7.2, e2e connect |\n' +
+  '| US-3 | holder | As a holder, I want to connect a second agent, so that each device has one | Two agents listed | A | not claimed, because it needs a second phone |\n'
 const STORY_UX = UX.replace('## 1. Scope\n\nText.\n\n', `## 1. Scope\n\nText.\n\n${STORIES}\n`)
 const STORY_FLOW = FLOW_HEAD.replace('**Preconditions:** onboarded, online\n', '**Preconditions:** onboarded, online\n**Stories:** US-1, US-2, US-3\n')
 const FRAMES_E = FRAMES + '| A2e | scanner, error | "Connection lost" | taps Try again | retries | A2 | 7.2, e2e connect |\n'
@@ -675,7 +675,7 @@ test('user stories: allowlisted plans are exempt, and the list is not empty', ()
 })
 
 test('user stories: a story without a flow, or naming a flow or frame the walkthrough lacks, fails', () => {
-  const none = smsgs(GOOD_STORIES.replace('| P0 | The agent shows as connected | A |', '| P0 | The agent shows as connected | |'))
+  const none = smsgs(GOOD_STORIES.replace('| The agent shows as connected | A |', '| The agent shows as connected | |'))
   assert.ok(none.some((m) => m.includes('US-1 names no flow')))
   const unknown = smsgs(GOOD_STORIES.replace('| An error with Try again | A2e |', '| An error with Try again | C, A9 |'))
   assert.ok(unknown.some((m) => m.includes('US-2 names flow "C", which is not a flow or frame')))
@@ -696,24 +696,23 @@ test('user stories: ids are US-n and unique; a dropped story keeps its row and i
   assert.ok(dup.some((m) => m.includes('US-2 is used twice')))
   assert.ok(smsgs(GOOD_STORIES.replace('| US-3 |', '| S3 |')).some((m) => m.includes('story id "S3" must read US-<n>')))
   const dropped = GOOD_STORIES.replace(
-    '| US-3 | holder | As a holder, I want to connect a second agent, so that each device has one | P2 | Two agents listed | A | not claimed, because P2 is not built yet |',
-    '| US-3 | holder | Connect a second agent | dropped | Dropped 2026-12-15: one agent per holder | — | — |',
+    '| US-3 | holder | As a holder, I want to connect a second agent, so that each device has one | Two agents listed | A | not claimed, because it needs a second phone |',
+    '| US-3 | holder | Connect a second agent | — | — | dropped 2026-12-15: one agent per holder |',
   )
   assert.deepEqual(smsgs(dropped), [])
   // A flow that cites only a dropped story cites no live story.
   assert.ok(smsgs(dropped.replace('**Stories:** US-1, US-2, US-3', '**Stories:** US-3')).some((m) => m.includes('cites no story')))
 })
 
-test('user stories: each live story has the As a / I want / so that form, a tier, an acceptance and a step or "not claimed" with a reason', () => {
+test('user stories: each live story has the As a / I want / so that form, an acceptance and a step or "not claimed" with a reason', () => {
   const row = (cells: string): string[] =>
-    smsgs(GOOD_STORIES.replace('| US-1 | holder | As a holder, I want to connect my agent, so that it can act for me | P0 | The agent shows as connected | A | 7.1, ConnectAgent.test.tsx |', `| US-1 | ${cells} |`))
-  assert.ok(row('holder | Connect my agent | P0 | Connected | A | 7.1, t').some((m) => m.includes('"As a <persona>, I want <goal>, so that <reason>"')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P3 | Connected | A | 7.1, t').some((m) => m.includes('tier "P3"')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P0 | | A | 7.1, t').some((m) => m.includes('acceptance sentence')))
-  assert.ok(row(' | As a holder, I want x, so that y | P0 | Connected | A | 7.1, t').some((m) => m.includes('name the persona')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P0 | Connected | A | TBD').some((m) => m.includes('"Step / test"')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P0 | Connected | A | not claimed').some((m) => m.includes('needs its reason')))
-  assert.ok(row('holder | As a holder, I want x, so that y | P0 | Connected | A | an e2e test').some((m) => m.includes('names no step id')))
+    smsgs(GOOD_STORIES.replace('| US-1 | holder | As a holder, I want to connect my agent, so that it can act for me | The agent shows as connected | A | 7.1, ConnectAgent.test.tsx |', `| US-1 | ${cells} |`))
+  assert.ok(row('holder | Connect my agent | Connected | A | 7.1, t').some((m) => m.includes('"As a <persona>, I want <goal>, so that <reason>"')))
+  assert.ok(row('holder | As a holder, I want x, so that y | | A | 7.1, t').some((m) => m.includes('acceptance sentence')))
+  assert.ok(row(' | As a holder, I want x, so that y | Connected | A | 7.1, t').some((m) => m.includes('name the persona')))
+  assert.ok(row('holder | As a holder, I want x, so that y | Connected | A | TBD').some((m) => m.includes('"Step / test"')))
+  assert.ok(row('holder | As a holder, I want x, so that y | Connected | A | not claimed').some((m) => m.includes('needs its reason')))
+  assert.ok(row('holder | As a holder, I want x, so that y | Connected | A | an e2e test').some((m) => m.includes('names no step id')))
 })
 
 test('user stories: a personas line and the table are required', () => {
@@ -722,10 +721,99 @@ test('user stories: a personas line and the table are required', () => {
 })
 
 test('user stories: at least one story names a failure or edge state', () => {
-  const happy = GOOD_STORIES.replace('I want to know when the connection is lost mid-scan, so that I can retry | P0 | An error with Try again', 'I want to see my agent, so that I trust it | P0 | The agent is listed')
+  const happy = GOOD_STORIES.replace('I want to know when the connection is lost mid-scan, so that I can retry | An error with Try again', 'I want to see my agent, so that I trust it | The agent is listed')
   assert.ok(smsgs(happy).some((m) => m.includes('every story is a happy path')))
   for (const s of ['access revoked mid-action', 'the connection is lost', 'a second device joins', 'the list is empty', 'on first run', 'the camera is denied']) {
     assert.ok(NON_HAPPY.test(s), s)
   }
   assert.ok(!NON_HAPPY.test('As a holder, I want to connect my agent, so that it can act for me'))
+})
+
+// ---- steps format: straight to completion, no tiers (opt-in by marker) ----
+
+const FLAT_ZERO = `### 7.0 Lanes and order
+
+| Lane | Owner | Steps |
+|---|---|---|
+| Core | bam | 7.1, 7.2 |
+
+\`\`\`mermaid
+flowchart LR
+    s1[7.1] --> s2[7.2]
+\`\`\`
+
+| PR n of N | Step | Base | Can start after |
+|---|---|---|---|
+| 1 of 2 | 7.1 | feat/x | none |
+| 2 of 2 | 7.2 | PR 1 | PR 1 |
+`
+const FLAT_STEPS = `${FLAT_ZERO}
+### 7.1 First step
+
+**Owner:** bam
+
+**Visible:** a person sees the list.
+
+### 7.2 Second step
+
+**Owner:** bam
+
+**Visible:** nothing visible, because it is plumbing.
+
+Needs VTI-Q8.
+
+**Fallback:** do it locally.
+`
+const FLAT_ASKS = `## 10. Upstream asks and blocked on whom
+
+| Ask | Id | Blocks (step) | Fallback meanwhile |
+|---|---|---|---|
+| a thing | VTI-Q8 | 7.2 | do it locally |
+`
+const flat = (steps = FLAT_STEPS, asks = FLAT_ASKS, marker = STEPS_MARKER): string => tiered(steps, asks, OVERVIEW_OK, marker)
+
+test('steps: a plan with the marker and the full format passes', () => {
+  assert.deepEqual(tmsgs(flat()), [])
+})
+
+test('steps: 7.0 holds lanes, graph and a stack table without tiers; every row and reference resolves', () => {
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace(FLAT_ZERO, ''))).some((m) => m.includes('### 7.0 Lanes and order')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace(/```mermaid[\s\S]*?```/, ''))).some((m) => m.includes('dependency graph')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('| PR n of N |', '| PR |'))).some((m) => m.includes('stack table')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('| feat/x | none |', '| feat/x | PR 9 |'))).some((m) => m.includes('PR 9')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('| 2 of 2 | 7.2 | PR 1 | PR 1 |\n', ''))).some((m) => m.includes('step 7.2 is not in the stack table')))
+})
+
+test('steps: a step has an owner and says what a person can newly see or do, and has no release stage', () => {
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('**Owner:** bam\n\n**Visible:** a person', '**Visible:** a person'))).some((m) => m.includes('names no owner')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('**Visible:** a person sees the list.', ''))).some((m) => m.includes('**Visible:**')))
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('First step', 'First step (P1)'))).some((m) => m.includes('release stage')))
+})
+
+test('steps: an upstream-blocked step says what works without it, and the asks table names the step', () => {
+  assert.ok(tmsgs(flat(FLAT_STEPS.replace('**Fallback:** do it locally.', ''))).some((m) => m.includes('no `**Fallback:**`')))
+  assert.ok(tmsgs(flat(FLAT_STEPS, FLAT_ASKS.replace('| 7.2 |', '| later |'))).some((m) => m.includes('which step the ask blocks')))
+  assert.ok(tmsgs(flat(FLAT_STEPS, ASKS)).some((m) => m.includes(STEP_ASKS_COLUMNS.join(' | '))))
+})
+
+test('steps: stretch work written in full in an appendix is not read as scheduled', () => {
+  const appendix =
+    '\n## Appendix — Not in this plan\n\n| Story id | Persona | Story | Acceptance | Flow, step, test |\n|---|---|---|---|---|\n' +
+    '| US-9 | holder | As a holder, I want more, so that I can | More | X, step 7.9 |\n\n#### Flow X: More\n\nFrames.\n\n' +
+    '### Step 7.9 — Later work\n\n**Owner:** bam\n\nDo it later.\n'
+  assert.deepEqual(tmsgs(flat() + appendix), [])
+})
+
+test('steps: a plan carries one format marker', () => {
+  assert.ok(tmsgs(flat(FLAT_STEPS, FLAT_ASKS, `${STEPS_MARKER}\n${TIERS_MARKER}`)).some((m) => m.includes('one format marker')))
+})
+
+test('user stories: a plan in the older tiers format keeps its Tier column', () => {
+  const old = GOOD_STORIES.replace('| Story id | Persona | Story | Acceptance |', '| Story id | Persona | Story | Tier | Acceptance |')
+    .replace('|---|---|---|---|---|---|\n', '|---|---|---|---|---|---|---|\n')
+    .replace(/(so that [^|\n]*?) \| /g, '$1 | P0 | ')
+  const stories = (body: string): string[] =>
+    tmsgs(storyText(body).replace('**Status:** Draft.\n', `**Status:** Draft.\n${TIERS_MARKER}\n`)).filter((x) => x.startsWith('user stories'))
+  assert.deepEqual(stories(old), [])
+  assert.ok(stories(old.replace('| P0 |', '| P3 |')).some((x) => x.includes('tier "P3"')))
 })
