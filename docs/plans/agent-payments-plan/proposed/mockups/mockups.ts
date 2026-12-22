@@ -1,4 +1,4 @@
-// PROPOSED mockups for agent-payments-plan.md: the screens the upstream payments change of 2026-12-22 needs (enrolment approval, the waiting phone, the 72-hour wait, approver notices, the key-change warning, an agent-started payment).
+// PROPOSED mockups for agent-payments-plan.md: 01 to 06, the screens the upstream payments change of 2026-12-22 needs; 07 to 42, the frames §6.1 lists as not drawn, with its words.
 // Every screen here is a proposal for agreement, not a decision. Copy marked as the plan's is verbatim from it;
 // every other word is PROPOSED. Drawn with scripts/plans/mockup-kit. Regenerate after any change here or to the tokens:
 //   node --experimental-strip-types docs/plans/agent-payments-plan/proposed/mockups/mockups.ts
@@ -194,4 +194,176 @@ const PAY: Mockup[] = [
 ]
 
 
-writeMockups(path.dirname(fileURLToPath(import.meta.url)), PAY)
+// ---------------------------------------------------------------- the plan's own "not drawn" frames (§6.1), with its exact words
+const AD = 'Approval devices'
+const NO_TABS = 'pushed above the tabs, as K1 to K8 are.'
+/** K8a's form: the whole message in the error notice, then the buttons the frame names. */
+const notice = (file: string, frame: string, header: string, msg: string, buttons: string[], note: string): Mockup => ({
+  file,
+  title: `PROPOSED drawing · ${frame} (agent pay §6.1; the plan's words)`,
+  draw: (s) => {
+    s.header(header)
+    s.errorNotice(msg, TOP - 8)
+    let y = BOTTOM - (buttons.length - 1) * 60
+    buttons.forEach((b, i) => { y = (i === 0 ? s.primaryButton(b, y) : s.secondaryButton(b, y)) + 12 })
+  },
+  omits: { tabBar: NO_TABS },
+  notes: [note],
+})
+/** K6's form: a mark and the message, centred, then the buttons. */
+const result = (file: string, frame: string, header: string, msg: string, buttons: string[], note: string, mark: 'tick' | 'wait' = 'tick'): Mockup => ({
+  file,
+  title: `PROPOSED drawing · ${frame} (agent pay §6.1; the plan's words)`,
+  draw: (s) => {
+    s.header(header)
+    const cx = CONTENT_X + CONTENT_W / 2
+    s.parts.push(mark === 'tick'
+      ? `<circle cx="${cx}" cy="${TOP + 40}" r="24" fill="none" stroke="${INK}" stroke-width="3"/><path d="M${cx - 10} ${TOP + 40} l7 7 l13 -14" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
+      : `<circle cx="${cx}" cy="${TOP + 40}" r="22" fill="none" stroke="${SOFT}" stroke-width="5"/><path d="M${cx} ${TOP + 18} a22 22 0 0 1 22 22" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`)
+    s.text(msg, TOP + 84, { bold: true, anchor: 'middle', lineHeight: 26 })
+    let y = BOTTOM - (buttons.length - 1) * 60
+    buttons.forEach((b, i) => { y = (i === 0 ? s.primaryButton(b, y) : s.secondaryButton(b, y)) + 12 })
+  },
+  omits: buttons.length ? { tabBar: NO_TABS } : { tabBar: NO_TABS, primary: 'waiting: nothing to press.' },
+  notes: [note],
+})
+const deviceRow = (s: Screen, name: string, sub: string, y: number, remove: boolean): number => {
+  s.text(name, y, { bold: true, width: CONTENT_W - 90 })
+  if (remove) s.text('Remove', y + 2, { size: 16, bold: true, color: ERROR, x: RIGHT - textWidth('Remove', 16, true) - 2, width: 80 })
+  const yy = s.text(sub, y + 26, { size: 14, color: MUTED })
+  rule(s, yy + 10)
+  return yy + 22
+}
+const INTRO = "This phone can approve payments you start on a community's website. It approves only your own payments with that community's cards."
+const ND: Mockup[] = [
+  notice('07-a0n-no-lock.svg', 'A0n, no screen lock or biometric', AD, 'To approve payments, this device needs a screen lock and Face ID or a fingerprint set up. Set them up in Settings, then come back.', ['Done'], 'Nothing is sent. On return from Settings, A1 checks again.'),
+  notice('08-a0n-cant-keep-key.svg', "A0n, a device that can't keep the key", AD, "This device can't keep an approval key safely, so it can't approve payments. You can approve on another phone of yours: add it in Tessero Keyring there. Or, on a computer, add the VTI browser wallet on Riverside FC's website.", ['Done'], 'Nothing is sent. Whether a device can hold the key is the pre-plan\'s rule.'),
+  notice('09-a1l-stopped-approving.svg', 'A1l, Face ID or fingerprints changed', AD, "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again.", ['Add this phone again'], 'Shown in the community\'s Payments section or on K1b. "Add this phone again" removes the old device at the community, then A3.'),
+  notice('10-a3a-agent-no-longer-accepts.svg', 'A3a', AD, 'Your agent no longer accepts this phone. Nothing was sent. Reconnect this phone to your agent in My Agent.', ['Done'], 'Nothing sent; the agent is held.'),
+  notice('11-a3e-cant-reach-agent.svg', 'A3e', AD, "Tessero Keyring couldn't reach your agent. Nothing was added. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
+  notice('12-a3g-cant-reach-community.svg', 'A3g', AD, "Tessero Keyring couldn't reach Riverside FC. Nothing was added. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
+  notice('13-a3h-agent-didnt-answer.svg', 'A3h', AD, "Your agent didn't answer. Check your connection, then try again.", ['Try again', 'Done'], '"Try again" reopens the agent session, as My Agent\'s does.'),
+  notice('14-a4e-not-added.svg', 'A4e', AD, "Riverside FC didn't add this phone. Try again.", ['Done'], 'The key is deleted.'),
+  result('15-a5-added-from-a-scan.svg', 'A5, added after a scan', AD, 'This phone now approves your Riverside FC payments. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'The scanned code is not reused.'),
+  {
+    file: '16-b0p-paste-a-payment-link.svg',
+    title: "PROPOSED drawing · B0p, Paste a payment link (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header(AD)
+      let y = s.body(INTRO, TOP) + 16
+      y = deviceRow(s, 'Riverside FC', 'This phone · added 18 Dec', y, true)
+      s.primaryButton('Paste a payment link', BOTTOM)
+    },
+    omits: { tabBar: NO_TABS },
+    notes: ['The Payments section\'s button, or the scanner\'s own Paste a link screen. It reads the clipboard once and routes the text as a scan. Its place on this screen is PROPOSED.'],
+  },
+  notice('17-b0e-not-a-payment-link.svg', 'B0e', '', "That isn't a payment link. Copy the link from the website first.", ['Done'], 'Nothing sent.'),
+  notice('18-b0x-link-from-another-app.svg', 'B0x, a link from another app', '', 'Tessero Keyring doesn\'t open payment links from other apps. If you started this payment, scan its code in Tessero Keyring, or copy the link and tap "Paste a payment link".', ['Done'], 'Refused before any request. The code is not spent, so scanning or pasting it still works.'),
+  notice('19-b2l-stopped-approving.svg', 'B2l, after a scan', '', "This phone stopped approving your Riverside FC payments on 18 Dec, because the Face ID or fingerprints on it changed. Add it again.", ['Add this phone again', 'Done'], 'Nothing sent.'),
+  notice('20-b2b-doesnt-match.svg', 'B2b', '', "This request doesn't match the payment. Nothing was approved.", ['Done'], 'Nothing sent.'),
+  notice('21-b2v-cant-confirm.svg', 'B2v', '', "We couldn't confirm this request is from Riverside FC. Nothing was approved.", ['Done'], 'Nothing sent.'),
+  notice('22-b2r-already-opened.svg', 'B2r (P1)', '', 'This code was already opened. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'Nothing sent.'),
+  notice('23-b3a-agent-no-longer-accepts.svg', 'B3a', '', 'Your agent no longer accepts this phone. Nothing was approved. Reconnect this phone to your agent in My Agent.', ['Done'], 'Nothing sent; the agent is held.'),
+  notice('24-b3e-cant-reach-agent.svg', 'B3e', '', "Tessero Keyring couldn't reach your agent. Nothing was approved. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
+  notice('25-b3g-cant-reach-community.svg', 'B3g', '', "Tessero Keyring couldn't reach Riverside FC. Nothing was approved. Try again.", ['Try again'], 'The button is the "Try again" the frame\'s action names.'),
+  notice('26-b3h-agent-didnt-answer.svg', 'B3h', '', "Your agent didn't answer. Check your connection, then try again. Nothing was approved.", ['Try again', 'Done'], '"Try again" while the code still works.'),
+  notice('27-b3u-agent-needs-update.svg', 'B3u', '', 'Your agent needs an update before it can approve payments. Nothing was sent.', ['Done'], 'Nothing sent.'),
+  notice('28-b3r-expired.svg', 'B3r, refused as expired', '', 'This code has expired. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'The community refused the approval. No "Done" is named for this case; it is drawn as the others.'),
+  notice('29-b3r-cant-approve.svg', "B3r, refused: can't approve", '', 'This phone can\'t approve at Riverside FC any more: it was removed there, or you are no longer a member. Nothing was paid. If you are still a member, add it again, then press "I approved it — continue" on the website.', ['Add this phone'], 'The community answered approverNotBound.'),
+  notice('30-b3r-invalid.svg', 'B3r, refused as invalid', '', 'Riverside FC didn\'t accept this approval. Nothing was paid. Go back to the website and press "I approved it — continue" to get a new code.', ['Done'], 'The community refused the approval.'),
+  result('31-b4w-waiting-to-pay.svg', 'B4w (P1)', '', 'Waiting for Riverside FC to pay…', [], 'Asks the community\'s status with the card and reference; "not found" means not yet.', 'wait'),
+  result('32-b4p-paid.svg', 'B4p (P1)', '', 'Paid.', ['Done'], 'From the community\'s status.'),
+  result('33-b4n-not-paid.svg', 'B4n (P1)', '', 'Not paid. Nothing was charged.', ['Done'], 'From the community\'s status.'),
+  {
+    file: '34-c0-lost-a-phone.svg',
+    title: "PROPOSED drawing · C0, Lost a phone? (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header(AD)
+      let y = s.body(INTRO, TOP) + 16
+      y = deviceRow(s, 'Riverside FC', 'This phone · added 18 Dec', y, true) + 6
+      s.label('Lost a phone? Remove it on Riverside FC\'s website, under "Your approval devices".', y)
+      s.primaryButton('Use this phone at a community', BOTTOM)
+    },
+    omits: { tabBar: NO_TABS },
+    notes: ['A line on K1b and in the Payments section. From P1 it reads "Lost a phone? See all your approval devices." and opens F1.'],
+  },
+  notice('35-c2e-didnt-remove.svg', 'C2e', AD, "Riverside FC didn't remove this phone. Try again.", ['Try again'], 'The key is kept.'),
+  {
+    file: '36-e1-developer-switch.svg',
+    title: "PROPOSED drawing · E1, the Agent payments (test) switch (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header('Developer options')
+      let y = s.placeholder(TOP, [200, 120]) + 18
+      y = s.placeholder(y, [180, 140]) + 18
+      s.text('Agent payments (test)', y + 8, { bold: true, width: CONTENT_W - 60 })
+      const x = RIGHT - 44
+      s.parts.push(`<rect x="${x}" y="${y + 6}" width="44" height="26" rx="13" fill="${SOFT}"/>`, `<ellipse cx="${x + 13}" cy="${y + 19}" rx="10" ry="10" fill="#FFFFFF"/>`)
+    },
+    omits: { tabBar: NO_TABS, primary: 'the new row is a switch; the screen has no main action.' },
+    notes: ['Off. The grey bars stand for the existing rows. Turning it on shows the Payments entries (E2).'],
+  },
+  {
+    file: '37-f1-phones-that-approve.svg',
+    title: "PROPOSED drawing · F1, the phones that approve (P1) (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header(AD)
+      let y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 14
+      y = deviceRow(s, 'This phone', 'added 18 Dec', y, false)
+      deviceRow(s, 'Tessero Keyring — Pixel 8', 'added 12 Dec', y, true)
+    },
+    omits: { tabBar: NO_TABS, primary: 'a list; "Remove" is on each other phone.' },
+    notes: ['Read from the community\'s approver list. The plan gives the rows as "This phone · added 18 Dec"; the two-line layout is PROPOSED.'],
+  },
+  {
+    file: '38-f2-remove-other-phone.svg',
+    title: "PROPOSED drawing · F2, remove another phone (P1) (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header(AD)
+      s.bottomSheet((sh, y) => {
+        let yy = sh.heading('Remove "Tessero Keyring — Pixel 8" at Riverside FC?', y)
+        yy = sh.body("It will stop approving your Riverside FC payments. The phone itself isn't changed.", yy + 6) + 20
+        yy = destructive(sh, 'Remove', yy) + 10
+        return sh.secondaryButton('Cancel', yy)
+      })
+    },
+    omits: { tabBar: NO_TABS, primary: 'the main action is destructive, drawn in the error colour, as K1c\'s is.' },
+    notes: ['"Remove" sends the community\'s approver revoke for that phone.'],
+  },
+  {
+    file: '39-f3-list-after-remove.svg',
+    title: "PROPOSED drawing · F3, the list without that phone (P1) (agent pay §6.1; the plan's words)",
+    draw: (s) => {
+      s.header(AD)
+      const y = s.text('Phones that approve your Riverside FC payments', TOP, { bold: true, lineHeight: 24 }) + 14
+      deviceRow(s, 'This phone', 'added 18 Dec', y, false)
+    },
+    omits: { tabBar: NO_TABS, primary: 'a list; nothing to press.' },
+    notes: ['F1 after the removal.'],
+  },
+  notice('40-f2e-didnt-remove.svg', 'F2e (P1)', AD, "Riverside FC didn't remove it. Try again.", ['Try again'], 'Back to F2.'),
+  {
+    file: '41-g1-what-i-approved.svg',
+    title: "PROPOSED drawing · G1, What I approved (P2, wording assumed in the plan) (agent pay §6.1)",
+    draw: (s) => {
+      s.header('What I approved')
+      const y = s.text('sportshop.example · up to 40.00 USD · 18 Dec 14:03', TOP, { width: CONTENT_W, lineHeight: 24 }) + 10
+      rule(s, y)
+    },
+    omits: { tabBar: NO_TABS, primary: 'a list; nothing to press.' },
+    notes: ['Read from the phone\'s own record of approvals. The plan marks this wording as assumed.'],
+  },
+  {
+    file: '42-g2-waiting-notice.svg',
+    title: "PROPOSED drawing · G2, a waiting notice (P2, wording assumed in the plan) (agent pay §6.1)",
+    draw: (s) => {
+      s.header('')
+      s.parts.push(`<rect x="${CONTENT_X}" y="${TOP - 70}" width="${CONTENT_W}" height="96" rx="14" fill="#FFFFFF" stroke="${SOFT}" stroke-width="1.5"/>`)
+      s.text('A payment at Riverside FC is waiting for your approval.', TOP - 56, { size: 16, x: CONTENT_X + 14, width: CONTENT_W - 28, lineHeight: 22 })
+      s.primaryButton('Open', BOTTOM)
+    },
+    omits: { tabBar: 'a system notice over whatever is open.' },
+    notes: ['Waits on the community telling the phone. The plan marks this wording as assumed. "Open" opens B2.'],
+  },
+]
+
+writeMockups(path.dirname(fileURLToPath(import.meta.url)), [...PAY, ...ND])
