@@ -102,6 +102,9 @@ export const baseTokens = (pack: Pack): Record<string, Token> => ({
 
   // Type (KT TextTheme). Every style uses one family; headerTitle sets none, so it is the system font.
   'font.family': t('SourceSans3-Regular', at(KT, ['export const TextTheme', 'normal: {'], /fontFamily: '([\w-]+)'/)),
+  // The faces the kit names for bold text and large titles: the theme uses one family and sets the weight apart.
+  'font.semiBold': t('SourceSans3-Regular', at(KT, ['export const TextTheme', '  bold: {'], /fontFamily: '([\w-]+)'/)),
+  'font.display': t('SourceSans3-Regular', at(KT, ['export const TextTheme', 'headingOne: {'], /fontFamily: '([\w-]+)'/)),
   'text.color': t('#4A4A4A', at(KT, ['export const TextTheme', 'normal: {'], /color: ColorPalette\.grayscale\.darkGrey,/)),
   'text.normal.size': t(18, at(KT, ['export const TextTheme', 'normal: {'], /fontSize: (\d+)/)),
   'text.headingOne.size': t(38, at(KT, ['export const TextTheme', 'headingOne: {'], /fontSize: (\d+)/)),
@@ -110,6 +113,7 @@ export const baseTokens = (pack: Pack): Record<string, Token> => ({
   'text.labelSubtitle.size': t(14, at(KT, ['export const TextTheme', 'labelSubtitle: {'], /fontSize: (\d+)/)),
   'text.headerTitle.size': t(20, at(KT, ['export const TextTheme', 'headerTitle: {'], /fontSize: (\d+)/)),
   'text.headerTitle.weight': t('bold', at(KT, ['export const TextTheme', 'headerTitle: {'], /fontWeight: '(\w+)'/)),
+  'text.headerTitle.font': t('system-ui', none(KT, ['export const TextTheme', 'headerTitle: {'], /fontFamily/)),
   'text.headerTitle.color': t('#FFFFFF', at(KT, ['export const TextTheme', 'headerTitle: {'], /color: ColorPalette\.brand\.headerText,/), at(KT, ['export const BrandColors'], /headerText: GrayscaleColors\.white,/)),
 
   // Spacing (KT Spacing; ScreenWrapper pads with md).
@@ -121,6 +125,8 @@ export const baseTokens = (pack: Pack): Record<string, Token> => ({
   'header.gradient.1': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.\w+, BrandColors\.ink\b/)),
   'header.gradient.2': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.\w+, BrandColors\.\w+, BrandColors\.ink\]/)),
   'header.gradient.stop1': t(0.50962, at(HEADER, [], /GRADIENT_LOCATIONS = \[[\d.]+, ([\d.]+)/)),
+  // One fill, for a kit that draws the header flat: every stop is the same pack colour.
+  'header.fill': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.ink, BrandColors\.ink, BrandColors\.ink\]/)),
   'header.text': t('#FFFFFF', at(KT, ['export const BrandColors'], /headerText: GrayscaleColors\.white,/)),
 
   // Buttons (KT Buttons; Button.tsx). Heights follow from padding + lineHeight 24 (+ border).
@@ -165,6 +171,7 @@ export const baseTokens = (pack: Pack): Record<string, Token> => ({
   'tab.active': t('#FFFFFF', at(KT, ['export const TabTheme'], /tabBarActiveTintColor: ColorPalette\.grayscale\.white,/)),
   'tab.inactive': t('#666666', at(KT, ['export const TabTheme'], /tabBarInactiveTintColor: ColorPalette\.grayscale\.mediumGrey,/)),
   'tab.label.size': t(14, at(KT, ['export const TextTheme', '  label: {'], /fontSize: (\d+)/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /\.\.\.TextTheme\.label,/)),
+  'tab.label.font': t('SourceSans3-Regular', at(KT, ['export const TextTheme', '  label: {'], /fontFamily: '([\w-]+)'/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /\.\.\.TextTheme\.label,/)),
   'tab.label.contacts': t('Contacts', at(BIFOLD_EN, ['"TabStack": {'], /"Contacts": "([^"]+)"/)),
   'tab.label.messages': t('Message', at(BIFOLD_EN, ['"TabStack": {'], /"Messages": "([^"]+)"/)),
   'tab.label.qrCode': t('QR Code', at(BIFOLD_EN, ['"TabStack": {'], /"QRCode": "([^"]+)"/)),
