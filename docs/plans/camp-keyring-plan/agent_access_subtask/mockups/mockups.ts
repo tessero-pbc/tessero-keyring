@@ -432,6 +432,22 @@ export const MOCKUPS: Mockup[] = [
     omits: { primary: 'no main action; each active row carries its own "Revoke" (§6.3).' },
     notes: [TAB_NOTE, 'One tap on a row\'s "Revoke" opens the same revoke sheet as the details (frame D1), which asks once more because a revoke cannot be undone (§6.3, frame D0r). A row that is revoking shows no "Revoke"; screen readers also offer "Revoke" as the row\'s action.'],
   },
+  {
+    file: '29-approve-write-refused.svg',
+    title: `Approve a request: asks to add notes, not approvable (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
+      y = s.layerRow('What it asks to read and add notes to', y, { muted: '<categories>' })
+      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
+      s.body('Keyring cannot yet let a tool add notes.', y + 8)
+      s.secondaryButton('Decline', BOTTOM - 56)
+    },
+    omits: { primary: 'the request cannot be approved, so there is no "Approve" (§3.2, §6.2).' },
+    notes: [TAB_NOTE, 'A context request that asks to write (§3.2, §6.2, frame B4). "Decline" is the only action and asks for no phone lock.'],
+  },
 ]
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

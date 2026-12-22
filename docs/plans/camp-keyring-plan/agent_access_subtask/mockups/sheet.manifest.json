@@ -7,7 +7,7 @@
   "height": 8664,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "a84e06fb9435f7db6390b92430480318f5a90cd280c96abaecc7edebf179d2ff"
+    "sha256": "180d63586953d136754437dcc0e25e17116ffb2b3eed294df101e40b3173f0b1"
   },
   "svgs": {
     "01-approve-request.svg": "f310ce2c9cf1988f74a8c014c4cd9cadaf35951b4c959649dd421251e06fd206",
@@ -37,6 +37,7 @@
     "25-what-tools-added-limit.svg": "eddb8543acea91bb08d4d71604ab3b24104318ec185d13bb85e10673ae04e12b",
     "26-answered-elsewhere.svg": "2869de6aee2b8d3c4f7b149a294d4c34c7afa59c1763ab006e7076ba3802eff7",
     "27-already-revoked.svg": "fb6330631be91b0525745661d3a784a6a4d9e3fb171144a331de2d4dfcedab9f",
-    "28-who-can-read-it-revoke.svg": "c9f854fa23f87fc4344e0c27cbf8796534dddeeb35a9b28ac1bf6822ac2158c0"
+    "28-who-can-read-it-revoke.svg": "c9f854fa23f87fc4344e0c27cbf8796534dddeeb35a9b28ac1bf6822ac2158c0",
+    "29-approve-write-refused.svg": "9e280952d0dd8f9ebeb37b86dc4d5079b3df2c06018d28a9325eab28396c3028"
   }
 }
