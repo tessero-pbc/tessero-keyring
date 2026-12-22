@@ -1,7 +1,7 @@
 {
   "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-control-room-plan/mockups",
   "layout": 1,
-  "tokens": "082db246125f",
+  "tokens": "3ff7e8dd78a1",
   "columns": 3,
   "width": 1968,
   "height": 3480,
@@ -10,17 +10,17 @@
     "sha256": "2238a79e537114493ea56178d22fc98e0a90aad8bada8f59032c22be95542399"
   },
   "svgs": {
-    "01-developer-switch.svg": "51487d6f00f8be9fea5dce5738faa1ec4dd2453d0acc7e06a5fbbc07e3dfb591",
-    "02-control-room.svg": "ea7b73cf8d3ea2bcca72ddd659bb92a99347309b0273a8efc15ad164c4ee7e3b",
-    "03-plan.svg": "3314ef2a490dde00ac0b0e4394e6b25d25981309100a41d46e485f2bc878786d",
-    "04-agent-sheet.svg": "80bcf9ea7cee6cb34513222fd60e70561253cfdea87070a35bc6c7bc1eb9e02f",
-    "05-pause-all.svg": "87431e48857b5dac6de84c1b9df7c46e38337f170730e970526f6d14f81ffb98",
-    "06-needs-you.svg": "867d5005b4e67a5731f0d7e7a755e51b2d21bc70bfb9fa238cff5edcc5dfa99e",
-    "07-invite-agent.svg": "59987596f8d5f4b940fc010804303c24c0b005edbeff779808854409408ad693",
-    "08-approve.svg": "86f3259ce0c8832e2e6a5d2f0bf8354e04e016bdc9a164b42a2135b1457cccc8",
-    "09-invite-expired.svg": "852555233af241d9afef488096d22335def617e8dd0f6236689422814d96eb87",
-    "10-cant-reach.svg": "ae6cfd1cded34a202e0027b2885a1a2508ea87daaf3b6dd58055da50dc7be81e",
-    "11-not-on-roster.svg": "c5383912ceb368d6c300313f20d9b2c50ae3750f940a5b84266e6609daa9c689",
-    "12-decision-batch.svg": "1feb79f68b94ae2481409e5cd2bb358c443106704db83975c756cc04f06b527e"
+    "01-developer-switch.svg": "8f69e70bae30b0b861556b33993ff6f4352443b8174c1788b0ffe0c3d8dc4127",
+    "02-control-room.svg": "d42df8d88add22a590e84abb2faddc53771c2ebb56743040a9bedee462548dfd",
+    "03-plan.svg": "cecdb8d72244fdb12dc0c736921003d4804caca3604bd7c6da21a7190a0bb837",
+    "04-agent-sheet.svg": "f84426475cd2daa0dc1bdbd4f37821fd7b6eb978594c8864ee864ee4d2fd2c47",
+    "05-pause-all.svg": "1951cfa5d0d548f65cc203d252fc1782318206738a4b1a68c119fec2e274f7dd",
+    "06-needs-you.svg": "143b547c16b5bad4d6c600f6a86a6fd510e940a8887788ad66aeb9c702f14a27",
+    "07-invite-agent.svg": "53927c263247b170e42300b94fc250e0649c873c60aadf3a1dc5f5fd0bfd10b9",
+    "08-approve.svg": "5d97ce10c0d122653e34a5138fd3725870b822dbfa5ac978a9b97ae44bde1244",
+    "09-invite-expired.svg": "eeea98063a95fa214f52d8bae29d19e8eb3ed9535bd5e8cb3b152e000ed0e008",
+    "10-cant-reach.svg": "821ed98b5e48fcfeac3efe1a1690056dea353094a19449966c353dfa7ee73775",
+    "11-not-on-roster.svg": "8a75912c3ea3d6a2d4fe9e0190eaba89335f98a8ab4f015f354a267e0c140963",
+    "12-decision-batch.svg": "97f2f4b29e55752ec434cca7a6dca20510518082bad642cf0a6edcbfd5317b8a"
   }
 }
