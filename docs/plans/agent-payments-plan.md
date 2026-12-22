@@ -1,6 +1,6 @@
 # Agent payments — approving community-card payments first, behind a developer switch
 
-**Status:** Proposed. For Brendan's review: community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) brings to Android; then, as P2, Tessero as the owner's Agent Pay app for a card at their own VTA (D3, settled 2026-12-20).
+**Status:** Proposed. Community cards first, on iPhone and Android, behind a developer switch, on top of the approver key that the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) brings to Android; then, as P2, Tessero as the owner's Agent Pay app for a card at their own VTA (D3, settled 2026-12-20).
 <!-- plan-format: tiers -->
 <!-- plan-ui: yes -->
 **Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then, as P2 (D3, settled), Tessero as the owner's app for a card held by their own VTA.
@@ -76,7 +76,7 @@ The mocks are PNG strips drawn by the UI-UX lane, not the plan kit's SVGs; the c
 
 The phone never holds a card number, never pays and never signs a payment: it signs an approval of one exact payment, which the community spends once. The member's own agent (VTA) signs the answer as the member; the phone's approval key, kept behind its biometric on both platforms, signs only the approval statement. The community decides who may spend, and its VTA decides how much and where. (§3, §9)
 
-**What the phone approval does not protect against.** It stops a stolen website login from spending. It does not stop a compromised member's VTA: that VTA holds the member's signing keys, so it can pay directly with no approval, and by our reading of the upstream code it can also enrol an approval device of its own and approve with it. This is untested, and accepted by Alberto and Brendan on 2026-12-21. (§9)
+**What the phone approval does not protect against.** It stops a stolen website login from spending. It is no defence against the member's own VTA, or whoever controls or administers it: the VTA can pay as the member with no approval, and it can add or remove the member's approval devices. Accepted by Alberto and Brendan on 2026-12-21. (§9)
 
 <details><summary>How it works underneath</summary>
 
@@ -142,17 +142,17 @@ No decision is open: D1 and D2 are closed, and D3, D4 and D5 were settled on 202
 | The community-card flow comes first; the own-card app is the P2 option | Alberto | 2026-12-18 | the branch's guide already names Keyring as the member's device, and the community flow is the smaller, self-contained piece |
 | The personas are Member, Owner and Tester; a community governor is not a persona, and accessibility is a rule | Brendan | 2026-12-18 | governors' approvals never reach this phone; the Tester is who turns the switch on |
 | D3. Tessero Keyring is also the Owner's Agent Pay app for a card at their own VTA: P2, after the community flow, behind the same developer switch, starting on the simulated rail. The Owner persona is claimed (US-15, US-16, Flow D, step 7.7). A Link card is not claimed: it needs a second approval in Link itself | Brendan | 2026-12-20 | one app for both of a person's roles, and the design and mocks exist and hold at the tip. The cost is a larger app (14 screens) that duplicates what an operator can do from `pnm`. Same-tier fallback if wrong: 7.7 is dropped from P2 with nothing else changed (P0 and P1 never depend on it), the Owner persona returns to "not claimed", and an owner approves from `pnm` |
-| D4. Upstream's question on a `kind` hint on a payment step-up (VTI-Q80): the operation's type address is enough; no hint is asked for. VTI-Q80 stays recorded, not filed | Brendan | 2026-12-20 | it is upstream's own baseline for P0, and a hint can be asked for later. Same-tier fallback if wrong: ask for the hint then; 7.4 matches the family by one constant either way |
-| D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Brendan | 2026-12-20 | free to take, and it exercises the seller side we do not own. Our own lab case still runs first. Same-tier fallback if wrong or unavailable: the repo's VTC lab stack, as 7.5 already plans |
+| D4. Upstream's question on a `kind` hint on a payment step-up (VTI-Q80): the operation's type address is enough; no hint is asked for. VTI-Q80 stays recorded, not filed | Brendan; Alberto confirmed | 2026-12-20; confirmed 2026-12-21 | it is upstream's own baseline for P0, and a hint can be asked for later. Same-tier fallback if wrong: ask for the hint then; 7.4 matches the family by one constant either way |
+| D5. Accept upstream's offer of a test community with a simulated seller (VTI-Q83) | Brendan; Alberto confirmed | 2026-12-20; confirmed 2026-12-21 | free to take, and it exercises the seller side we do not own. Our own lab case still runs first. Same-tier fallback if wrong or unavailable: the repo's VTC lab stack, as 7.5 already plans |
 | Seeing whether a payment was paid (US-22) is P1; a history and a waiting notice (US-28, US-29) stay as stated assumptions in P2; large text, a screen reader and every shipped language (US-30) are P1, with the rule and its first checks from P0 | Brendan | 2026-12-18 | no source asks for them yet; each has a same-tier fallback (§1.1) |
 | Android and iPhone parity: every Member story works the same on both from P0 | Brendan | 2026-12-18 | "Need Android and iPhone parity." |
 | The approval key's parity is a pre-plan of its own, [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md), built and unit-tested, open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54) and proven on two Android phones (2026-12-20), not yet merged; this plan assumes it has landed, and keeps step 7.9 only as "moved" | Brendan | 2026-12-18 | the key is a workstream of its own, done now |
 | Community cards first; the own-card app (step 7.7, P2) waits until P0 and P1 are done | Alberto, Brendan agreeing | 2026-12-21 | the community flow is what is being built now |
-| The trust boundary is accepted: the member's VTA can pay without the phone. The phone approval stops a stolen website login, not a compromised VTA (§9) | Alberto ("yes acceptable, phone only"), Brendan agreeing on condition that §9 states it fully | 2026-12-21 | the member's VTA already holds the keys the member signs with |
+| The trust boundary is accepted: the member's VTA can pay without the phone, and can add or remove approval devices. The phone approval stops a stolen website login, not a compromised VTA (§9) | Alberto ("yes acceptable, phone only"), Brendan agreeing on condition that §9 states it fully | 2026-12-21 | the member's VTA already holds the keys the member signs with |
 | The first phase is built for level-1 members: the approval version and its proof purpose sit behind one interface (§3.2) | Alberto, Brendan agreeing | 2026-12-21 | upstream `main` now has a second approval version that `payments` does not serve and Keyring cannot yet have signed |
 | A payment link that opens Keyring directly is refused; a step-up is approved only from a scan or a paste (§3.8) | Alberto, Brendan agreeing on condition that the refusal and its test are written in | 2026-12-21 | a link handed over by the system can come from any page, message or app |
 | Alberto sends the questions to the upstream payments lead; Brendan gets copies (§10) | Alberto, Brendan agreeing | 2026-12-21 | one voice upstream |
-| D2, closed: Android holds the approval key in native code in `packages/react-native-attestation`; a strong biometric and a screen lock on both platforms; tablets admitted when capable | Brendan | 2026-12-18 | the iPhone's guarantees, with code Keyring already maintains; react-native-keychain on Android opens the key with the PIN |
+| D2, closed: Android holds the approval key in native code in `packages/react-native-attestation`; a strong biometric and a screen lock on both platforms; tablets admitted when capable | Brendan | 2026-12-18 | The Android approver key work (#54) exists for parity with iPhone. |
 | A device that can't hold a key offers routes, not a dead end: another phone of the member's, or the VTI browser wallet on a computer | Brendan | 2026-12-18 | both are real at the tip (§3.3) |
 
 **Not doing:** paying from the phone, holding any card data, the community's own website or console (they are the VTC's), administrators approving "waiting for a governor" payments on the phone, real money, opening Keyring from a payment link: such a link is refused, and a payment is approved only from a scan or a paste. (§1, §3.8)
@@ -324,9 +324,7 @@ is not set up (K8b) happens only for a member with another device already.
   (`vti-specs-payments/specs/payments/community/approvers/`). The approver's key is
   "an Ed25519 did:key" (`common.schema.json`, `PaymentApproverDid`, pattern
   `^did:key:z6Mk…`). `revoke` is signed as the member and names any live approver
-  of the member's own by DID (`vtc-service/src/payment_approvers.rs`, `revoke`: the
-  record must be payments-only, of this subject and live); it is not restricted to
-  the approver that signs.
+  of the member's own by DID, so one phone can remove another.
 - **Reading a payment.** `payments/community/status/0.1` is a member-readable task
   (`vti-specs-payments/specs/payments/community/status/0.1/spec.md`): the member
   asks with the card's `cardId` and the payment's `reference`, and the answer
@@ -530,12 +528,8 @@ signature only (`approverKey.ts:86-92`).
   tier:** if it has not landed, P0 ships for iPhone members only, with an Android
   phone shown A0n's "can't keep a key" words, which is the module's behaviour today
   (`availability.ts:8-9`). Brendan does not want that fallback ("Need Android and
-  iPhone parity"); it is stated only so P0 still stands on its own. The reasons the
-  pre-plan exists, read here and kept for the record: react-native-keychain 10.0.0 on
-  Android opens its key with the device PIN, for 5 seconds after any unlock, and does
-  not end it on a new fingerprint (`KeychainModule.kt:723-738`,
-  `cipherStorage/CipherStorageKeystoreAesGcm.kt:161-175`; companion 2026-12-18-bam-2
-  §3). **Proven on two physical Android phones (2026-12-19 and 2026-12-20, companion
+  iPhone parity"); it is stated only so P0 still stands on its own. The Android approver key work (#54) exists for parity with iPhone.
+  **Proven on two physical Android phones (2026-12-19 and 2026-12-20, companion
   2026-12-20-bam §1):** a Samsung Galaxy S20+ (SM-G986U1), Android 13, and a Samsung
   Galaxy S25+ (SM-S936U), Android 17 (API 37), the key sealed in StrongBox on both.
   Both: capability ready; enrolment prompts twice (the seal, then the signature)
@@ -883,9 +877,11 @@ refused (below). Until then the member presses and holds the link to copy it.
 Brendan agrees). A `step-up` link is acted on only when it comes from Keyring's own
 scanner or from a paste. One the system hands to Keyring (a `tessero://` link, an app
 link, a tap in another app, the phone's camera) is refused: the phone does not call
-`requests/show`, so the handle is not spent, sends nothing, and shows B0x "Payment
-links don't open Tessero Keyring directly. Scan the code in Tessero Keyring, or copy
-the link and tap "Paste a payment link".", "Done". **Assumption:** these words;
+`requests/show`, so the handle is not spent, sends nothing, and shows B0x "Tessero Keyring
+doesn't open payment links from other apps. If you started this payment, scan its code
+in Tessero Keyring, or copy the link and tap "Paste a payment link".", "Done". B0x
+shows nothing taken from the link (no community, amount, seller or host). "Done" only
+closes; B0x never offers a one-tap paste of the same link. **Assumption:** these words;
 fallback, same tier: any wording that names both routes. With the payments switch
 off, the link gets today's answer. Why: a scan or a paste is something the member
 chose to do in Keyring; a handed-over link can come from any page, message or app.
@@ -982,11 +978,7 @@ passkey rules). Its other questions are renumbered if and when it is ported.
   key's parity moved to the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md). Why: it gives the
   iPhone's guarantees with code Keyring already maintains (Keystore, StrongBox,
   `BiometricPrompt`, `setInvalidatedByBiometricEnrollment`, in `AttestationModule.kt`)
-  and forks no library. Rejected with it: react-native-keychain 10.0.0 as it is, whose
-  Android key opens with the device PIN, for 5 seconds after any unlock, and survives
-  a new fingerprint (§3.3); and a `.yarn/patches` patch of its AES-GCM storage, a
-  patch of a library's crypto path to carry across upgrades (companion
-  2026-12-18-bam-2 §3).
+  and forks no library. The Android approver key work (#54) exists for parity with iPhone.
 - **A0n offers routes, not a dead end** (Brendan, 2026-12-18): another phone of the
   member's own, or the VTI browser wallet on a computer, besides setting up a
   biometric (§3.3). Rejected: naming "the browser plugin" without saying it is a
@@ -1062,7 +1054,7 @@ Screens are the PNG strips in [`agent-payments-plan/screens/`](./agent-payments-
 | B0 | V2 (strip c3) | the website's "On the phone with your wallet? Open it in your wallet. The code works until 14:05." | presses and holds the link, chooses "Copy link" | the browser copies the link | B0p | 7.4, lab case on both phones |
 | B0p | not drawn (the Payments section's button; or the scanner's existing Paste a link screen) | "Paste a payment link" | taps it | reads the clipboard once; routes it as a scan (§3.8) | B2, or B0e | 7.1 and 7.4, `paymentStepUp.test.ts` |
 | B0e | not drawn | "That isn't a payment link. Copy the link from the website first.", "Done" | taps "Done" | nothing sent | end | 7.4, `paymentStepUp.test.ts` |
-| B0x | not drawn | "Payment links don't open Tessero Keyring directly. Scan the code in Tessero Keyring, or copy the link and tap "Paste a payment link".", "Done" | opens a `step-up` link from another app, a page or the camera | refuses before any request (§3.8) | end | 7.4, `paymentDeepLink.test.tsx` |
+| B0x | not drawn | "Tessero Keyring doesn't open payment links from other apps. If you started this payment, scan its code in Tessero Keyring, or copy the link and tap "Paste a payment link".", "Done" | opens a `step-up` link from another app, a page or the camera | refuses before any request (§3.8) | end | 7.4, `paymentDeepLink.test.tsx` |
 | B1 | V2 (strip c3) | the code | scans it on the QR Code tab | `triggerLink.ts` reads it | B2 | 7.4, `paymentStepUp.test.ts` |
 | B2 | none (the scanner's busy state) | the scanner, busy | waits | §3.5 steps 2–6 | B3 | 7.4, `paymentStepUp.test.ts` |
 | B2x | K8a (strip c2, revised) | "This code has expired. Go back to the website and press "I approved it — continue" to get a new code.", "Done" | taps "Done" | nothing sent | end | 7.4, `paymentStepUp.test.ts` |
@@ -1375,7 +1367,9 @@ the reads for display (§3.5 step 5).
   screen; a second read of a spent handle shows K8a.
 - The operation type is one constant (VTI-Q80, VTI-Q81).
 - A `step-up` link delivered as a deep link, as `tessero://` and as `https://`,
-  shows B0x, calls neither `requests/show` nor anything else, and the same link then
+  shows B0x, with nothing taken from the link (no community, amount, seller or host)
+  and no one-tap paste of it ("Done" only closes), calls neither `requests/show` nor
+  anything else, and the same link then
   scanned or pasted opens B3 (`paymentDeepLink.test.tsx`, with the scan and paste
   cases as controls; a lab case on both phones). With the switch off it gets today's
   answer.
@@ -1516,42 +1510,16 @@ fallback, and the Android run of the P0 exit waits for the pre-plan.
 - **Not claimed:** real charges, the seller side, anything the VTA does after the
   community records the approval, level-2 approvals (`approve-response/0.8`), a
   compromised VTA (§9), and, for P2, the Link rail.
-- **Not tested:** that a VTA can enrol an approver of its own (§9) is read from the
-  code and has no lab case. It would show a known limit, not guard a behaviour of
-  ours.
+- **Not tested:** the VTA boundary (§9) is read from upstream's code and has no lab
+  case. It would show a known limit, not guard a behaviour of ours.
 
 ## 9. Security, privacy, migration and rollout
 
 - **What the phone approval protects against.** A stolen or misused website login:
   the portal's sign-in key cannot sign as the member, so it cannot pay without an
   approval, enrol a device or answer a step-up.
-- **What it does not protect against: a compromised member's VTA** (or whoever
-  controls or administers it). The VTA holds the keys the member signs with. Read in
-  the code of `payments` at `f704f2489`, not run:
-  1. **It can pay without the phone.** A `payments/community/pay` signed as the
-     member takes no step-up; the step-up applies only to a sign-in key
-     (`trust_tasks/payment_tasks.rs`, `handle_pay`, `if delegated`).
-  2. **It can enrol an approver of its own.** `approvers/enrol/{start,finish}` ask
-     for the member's own signature and nothing else (`own_did_member`,
-     `payment_tasks.rs`): no existing approver, no administrator, no passkey. The
-     enrolment statement is signed by the new approver's own `did:key`, which anyone
-     can make, and `check_distinct` (`acl/approver.rs`) refuses only a key already
-     tied to the member or the community.
-  3. **It can then approve** with that approver, including, if it holds the
-     step-up's code, a payment the website's sign-in key asked for, and it can remove the member's real phones (`revoke` is signed as the
-     member).
-
-  So against a compromised VTA the phone approval is no defence. The same holds for
-  any device or agent the VTA lets sign with that identity's entry (the
-  `SignTrustTask` capability); which of a member's devices and agents hold it was not
-  checked. What still limits the damage is enforced away from the phone: the card's
-  group limits, seller list and governor approval at the community and its VTA.
-  What may show it: an unknown device under "Your approval devices", and the
-  community's audit record of the enrolment (it MAY tell administrators). The label
-  is chosen by whoever enrols, so it proves nothing.
-- **Accepted** by Alberto on 2026-12-21 ("phone only"), Brendan agreeing. **Untested:**
-  no lab run has enrolled an approver from a VTA without a phone, or paid with a
-  member-signed `pay`.
+- **What it does not protect against: the member's own VTA**, or whoever controls or administers it. The VTA holds the keys the member signs with, so it can pay as the member with no approval, and it can add or remove the member's approval devices. Against a compromised VTA the phone approval is no defence. What still limits the damage is enforced away from the phone: the card's group limits, seller list and governor approval at the community and its VTA. A device the member does not recognise under "Your approval devices" is the sign to look for.
+- **Accepted** by Alberto on 2026-12-21 ("phone only"), Brendan agreeing. Read in upstream's code, not run in a lab.
 - **What the phone signs:** an approval of one payment, bound to its digest, spent
   once by the community. Never a payment, never card data.
 - **The approver key:** an Ed25519 software key; on iPhone in the keychain behind
@@ -1559,10 +1527,7 @@ fallback, and the Android run of the P0 exit waits for the pre-plan.
   biometric on every use and ends on an enrolment change (the pre-plan
   [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md)); never in a backup; in memory for one signature
   (this plan's §3.3). Never a hardware-resident key.
-- **Not this plan: sign-in's UV key on Android.** `module/uvKey.ts:14-24` claims what
-  react-native-keychain 10.0.0 does not give on Android (a 5 s window open to the
-  device PIN, no end on a new fingerprint). Recorded as a separate follow-up in
-  companion 2026-12-18-bam-3 §4; not changed here.
+- The Android approver key work (#54) exists for parity with iPhone.
 - **Signing as the member:** the member's VTA signs, through `vault/sign-trust-task`;
   the phone never holds the persona's key for this flow and checks each returned
   proof (§3.2). No extra key leaves the VTA.
@@ -1624,5 +1589,5 @@ fallback.
 | [2026-12-18-bam.md](./agent-payments-plan/2026-12-18-bam.md) | The check of this plan against the VTI branch tip and the 17 and 18 Dec upstream documents, the reworked personas and stories and what follows from them, and what was not verified |
 | [2026-12-18-bam-2.md](./agent-payments-plan/2026-12-18-bam-2.md) | The second independent review and its disposition: the plan rebased on the existing `vtcApprover` module, Android and iPhone parity, the same-phone route, and the new bad-day stories |
 | [2026-12-18-bam-3.md](./agent-payments-plan/2026-12-18-bam-3.md) | The key's parity moved to the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) and D2 closed; the real routes for a device that can't hold a key; every open item of the plan and its companions inventoried and settled, assumed or left open; the mocks' defects frame by frame |
-| [2026-12-21-bam.md](./agent-payments-plan/2026-12-21-bam.md) | The review before merge: the compromised-VTA risk stated in full, the approval-version interface and upstream's level-2 approval, the refusal of direct payment links, what is shared with keyring-wallet #1574, and the findings left as proposals |
+| [2026-12-21-bam.md](./agent-payments-plan/2026-12-21-bam.md) | The review before merge: the VTA trust boundary stated, the approval-version interface and upstream's level-2 approval, the refusal of direct payment links, what is shared with keyring-wallet #1574, and the findings left as proposals |
 | [2026-12-20-bam.md](./agent-payments-plan/2026-12-20-bam.md) | The approval key proven on two Android phones (Android 13 and 17), what stays unproven, the two strings that still say iPhone only, and the settling of D3, D4 and D5 (the own-card app is P2) |
