@@ -626,6 +626,8 @@ const M: Mockup[] = [
     ['Nothing is sent (§6.1 B2m, US-8). Flow B over the tabs, as B2b.']),
   result('70-b3d-declined.svg', T('B3d (K7)', 'declined', '§6.1 B3d'), 'Declined. Nothing will be paid.', ['Done'],
     ['After "Decline" on the approval screen; leaving the screen also sends nothing (§6.1 B3d, US-5). Drawn like the B4 result, over the tabs.']),
+  result('71-a4-phone-added.svg', T('A4 (K4a)', 'this phone now approves payments there', '§6.1 A4'), 'This phone now approves your Riverside FC payments.', ['Done'],
+    ['Records the approver on this phone; the website then lists the device under its label (web 02). Drawn on the tabs, as A4c (68). On upstream\'s payments branch only the first phone adds itself this way; a later phone goes through A3w.'], { header: AD }),
   {
     file: '66-d-remove-card.svg', title: T('D (o6)', 'removing a card names its waiting payments (own card)', 'D29 B7'),
     draw: (s) => {

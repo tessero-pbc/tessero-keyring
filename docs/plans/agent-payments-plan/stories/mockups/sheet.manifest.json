@@ -7,7 +7,7 @@
   "height": 20760,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "0c1cd3b6f49661a003ae96fed13ed3528785d8388fa1998d146444a2c76fc64a"
+    "sha256": "dff580ad0e27e11583b97c9a5de5e82fb1b97971df040c3ab1b058b639b03a04"
   },
   "svgs": {
     "01-e1-switch-killed.svg": "1912ce8727ad1497eee83832b7c6864aa7f5596bd02701e861220d44b349d401",
@@ -79,6 +79,7 @@
     "67-b2s-signing-unsupported-in-this-version.svg": "2a0ad99bb68cfe65f49b9d63f8eccd0f7681b6113cb397e0eefef312923ae6e7",
     "68-a4c-already-a-device.svg": "3a5a43d9a5df965103212b463ce932a648a69aae6f293d358e2babe982b69586",
     "69-b2m-not-a-member.svg": "3e312de1ba9e2d55a4f79b1b6e4ff8d13b7010ae7d81aee5adc3f7733217fa97",
-    "70-b3d-declined.svg": "58ca5554b39bbdcf6ea65f707f353478accd7288ff1c812b55605fc8c8c67c6a"
+    "70-b3d-declined.svg": "58ca5554b39bbdcf6ea65f707f353478accd7288ff1c812b55605fc8c8c67c6a",
+    "71-a4-phone-added.svg": "87c2beeb3c036ab774027560a0e92cd8923ee220126cd240d71a0a3639b7f7fd"
   }
 }
