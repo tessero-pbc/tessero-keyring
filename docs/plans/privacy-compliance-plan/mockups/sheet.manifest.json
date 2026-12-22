@@ -1,18 +1,18 @@
 {
   "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/privacy-compliance-plan/mockups",
   "layout": 1,
-  "tokens": "d74c55633a62",
+  "tokens": "3ff7e8dd78a1",
   "columns": 3,
   "width": 1968,
   "height": 1752,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "71e671312e972b68813eb408e0bceb3336772d3600f517aa2f2b3cc07c349101"
+    "sha256": "854e886fa4726b5acc39441f6f31d465209bccac50178ad9025216944b941a84"
   },
   "svgs": {
-    "01-before-you-start.svg": "7b3364eff5dcbe4205eadd430fb220fa0b9b71ee1d28c6d5bb9a5f1633c3728c",
-    "02-terms-of-use.svg": "213660a6010e12ed379b5b8eb06d2ffeec9c0cbf29ff1678c5e9cd5165a2aa4b",
-    "03-privacy-notice.svg": "e4544f51cc37bcc82b59863c1c794e15da808a64c2226f50028d232257ed9c00",
-    "04-delete-my-data.svg": "31c7a36a3f4f1ba2f0a963e35a6f751f42ed35a3cb61a94c9726b25bf3ccd11a"
+    "01-before-you-start.svg": "10b218bb13e6ce118de583be02e4f25eabca865f31e1ce2a2976ea1530b1c55b",
+    "02-terms-of-use.svg": "61275c9735bda4c99502bc8d6ad7daa3535b2cd71a6e2313c850b936049c48ad",
+    "03-privacy-notice.svg": "248c16e4bc0166e43d40f15f081f26b9f8cf995c255cc256dece0495d46f48fb",
+    "04-delete-my-data.svg": "3bfb870335422a7a025a74f05302592f869c2b17b15e563798e15a797f6b852b"
   }
 }
