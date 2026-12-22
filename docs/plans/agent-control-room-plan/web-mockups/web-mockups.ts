@@ -326,22 +326,22 @@ const A7: Agent = { name: 'agent-7', where: "Ben's machine 1", step: '7.3 Sign-i
 
 const Q76 = {
   subject: 'Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?',
-  why: "On P1's critical path.",
-  rec: 'Recommendation: keep it for now and remove it in P2',
+  why: "On the plan's critical path.",
+  rec: 'Recommendation: keep it for now and remove it once clients have moved',
   owner: 'Ana has it · 20 min',
-  meta: '25 min · Example plan · P1',
+  meta: '25 min · Example plan',
 }
 const FENCE = { subject: 'agent-7 tried to push to main and was stopped.', owner: 'Ben has it · 8 min' }
 const RISK = {
-  subject: 'P0 of Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.',
+  subject: 'Another example plan is at risk: forecast 3 Apr, deadline 5 Apr, likely by 10 Apr.',
   why: 'Slack 2 working days.',
-  meta: '1 h 40 min · Another example plan · P0',
+  meta: '1 h 40 min · Another example plan',
 }
 const PR57 = 'PR #57 crosses a security boundary and needs your read.'
 const PACKET = 'Review packet for board is ready.'
 const DECISIONS = '4 decisions to accept or reject.'
 const SINCE_TITLE = 'Since you last looked (14 h)'
-const SINCE = '6 steps merged · 3 PRs opened · 1 stop (fence) · 1 handoff · P1 of Example plan forecast 2 days earlier'
+const SINCE = '6 steps merged · 3 PRs opened · 1 stop (fence) · 1 handoff · Example plan forecast 2 days earlier'
 const OVERNIGHT = "Resolved overnight: Example plan's feature branch red 02:10–02:40, fixed by agent-5"
 const BECOMES = 'Becomes urgent tomorrow 10:00'
 
@@ -394,7 +394,7 @@ interface AlertCard { subject: string; why?: string; rec?: string; buttons: [str
 
 /**
  * An alert card in the §6.2 template: the subject; why it matters now; for an ask, the recommendation; the buttons,
- * the recommended one first and primary, then "Open"; the owner line; its age, plan and tier. Returns its bottom.
+ * the recommended one first and primary, then "Open"; the owner line; its age and plan. Returns its bottom.
  * `stack` puts the primary on its own full-width row (phone).
  */
 const alertCard = (c: Canvas, a: AlertCard, x: number, y: number, w: number, o: { size?: number; btnH?: number; disabled?: boolean; stack?: boolean } = {}): number => {
@@ -447,50 +447,43 @@ const listRow = (c: Canvas, x: number, y: number, w: number, subject: string, fa
 
 // ======================================================================================================
 // 01 Plans
-interface PlanCard { name: string; headline: string; headTone: Tone; tiers: { t: string; m: number; n: number; deadline: string; status: string; note?: string }[]; trend?: string; need: string; working: string; dots: Phase[] }
+interface PlanCard { name: string; headline: string; headTone: Tone; progress: { m: number; n: number; deadline: string; status: string; note?: string }; trend?: string; need: string; working: string; dots: Phase[] }
 const desktopPlans = (): string => {
   const c = new Canvas('01-desktop-plans.svg')
   desktopChrome(c, 'Plans')
   pageTitle(c, 'Plans')
   const plans: PlanCard[] = [
     {
-      name: 'Another example plan', headline: 'P0 at risk: forecast 3 Apr vs deadline 5 Apr (likely by 10 Apr)', headTone: 'amber',
-      tiers: [{ t: 'P0', m: 4, n: 6, deadline: 'Deadline 5 Apr 2030', status: 'At risk' }, { t: 'P1', m: 0, n: 8, deadline: 'No deadline', status: 'No deadline' }],
+      name: 'Another example plan', headline: 'At risk: forecast 3 Apr vs deadline 5 Apr (likely by 10 Apr)', headTone: 'amber',
+      progress: { m: 4, n: 6, deadline: 'Deadline 5 Apr 2030', status: 'At risk' },
       trend: 'Forecast moved 1 day later this week', need: '2 need a person', working: '1 agent working', dots: ['writing'],
     },
     {
-      name: 'Example plan', headline: 'P1 on track: forecast 8 Apr, likely by 15 Apr, deadline 15 Apr', headTone: 'green',
-      tiers: [
-        { t: 'P0', m: 5, n: 5, deadline: 'Deadline 20 Mar 2030', status: 'Built', note: 'P0 built: demo due' },
-        { t: 'P1', m: 5, n: 9, deadline: 'Deadline 15 Apr 2030', status: 'On track' },
-        { t: 'P2', m: 0, n: 7, deadline: 'No deadline', status: 'No deadline' },
-      ],
+      name: 'Example plan', headline: 'On track: forecast 8 Apr, likely by 15 Apr, deadline 15 Apr', headTone: 'green',
+      progress: { m: 10, n: 21, deadline: 'Deadline 15 Apr 2030', status: 'On track', note: 'Moved 1 time' },
       need: '3 need a person', working: '2 agents working', dots: ['waiting', 'fixing', 'paused'],
     },
     {
       name: 'Third example plan', headline: 'Planning gate pending · Investigator pass queued', headTone: 'grey',
-      tiers: [{ t: 'P0', m: 0, n: 5, deadline: 'No deadline', status: 'No deadline' }],
+      progress: { m: 0, n: 5, deadline: 'No deadline', status: 'No deadline' },
       need: '1 needs a person', working: 'No agents working', dots: [],
     },
   ]
   const cw = (PW - 2 * 24) / 3
-  const ch = 470
+  const ch = 330
   plans.forEach((p, i) => {
     const x = PX + i * (cw + 24)
     const y = TOP + 76
     c.card(x, y, cw, ch)
     c.fit(p.name, x + 24, y + 38, cw - 48, { size: 18, weight: 650 })
     const hy = c.text(p.headline, x + 24, y + 66, { size: 14, weight: 600, fill: { amber: C.amber, green: C.green, grey: C.muted, red: C.red, accent: C.accent }[p.headTone], max: cw - 48, lh: 20 })
-    let ty = hy + 40
-    for (const t of p.tiers) {
-      c.text(t.t, x + 24, ty, { size: 13, weight: 700 })
-      c.text(`${t.m} of ${t.n} steps`, x + 52, ty, { size: 13, fill: C.muted })
-      if (t.status) c.chip(t.status, x + cw - 24 - c.chipW(t.status), ty - 15, tone(t.status))
-      c.bar(x + 24, ty + 10, cw - 48, t.m / t.n, t.m === t.n ? C.green : C.accent)
-      c.text(t.deadline, x + 24, ty + 36, { size: 12, fill: C.ink })
-      if (t.note) c.text(t.note, x + cw - 24, ty + 36, { size: 12, weight: 600, fill: C.green, anchor: 'end' })
-      ty += 70
-    }
+    const t = p.progress
+    const ty = hy + 40
+    c.text(`${t.m} of ${t.n} steps`, x + 24, ty, { size: 13, fill: C.muted })
+    if (t.status) c.chip(t.status, x + cw - 24 - c.chipW(t.status), ty - 15, tone(t.status))
+    c.bar(x + 24, ty + 10, cw - 48, t.m / t.n, t.m === t.n ? C.green : C.accent)
+    c.text(t.deadline, x + 24, ty + 36, { size: 12, fill: C.ink })
+    if (t.note) c.text(t.note, x + cw - 24, ty + 36, { size: 12, weight: 600, fill: C.amber, anchor: 'end' })
     const by = y + ch - 104
     c.line(x + 24, by, x + cw - 24, by)
     if (p.trend) {
@@ -504,7 +497,7 @@ const desktopPlans = (): string => {
     p.dots.forEach((d) => { c.dot(wx + 4, ly - 5, d, false, 4.5); wx += 13 })
     c.text(p.working, wx + 6, ly, { size: 13, fill: C.muted })
   })
-  return c.svg(DW, DH, 'Board, desktop: Plans (agent-control-room-plan §6.2, Flow A1)', 'The Plans page: three plan cards sorted by urgency, each with the headline for its worst unfinished tier, per-tier progress, deadline and status chip, the forecast trend, a link to the items that need a person and the agents working with their phase dots. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Plans (agent-control-room-plan §6.2, Flow A1)', 'The Plans page: three plan cards sorted by urgency, each with its headline, progress, deadline and status chip, the forecast trend, a link to the items that need a person and the agents working with their phase dots. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -528,38 +521,28 @@ const desktopPlan = (): string => {
   bx -= c.btnW('Pause plan') + 10
   c.button('Pause plan', bx, TOP + 20)
 
-  // tiers strip
+  // plan strip
   const sy = TOP + 70
-  const tW = (PW - 2 * 16) / 3
-  const tiers = [
-    { t: 'P0', m: 5, n: 5, fc: '', dl: 'Deadline 20 Mar 2030', st: 'Built', note: 'P0 built: demo due' },
-    { t: 'P1', m: 5, n: 9, fc: 'Forecast 8 Apr, likely by 15 Apr', dl: 'Deadline 15 Apr 2030', st: 'On track', note: 'Moved 1 time · First set 1 Apr 2030 · +10 working days' },
-    { t: 'P2', m: 0, n: 7, fc: 'Forecast 20 May, likely by 3 Jun', dl: 'No deadline', st: 'No deadline' },
-  ]
-  tiers.forEach((t, i) => {
-    const x = PX + i * (tW + 16)
-    c.card(x, sy, tW, 132)
-    c.text(t.t, x + 16, sy + 26, { size: 15, weight: 700 })
-    c.text(`${t.m} of ${t.n} steps`, x + 46, sy + 26, { size: 13, fill: C.muted })
-    if (t.st) c.chip(t.st, x + tW - 16 - c.chipW(t.st), sy + 10, tone(t.st))
-    c.bar(x + 16, sy + 38, tW - 32, t.m / t.n, t.m === t.n ? C.green : C.accent)
-    if (t.fc) c.fit(t.fc, x + 16, sy + 66, tW - 32, { size: 12, fill: C.muted })
-    c.text(t.dl, x + 16, sy + 86, { size: 12, weight: 600 })
-    if (t.note) c.text(t.note, x + 16, sy + 106, { size: 12, weight: 600, fill: t.t === 'P0' ? C.green : C.amber, max: tW - 32, lh: 16 })
-  })
+  c.card(PX, sy, PW, 132)
+  c.text('10 of 21 steps', PX + 16, sy + 26, { size: 15, weight: 700 })
+  c.chip('On track', RIGHT - 16 - c.chipW('On track'), sy + 10, tone('On track'))
+  c.bar(PX + 16, sy + 38, PW - 32, 10 / 21, C.accent)
+  c.text('Forecast 8 Apr, likely by 15 Apr', PX + 16, sy + 68, { size: 13, fill: C.muted })
+  c.text('Deadline 15 Apr 2030', PX + 16, sy + 90, { size: 13, weight: 600 })
+  c.text('Moved 1 time · First set 1 Apr 2030 · +10 working days', PX + 16, sy + 112, { size: 12, weight: 600, fill: C.amber })
 
-  // graph, P1 open to its areas
+  // graph by review area, rooms open to its steps
   const gx = PX
   const gy = sy + 148
   const gw = 640
   const ROW = 34
   const rows: { indent: number; label: string; count: string; frac: number; open?: boolean; dots: Phase[] }[] = [
-    { indent: 0, label: 'P0', count: '5 of 5', frac: 1, dots: [] },
-    { indent: 0, label: 'P1', count: '5 of 9', frac: 5 / 9, open: true, dots: ['waiting', 'fixing'] },
-    { indent: 1, label: 'rooms', count: '1 of 3', frac: 1 / 3, dots: ['waiting'] },
-    { indent: 1, label: 'controls', count: '1 of 3', frac: 1 / 3, dots: ['fixing'] },
-    { indent: 1, label: 'board', count: '3 of 3', frac: 1, dots: [] },
-    { indent: 0, label: 'P2', count: '0 of 7', frac: 0, dots: ['paused'] },
+    { indent: 0, label: 'rooms', count: '4 of 7', frac: 4 / 7, open: true, dots: ['waiting', 'paused'] },
+    { indent: 1, label: '7.4 Room port', count: 'Merged', frac: 1, dots: [] },
+    { indent: 1, label: '7.6 Room port', count: 'Waiting', frac: 0, dots: ['waiting'] },
+    { indent: 1, label: '7.18 People room', count: 'Paused', frac: 0, dots: ['paused'] },
+    { indent: 0, label: 'controls', count: '3 of 8', frac: 3 / 8, dots: ['fixing'] },
+    { indent: 0, label: 'board', count: '3 of 6', frac: 1 / 2, dots: [] },
   ]
   const gh = 58 + rows.length * ROW + 40
   c.card(gx, gy, gw, gh)
@@ -592,11 +575,11 @@ const desktopPlan = (): string => {
   const vw = 280
   const vh = vh0 - 60
   c.line(vx, vy + vh, vx + vw, vy + vh)
-  c.add(`<polyline points="${[0, 1, 1, 2, 3, 3, 4, 5, 5].map((v, i) => `${vx + i * (vw * 0.6 / 8)},${vy + vh - (v / 9) * vh}`).join(' ')}" fill="none" stroke="${C.accent}" stroke-width="2"/>`)
-  c.add(`<polyline points="${vx + vw * 0.6},${vy + vh - (5 / 9) * vh} ${vx + vw * 0.9},${vy}" fill="none" stroke="${C.accent}" stroke-width="1.5" stroke-dasharray="4 4"/>`)
+  c.add(`<polyline points="${[0, 2, 3, 4, 6, 7, 8, 9, 10].map((v, i) => `${vx + i * (vw * 0.6 / 8)},${vy + vh - (v / 21) * vh}`).join(' ')}" fill="none" stroke="${C.accent}" stroke-width="2"/>`)
+  c.add(`<polyline points="${vx + vw * 0.6},${vy + vh - (10 / 21) * vh} ${vx + vw * 0.9},${vy}" fill="none" stroke="${C.accent}" stroke-width="1.5" stroke-dasharray="4 4"/>`)
   c.line(vx + vw * 0.9, vy - 4, vx + vw * 0.9, vy + vh, C.amber, 'stroke-width="1.5"')
   c.text('Deadline 15 Apr 2030', vx + vw * 0.9 - 6, vy + 8, { size: 10, fill: C.amber, anchor: 'end' })
-  c.text('P1 burn-up · 5 of 9 steps merged', gx + 28 + tw('Velocity', 14, 650), vy0 + 26, { size: 12, weight: 600, fill: C.muted })
+  c.text('Burn-up · 10 of 21 steps merged', gx + 28 + tw('Velocity', 14, 650), vy0 + 26, { size: 12, weight: 600, fill: C.muted })
   c.text('0.8 steps merged per working day over the last 10 working days', vx + vw + 28, vy + 16, { size: 13, max: gw - vw - 76, fill: C.muted, lh: 19 })
 
   // agents panel
@@ -605,7 +588,7 @@ const desktopPlan = (): string => {
   c.text('Agents on this plan', ax, gy + 18, { size: 15, weight: 650 })
   let ay = gy + 32
   for (const a of [A3, A5, A9]) ay = agentCard(c, a, ax, ay, aw) + 12
-  return c.svg(DW, DH, 'Board, desktop: a plan (agent-control-room-plan §6.2, Flows A2 to A4, D3, E3)', 'Example plan: header with Rooms: stand-in, Pause plan and Set deadlines; the tiers strip with progress, forecast, deadline, status chip and the revision line; the graph folded to tiers with P1 open to its review areas, live phase dots shaped and coloured by phase with a legend; velocity with the burn-up and deadline line; and the agents agent-3, agent-5 and agent-9 with their last push and controls. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: a plan (agent-control-room-plan §6.2, Flows A2 to A4, D3, E3)', 'Example plan: header with Rooms: stand-in, Pause plan and Set deadlines; the plan strip with progress, forecast, deadline, status chip and the revision line; the graph folded to review areas with rooms open to its steps, live phase dots shaped and coloured by phase with a legend; velocity with the burn-up and deadline line; and the agents agent-3, agent-5 and agent-9 with their last push and controls. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -640,7 +623,7 @@ const desktopNow = (): string => {
   y = alertCard(c, Q76_CARD(), PX, y + 8, lw) + 18
   subHead(c, 'Team (owned by others)', PX, y)
   c.card(PX, y + 8, lw, 58, { left: C.red })
-  listRow(c, PX + 4, y + 8, lw - 4, FENCE.subject, 'Another example plan · P0', [FENCE.owner, C.green])
+  listRow(c, PX + 4, y + 8, lw - 4, FENCE.subject, 'Another example plan', [FENCE.owner, C.green])
   y += 8 + 58 + 36
   sectionHead(c, 'At risk', PX, y, 'amber')
   alertCard(c, RISK_CARD, PX, y + 14, lw)
@@ -651,25 +634,25 @@ const desktopNow = (): string => {
   sectionHead(c, 'Waiting for you', rx, r + 4, 'accent', '3 · oldest 3 h')
   r += 20
   c.card(rx, r, rw, 208)
-  listRow(c, rx, r + 2, rw, PR57, 'Another example plan · P0 · 50 min')
+  listRow(c, rx, r + 2, rw, PR57, 'Another example plan · 50 min')
   c.text(BECOMES, rx + 16, r + 66, { size: 12, weight: 600, fill: C.amber })
   c.line(rx + 16, r + 82, rx + rw - 16, r + 82)
-  listRow(c, rx, r + 84, rw, DECISIONS, 'Example plan · P1 · 3 h')
+  listRow(c, rx, r + 84, rw, DECISIONS, 'Example plan · 3 h')
   c.line(rx + 16, r + 144, rx + rw - 16, r + 144)
-  listRow(c, rx, r + 146, rw, PACKET, 'Example plan · P1 · 20 min')
+  listRow(c, rx, r + 146, rw, PACKET, 'Example plan · 20 min')
   r += 208 + 36
   sectionHead(c, 'Agents', rx, r, 'grey')
   c.toggle(rx + rw - 112, r - 19, 'Mine')
   r += 14
   for (const a of [A3, A5, A9]) r = agentCard(c, a, rx, r, rw, { buttons: false, brief: true }) + 10
-  return c.svg(DW, DH, 'Board, desktop: Now (agent-control-room-plan §6.2, Flows A5, C0 to C3)', 'The Now page: the Since you last looked strip; plan filter chips; Urgent split into Yours (the step 7.6 decision card with why, recommendation, Accept assumption as primary, Hold step, Open and the owner line) and Team (agent-7 stopped at the fence, Ben has it); At risk (P0 of Another example plan, Why at risk and I\'ll take it); Waiting for you, 3, oldest 3 h, with PR #57 becoming urgent tomorrow 10:00, the decision batch and the packet; and Agents with Mine selected (agent-3, agent-5, agent-9). Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Now (agent-control-room-plan §6.2, Flows A5, C0 to C3)', 'The Now page: the Since you last looked strip; plan filter chips; Urgent split into Yours (the step 7.6 decision card with why, recommendation, Accept assumption as primary, Hold step, Open and the owner line) and Team (agent-7 stopped at the fence, Ben has it); At risk (Another example plan, Why at risk and I\'ll take it); Waiting for you, 3, oldest 3 h, with PR #57 becoming urgent tomorrow 10:00, the decision batch and the packet; and Agents with Mine selected (agent-3, agent-5, agent-9). Invented example data (§6.0).')
 }
 
 // ======================================================================================================
 // 04 Deadlines
 const dimmedPlan = (c: Canvas): void => {
   pageTitle(c, 'Example plan')
-  ;[0, 1, 2].forEach((i) => c.card(PX + i * ((PW - 32) / 3 + 16), TOP + 70, (PW - 32) / 3, 118))
+  c.card(PX, TOP + 70, PW, 118)
   c.card(PX, TOP + 204, 640, DH - TOP - 228)
   c.card(PX + 664, TOP + 204, PW - 664, DH - TOP - 228)
   c.scrim(DW, DH)
@@ -692,42 +675,35 @@ const desktopDeadlines = (): string => {
   const ix = sx + 240
   const iw = DW - 32 - ix
   let y = 96
-  // P0
-  c.text('P0', sx + 32, y + 24, { size: 15, weight: 700 })
-  c.field(fx, y, 150, '20 Mar 2030')
-  c.fit('P0 built: demo due', ix, y + 23, iw, { size: 13, weight: 600, fill: C.green })
-  y += 70
-  // P1
-  c.text('P1', sx + 32, y + 24, { size: 15, weight: 700 })
-  c.field(fx, y, 150, '15 Apr 2030')
-  c.fit('Forecast 8 Apr, likely by 15 Apr', ix, y + 16, iw, { size: 13, fill: C.muted })
-  c.text('Moved 1 time · First set 1 Apr 2030 · +10 working days', ix, y + 36, { size: 12, weight: 600, fill: C.amber, max: iw, lh: 17 })
-  y += 86
-  // P2, being edited
-  c.text('P2', sx + 32, y + 24, { size: 15, weight: 700 })
-  c.field(fx, y, 150, '31 May 2030', { focus: true })
-  c.fit('Forecast 20 May, likely by 3 Jun', ix, y + 23, iw, { size: 13, fill: C.muted })
-  c.rect(fx, y + 50, DW - 32 - fx, 76, { r: 8, fill: C.amberSoft })
-  c.fit('→ At risk (forecast 20 May, likely by 3 Jun)', fx + 14, y + 74, DW - 60 - fx, { size: 13, weight: 600, fill: C.amber })
-  c.button('Use likely date (3 Jun)', fx + 14, y + 84, { h: 30, size: 12 })
-  y += 156
+  c.text('Deadline', sx + 32, y + 24, { size: 15, weight: 700 })
+  c.field(sx + 130, y, 150, '10 Apr 2030', { focus: true })
+  y += 62
+  c.text('Forecast 8 Apr, likely by 15 Apr', sx + 32, y, { size: 13, fill: C.muted })
+  c.text('Moved 1 time · First set 1 Apr 2030 · +10 working days', sx + 32, y + 22, { size: 12, weight: 600, fill: C.amber })
+  y += 44
+  c.rect(sx + 32, y, DW - 64 - sx, 76, { r: 8, fill: C.amberSoft })
+  c.fit('→ At risk (forecast 8 Apr, likely by 15 Apr)', sx + 46, y + 24, DW - 92 - sx, { size: 13, weight: 600, fill: C.amber })
+  c.button('Use likely date (15 Apr)', sx + 46, y + 34, { h: 30, size: 12 })
+  y += 108
+  c.text('Reason (required) · Why is it moving?', sx + 32, y, { size: 13, weight: 600 })
+  c.field(sx + 32, y + 12, DW - 64 - sx, '')
+  y += 80
   c.button('Save deadlines', sx + 32, y, { kind: 'primary', h: 38, size: 14 })
   c.button('Cancel', sx + 32 + c.btnW('Save deadlines', 14) + 10, y, { h: 38, size: 14 })
   y += 76
   c.line(sx + 32, y - 20, DW - 32, y - 20)
   c.text('Deadlines history', sx + 32, y + 6, { size: 14, weight: 650 })
-  c.text('P1', sx + 32, y + 36, { size: 13, weight: 700 })
-  c.text('1 Apr 2030 → 15 Apr 2030, Ana, 25 Mar 2030: waiting on the room host', sx + 60, y + 36, { size: 13, fill: C.muted, max: DW - 92 - sx, lh: 19 })
-  return c.svg(DW, DH, 'Board, desktop: Deadlines for a plan (agent-control-room-plan §6.2, Flows D1, D4)', 'The Deadlines sheet over a dimmed plan page: P0 20 Mar 2030, built; P1 15 Apr 2030 with its forecast and Moved 1 time, First set 1 Apr 2030, +10 working days; P2 being set to 31 May 2030 with the preview At risk and Use likely date (3 Jun); no reason field, because no existing date moves; Save deadlines and Cancel; and the deadlines history. Invented example data (§6.0).')
+    c.text('1 Apr 2030 → 15 Apr 2030, Ana, 25 Mar 2030: waiting on the room host', sx + 32, y + 36, { size: 13, fill: C.muted, max: DW - 64 - sx, lh: 19 })
+  return c.svg(DW, DH, 'Board, desktop: Deadlines for a plan (agent-control-room-plan §6.2, Flows D1, D4)', 'The Deadlines sheet over a dimmed plan page: the deadline being moved from 15 Apr to 10 Apr 2030, with its forecast, Moved 1 time, First set 1 Apr 2030, +10 working days, the preview At risk, Use likely date (15 Apr) and the required reason; Save deadlines and Cancel; and the deadlines history. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
 // 05 Review queue
 interface QItem { diff?: boolean; group: string; subject: string; facts: string; slack: string; cost?: string; read: string; becomes?: string }
 const QUEUE: QItem[] = [
-  { group: 'Security reads', subject: PR57, facts: 'Another example plan · controls · P0 · 50 min · +212 −40 in 6 files', diff: true, slack: 'Slack 2 working days', cost: 'Costs P0 ~1.5 days per day waiting', read: '~10 min', becomes: BECOMES },
-  { group: 'Decision batches', subject: DECISIONS, facts: 'Example plan · P1 · 3 h', slack: 'Slack 5 working days', read: '~10 min' },
-  { group: 'Review packets', subject: PACKET, facts: 'Example plan · board · P1 · 20 min', slack: 'Slack 5 working days', read: '~20 min' },
+  { group: 'Security reads', subject: PR57, facts: 'Another example plan · controls · 50 min · +212 −40 in 6 files', diff: true, slack: 'Slack 2 working days', cost: 'Costs the plan ~1.5 days per day waiting', read: '~10 min', becomes: BECOMES },
+  { group: 'Decision batches', subject: DECISIONS, facts: 'Example plan · 3 h', slack: 'Slack 5 working days', read: '~10 min' },
+  { group: 'Review packets', subject: PACKET, facts: 'Example plan · board · 20 min', slack: 'Slack 5 working days', read: '~20 min' },
   { group: 'Drafts to approve', subject: 'Upstream check draft ready for Third example plan.', facts: 'Third example plan · 1 day', slack: 'No deadline', read: '~5 min' },
 ]
 
@@ -736,7 +712,7 @@ const desktopQueue = (): string => {
   desktopChrome(c, 'Review queue')
   pageTitle(c, 'Review queue')
   const bx = c.button('Start reviewing (4, ~45 min)', PX, TOP + 70, { kind: 'primary', h: 36, size: 14 }) + 10
-  c.button('Clear what blocks P0', bx, TOP + 70, { h: 36, size: 14 })
+  c.button('Clear the critical path', bx, TOP + 70, { h: 36, size: 14 })
   const lw = 720
   let y = TOP + 140
   for (const q of QUEUE) {
@@ -772,7 +748,7 @@ const desktopQueue = (): string => {
   ty += 8 + 2 * TR + 12
   c.button('Take in 2', tx + 16, ty, { kind: 'primary', h: 36, size: 14 })
   c.text('2 cloud branches ready to take in.', tx + 16 + c.btnW('Take in 2', 14) + 16, ty + 23, { size: 13, fill: C.muted })
-  return c.svg(DW, DH, 'Board, desktop: Review queue (agent-control-room-plan §6.2, Flows C4, G1)', 'The Review queue sorted by slack, then oldest first: Start reviewing (4, ~45 min) and Clear what blocks P0; PR #57 with its diff stat, View diff, Slack 2 working days, Costs P0 ~1.5 days per day waiting, ~10 min and the amber Becomes urgent tomorrow 10:00; 4 decisions; the review packet for board; the upstream check draft with No deadline; and Take in with two ticked cloud branches, each with its step, +120 −8 in 3 files · 2 commits · Checks passed, Pushed 2 h ago and View diff, and Take in 2. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Review queue (agent-control-room-plan §6.2, Flows C4, G1)', 'The Review queue sorted by slack, then oldest first: Start reviewing (4, ~45 min) and Clear the critical path; PR #57 with its diff stat, View diff, Slack 2 working days, Costs the plan ~1.5 days per day waiting, ~10 min and the amber Becomes urgent tomorrow 10:00; 4 decisions; the review packet for board; the upstream check draft with No deadline; and Take in with two ticked cloud branches, each with its step, +120 −8 in 3 files · 2 commits · Checks passed, Pushed 2 h ago and View diff, and Take in 2. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -793,8 +769,8 @@ const desktopPeople = (): string => {
     const end = text ? c.text(text, PX + 44, y + 36, { size: 14, max: mw - 60 }) : y + 12
     y = end + 30
   }
-  msg('Control room', 'service', '', 'P0 built: 12 PRs merged, 9 working days, 2 working days early against its deadline', 'system')
-  msg('Control room', 'service', '25 Mar 2030', 'Ana moved P1 of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', 'system')
+  msg('Control room', 'service', '', 'Example plan: 10 of 21 steps merged, 2 in flight, 3 waiting on people, forecast 8 Apr', 'system')
+  msg('Control room', 'service', '25 Mar 2030', 'Ana moved the deadline of Example plan from 1 Apr 2030 to 15 Apr 2030: waiting on the room host', 'system')
   // the ask
   msg("agent-3 · Ana's machine 1", 'agent', '09:15', '', 'agent')
   y -= 18
@@ -804,7 +780,7 @@ const desktopPeople = (): string => {
   const wl = 'Waiting for Ana · 25 min'
   c.chip(wl, PX + mw - 20 - c.chipW(wl), y + 13, 'amber')
   c.text('Keep the old endpoint?', PX + 66, y + 56, { size: 14 })
-  c.text('Recommendation: keep it for now and remove it in P2', PX + 66, y + 82, { size: 14, fill: C.muted })
+  c.text('Recommendation: keep it for now and remove it once clients have moved', PX + 66, y + 82, { size: 14, fill: C.muted })
   let bx = PX + 66
   bx = c.button('Accept assumption', bx, y + 100, { kind: 'primary' }) + 8
   bx = c.button('Hold step', bx, y + 100) + 8
@@ -819,7 +795,7 @@ const desktopPeople = (): string => {
   c.rect(PX, cy, mw, 48, { r: 10, fill: C.surface, stroke: '#C9CED6' })
   c.text('Write a note…', PX + 16, cy + 30, { size: 14, fill: C.faint })
   c.button('Send', PX + mw - 16 - c.btnW('Send'), cy + 8, { kind: 'primary' })
-  return c.svg(DW, DH, 'Board, desktop: People room (agent-control-room-plan §3.15, §6.2, Flow I)', 'Example plan · people: a Control room post, with its system badge, that P0 is built; a Control room deadline note; agent-3\'s ask with its agent badge, the question, the recommendation, Accept assumption, Hold step and Reassign, and Waiting for Ana · 25 min; Ben\'s typed reply marked Ben (not asked); the composer; and a key showing that people, agents and the service look different. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: People room (agent-control-room-plan §3.15, §6.2, Flow I)', 'Example plan · people: a Control room post, with its system badge, of the daily summary; a Control room deadline note; agent-3\'s ask with its agent badge, the question, the recommendation, Accept assumption, Hold step and Reassign, and Waiting for Ana · 25 min; Ben\'s typed reply marked Ben (not asked); the composer; and a key showing that people, agents and the service look different. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
@@ -1066,7 +1042,7 @@ const desktopStepDrawer = (): string => {
 const desktopWhyAtRisk = (): string => {
   const c = new Canvas('14-desktop-why-at-risk.svg')
   desktopChrome(c, 'Plans')
-  pageTitle(c, 'Why P0 of Another example plan is at risk')
+  pageTitle(c, 'Why Another example plan is at risk')
   c.chip('At risk', PX, TOP + 66, 'amber')
   c.text('Forecast 3 Apr, likely by 10 Apr · Deadline 5 Apr 2030 · Slack 2 working days', PX + c.chipW('At risk') + 12, TOP + 80, { size: 13, fill: C.muted })
   // critical chain
@@ -1112,7 +1088,7 @@ const desktopWhyAtRisk = (): string => {
   c.radio(tx + 30, ty + 226, false)
   c.text('Read PR #57 today', tx + 48, ty + 231, { size: 14 })
   c.button('Take it', tx + 20, ty + 260, { kind: 'primary', h: 36 })
-  return c.svg(DW, DH, 'Board, desktop: Why at risk (agent-control-room-plan §6.2 Why at risk, Flow C5r)', 'Why P0 of Another example plan is at risk: the critical chain 7.4 merged, 7.5 with PR #57 waiting for a person, 7.6 blocked; 40% of the forecast is waiting on people; the levers Read PR #57 today, Add one agent slot on Ben\'s machine 1 and Use likely date (10 Apr), each with its forecast; and the choice on taking the alert: Accept the risk until a date with a reason, Move deadline, or Read PR #57 today, and Take it. Invented example data (§6.0).')
+  return c.svg(DW, DH, 'Board, desktop: Why at risk (agent-control-room-plan §6.2 Why at risk, Flow C5r)', 'Why Another example plan is at risk: the critical chain 7.4 merged, 7.5 with PR #57 waiting for a person, 7.6 blocked; 40% of the forecast is waiting on people; the levers Read PR #57 today, Add one agent slot on Ben\'s machine 1 and Use likely date (10 Apr), each with its forecast; and the choice on taking the alert: Accept the risk until a date with a reason, Move deadline, or Read PR #57 today, and Take it. Invented example data (§6.0).')
 }
 
 // 15 Review session
@@ -1127,7 +1103,7 @@ const desktopReviewSession = (): string => {
   const c = new Canvas('15-desktop-review-session.svg')
   desktopChrome(c, 'Review queue')
   c.text(`1 of 4: ${PR57}`, PX, TOP + 44, { size: 20, weight: 650 })
-  c.text('Another example plan · controls · P0 · 50 min', PX, TOP + 70, { size: 13, fill: C.muted })
+  c.text('Another example plan · controls · 50 min', PX, TOP + 70, { size: 13, fill: C.muted })
   const lw = 740
   const y = TOP + 96
   const h = DH - y - 92
@@ -1152,7 +1128,7 @@ const desktopReviewSession = (): string => {
   c.button("I'll take it", rx + 20, y + 124, { h: 40, size: 14, w: hw })
   c.button('Snooze 1 hour', rx + 28 + hw, y + 124, { h: 40, size: 14, w: hw })
   let fy = y + 200
-  for (const [t, col, wgt] of [['Slack 2 working days', C.ink, 600], ['Costs P0 ~1.5 days per day waiting', C.ink, 400], ['~10 min', C.muted, 400], [BECOMES, C.amber, 600]] as [string, string, number][]) {
+  for (const [t, col, wgt] of [['Slack 2 working days', C.ink, 600], ['Costs the plan ~1.5 days per day waiting', C.ink, 400], ['~10 min', C.muted, 400], [BECOMES, C.amber, 600]] as [string, string, number][]) {
     c.fit(t, rx + 20, fy, rw - 40, { size: 13, fill: col, weight: wgt })
     fy += 24
   }
@@ -1322,7 +1298,7 @@ const phoneAlert = (): string => {
   const dx = ix + 8
   const dw = iw - 16
   let d = c.text('7.6 Room port', dx, y + 22, { size: 14, weight: 650 })
-  d = c.text("The plan keeps the old /v0 endpoint until P2, but 7.6's acceptance removes it. Removing it now breaks clients still on /v0.", dx, d + 20, { size: 12, max: dw, lh: 16 })
+  d = c.text("The plan keeps the old /v0 endpoint until clients have moved, but 7.6's acceptance removes it. Removing it now breaks clients still on /v0.", dx, d + 20, { size: 12, max: dw, lh: 16 })
   const list = (label: string, items: string[], yy: number): number => {
     c.text(label, dx, yy, { size: 12, weight: 650, fill: C.muted })
     items.forEach((t, k) => c.fit(t, dx + 42, yy + k * 16, dw - 42, { size: 12 }))
