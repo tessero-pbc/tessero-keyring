@@ -1,15 +1,21 @@
 /**
  * This phone's approver keys: one for each community and identity, never shared between them, and never the sign-in
- * key. Each is a new random Ed25519 key behind Face ID, read for one signature at a time.
+ * key. Each is a new random Ed25519 key behind the phone's strong biometric (Face ID, Touch ID, a fingerprint or a
+ * face), read for one signature at a time, with no passcode instead and no time window.
  *
- * A change to the enrolled Face ID or fingerprints ends a key: the system then no longer reads it. It is said to be
+ * A change to the enrolled faces or fingerprints ends a key: the system then no longer reads it. It is said to be
  * lost, and never replaced by another one without the person asking.
  *
- * iPhone only.
+ * iPhone and iPad: the keychain, `BIOMETRY_CURRENT_SET`, this device only. Android: the Keystore, through
+ * `@bifold/react-native-attestation` (a per-use, strong-biometric key ended by a biometric change; StrongBox when the
+ * phone has one, else the TEE), as react-native-keychain on Android allows the PIN, reuses an unlock for 5 seconds
+ * and does not end a key when biometrics change. Where a device can hold one: availability.ts.
  *
  * @module trust-tasks/vtcApprover/approverKey
  */
+import { deleteApproverKey, openApproverKey, sealApproverKey } from '@bifold/react-native-attestation'
 import { ed25519 } from '@noble/curves/ed25519.js'
+import { Platform } from 'react-native'
 import * as Keychain from 'react-native-keychain'
 
 import { ed25519DidKey } from '../module/uvKey'
@@ -41,8 +47,26 @@ export class ApproverKeyError extends Error {
   }
 }
 
-/** Cancelling is said in words, not a shared code (as uvKey.ts reads it). */
+/** On iOS, cancelling is said in words, not a shared code (as uvKey.ts reads it). */
 const CANCELLED = /cancel/i
+
+const onAndroid = () => Platform.OS === 'android'
+
+/**
+ * Android's prompt errors that are a cancel: 5 (the system closed it, e.g. the app went to the background), 10 (the
+ * person cancelled) and 13 (its Cancel button), as ownerConfirm.ts reads them.
+ */
+const ANDROID_CANCELS: ReadonlySet<string> = new Set(['BIOMETRIC_5', 'BIOMETRIC_10', 'BIOMETRIC_13'])
+
+/** What an Android failure says, by its code, never by the system's words (which are in the phone's language). */
+export function androidFailure(error: unknown): ApproverKeyFailure {
+  const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined
+  if (typeof code !== 'string') return 'unavailable'
+  if (ANDROID_CANCELS.has(code)) return 'cancelled'
+  if (code === 'LOST' || code === 'NOT_FOUND') return 'lost'
+  if (code === 'NOT_HARDWARE') return 'notAvailable'
+  return 'unavailable'
+}
 
 /** The name says which key and nothing of the community: the DID is a key's own. */
 const serviceOf = (did: string) => `keyring.vtc-approver.${did.slice('did:key:'.length)}`
@@ -53,7 +77,17 @@ const accessControl = () => Keychain.ACCESS_CONTROL.BIOMETRY_CURRENT_SET
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 const fromHex = (hex: string) => new Uint8Array((hex.match(/../g) ?? []).map((pair) => parseInt(pair, 16)))
 
-async function storeSecret(did: string, secret: Uint8Array): Promise<void> {
+async function storeSecret(did: string, secret: Uint8Array, prompt: string): Promise<void> {
+  if (onAndroid()) {
+    // The Keystore key's first use is this seal, so Android asks once here as well as for each signature.
+    const stored = await sealApproverKey(serviceOf(did), secret, prompt).catch((error) => {
+      const why = androidFailure(error)
+      // Nothing was there to lose: a seal that did not happen is `unavailable`, unless it was cancelled or refused.
+      throw new ApproverKeyError(why === 'lost' ? 'unavailable' : why)
+    })
+    if (!stored) throw new ApproverKeyError('unavailable')
+    return
+  }
   const stored = await Keychain.setGenericPassword(did, toHex(secret), {
     service: serviceOf(did),
     accessControl: accessControl(),
@@ -70,6 +104,26 @@ async function signWithSecret(
   prompt: string,
   stillUsable: () => Promise<void>
 ): Promise<Uint8Array> {
+  const secret = onAndroid() ? await openOnAndroid(did, prompt) : await openOnIos(did, prompt)
+  try {
+    await stillUsable()
+    if (secret.length !== 32 || ed25519DidKey(ed25519.getPublicKey(secret)) !== did) throw new ApproverKeyError('lost')
+    return ed25519.sign(bytes, secret)
+  } finally {
+    secret.fill(0)
+  }
+}
+
+/** A strong biometric for this one read; a key ended by a change of biometrics or of the lock screen is `lost`. */
+async function openOnAndroid(did: string, prompt: string): Promise<Uint8Array> {
+  try {
+    return await openApproverKey(serviceOf(did), prompt)
+  } catch (error) {
+    throw new ApproverKeyError(androidFailure(error))
+  }
+}
+
+async function openOnIos(did: string, prompt: string): Promise<Uint8Array> {
   let item: false | { password: string }
   try {
     item = await Keychain.getGenericPassword({
@@ -83,14 +137,7 @@ async function signWithSecret(
   }
   // A key ended by a change of Face ID or fingerprints reads as absent.
   if (!item) throw new ApproverKeyError('lost')
-  const secret = fromHex(item.password)
-  try {
-    await stillUsable()
-    if (secret.length !== 32 || ed25519DidKey(ed25519.getPublicKey(secret)) !== did) throw new ApproverKeyError('lost')
-    return ed25519.sign(bytes, secret)
-  } finally {
-    secret.fill(0)
-  }
+  return fromHex(item.password)
 }
 
 /** What has been confirmed, for a key to be deleted. An unlink is announced before it is known to work. */
@@ -130,10 +177,11 @@ export class ApproverKeys {
 
   /**
    * The key to enrol. One left from an enrolment that did not finish is used again, since the community may have
-   * bound it; a key in use is not replaced (`exists`).
+   * bound it; a key in use is not replaced (`exists`). On Android, keeping a new key asks for the biometric with the
+   * words in `prompt` (the system's own title when empty); on iOS nothing is asked until it signs.
    */
-  async toEnrol(place: Place & { vtaDid: string }): Promise<string> {
-    if (!approverKeysAvailable()) throw new ApproverKeyError('notAvailable')
+  async toEnrol(place: Place & { vtaDid: string }, prompt = ''): Promise<string> {
+    if (!(await approverKeysAvailable())) throw new ApproverKeyError('notAvailable')
     return oneAtATime(async () => {
       const here = (await this.store.list()).filter((r) => isAt(r, place) && r.state !== 'ended')
       await this.follow(here, place.vtaDid)
@@ -147,7 +195,7 @@ export class ApproverKeys {
         // The record first: a key with no record would be one nobody can find to delete.
         await this.store.put({ did, communityDid, identityDid, vtaDid, state: 'made' })
         try {
-          await storeSecret(did, secret)
+          await storeSecret(did, secret, prompt)
         } catch (error) {
           // A record that stays says `lost` when it is used; what is said now is why the key was not kept.
           await this.store.remove(did).catch(() => undefined) // tier-exempt(deletes stored records): approver code is never built on a phone: switch off, and no app caller
@@ -162,10 +210,10 @@ export class ApproverKeys {
 
   /**
    * A key as the signer of a statement for one place. To approve, only a bound one; to enrol, only one marked as sent,
-   * so that a key whose statement may have left the phone is never given up. Signing asks for Face ID.
+   * so that a key whose statement may have left the phone is never given up. Signing asks for the biometric.
    */
   async signer(place: Place, did: string, use: 'stepUp' | 'enrol', prompt: string): Promise<Approver> {
-    // Noted before Face ID: a hold that starts while it is up stops the signature, even once it is over.
+    // Noted before the biometric: a hold that starts while it is up stops the signature, even once it is over.
     const holds = holdCount()
     const usable = async () => {
       await this.assertUsable(place, did, use)
@@ -199,7 +247,7 @@ export class ApproverKeys {
 
   /** Throws when a key may not be used for this, now: the same question signing asks. */
   async assertUsable(place: Place, did: string, use: 'stepUp' | 'enrol'): Promise<void> {
-    if (!approverKeysAvailable()) throw new ApproverKeyError('notAvailable')
+    if (!(await approverKeysAvailable())) throw new ApproverKeyError('notAvailable')
     const record = await this.find(did)
     if (!isAt(record, place) || record.state !== (use === 'stepUp' ? 'enrolled' : 'sent')) {
       throw new ApproverKeyError('notUsable')
@@ -266,7 +314,9 @@ export class ApproverKeys {
 
   /** The secret first: a record left behind says there is one still to delete. */
   private async delete(did: string): Promise<void> {
-    const gone = await Keychain.resetGenericPassword({ service: serviceOf(did) }).catch(() => false)
+    const gone = await (
+      onAndroid() ? deleteApproverKey(serviceOf(did)) : Keychain.resetGenericPassword({ service: serviceOf(did) })
+    ).catch(() => false)
     if (!gone) throw new ApproverKeyError('unavailable')
     await this.store.remove(did) // tier-exempt(deletes stored records): approver code is never built on a phone: switch off, and no app caller
   }

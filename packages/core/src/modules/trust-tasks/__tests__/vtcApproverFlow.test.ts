@@ -26,6 +26,8 @@ jest.mock('react-native-keychain', () => ({
   getGenericPassword: jest.fn(),
   setGenericPassword: jest.fn(),
   resetGenericPassword: jest.fn(),
+  // Face ID enrolled: a device that can hold an approver key.
+  getSupportedBiometryType: jest.fn(async () => 'FaceID'),
 }))
 jest.mock('../module/vtaAgent', () => ({
   vtaAgent: { withAgentSession: jest.fn(), getState: jest.fn(), hasAgent: jest.fn() },

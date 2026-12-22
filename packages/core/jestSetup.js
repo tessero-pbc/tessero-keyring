@@ -170,6 +170,11 @@ jest.mock('@bifold/react-native-attestation', () => ({
     format: 'android-key-attestation-v3',
   }),
   deleteHardwareSigningKey: jest.fn().mockResolvedValue(true),
+  // Android approver keys (trust-tasks/vtcApprover): a device that cannot hold one, unless a test says otherwise.
+  approverKeyCapability: jest.fn().mockResolvedValue('unavailable'),
+  sealApproverKey: jest.fn().mockResolvedValue(false),
+  openApproverKey: jest.fn().mockRejectedValue(Object.assign(new Error('not found'), { code: 'NOT_FOUND' })),
+  deleteApproverKey: jest.fn().mockResolvedValue(true),
 }))
 
 // Every i18next instance a test makes reads {{appName}} as the app does (src/testing/i18nDefaults.js).

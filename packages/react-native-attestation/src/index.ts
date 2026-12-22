@@ -452,3 +452,84 @@ export const getAppStoreReceipt = async (): Promise<string> => {
 
   return await Attestation.getAppStoreReceipt();
 };
+
+// =============================================================================
+// Android-only: approver keys (trust-tasks/vtcApprover)
+// =============================================================================
+// iOS keeps approver keys in the keychain (react-native-keychain with
+// BIOMETRY_CURRENT_SET). On Android that library allows the device PIN and a
+// 5-second reuse window and does not end a key when biometrics change, so
+// these native methods keep them instead: an AES-GCM Keystore key per approver
+// key, strong biometric on every use, ended by a biometric change, StrongBox
+// when present else the TEE. A failure is rejected with a `code`:
+// `BIOMETRIC_<n>` (the prompt's error code), `LOST`, `NOT_FOUND`, `EXISTS`,
+// `NOT_HARDWARE`, `NO_ACTIVITY`, `BAD_ALIAS` or `UNAVAILABLE`.
+
+export type ApproverKeyCapability =
+  | 'ready'
+  | 'noLock'
+  | 'noBiometric'
+  | 'noHardware'
+  | 'unavailable';
+
+const CAPABILITIES: readonly string[] = [
+  'ready',
+  'noLock',
+  'noBiometric',
+  'noHardware',
+];
+
+const androidOnly = (name: string) => {
+  if (Platform.OS !== 'android')
+    throw new Error(`${name} is only available on Android`);
+};
+
+/** Whether this phone can hold an approver key now: a secure lock screen and a strong biometric enrolled. */
+export const approverKeyCapability =
+  async (): Promise<ApproverKeyCapability> => {
+    if (Platform.OS !== 'android') return 'unavailable';
+    const answer = await Attestation.approverKeyCapability().catch(
+      () => 'unavailable'
+    );
+    return CAPABILITIES.includes(answer)
+      ? (answer as ApproverKeyCapability)
+      : 'unavailable';
+  };
+
+/**
+ * Seals a 32-byte secret under a new Keystore key named `alias`. Asks for a strong biometric once (the key's first
+ * use). The array passed across the bridge is zeroed here once the call is over; the caller zeroes `secret`.
+ */
+export const sealApproverKey = async (
+  alias: string,
+  secret: Uint8Array,
+  title: string
+): Promise<boolean> => {
+  androidOnly('sealApproverKey');
+  const bytes = Array.from(secret);
+  try {
+    return await Attestation.approverKeySeal(alias, bytes, title);
+  } finally {
+    bytes.fill(0);
+  }
+};
+
+/** The secret, for one signature: asks for a strong biometric every time. The caller zeroes what it gets. */
+export const openApproverKey = async (
+  alias: string,
+  title: string
+): Promise<Uint8Array> => {
+  androidOnly('openApproverKey');
+  const bytes: number[] = await Attestation.approverKeyOpen(alias, title);
+  try {
+    return Uint8Array.from(bytes);
+  } finally {
+    bytes.fill(0);
+  }
+};
+
+/** Deletes the key and its sealed secret; true once both are gone. */
+export const deleteApproverKey = async (alias: string): Promise<boolean> => {
+  androidOnly('deleteApproverKey');
+  return await Attestation.approverKeyDelete(alias);
+};
