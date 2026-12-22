@@ -52,6 +52,7 @@ const mockAddEventListener = jest.fn()
 // jestSetup.js maps 'react-native' to the actual module, so a jest.mock() here is
 // overridden. Patch the real AppState instance instead.
 // eslint-disable-next-line import/order
+import { brand } from '@keyring/brand'
 import { AppState } from 'react-native'
 Object.defineProperty(AppState, 'currentState', {
   configurable: true,
@@ -421,7 +422,7 @@ describe('VRC Biometric Confirmation', () => {
   })
 
   describe('requestBiometricConfirmationWithUI', () => {
-    // IN-452: with Biometric Unlock off in Tessero Keyring the app has removed the key Face ID would open.
+    // IN-452: with Biometric Unlock off in Keyring the app has removed the key Face ID would open.
     it.each([
       ['Biometric Unlock off in Tessero Keyring', { useBiometry: false }, 'keyringPin'],
       ['Biometric Unlock on', { useBiometry: true }, 'biometric'],
@@ -455,12 +456,12 @@ describe('VRC Biometric Confirmation', () => {
       await requestBiometricConfirmationWithUI(mockAgent, counterpartyName, connectionId)
 
       const lines = JSON.stringify(mockAgent.config.logger.info.mock.calls)
-      expect(lines).toContain('Tessero Keyring PIN')
+      expect(lines).toContain(`${brand.identity.appName} PIN`)
       expect(lines).not.toContain(counterpartyName)
       expect(lines).not.toContain(connectionId)
     })
 
-    // A phone with no biometrics set up used to go ahead with no confirm at all: it asks for the Tessero Keyring PIN now.
+    // A phone with no biometrics set up used to go ahead with no confirm at all: it asks for the Keyring PIN now.
     it('a phone with no biometrics set up still confirms, with the Tessero Keyring PIN', async () => {
       mockIsBiometricsActive.mockResolvedValue(false)
       mockFetchPreferences.mockResolvedValue({ useBiometry: true })

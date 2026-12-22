@@ -57,7 +57,7 @@ exports[`ErrorTextBox Component renders correctly 1`] = `
           "alignSelf": "center",
           "color": "#4A0D15",
           "flexShrink": 1,
-          "fontFamily": "IBMPlexSans",
+          "fontFamily": "TestSans-Regular",
           "fontSize": 18,
         }
       }
