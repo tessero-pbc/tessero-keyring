@@ -55,7 +55,7 @@ const show = async () => {
   const tree = render(
     <BasicAppContext>
       <VtaDiagnosticsRow />
-    </BasicAppContext>,
+    </BasicAppContext>
   )
   // Let the version read on mount settle.
   await act(async () => {})

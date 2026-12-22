@@ -10,7 +10,6 @@
 import { useStore, vtaAgent, VTA_UNLINKING_EVENT } from '@bifold/core'
 import { useAgent } from '@bifold/react-hooks'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import messaging from '@react-native-firebase/messaging'
 import React, { useEffect, useRef } from 'react'
 import { AppState, DeviceEventEmitter } from 'react-native'
 import { Config } from 'react-native-config'
@@ -18,6 +17,7 @@ import { Config } from 'react-native-config'
 import BCLogger from '@/utils/logger'
 
 import { watchLinkForPush } from './pushAfterLink'
+import { pushGatewayUrl, pushMessaging } from './pushMessaging'
 import {
   appPushWakeDeps,
   appRelayMarker,
@@ -53,7 +53,7 @@ const PushLinkListener: React.FC = () => {
   optedIn.current = store.preferences.usePushNotifications
 
   useEffect(() => {
-    if (!agent || !Config.PUSH_GATEWAY_URL?.trim()) return
+    if (!agent || !pushGatewayUrl()) return
     return watchLinkForPush({
       source: vtaAgent,
       since: Date.now(),
@@ -73,7 +73,7 @@ const PushLinkListener: React.FC = () => {
   }, [])
 
   useEffect(() => {
-    if (!agent || !Config.PUSH_GATEWAY_URL?.trim()) return
+    if (!agent || !pushGatewayUrl()) return
     return watchPushPermission(
       {
         optedIn: () => optedIn.current,
@@ -106,14 +106,16 @@ const PushLinkListener: React.FC = () => {
       }).catch((e) => log('push relay: leftover check failed', { error: e instanceof Error ? e.message : String(e) }))
       return
     }
-    if (mode !== 'relay') return
+    // Relay-native push needs a Firebase app as well (pushMessaging.ts): a pack without one has nothing to watch.
+    const source = mode === 'relay' ? pushMessaging() : undefined
+    if (!source) return
     const stopToken = watchRelayPush(
       {
         optedIn: () => optedIn.current,
         enable: () => appRelayPush.enable(agent),
         clear: () => appRelayPush.clear(agent),
         marker: appRelayMarker,
-        onTokenRefresh: (listener) => messaging().onTokenRefresh(listener),
+        onTokenRefresh: (listener) => source.onTokenRefresh(listener),
         log,
       },
       AppState

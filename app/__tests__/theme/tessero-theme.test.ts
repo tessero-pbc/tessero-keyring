@@ -3,6 +3,19 @@ import { BrandColors, BrandFonts } from '@bifold/core'
 import { themes } from '@/theme'
 import { TesseroTheme, fontFor, remapColor } from '@/tessero-theme/theme'
 
+import fs from 'fs'
+import path from 'path'
+
+import type { BrandTheme } from '../../../packages/core/src/brand/BrandConfig'
+
+// The guide's colour rules are facts about the product's own pack, the one brands/active.json names. Under jest,
+// @keyring/brand (and so BrandColors) is the tests' pack, so the guide's pairs read the active pack's theme directly.
+const brandsDir = path.join(__dirname, '..', '..', '..', 'brands')
+const activePack = JSON.parse(fs.readFileSync(path.join(brandsDir, 'active.json'), 'utf8')).brand
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const packTheme: BrandTheme = require(path.join(brandsDir, activePack, 'theme.ts')).theme
+const Pack = { ...packTheme.palette, ...packTheme.derived, ...packTheme.status, ...packTheme.roles }
+
 /** WCAG 2.x relative luminance of a #RRGGBB colour. */
 const luminance = (hex: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -66,28 +79,28 @@ describe('Tessero theme', () => {
 
   // The text/background pairs the guide declares (docs/brand/README.md, "Contrast").
   it.each([
-    ['ink on cream', BrandColors.ink, BrandColors.cream, 4.5],
-    ['ink on white', BrandColors.ink, '#FFFFFF', 4.5],
-    ['ink on tint', BrandColors.ink, BrandColors.tint, 4.5],
-    ['cream on ink', BrandColors.cream, BrandColors.ink, 4.5],
-    ['muted on ink', BrandColors.muted, BrandColors.ink, 4.5],
-    ['orange on ink', BrandColors.orange, BrandColors.ink, 4.5],
-    ['link on cream', BrandColors.orangeText, BrandColors.cream, 4.5],
-    ['link on white', BrandColors.orangeText, '#FFFFFF', 4.5],
-    ['muted text on cream', BrandColors.mutedText, BrandColors.cream, 4.5],
-    ['muted text on white', BrandColors.mutedText, '#FFFFFF', 4.5],
-    ['error on cream', BrandColors.error, BrandColors.cream, 4.5],
-    ['success text on cream', BrandColors.successText, BrandColors.cream, 4.5],
-    ['success icon on cream', BrandColors.successIcon, BrandColors.cream, 3],
-    ['focus ring on cream', BrandColors.orangeText, BrandColors.cream, 3],
+    ['ink on cream', Pack.ink, Pack.cream, 4.5],
+    ['ink on white', Pack.ink, '#FFFFFF', 4.5],
+    ['ink on tint', Pack.ink, Pack.tint, 4.5],
+    ['cream on ink', Pack.cream, Pack.ink, 4.5],
+    ['muted on ink', Pack.muted, Pack.ink, 4.5],
+    ['orange on ink', Pack.orange, Pack.ink, 4.5],
+    ['link on cream', Pack.orangeText, Pack.cream, 4.5],
+    ['link on white', Pack.orangeText, '#FFFFFF', 4.5],
+    ['muted text on cream', Pack.mutedText, Pack.cream, 4.5],
+    ['muted text on white', Pack.mutedText, '#FFFFFF', 4.5],
+    ['error on cream', Pack.error, Pack.cream, 4.5],
+    ['success text on cream', Pack.successText, Pack.cream, 4.5],
+    ['success icon on cream', Pack.successIcon, Pack.cream, 3],
+    ['focus ring on cream', Pack.orangeText, Pack.cream, 3],
   ])('%s passes (>= %s)', (_name, fg, bg, min) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(min)
   })
 
   it('pairs that the guide forbids really fail', () => {
-    expect(contrast(BrandColors.orange, BrandColors.cream)).toBeLessThan(3)
-    expect(contrast(BrandColors.muted, BrandColors.cream)).toBeLessThan(3)
-    expect(contrast(BrandColors.cream, BrandColors.orange)).toBeLessThan(3)
+    expect(contrast(Pack.orange, Pack.cream)).toBeLessThan(3)
+    expect(contrast(Pack.muted, Pack.cream)).toBeLessThan(3)
+    expect(contrast(Pack.cream, Pack.orange)).toBeLessThan(3)
   })
 
   it('palette text pairs used by the theme pass AA', () => {
@@ -110,7 +123,8 @@ describe('Tessero theme', () => {
 describe('remapColor', () => {
   it('maps hex case-insensitively and keeps rgba alpha', () => {
     expect(remapColor('#622c62')).toBe(BrandColors.ink)
-    expect(remapColor('rgba(98, 44, 98, 0.35)')).toBe('rgba(30, 26, 22, 0.35)')
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(BrandColors.ink.slice(i, i + 2), 16))
+    expect(remapColor('rgba(98, 44, 98, 0.35)')).toBe(`rgba(${r}, ${g}, ${b}, 0.35)`)
     expect(remapColor('#D21E30')).toBe('#D21E30')
     expect(remapColor('center')).toBe('center')
   })

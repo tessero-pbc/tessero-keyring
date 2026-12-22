@@ -939,6 +939,25 @@ jobs:
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
         run: node scripts/app-identity/ci-apply.mjs ios
 
+      # release.xcconfig names the signing team itself, since the Pods' targets do
+      # not read Brand.xcconfig, and the identity step above changes only the pack's
+      # (native.ios.teamId). Set it from the pack here, so the app and the Pods are
+      # signed by one team whichever identity the build has.
+      - name: Give the release signing the brand pack's team
+        run: |
+          node -e '
+            const fs = require("fs")
+            const pack = JSON.parse(fs.readFileSync("brands/active.json", "utf8")).brand
+            const team = JSON.parse(fs.readFileSync(`brands/${pack}/brand.json`, "utf8")).native?.ios?.teamId
+            if (!/^[A-Z0-9]{10}$/.test(team ?? "")) throw new Error(`brands/${pack}/brand.json: no ten-character native.ios.teamId`)
+            const file = "release.xcconfig"
+            const text = fs.readFileSync(file, "utf8")
+            const line = /^BRAND_DEVELOPMENT_TEAM[ \t]*=.*$/gm
+            if ((text.match(line) ?? []).length !== 1) throw new Error(`${file}: expected one BRAND_DEVELOPMENT_TEAM line`)
+            fs.writeFileSync(file, text.replace(line, `BRAND_DEVELOPMENT_TEAM=${team}`))
+            console.log(`${file}: signing team ${team}, from brands/${pack}`)
+          '
+
       - name: Create .xcode.env.local file
         working-directory: app/ios
         run: |

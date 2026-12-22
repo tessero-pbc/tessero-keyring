@@ -162,7 +162,7 @@ exports[`RCardOnboarding Screen submits valid form with all fields and stores te
                   style={
                     Object {
                       "alignItems": "center",
-                      "backgroundColor": "#EFE8DC",
+                      "backgroundColor": "#E0E0E0",
                       "borderRadius": 48,
                       "height": 96,
                       "justifyContent": "center",

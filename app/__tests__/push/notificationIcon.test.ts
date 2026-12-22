@@ -5,11 +5,16 @@
  * transparent as Android requires, at the five densities; the colour is the
  * brand's primary colour (ink) from the brand tokens.
  */
+/* eslint-disable @typescript-eslint/no-var-requires */
 import fs from 'fs'
 import path from 'path'
 
+const { activeBrandDir } = require('../../metro/brandPack')
+
 const APP = path.join(__dirname, '..', '..')
-const RES = path.join(APP, 'android', 'app', 'src', 'main', 'res')
+// The icon and colour are the active brand pack's: its native/android/res joins src/main/res in the build
+// (app/android/app/build.gradle).
+const RES = path.join(activeBrandDir(path.join(APP, '..')), 'native', 'android', 'res')
 
 // 24dp at each density.
 const SIZES: Record<string, number> = { mdpi: 24, hdpi: 36, xhdpi: 48, xxhdpi: 72, xxxhdpi: 96 }
@@ -30,9 +35,11 @@ describe('the Android notification icon', () => {
     expect(manifest).toMatch(/default_notification_color"\s+android:resource="@color\/primary"/)
   })
 
-  it('is tinted with the brand colour from the brand tokens', () => {
-    const tokens = fs.readFileSync(path.join(APP, '..', 'packages', 'core', 'src', 'brand-tokens.ts'), 'utf8')
-    const brand = tokens.match(/\bink: '(#[0-9A-Fa-f]{6})'/)?.[1]
+  it("is tinted with the brand colour from the active brand pack's theme", () => {
+    const brands = path.join(APP, '..', 'brands')
+    const active = JSON.parse(fs.readFileSync(path.join(brands, 'active.json'), 'utf8')).brand
+    const theme = fs.readFileSync(path.join(brands, active, 'theme.ts'), 'utf8')
+    const brand = theme.match(/\bink: '(#[0-9A-Fa-f]{6})'/)?.[1]
     expect(brand).toBeDefined()
     const colors = fs.readFileSync(path.join(RES, 'values', 'colors.xml'), 'utf8')
     expect(colors.toUpperCase()).toContain(`<COLOR NAME="PRIMARY">${brand!.toUpperCase()}</COLOR>`)

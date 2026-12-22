@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["947XHQ9DVC.network.tessero.openvti.keyring"],
+        "appIDs": ["8J4PUNXBV6.network.tessero.openvti.keyring"],
         "components": [
           {
             "/": "/invite*",

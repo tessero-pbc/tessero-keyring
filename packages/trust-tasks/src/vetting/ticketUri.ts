@@ -67,7 +67,9 @@ function pctDecode(value: string): string {
 
 /** Render a ticket as a URI; the inverse of `parseTicketUri`. */
 export function encodeTicketUri(uri: TicketUri): string {
-  let out = `${TICKET_URI_SCHEME}:?v=${TICKET_URI_VERSION}&community=${pctEncode(uri.community)}&vetter=${pctEncode(uri.vetter)}`
+  let out = `${TICKET_URI_SCHEME}:?v=${TICKET_URI_VERSION}&community=${pctEncode(uri.community)}&vetter=${pctEncode(
+    uri.vetter
+  )}`
   if ('qr' in uri.presentation) {
     out += `&ticket=${pctEncode(uri.presentation.qr.ticketId)}&secret=${pctEncode(uri.presentation.qr.secret)}`
   } else {
