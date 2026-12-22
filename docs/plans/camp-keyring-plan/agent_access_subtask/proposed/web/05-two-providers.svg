@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="system-ui, sans-serif">
+  <title>PROPOSED drawing · web 05 A4: the demo page answering with either of two model providers under one grant (agent access 7.16, US-34; PROPOSED words)</title>
+  <desc>Plain web frame for agent_access_subtask.md; every word on the page is PROPOSED unless the note says otherwise. SVG 1.1 presentation subset.</desc>
+  <rect width="1440" height="900" fill="#F7F7F8"/>
+  <rect width="1440" height="52" fill="#E9E9EC"/>
+  <circle cx="24" cy="26" r="6" fill="#C9C9CF"/>
+  <circle cx="44" cy="26" r="6" fill="#C9C9CF"/>
+  <circle cx="64" cy="26" r="6" fill="#C9C9CF"/>
+  <rect x="110" y="12" width="1220" height="28" rx="14" fill="#FFFFFF"/>
+  <text x="130" y="29" font-size="14" fill="#6B7280"><tspan x="130" >localhost:&lt;port&gt;/assistant</tspan></text>
+  <rect y="52" width="1440" height="64" fill="#FFFFFF"/><line x1="0" y1="116" x2="1440" y2="116" stroke="#E5E7EB"/>
+  <text x="120" y="92" font-size="20" font-weight="700" fill="#1F2328"><tspan x="120" >Demo assistant</tspan></text>
+  <text x="120" y="188" font-size="28" font-weight="700" fill="#1F2328"><tspan x="120" >Ask about your context</tspan></text>
+  <text x="120" y="223" font-size="15" fill="#6B7280"><tspan x="120" >Model</tspan></text>
+  <rect x="190" y="200" width="220" height="38" rx="8" fill="#FFFFFF" stroke="#3E63DD"/>
+  <text x="206" y="226" font-size="16" fill="#1F2328"><tspan x="206" >&lt;provider&gt; ▾</tspan></text>
+  <text x="120" y="279" font-size="17" fill="#1F2328"><tspan x="120" >Answered with &lt;provider&gt;, from what your VTA let this page read (one grant, until &lt;time&gt;).</tspan></text>
+  <rect x="120" y="293" width="900" height="140" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="140" y="329" font-size="16" fill="#6B7280"><tspan x="140" >&lt;the model's answer&gt;</tspan></text>
+  <rect x="40" y="760" width="1360" height="64" rx="8" fill="#FFF8F1" stroke="#C25E00" stroke-dasharray="5 4"/>
+  <text x="56" y="786" font-size="14" fill="#7A3B00"><tspan x="56" >PROPOSED: 7.16 adds &quot;a selector between two providers&quot;; the plan gives no words. GAP: the person approved the tool, not the providers that receive what it read; Keyring names</tspan><tspan x="56" dy="20">neither (proposed 72).</tspan></text>
+</svg>
