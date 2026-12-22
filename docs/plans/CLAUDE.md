@@ -268,7 +268,13 @@ will contradict.
   `InfoBox`, the tab bar and its labels), each with an anchor into the real
   source (`app/src/keyring-theme/theme.ts`, `GradientHeaderBackground.tsx`, the
   bifold components and the English strings). Its test fails when
-  the source no longer says what the token says. `kit.ts` draws screens from
+  the source no longer says what the token says. It is on a shared path, so it
+  names no brand: it reads the pack `brands/active.json` names, takes the
+  colours shared code reads from the pack (`BrandColors`) from
+  `brands/<brand>/theme.ts`, and applies the pack's own changes from
+  `brands/<brand>/mockup-tokens.mjs` (for Tessero, the Tessero theme's colours,
+  fonts and overrides, anchored to `app/src/tessero-theme/theme.ts`). The test
+  checks every pack under `brands/`, not only the active one. `kit.ts` draws screens from
   fragments named after the components they imitate (`header`, which includes
   the status bar, `tabBar`, `primaryButton`, `secondaryButton`,
   `tertiaryButton`, `cardRow`, `layerRow`, `bottomSheet`, `errorNotice` (an
@@ -350,7 +356,8 @@ will contradict.
   GitHub does not render HTML.
 
 **Maintenance.** A change to the theme or to a component the kit imitates fails
-the token test: update `tokens.ts` (and the fragment if the shape changed), then
+the token test: update the tokens (`tokens.ts`, or the pack's
+`mockup-tokens.mjs`, and the fragment if the shape changed), then
 regenerate every plan's mockups from their specs. The checker flags any linked
 mockup whose fingerprint is not the current one, so a stale mockup cannot pass
 unnoticed. A change to a screen's copy or states in the precision section

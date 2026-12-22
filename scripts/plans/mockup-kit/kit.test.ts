@@ -187,7 +187,7 @@ test('the tab bar, InfoBox error and contact card draw the app\'s chrome', () =>
   })
   assert.ok(svg.includes(`fill="${tok('tab.fill')}"`))
   for (const label of ['Contacts', 'Message', 'QR Code', 'Wallet', 'My Agent', 'Settings']) assert.ok(svg.includes(`>${label}<`), label)
-  assert.match(svg, /font-weight="700" fill="#FFFFFF" text-anchor="middle">Contacts</)
+  assert.ok(svg.includes(`font-weight="700" fill="${tok('tab.active')}" text-anchor="middle">Contacts<`)) // the focused tab
   assert.match(svg, /fill="#FFFFFF" opacity="0\.6"/) // the home indicator turns light over the tab bar
   assert.ok(svg.includes(`fill="${tok('notice.error.icon')}"`))
   assert.ok(svg.includes('>Something failed.<') && svg.includes('A longer body'))

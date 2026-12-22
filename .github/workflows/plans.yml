@@ -19,6 +19,12 @@ on:
       - packages/core/src/localization/en/**
       - packages/core/src/components/**
       - packages/core/src/modules/vrc/components/**
+      # The active pack's colours and fonts (shared code reads them through brand-tokens.ts), its own mockup tokens,
+      # and the app theme its tokens are anchored to.
+      - packages/core/src/brand-tokens.ts
+      - brands/**
+      - app/src/theme.ts
+      - app/src/tessero-theme/**
 
 permissions:
   contents: read
