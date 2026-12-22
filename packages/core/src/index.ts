@@ -93,6 +93,13 @@ export { animatedComponents } from './animated-components'
 export { EventTypes, LocalStorageKeys } from './constants'
 export { AnimatedComponentsProvider, useAnimatedComponents } from './contexts/animated-components'
 export { useAuth } from './contexts/auth'
+export { thenWalletMadeHere, useWalletMadeHere } from './hooks/useWalletMadeHere'
+export {
+  isWalletStoreMissing,
+  startAgentOverItsStore,
+  WalletStartTooEarlyError,
+  WalletStoreMissingError,
+} from './utils/walletStoreAtStart'
 export { useNetwork } from './contexts/network'
 export { DispatchAction, reducer, default as Store } from './contexts/reducers/store'
 export { defaultState, mergeReducers, StoreContext, StoreProvider, useStore } from './contexts/store'
@@ -112,6 +119,7 @@ export * from './services/storage'
 export { bifoldTheme, ColorPalette, Assets as ImageAssets } from './theme'
 export { BrandPalette, BrandDerived, BrandStatus, BrandColors, BrandFonts } from './brand-tokens'
 export type { BrandColorName, BrandFontName } from './brand-tokens'
+export type { BrandConfig, BrandTheme } from './brand/BrandConfig'
 export * from './types/attestation'
 export * from './types/auto-credential'
 export { BifoldError } from './types/error'
@@ -405,7 +413,6 @@ export {
 } from './modules/trust-tasks'
 // Read-only, for the Developer screen's VTA line under Diagnostics: the administered VTA's version and whether it
 // serves the HCP lane, as already kept. Nothing here asks the VTA anything new.
-export { agentVersion } from './modules/trust-tasks/module/vtaRotation'
 export { administeredVtaDid } from './modules/connected-agents/ConnectedAgentsRoot'
 export { hcpServedKnown, subscribeHcpServed } from './modules/connected-agents/hcp/hcpServed'
 export { setStateCardEnabled, isStateCardEnabled, STATE_CARD_REMOTE_OFF } from './modules/sedi/holder/stateCardFlag'

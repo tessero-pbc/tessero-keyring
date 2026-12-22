@@ -2,7 +2,7 @@ import enWords from '../localization/en'
 import frWords from '../localization/fr'
 import ptBrWords from '../localization/pt-br'
 
-import { initFailureShown, initFailureWords, messageServiceUnreachable } from './initFailure'
+import { initFailureShown, initFailureWords, messageServiceUnreachable, walletStoreMissing } from './initFailure'
 
 /** The chain a tester's phone showed on first run while the hosted mediator was down (IN-75). */
 const didcommTimedOut = () => {
@@ -76,6 +76,28 @@ describe('what the start-up error card says', () => {
     })
   })
 
+  // What bifold's start throws when a wallet was made on this phone and its store is not there.
+  const storeMissing = () => {
+    const missing = new Error('no such store')
+    missing.name = 'WalletStoreMissingError'
+    return missing
+  }
+
+  it('the wallet store missing after setup: the words the PIN screen shows for it, and no raw text', () => {
+    const words = { title: 'Error.Title1041', description: 'Error.Message1041', showRawText: false }
+    expect(initFailureWords(storeMissing())).toEqual(words)
+    // As the start screen holds it: the cause of the error it made.
+    expect(initFailureWords(new Error('the start failed', { cause: storeMissing() }))).toEqual(words)
+    expect(walletStoreMissing(new Error('the start failed', { cause: storeMissing() }))).toBe(true)
+  })
+
+  it('CONTROL: an error that only mentions that name, or another failure, is not it', () => {
+    expect(walletStoreMissing(new Error('WalletStoreMissingError'))).toBe(false)
+    expect(walletStoreMissing(didcommTimedOut())).toBe(false)
+    expect(walletStoreMissing(undefined)).toBe(false)
+    expect(initFailureWords(new Error('WalletStoreMissingError')).title).toBe('Error.Title2026')
+  })
+
   it('anything else: the general words, with the text one tap away, as before', () => {
     expect(initFailureWords(new Error('boom'))).toEqual({
       title: 'Error.Title2026',
@@ -88,7 +110,7 @@ describe('what the start-up error card says', () => {
     const t = (key: string) =>
       key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown>)[part], enWords) as string
     expect(initFailureShown(initFailureWords(didcommTimedOut()), t)).toBe(
-      "Tessero Keyring couldn't reach its message service. Your wallet and everything in it are fine. The service that carries Tessero Keyring's messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while."
+      "{{appName}} couldn't reach its message service. Your wallet and everything in it are fine. The service that carries {{appName}}'s messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while."
     )
     expect(initFailureShown(initFailureWords(new Error('boom')), t)).toBe(
       'Oops! Something went wrong. The app has encountered a problem. Try restarting the app.'

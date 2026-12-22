@@ -1,6 +1,6 @@
 // The mockups for agent_access_subtask.md, drawn with scripts/plans/mockup-kit. Every visible string is copied
-// from the plan's section 6 copy (6.2 to 6.8); text in angle brackets is the plan's own field marker, shown as the
-// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1). Regenerate after any
+// from the plan's section 6 copy (6.2 to 6.11); text in angle brackets is the plan's own field marker, shown as the
+// plan writes it. The files are numbered in the order of the flow walkthroughs (section 6.1); screens 15, 21 to 23 and 25 are not in this plan. Regenerate after any
 // change here, to section 6's copy, or to the theme tokens:
 //   node --experimental-strip-types docs/plans/camp-keyring-plan/agent_access_subtask/mockups/mockups.ts
 //   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/camp-keyring-plan/agent_access_subtask/mockups
@@ -15,7 +15,7 @@ const TOP = HEADER_BOTTOM + 24
 const BOTTOM = TAB_TOP - 64
 const TAB_NOTE = 'In the My Agent tab (MyAgentStack.tsx), as the existing HCP screens are; the tab reads "AI agents" when agent connect is on (§6).'
 const NO_ACTION = 'a read-only timeline with no action (§6.6).'
-const P3_NOTE = 'P3 (stretch): not built yet; drawn so the design is ready if a stakeholder moves it up (§7.0).'
+const UNSCHEDULED_NOTE = "Not in this plan: unscheduled; drawn so the design is ready (the plan's Appendix)."
 const SELECTED = tok('color.primary') as string
 
 type S = Parameters<Mockup['draw']>[0]
@@ -239,7 +239,7 @@ export const MOCKUPS: Mockup[] = [
       s.layerRow('<key>', y, { muted: 'Used by: <name>' })
     },
     omits: { primary: 'read-only, with no action (§6.8).' },
-    notes: [TAB_NOTE, P3_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
+    notes: [TAB_NOTE, UNSCHEDULED_NOTE, 'Empty: "No other keys yet." in place of the rows (§6.8).'],
   },
   {
     file: '16-approve-action.svg',
@@ -330,7 +330,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
+    notes: [TAB_NOTE, UNSCHEDULED_NOTE, 'The write variant (§3.10, §6.2). Approved reads "<client> can read and add notes to what is listed until <time>." on screen 3.', 'Approve asks for the phone lock first.'],
   },
   {
     file: '22-what-tools-added.svg',
@@ -348,7 +348,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
+    notes: [TAB_NOTE, UNSCHEDULED_NOTE, 'The sheet of the tapped row. For a note only the person can see, the primary action reads "Add to my profile" (§6.10). Each row also shows its time.', 'Empty: "Nothing to review. Notes a tool adds show here." While sending, both actions are disabled and read "Saving…".'],
   },
   {
     file: '23-what-tools-added-conflict.svg',
@@ -363,7 +363,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: {},
-    notes: [TAB_NOTE, P3_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again; "Close" returns to the list.'],
+    notes: [TAB_NOTE, UNSCHEDULED_NOTE, 'The VTA answered with a version conflict and changed nothing (§3.10). "Look again" lists the notes again; "Close" returns to the list.'],
   },
   {
     file: '24-reconnect-refused.svg',
@@ -388,7 +388,7 @@ export const MOCKUPS: Mockup[] = [
       s.layerRow('<note>', y, { muted: 'Added by <client>' })
     },
     omits: { primary: 'no main action; a row opens its sheet (§6.10).' },
-    notes: [TAB_NOTE, P3_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
+    notes: [TAB_NOTE, UNSCHEDULED_NOTE, 'Shown when the VTA has refused a note from that tool because it holds the most notes one tool may keep (§3.10). The rows are screen 22\'s.'],
   },
   {
     file: '26-answered-elsewhere.svg',
@@ -431,6 +431,22 @@ export const MOCKUPS: Mockup[] = [
     },
     omits: { primary: 'no main action; each active row carries its own "Revoke" (§6.3).' },
     notes: [TAB_NOTE, 'One tap on a row\'s "Revoke" opens the same revoke sheet as the details (frame D1), which asks once more because a revoke cannot be undone (§6.3, frame D0r). A row that is revoking shows no "Revoke"; screen readers also offer "Revoke" as the row\'s action.'],
+  },
+  {
+    file: '29-approve-write-refused.svg',
+    title: `Approve a request: asks to add notes, not approvable (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
+      y = s.layerRow('What for', y, { muted: '<purpose>' })
+      y = s.layerRow('What it asks to read and add notes to', y, { muted: '<categories>' })
+      y = s.layerRow('For how long', y, { muted: 'For <n> hours' })
+      s.body('Keyring cannot yet let a tool add notes.', y + 8)
+      s.secondaryButton('Decline', BOTTOM - 56)
+    },
+    omits: { primary: 'the request cannot be approved, so there is no "Approve" (§3.2, §6.2).' },
+    notes: [TAB_NOTE, 'A context request that asks to write (§3.2, §6.2, frame B4). "Decline" is the only action and asks for no phone lock.'],
   },
 ]
 

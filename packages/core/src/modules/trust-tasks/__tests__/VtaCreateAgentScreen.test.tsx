@@ -4,6 +4,7 @@
  * backup phone. What the person sees at each step, and the words when a step
  * does not happen.
  */
+import { brand } from '@keyring/brand'
 import Clipboard from '@react-native-clipboard/clipboard'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import type { TFunction } from 'i18next'
@@ -29,6 +30,9 @@ import { AgentAlreadyOnPhone, vtaAgent } from '../module/vtaAgent'
 import { DeviceActionRefused, DeviceCannotOwn } from '../module/vtaOwner'
 import VtaCreateAgent, { GRANT_POLL_EVERY_MS, GRANT_POLL_WINDOW_MS, readyNameOf } from '../screens/VtaCreateAgent'
 import Config from 'react-native-config'
+
+/** The text as a regular expression's literal part. */
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('react-native-config', () => ({ __esModule: true, default: {} }))
@@ -264,8 +268,8 @@ describe('create my agent: the address comes first', () => {
 
 /**
  * The address step scans too (228: "now the scanning QR code part isn't
- * here"). A host's page shows either the agent's address as a QR, which
- * fills the field, or its automatic-connection QR, which goes to that flow.
+ * here"). A host's page shows the agent's address as a QR, which fills the
+ * field.
  */
 describe('create my agent: the address can be scanned', () => {
   afterEach(() => agentAddressScan.cancel())
@@ -295,33 +299,19 @@ describe('create my agent: the address can be scanned', () => {
     }
   })
 
-  // The host's page shows a code to scan (its connection QR) as well as the
-  // address: a person holding only the code met "It starts with did:webvh:".
-  test('the step says the hosting service shows a code or the address, naming no provider', () => {
-    for (const [words, code] of [
-      [enCopy, /\bcode\b/i],
-      [frCopy, /\bcode\b/i],
-      [ptBrCopy, /código/i],
+  // The host shows the agent's address, usually with a QR of it (the scanner
+  // takes only an address).
+  test('the step names the address and that it can be scanned, naming no provider', () => {
+    for (const [words, code, address] of [
+      [enCopy, /\bcode\b/i, /address/i],
+      [frCopy, /\bcode\b/i, /adresse/i],
+      [ptBrCopy, /código/i, /endereço/i],
     ] as const) {
       expect(words.CreateAgent.AddressBody).toMatch(code)
+      expect(words.CreateAgent.AddressBody).toMatch(address)
       expect(words.CreateAgent.AddressBody).toContain('did:webvh:')
       expect(words.CreateAgent.AddressBody).not.toMatch(/farm/i)
     }
-  })
-
-  test("a host's automatic-connection QR goes to that flow, asking the person there", () => {
-    const scanHost = jest.spyOn(vtaAgent, 'scanHostOffer')
-    const navigation = useNavigation() as unknown as { navigate: jest.Mock }
-    navigation.navigate.mockClear()
-    const tree = show()
-    fireEvent.press(tree.getByTestId(id('AgentCreateContinue')))
-    fireEvent.press(tree.getByTestId(id('AgentCreateScanAddress')))
-    const callback = 'https://vtafarm-api.ic3.dev/api/v1/mobile-connections/callback/r.S'
-    act(() => {
-      expect(agentAddressScan.claim(JSON.stringify({ vta_did: VTA, callback_url: callback }))).toEqual({ taken: true })
-    })
-    expect(scanHost).toHaveBeenCalledWith({ vtaDid: VTA, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
-    expect(navigation.navigate).toHaveBeenCalledWith(Screens.VtaLink)
   })
 })
 
@@ -338,13 +328,15 @@ describe('the owner code is handed out only after Face ID', () => {
     const copy = jest.spyOn(Clipboard, 'setString')
     const tree = show()
     expect(tree.getByTestId(id('AgentCreateSuggestedLabelValue'))).toHaveTextContent(
-      /^Tessero Keyring — Devices\.DefaultName/
+      new RegExp(`^${escapeRegExp(brand.identity.appName)} — Devices\\.DefaultName`)
     )
     expect(tree.getByTestId(id('AgentCreateSuggestedLabelHint'))).toHaveTextContent('VtaLink.SuggestedLabelHint')
     await act(async () => {
       fireEvent.press(tree.getByTestId(id('AgentCreateSuggestedLabelCopy')))
     })
-    expect(copy).toHaveBeenLastCalledWith(expect.stringMatching(/^Tessero Keyring — Devices\.DefaultName/))
+    expect(copy).toHaveBeenLastCalledWith(
+      expect.stringMatching(new RegExp(`^${escapeRegExp(brand.identity.appName)} — Devices\\.DefaultName`))
+    )
     expect(confirmOwner).not.toHaveBeenCalled()
     copy.mockRestore()
   })
@@ -755,7 +747,7 @@ describe('the phone waits for the agent to admit the code, on its own', () => {
     expect(tree.getByTestId(id('AgentCreateProgress'))).toBeTruthy()
   })
 
-  // IN-135: the window counts time in Tessero Keyring, not time asleep. A phone that
+  // IN-135: the window counts time in Keyring, not time asleep. A phone that
   // slept through a slow setup comes back still waiting, with what was left.
   test('time with the app in the background does not count against the window', async () => {
     showingKey()

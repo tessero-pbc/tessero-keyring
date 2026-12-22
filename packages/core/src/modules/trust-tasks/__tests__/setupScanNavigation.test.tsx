@@ -1,5 +1,5 @@
 /**
- * "Set up a new agent" → Scan → an agent host's automatic-connection QR, with
+ * "Set up a new agent" → Scan → an agent's address QR, with
  * REAL navigators: the tabs (Contacts first, My Agent), My Agent's own stack,
  * and the scanner as a separate stack on top — the app's shape (MainStack.tsx,
  * TabStack.tsx).
@@ -24,10 +24,6 @@ jest.unmock('@react-navigation/native')
 jest.unmock('@react-navigation/core')
 
 const VTA = 'did:webvh:QmAgent:dids.ic3.dev:alice-vta'
-const hostQr = JSON.stringify({
-  vta_did: VTA,
-  callback_url: 'https://vtafarm-api.ic3.dev/api/v1/mobile-connections/callback/r.S',
-})
 
 type Nav = { navigate: (name: string, params?: object) => void; goBack: () => void }
 const Label: React.FC<{ id: string }> = ({ id }) => <Text testID={id}>{id}</Text>
@@ -48,9 +44,7 @@ const Setup = () => {
     <Pressable
       testID="SetupScan"
       onPress={() => {
-        agentAddressScan.request((scanned) => {
-          if (scanned.kind === 'host') navigation.navigate('Link')
-        })
+        agentAddressScan.request(() => navigation.navigate('Link'))
         navigation.navigate('ConnectStack', { screen: 'Scan' })
       }}
     >
@@ -58,12 +52,12 @@ const Setup = () => {
     </Pressable>
   )
 }
-const Link = () => <Label id="LinkConfirmScreen" />
+const Link = () => <Label id="NextStepScreen" />
 /** The scanner, as Scan.tsx hands a read code back. */
 const Scan = () => {
   const navigation = useNavigation() as unknown as Nav
   return (
-    <Pressable testID="ScanReads" onPress={() => agentAddressScan.claim(hostQr, () => navigation.goBack())}>
+    <Pressable testID="ScanReads" onPress={() => agentAddressScan.claim(VTA, () => navigation.goBack())}>
       <Text>scanner</Text>
     </Pressable>
   )
@@ -108,7 +102,7 @@ const focused = (state: any): string => {
 
 afterEach(() => agentAddressScan.cancel())
 
-test('scanning a host QR from the setup step ends on the confirm screen in My Agent, not on Contacts', async () => {
+test('scanning an address from the setup step ends on the next screen in My Agent, not on Contacts', async () => {
   const navRef = React.createRef<any>()
   const tree = render(<App navRef={navRef} />)
   await act(async () => {

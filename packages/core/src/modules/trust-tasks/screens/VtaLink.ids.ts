@@ -1,12 +1,9 @@
 /** The testIDs of the VtaLink screen: the contract the e2e drivers and the tests hold against. Values never change meaning; add, never rename. */
 export const VtaLinkIds = {
   confirm: 'VtaLinkConfirm',
-  hostSite: 'VtaLinkHostSite',
-  agentAddress: 'VtaLinkAgentAddress',
   button: 'VtaLinkButton',
   cancel: 'VtaLinkCancel',
   host: 'VtaLinkHost',
-  hostSettingUp: 'VtaLinkHostSettingUp',
   state: 'VtaLinkState',
   code: 'VtaLinkCode',
   forOtherPhone: 'VtaLinkForOtherPhone',

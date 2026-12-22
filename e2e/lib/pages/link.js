@@ -1,6 +1,6 @@
 /**
  * The link page: VtaLink and the screens around it — the way in from My Agent,
- * the host's code, a scanned or pasted address, the address path through
+ * the enrolment page's offer link, a scanned or pasted address, the address path through
  * VtaCreateAgent, a resumed link, "Linked", the agent's introduction, the
  * "added" card's Keep (238) and the chips' Add — one function per step, for
  * run-vta-link.js and the legs that link a phone before their own rows.
@@ -17,7 +17,7 @@
  *
  *   const link = createLinkPage(driver);
  *   await link.open();                                 // My Agent → "Scan your agent's code" (or "Link again")
- *   await link.pasteCode(offer.link);                  // the host's code → VtaLinkConfirm
+ *   await link.pasteCode(offer.link);                  // the enrolment page's offer link → VtaLinkConfirm
  *   await link.pressLink();                            // VtaLinkButton
  *   const { value: code } = await link.awaitCode();    // VtaLinkCode
  *   … the host grants …
@@ -366,7 +366,7 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
         return { value: viaAiAgents ? { entry, viaAiAgents } : { entry } };
       }),
 
-    /** The host's code, pasted on the scanner (the QR's text twin) → "Link this phone?" (VtaLinkConfirm). */
+    /** The enrolment page's offer link, pasted on the scanner (the QR's text twin) → "Link this phone?" (VtaLinkConfirm). */
     pasteCode: (link) =>
       step("pasteCode", async () => {
         await io.pasteLinkOnScanScreen(d, link);

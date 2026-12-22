@@ -64,8 +64,8 @@ channel do not need a plan; see [Hot fixes and quick fixes](#hot-fixes-and-quick
 
 A plan is implemented on a **feature branch** cut from `main`
 (`feat/<plan-name>`). Each step of the plan is one PR, stacked in the plan's
-order, and each major phase (a tier, or a group of steps the plan names as a phase)
-is a PR stacked on top of the previous phase's work so it can be reviewed on its
+order, and each major phase (a group of steps the plan names as a phase: a slice of
+flows a person can try, screens and logic together) is a PR stacked on top of the previous phase's work so it can be reviewed on its
 own. Open the stacked PRs as you go, each when its phase is finished, not all at the
 end of the development work. The first step's PR targets the feature branch, and each later one is
 based on the previous step's branch. Each links the plan section it implements
@@ -100,6 +100,41 @@ trailer. Owned by the root [`../CLAUDE.md`](../CLAUDE.md), "Commit
 conventions". `bifold/` is part of this repository, so a change to
 `bifold/packages/*` goes in the same PR as the rest of the change; there is no
 paired PR and no pin to bump.
+
+### Upstream status
+
+Shared code is contributed to VTI Keyring, as the sync plan describes
+([`plans/vti-keyring-sync-plan.md`](./plans/vti-keyring-sync-plan.md), §3.3).
+Every commit that lands on this repository's release branch and touches a
+shared path (`.sync/shared-paths.txt` minus `.sync/never-sync.txt`) carries an
+`Upstream-Status:` trailer. For a squash-merged PR, it goes in the squash
+message. The value is one of:
+
+| Value | Means |
+|---|---|
+| `candidate` | The default: the nightly sync proposes it. |
+| `posted <VTI PR URL>` | It is already up as that VTI Keyring PR. |
+| `ported-from <VTI sha>` | It came from VTI Keyring and goes back by merge. |
+| `tessero-only: <reason>` | It stays here, for the reason given. |
+
+The trailers go in this order, with `Signed-off-by:` as the last line, since
+commitlint rejects anything after it:
+
+```
+fix(agents): read the agent's version over the mediator
+
+Upstream-Status: candidate
+Co-authored-by: A Person <a.person@example.org>
+Signed-off-by: Your Name <you@example.org>
+```
+
+A commit with no `Upstream-Status:` is listed in the nightly sync PR under
+"Needs decision". One concern per commit: a commit does not touch both a shared
+path and a never-sync path. `node scripts/sync/check-paths.mjs` validates the
+path lists, and `node scripts/sync/brand-leak.mjs added --base <branch>` reports
+any brand word a branch adds on a shared path. Both run on every PR, and the leak
+check only reports for now. This section moves to `docs/UPSTREAM_SYNC.md` once
+that file exists.
 
 ## 4. CI
 
@@ -149,15 +184,20 @@ regime, and where people review and test":
    feature branch is added to the nightly run before its build starts; the
    nightly covers `main` only until the maintainers set that up, and each plan
    records the setup as an item with an owner.
-4. **Tier exit demonstration,** at the end of each tier, on real devices.
+4. **Flow tryouts,** each time a flow becomes usable, on an emulator, simulator
+   or real device. They block nothing.
 5. **Upstream check,** weekly while a plan is built, of upstream `main` for the
    specs and services the plan relies on.
 6. **Joint runs** with other parties, when their service or client takes part.
-7. **UAT per tier,** from a script with one check per user story; it overlaps
-   the next tier's build.
+7. **The release gate,** once per plan: the exit demonstration on real devices,
+   UAT from a script with one check per user story, the person review of every
+   product area and the "fix before release" bar. Real devices are not required
+   before it.
 
 A plan ends with a freeze, after which only fixes land in its feature branch,
-and then the release candidate and the demonstration on it (step 6). Each plan
+and then the release candidate and the release gate on it (step 6). A plan has
+no intermediate releases, so there is no guaranteed releasable point before the
+gate. Each plan
 names its own checkpoints and UAT script in its §8
 ([`plans/CLAUDE.md`](./plans/CLAUDE.md), "The test plan").
 
@@ -171,8 +211,8 @@ builds". In short:
 
 1. **Questions are settled when the plan is written.** A plan passes its planning
    gate before any of its work is ready to start.
-2. **The graph says what is ready.** Work is taken from a shared backlog,
-   earliest tier first; a step that waits only on an agreed contract can start
+2. **The graph says what is ready.** Work is taken from a shared backlog, in
+   the order that lets a person try each flow soonest; a step that waits only on an agreed contract can start
    before the code behind it merges. Each maintainer keeps only as many steps in
    flight as they can read the evidence for.
 3. **Each agent works in its own clone or worktree,** with its own ports,

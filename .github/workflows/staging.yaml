@@ -28,11 +28,33 @@ on:
           saying so (decided 2026-11-21).
         type: boolean
         default: false
+      notes_unchanged_ok:
+        description: >-
+          Build even though the app changed and a release-notes file did not
+          (.github/testflight/whats-new.md, .github/play/whats-new.md). Off,
+          the build stops before any build minutes, so testers never read the
+          previous build's notes. For a rebuild or a build only we will see.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  release-notes-check:
+    # Before any build minutes, and with no environment to approve: the notes
+    # describe this build (scripts/ci/notes-guard.mjs). A push to staging has
+    # no inputs, so it is held to the notes too.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The release notes describe this build
+        run: node scripts/ci/notes-guard.mjs
+        env:
+          ALLOW_UNCHANGED_NOTES: ${{ inputs.notes_unchanged_ok }}
+
   calculate-build-number:
     runs-on: ubuntu-22.04
     outputs:
@@ -179,7 +201,7 @@ jobs:
           yarn test --passWithNoTests
 
   build-android-staging:
-    needs: [calculate-build-number, extract-version, check-secrets, test]
+    needs: [calculate-build-number, extract-version, check-secrets, test, release-notes-check]
     # Repository variable DEPLOY_ANDROID=false switches the platform off.
     # A manual run can build one platform only (inputs.platform is empty on push).
     if: vars.DEPLOY_ANDROID != 'false' && inputs.platform != 'ios'
@@ -797,7 +819,7 @@ jobs:
           node index.js
 
   build-ios-staging:
-    needs: [calculate-build-number, extract-version, check-secrets, test]
+    needs: [calculate-build-number, extract-version, check-secrets, test, release-notes-check]
     # Repository variable DEPLOY_IOS=false switches the platform off.
     if: vars.DEPLOY_IOS != 'false' && inputs.platform != 'android'
     # App Store Connect only accepts uploads built with Xcode 26 / the iOS 26 SDK
@@ -916,6 +938,25 @@ jobs:
           APP_IDENTITY_JSON: ${{ vars.APP_IDENTITY_JSON }}
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
         run: node scripts/app-identity/ci-apply.mjs ios
+
+      # release.xcconfig names the signing team itself, since the Pods' targets do
+      # not read Brand.xcconfig, and the identity step above changes only the pack's
+      # (native.ios.teamId). Set it from the pack here, so the app and the Pods are
+      # signed by one team whichever identity the build has.
+      - name: Give the release signing the brand pack's team
+        run: |
+          node -e '
+            const fs = require("fs")
+            const pack = JSON.parse(fs.readFileSync("brands/active.json", "utf8")).brand
+            const team = JSON.parse(fs.readFileSync(`brands/${pack}/brand.json`, "utf8")).native?.ios?.teamId
+            if (!/^[A-Z0-9]{10}$/.test(team ?? "")) throw new Error(`brands/${pack}/brand.json: no ten-character native.ios.teamId`)
+            const file = "release.xcconfig"
+            const text = fs.readFileSync(file, "utf8")
+            const line = /^BRAND_DEVELOPMENT_TEAM[ \t]*=.*$/gm
+            if ((text.match(line) ?? []).length !== 1) throw new Error(`${file}: expected one BRAND_DEVELOPMENT_TEAM line`)
+            fs.writeFileSync(file, text.replace(line, `BRAND_DEVELOPMENT_TEAM=${team}`))
+            console.log(`${file}: signing team ${team}, from brands/${pack}`)
+          '
 
       - name: Create .xcode.env.local file
         working-directory: app/ios

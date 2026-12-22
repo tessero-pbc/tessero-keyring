@@ -6,12 +6,13 @@ import {
   removeExistingInvitationsById,
   BifoldLogger,
 } from '@bifold/core'
+import { brand } from '@keyring/brand'
 import { TFunction } from 'react-i18next'
 import { Linking, DeviceEventEmitter } from 'react-native'
 import { InAppBrowser, RedirectResult } from 'react-native-inappbrowser-reborn'
 
 const legacyDidKey = '_internal/legacyDid' // TODO:(jl) Waiting for AFJ export of this.
-const redirectUrlTemplate = 'tessero://bcsc/v1/dids/<did>'
+const redirectUrlTemplate = `${brand.links.urlScheme}://bcsc/v1/dids/<did>`
 // DISABLED: Person credential notification disabled for ASML wallet
 // const trustedPersonCredentialIssuerRe =
 //   /^(KCxVC8GkKywjhWJnUfCmkW|7xjfawcnyTUcduWVysLww5|RGjWbW1eycP7FrMf4QJvX8):\d:CL:\d+:Person(\s(\(SIT\)|\(QA\)))?$/im

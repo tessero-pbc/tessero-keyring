@@ -40,5 +40,6 @@ test("the bar's small words can be read on every part of its gradient", () => {
 })
 
 test('CONTROL: a grey on the same gradient would not pass', () => {
-  expect(contrast('#808080', drawnColors()[1])).toBeLessThan(4.5)
+  // #707070: under 4.5:1 on any of the packs' dark header grounds (about 3.5 to 3.8), so it fails whichever pack draws it.
+  expect(contrast('#707070', drawnColors()[1])).toBeLessThan(4.5)
 })

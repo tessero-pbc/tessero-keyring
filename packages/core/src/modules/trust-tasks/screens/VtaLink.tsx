@@ -45,7 +45,6 @@ import { resumableFailure, type VtaLinkFailure } from '../module/vtaLinkMachine'
 import { addingAnotherVta, vtaBeingLeft } from './addingVta'
 import { agentDisplayName, agentDisplayNameStart, withAgentName } from './agentName'
 import { DeviceNameField } from './DeviceNamePrompt'
-import { HostSetupSteps } from './HostSetupSteps'
 import { defaultNameOf } from './deviceWords'
 import { SuggestedAccessLabel } from './SuggestedAccessLabel'
 import { useMeasuredKeyboardOffset } from './keyboardOffset'
@@ -245,49 +244,6 @@ const VtaLink: React.FC = () => {
   switch (link.kind) {
     case 'confirming':
     case 'submitting':
-      if (link.via === 'host') {
-        // An agent host's QR: which agent, and the site the code came from,
-        // before this phone sends anything — accepting makes it an admin.
-        body = (
-          <View style={styles.card} testID={testIdWithKey(VtaLinkIds.confirm)}>
-            <ThemedText variant="headingThree" accessibilityRole="header">
-              {t('VtaLink.Host.ConfirmTitle', {
-                label: agentDisplayName(link, t),
-                interpolation: { escapeValue: false },
-              })}
-            </ThemedText>
-            <ThemedText>{t('VtaLink.Host.ConfirmBody')}</ThemedText>
-            <ThemedText testID={testIdWithKey(VtaLinkIds.hostSite)}>
-              {t('VtaLink.Host.CodeFrom', { site: link.offerUrl, interpolation: { escapeValue: false } })}
-            </ThemedText>
-            <ThemedText variant="labelTitle">{t('VtaLink.Host.AgentAddress')}</ThemedText>
-            <ThemedText style={styles.key} testID={testIdWithKey(VtaLinkIds.agentAddress)} selectable>
-              {link.vtaDid}
-            </ThemedText>
-          </View>
-        )
-        actions = (
-          <>
-            <Button
-              title={link.kind === 'submitting' ? t('VtaLink.Host.Connecting') : t('VtaLink.Host.Connect')}
-              buttonType={ButtonType.Primary}
-              onPress={onConfirm}
-              disabled={link.kind === 'submitting'}
-              testID={testIdWithKey(VtaLinkIds.button)}
-              accessibilityLabel={t('VtaLink.Host.Connect')}
-            >
-              {link.kind === 'submitting' ? <ActivityIndicator color={ColorPalette.grayscale.white} /> : null}
-            </Button>
-            <Button
-              title={t('VtaLink.Host.NotNow')}
-              buttonType={ButtonType.Secondary}
-              onPress={onCancel}
-              testID={testIdWithKey(VtaLinkIds.cancel)}
-            />
-          </>
-        )
-        break
-      }
       body = (
         <View style={styles.card} testID={testIdWithKey(VtaLinkIds.confirm)}>
           <ThemedText variant="headingThree" accessibilityRole="header">
@@ -320,38 +276,6 @@ const VtaLink: React.FC = () => {
       break
 
     case 'awaitingGrant':
-      if (link.via === 'host') {
-        // The host is setting the agent up; there is no code to compare.
-        body = (
-          <View style={styles.card} testID={testIdWithKey(VtaLinkIds.hostSettingUp)}>
-            <ThemedText variant="headingThree" accessibilityRole="header">
-              {t('VtaLink.Host.SettingUpTitle')}
-            </ThemedText>
-            <ThemedText>{t('VtaLink.Host.SettingUpBody')}</ThemedText>
-            {/* Named steps once the phone knows where the host has got to
-                (HostSetupSteps); the one sentence only until then. */}
-            {link.stage ? (
-              <HostSetupSteps stage={link.stage} />
-            ) : (
-              <View style={styles.row}>
-                <ActivityIndicator color={ColorPalette.brand.primary} />
-                <ThemedText style={{ flex: 1 }} testID={testIdWithKey(VtaLinkIds.state)}>
-                  {t('VtaLink.Host.SettingUpWaiting')}
-                </ThemedText>
-              </View>
-            )}
-          </View>
-        )
-        actions = (
-          <Button
-            title={t('VtaLink.StopLinking')}
-            buttonType={ButtonType.Secondary}
-            onPress={onCancel}
-            testID={testIdWithKey(VtaLinkIds.cancel)}
-          />
-        )
-        break
-      }
       body = (
         <View style={styles.card}>
           <ThemedText variant="headingThree" accessibilityRole="header">

@@ -12,6 +12,7 @@
     "ApproverContactSection": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverLastDecision": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverRequestAccess": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
+    "BackToNotice": ["src/screens/Terms.tsx"],
     "BackToPersonScreen": ["src/keyring-theme/features/person-flow/screens/PersonCredentialLoading.tsx"],
     "BecomeK0TestWard": ["src/screens/Developer.tsx"],
     "BodyText": ["src/errors/components/ErrorInfoCard.tsx"],
@@ -48,6 +49,8 @@
     "LoadingActivityIndicator": ["src/components/Spinner.tsx", "src/screens/Splash.tsx"],
     "LoadingActivityIndicatorImage": ["src/screens/Splash.tsx"],
     "NoCredentials": ["src/keyring-theme/components/EmptyList.tsx"],
+    "NoticeScroll": ["src/screens/Terms.tsx"],
+    "NoticeTitle": ["src/screens/Terms.tsx"],
     "OtaBundleId": ["src/ota/OtaDeveloperSection.tsx"],
     "OtaJoinRing0": ["src/ota/OtaDeveloperSection.tsx"],
     "OtaLeaveRing0": ["src/ota/OtaDeveloperSection.tsx"],
@@ -57,6 +60,8 @@
     "PasteDemoStateHost": ["src/screens/Developer.tsx"],
     "ProbeVtaManagerButton": ["src/screens/Developer.tsx"],
     "ProbeVtaMediatorButton": ["src/screens/Developer.tsx"],
+    "ReadPrivacy": ["src/screens/Terms.tsx"],
+    "ReadTerms": ["src/screens/Terms.tsx"],
     "ReferenceCode": ["src/errors/components/ErrorInfoCard.tsx"],
     "ReferenceCodeValue": ["src/errors/components/ErrorInfoCard.tsx"],
     "RemoteLoggingSessionIdCopy": ["src/screens/Developer.tsx"],
@@ -116,6 +121,12 @@
   "derived": [
     {
       "src/screens/IASEnvironment.tsx": "environmentTestId(name)"
+    },
+    {
+      "src/screens/LegalDocument.tsx": "`${document}Document`"
+    },
+    {
+      "src/screens/LegalDocument.tsx": "`${document}Title`"
     }
   ]
 }
