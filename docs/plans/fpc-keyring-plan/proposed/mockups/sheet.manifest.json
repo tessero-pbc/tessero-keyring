@@ -1,0 +1,21 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/fpc-keyring-plan/proposed/mockups",
+  "layout": 1,
+  "tokens": "d74c55633a62",
+  "columns": 3,
+  "width": 1968,
+  "height": 2616,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "945ab0bbd32a3f9367ddd3f2e547a23be0567964d3096416290088987d54e3cf"
+  },
+  "svgs": {
+    "01-search-contacts.svg": "107c22825a2c9f76321fe01e6922094ed3ced014fd6d9cc3ef3d0c57216ab4d0",
+    "02-search-no-match.svg": "e76a074b11179ac34ad5a515772821a44c0c74e68da45eda42b5f56338952ee4",
+    "03-contact-notes.svg": "dd08da2877a45745f015daf111c4a29919ddb786a96f28e7b8e0d645783f4265",
+    "04-note-editor.svg": "c0f3def38083b618ecb89af49c13f1b89a1562dce8e42f0b684fe938bc5d7c42",
+    "05-web-space-files.svg": "7ed57b1be374451e6afde589f78401caf9a3a363a6195dd810f928beec961ff1",
+    "06-delete-file.svg": "3eab197195f34aa2f9bd70cd990f486db633e915e1862f519d50abaf73918663",
+    "07-delete-web-space.svg": "facb8c0834b5b3739f779de86428fd0a92f2579cf575c1ae1eedec5019e01c67"
+  }
+}
