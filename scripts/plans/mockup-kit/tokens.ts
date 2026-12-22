@@ -1,22 +1,27 @@
-// tokens.ts — the Tessero Keyring theme values plan mockups are drawn with (docs/plans/CLAUDE.md, "Diagrams and mockups").
+// tokens.ts — the theme values plan mockups are drawn with (docs/plans/CLAUDE.md, "Diagrams and mockups").
 //
 // Each token is the value the app renders, plus anchors: the source file, the blocks to step into, and a pattern
 // that must match there. A pattern with a capture group must capture exactly the token's value; one without (an
-// alias such as `primary: BrandColors.ink`) must simply still be there; one marked `absent` must not match (no
-// override has appeared that would change the value). `tokens.test.ts` checks every anchor against the real
-// source, so a theme change fails the test until this file is updated, and updating it changes `fingerprint()`,
-// which check-plans.ts uses to flag every mockup drawn with the old values.
+// alias such as `backgroundColor: ColorPalette.brand.primary`) must simply still be there; one marked `absent` must
+// not match (nothing has appeared that would change the value). `tokens.test.ts` checks every anchor against the
+// real source, so a theme change fails the test until the tokens are updated, and updating them changes
+// `fingerprint()`, which check-plans.ts uses to flag every mockup drawn with the old values.
 //
-// The app's theme is `TesseroTheme` (app/src/theme.ts): the older Keyring theme (app/src/keyring-theme) with each
-// colour swapped for its Tessero role, each text style moved to IBM Plex Sans by weight, and a few explicit
-// overrides (app/src/tessero-theme/theme.ts). So a value is anchored along the whole way to the screen:
-//   - a brand colour or font: its definition in packages/core/src/brand-tokens.ts, and the line that gives it
-//     this role (an override, the KEYRING_TO_TESSERO swap, or a component's own use of BrandColors/BrandFonts);
-//   - a size or shape: the Keyring theme that defines it, and no Tessero override of it.
-// The values are snapshots rather than an evaluated theme because building the theme needs React Native to load.
-// Tessero Keyring has one theme, light; there is no dark variant.
+// This file is on a shared path, so it names no product: the brand comes from the pack brands/active.json names.
+// The tokens are two layers:
+//   - `baseTokens`: the shared Keyring theme (app/src/keyring-theme), which every app theme is built from, and the
+//     framework's components, theme and strings. Where shared code reads a brand colour (`BrandColors` in
+//     packages/core/src/brand-tokens.ts), the value is the pack's own, read from brands/<brand>/theme.ts.
+//   - the pack's changes, in brands/<brand>/mockup-tokens.mjs when the pack has one: a default export
+//     `({ at, none, t, pack, base }) => ({ name: token, … })` that replaces base tokens and may add its own, anchored
+//     to the pack's own theme files. A pack without one draws with the base.
+// The values are snapshots rather than an evaluated theme because the effective theme is built at run time and needs
+// React Native to load. There is one theme, light; no dark variant.
 
 import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export interface Anchor {
   file: string // repo-relative
@@ -30,117 +35,116 @@ export interface Token {
   anchors: Anchor[]
 }
 
+/** A brand pack as the tokens read it: brands/<name>/theme.ts, brand.json and the colours shared code imports. */
+export interface Pack {
+  name: string
+  dir: string // repo-relative, brands/<name>
+  theme: Record<'palette' | 'derived' | 'status' | 'roles' | 'fonts', Record<string, string>>
+  values: Record<string, unknown> // brand.json
+  colors: Record<string, string> // as packages/core/src/brand-tokens.ts builds BrandColors from the theme
+}
+
 const KT = 'app/src/keyring-theme/theme.ts'
-const TT = 'app/src/tessero-theme/theme.ts'
-const APP_THEME = 'app/src/theme.ts'
-const BRAND = 'packages/core/src/brand-tokens.ts'
 const HEADER = 'app/src/keyring-theme/components/GradientHeaderBackground.tsx'
 const CARD = 'packages/core/src/modules/vrc/components/ContactCard.tsx'
 const LAYERS = 'packages/core/src/modules/vrc/components/RelationshipLayers.tsx'
 const SHEET = 'packages/core/src/components/listItems/DeleteChatSheet.tsx'
 const BT = 'packages/core/src/theme.ts'
 const INFOBOX = 'packages/core/src/components/misc/InfoBox.tsx'
-const TABSTACK = 'packages/core/src/navigators/TabStack.tsx'
 const BIFOLD_EN = 'packages/core/src/localization/en/en.json'
 const APP_EN = 'app/src/localization/en/index.ts'
+const BRAND_TOKENS = 'packages/core/src/brand-tokens.ts'
 
-const at = (file: string, path: string[], pattern: RegExp): Anchor => ({ file, path, pattern })
-const none = (file: string, path: string[], pattern: RegExp): Anchor => ({ file, path, pattern, absent: true })
-const t = (value: string | number, ...anchors: Anchor[]): Token => ({ value, anchors })
+export const at = (file: string, path: string[], pattern: RegExp): Anchor => ({ file, path, pattern })
+export const none = (file: string, path: string[], pattern: RegExp): Anchor => ({ file, path, pattern, absent: true })
+export const t = (value: string | number, ...anchors: Anchor[]): Token => ({ value, anchors })
 
-const HEX = "'(#[0-9A-Fa-f]{6})'"
-const PALETTE = ['export const BrandPalette']
-const DERIVED = ['export const BrandDerived']
-/** A colour's definition in brand-tokens.ts. */
-const brand = (block: string[], name: string): Anchor => at(BRAND, block, new RegExp(`\\b${name}: ${HEX}`))
-const INK = brand(PALETTE, 'ink')
-const CREAM = brand(PALETTE, 'cream')
-const SOFT = brand(PALETTE, 'soft')
-const MUTED = brand(PALETTE, 'muted')
-const MUTED_TEXT = brand(DERIVED, 'mutedText')
-const ERROR = brand(['export const BrandStatus'], 'error')
-/** A role in the Tessero palette (`TesseroColorPalette`). */
-const role = (group: 'brand' | 'semantic' | 'grayscale', line: RegExp): Anchor => at(TT, ['export const TesseroColorPalette', `  ${group}: {`], line)
-/** A Keyring colour and the Tessero colour the theme swaps it for. */
-const swap = (from: string, to: string): Anchor => at(TT, ['export const KEYRING_TO_TESSERO'], new RegExp(`'${from}': BrandColors\\.${to},`))
-/** A Keyring colour the theme does not swap. */
-const kept = (from: string): Anchor => none(TT, ['export const KEYRING_TO_TESSERO'], new RegExp(`'${from}':`, 'i'))
-/** No explicit Tessero override of `key` (a top-level part of the theme), so the Keyring value stands. */
-const noOverride = (key: string): Anchor => none(TT, ['export const TesseroOverrides'], new RegExp(`^  ${key}\\b`, 'm'))
-/** No Tessero override of one text style. */
-const noTextOverride = (style: string): Anchor => none(TT, ['export const TesseroOverrides', '  TextTheme: {'], new RegExp(`\\b${style}:`))
-/** A size or shape from a Keyring theme block, which Tessero leaves as it is. */
-const keyring = (key: string, path: string[], pattern: RegExp): Anchor[] => [at(KT, path, pattern), noOverride(key)]
-const textSize = (style: string): Anchor[] => [at(KT, ['export const TextTheme', `  ${style}: {`], /fontSize: (\d+)/), noTextOverride(style)]
-const button = (block: string, pattern: RegExp): Anchor[] => keyring('Buttons', ['export const Buttons', `  ${block}: {`], pattern)
+/** The theme groups BrandColors spreads, in its order: a later group's key wins. */
+const COLOR_GROUPS = ['palette', 'derived', 'status', 'roles'] as const
+
+/**
+ * Anchors for a colour shared code reads as `BrandColors.<name>`: its value in the pack's theme.ts, and the line of
+ * brand-tokens.ts that puts the pack's group into BrandColors.
+ */
+export const packColor = (pack: Pack, name: string): Anchor[] => {
+  const group = [...COLOR_GROUPS].reverse().find((g) => name in (pack.theme[g] ?? {}))
+  if (!group) throw new Error(`${pack.dir}/theme.ts has no colour "${name}"`)
+  const spread = group === 'roles' ? /\.\.\.brand\.theme\.roles,/ : new RegExp(`\\.\\.\\.Brand${group[0].toUpperCase()}${group.slice(1)},`)
+  return [
+    at(`${pack.dir}/theme.ts`, [`  ${group}: {`], new RegExp(`\\b${name}: '(#[0-9A-Fa-f]{6})'`)),
+    at(BRAND_TOKENS, ['export const BrandColors'], spread),
+  ]
+}
+
+/** A pack's font as shared code reads it, `BrandFonts.<name>`: its value in the pack's theme.ts, and brand-tokens.ts. */
+export const packFont = (pack: Pack, name: string): Anchor[] => [
+  at(`${pack.dir}/theme.ts`, ['  fonts: {'], new RegExp(`\\b${name}: '([\\w-]+)'`)),
+  at(BRAND_TOKENS, [], /export const BrandFonts = brand\.theme\.fonts\b/),
+]
 
 export const THEME = 'light' as const
 
-export const TOKENS = {
-  // The theme the app runs: everything below is read through it.
-  'theme.name': t('tessero', at(APP_THEME, [], /themes: ITheme\[\] = \[TesseroTheme\]/), at(TT, [], /TesseroThemeName = '(\w+)'/)),
+export const baseTokens = (pack: Pack): Record<string, Token> => ({
+  // Palette (KT: brand constants, GrayscaleColors, BrandColors, NotificationColors).
+  'color.primary': t('#622C62', at(KT, [], /const BRAND_PURPLE = '(#[0-9A-Fa-f]{6})'/), at(KT, ['export const BrandColors'], /primary: BRAND_PURPLE,/)),
+  'color.secondary': t('#4D7A8B', at(KT, [], /const HARVARD_BLUE = '(#[0-9A-Fa-f]{6})'/), at(KT, ['export const BrandColors'], /secondary: HARVARD_BLUE,/)),
+  'color.text': t('#010B13', at(KT, [], /const BKC_BLACK = '(#[0-9A-Fa-f]{6})'/), at(KT, ['export const BrandColors'], /text: BKC_BLACK,/)),
+  'color.darkGrey': t('#4A4A4A', at(KT, [], /const NEUTRAL_CHARCOAL_GRAY = '(#[0-9A-Fa-f]{6})'/)),
+  'color.mediumGrey': t('#666666', at(KT, [], /const MEDIUM_GRAY = '(#[0-9A-Fa-f]{6})'/)),
+  'color.lightGrey': t('#D3D3D3', at(KT, ['export const GrayscaleColors'], /lightGrey: '(#[0-9A-Fa-f]{6})'/)),
+  'color.white': t('#FFFFFF', at(KT, ['export const GrayscaleColors'], /white: '(#[0-9A-Fa-f]{6})'/)),
+  'color.background': t('#F5F5F5', at(KT, ['export const BrandColors'], /primaryBackground: '(#[0-9A-Fa-f]{6})'/)),
+  'color.modalBackground': t('#FFFFFF', at(KT, ['export const BrandColors'], /modalPrimaryBackground: GrayscaleColors\.white,/)),
+  'color.error': t('#D21E30', at(KT, [], /const BRIGHT_CRIMSON = '(#[0-9A-Fa-f]{6})'/)),
+  'notice.error.fill': t('#FDF0F1', at(KT, ['export const NotificationColors'], /\berror: '(#[0-9A-Fa-f]{6})'/)),
+  'notice.error.border': t('#D21E30', at(KT, ['export const NotificationColors'], /errorBorder: BRIGHT_CRIMSON,/)),
+  'notice.error.text': t('#4A0D15', at(KT, ['export const NotificationColors'], /errorText: '(#[0-9A-Fa-f]{6})'/)),
 
-  // Palette.
-  'color.primary': t('#1E1A16', INK, role('brand', /\bprimary: BrandColors\.ink,/)),
-  'color.secondary': t('#1E1A16', INK, role('brand', /\bsecondary: BrandColors\.ink,/)),
-  'color.text': t('#1E1A16', INK, role('brand', /\btext: BrandColors\.text,/), at(BRAND, ['export const BrandColors'], /\btext: BrandPalette\.ink,/)),
-  'color.link': t('#B4542A', brand(DERIVED, 'orangeText'), role('brand', /\blink: BrandColors\.link,/), at(BRAND, ['export const BrandColors'], /\blink: BrandDerived\.orangeText,/)),
-  'color.darkGrey': t('#1E1A16', INK, role('grayscale', /darkGrey: BrandColors\.ink,/)),
-  'color.mediumGrey': t('#75695B', MUTED_TEXT, role('grayscale', /mediumGrey: BrandColors\.mutedText,/)),
-  'color.lightGrey': t('#E2DBCE', SOFT, role('grayscale', /lightGrey: BrandColors\.soft,/)),
-  'color.white': t('#FFFFFF', role('grayscale', new RegExp(`white: ${HEX}`))),
-  'color.background': t('#FAF7F2', CREAM, role('brand', /primaryBackground: BrandColors\.cream,/)),
-  'color.modalBackground': t('#FFFFFF', at(BRAND, ['export const BrandColors'], new RegExp(`surface: ${HEX}`)), role('brand', /modalPrimaryBackground: BrandColors\.surface,/)),
-  'color.error': t('#D21E30', ERROR, role('semantic', /error: BrandColors\.error,/)),
-  // The notification error colours are Keyring's, not swapped and not overridden.
-  'notice.error.fill': t('#FDF0F1', at(KT, ['export const NotificationColors'], new RegExp(`\\berror: ${HEX}`)), kept('#FDF0F1')),
-  'notice.error.border': t('#D21E30', at(KT, [], new RegExp(`const BRIGHT_CRIMSON = ${HEX}`)), at(KT, ['export const NotificationColors'], /errorBorder: BRIGHT_CRIMSON,/), kept('#D21E30')),
-  'notice.error.text': t('#4A0D15', at(KT, ['export const NotificationColors'], new RegExp(`errorText: ${HEX}`)), kept('#4A0D15')),
+  // Type (KT TextTheme). Every style uses one family; headerTitle sets none, so it is the system font.
+  'font.family': t('SourceSans3-Regular', at(KT, ['export const TextTheme', 'normal: {'], /fontFamily: '([\w-]+)'/)),
+  'text.color': t('#4A4A4A', at(KT, ['export const TextTheme', 'normal: {'], /color: ColorPalette\.grayscale\.darkGrey,/)),
+  'text.normal.size': t(18, at(KT, ['export const TextTheme', 'normal: {'], /fontSize: (\d+)/)),
+  'text.headingOne.size': t(38, at(KT, ['export const TextTheme', 'headingOne: {'], /fontSize: (\d+)/)),
+  'text.headingThree.size': t(26, at(KT, ['export const TextTheme', 'headingThree: {'], /fontSize: (\d+)/)),
+  'text.headingFour.size': t(21, at(KT, ['export const TextTheme', 'headingFour: {'], /fontSize: (\d+)/)),
+  'text.labelSubtitle.size': t(14, at(KT, ['export const TextTheme', 'labelSubtitle: {'], /fontSize: (\d+)/)),
+  'text.headerTitle.size': t(20, at(KT, ['export const TextTheme', 'headerTitle: {'], /fontSize: (\d+)/)),
+  'text.headerTitle.weight': t('bold', at(KT, ['export const TextTheme', 'headerTitle: {'], /fontWeight: '(\w+)'/)),
+  'text.headerTitle.color': t('#FFFFFF', at(KT, ['export const TextTheme', 'headerTitle: {'], /color: ColorPalette\.brand\.headerText,/), at(KT, ['export const BrandColors'], /headerText: GrayscaleColors\.white,/)),
 
-  // Type. Plex Sans by weight; the large titles (headingOne) are Newsreader. No fontWeight: each face is its own name.
-  'font.family': t('IBMPlexSans', at(BRAND, ['export const BrandFonts'], /regular: '([\w-]+)'/), at(TT, ['export const fontFor'], /return BrandFonts\.regular/)),
-  'font.semiBold': t('IBMPlexSans-SmBld', at(BRAND, ['export const BrandFonts'], /semiBold: '([\w-]+)'/), at(TT, ['export const fontFor'], /return BrandFonts\.semiBold/)),
-  'font.display': t('Newsreader16pt-Regular', at(BRAND, ['export const BrandFonts'], /display: '([\w-]+)'/), at(TT, [], /const display = \{ fontFamily: BrandFonts\.display,/)),
-  'text.color': t('#1E1A16', INK, at(KT, ['export const TextTheme', 'normal: {'], /color: ColorPalette\.grayscale\.darkGrey,/), at(KT, [], /const NEUTRAL_CHARCOAL_GRAY = '#4A4A4A'/), swap('#4A4A4A', 'ink')),
-  'text.normal.size': t(18, ...textSize('normal')),
-  'text.headingOne.size': t(34, at(TT, ['export const TesseroOverrides', '  TextTheme: {'], /headingOne: \{ \.\.\.display, fontSize: (\d+)/)),
-  'text.headingThree.size': t(26, ...textSize('headingThree')),
-  'text.headingFour.size': t(21, ...textSize('headingFour')),
-  'text.labelSubtitle.size': t(14, ...textSize('labelSubtitle')),
-  'text.headerTitle.size': t(20, at(KT, ['export const TextTheme', 'headerTitle: {'], /fontSize: (\d+)/), none(TT, ['export const TesseroOverrides', 'headerTitle: {'], /fontSize/)),
-  'text.headerTitle.color': t('#FAF7F2', CREAM, at(TT, ['export const TesseroOverrides', 'headerTitle: {'], /color: BrandColors\.cream/)),
-  'text.headerTitle.font': t('IBMPlexSans-SmBld', at(BRAND, ['export const BrandFonts'], /semiBold: '([\w-]+)'/), at(TT, ['export const TesseroOverrides', 'headerTitle: {'], /fontFamily: BrandFonts\.semiBold/)),
+  // Spacing (KT Spacing; ScreenWrapper pads with md).
+  'space.md': t(16, at(KT, ['export const Spacing'], /md: (\d+)/)),
+  'space.lg': t(24, at(KT, ['export const Spacing'], /lg: (\d+)/)),
 
-  // Spacing (ScreenWrapper pads with md).
-  'space.md': t(16, ...keyring('Spacing', ['export const Spacing'], /md: (\d+)/)),
-  'space.lg': t(24, ...keyring('Spacing', ['export const Spacing'], /lg: (\d+)/)),
+  // Header (GradientHeaderBackground): its gradient stops are all the pack's ink, behind a white HeaderTitle.
+  'header.gradient.0': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.ink\b/)),
+  'header.gradient.1': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.\w+, BrandColors\.ink\b/)),
+  'header.gradient.2': t(pack.colors.ink, ...packColor(pack, 'ink'), at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.\w+, BrandColors\.\w+, BrandColors\.ink\]/)),
+  'header.gradient.stop1': t(0.50962, at(HEADER, [], /GRADIENT_LOCATIONS = \[[\d.]+, ([\d.]+)/)),
+  'header.text': t('#FFFFFF', at(KT, ['export const BrandColors'], /headerText: GrayscaleColors\.white,/)),
 
-  // Header: flat ink (GradientHeaderBackground draws one colour three times) behind a cream HeaderTitle.
-  'header.fill': t('#1E1A16', INK, at(HEADER, [], /GRADIENT_COLORS = \[BrandColors\.ink, BrandColors\.ink, BrandColors\.ink\]/)),
-  'header.text': t('#FAF7F2', CREAM, role('brand', /headerIcon: BrandColors\.cream,/), role('brand', /headerText: BrandColors\.cream,/)),
+  // Buttons (KT Buttons; Button.tsx). Heights follow from padding + lineHeight 24 (+ border).
+  'button.primary.fill': t('#622C62', at(KT, ['export const Buttons', '  primary: {'], /backgroundColor: ColorPalette\.brand\.primary,/)),
+  'button.primary.radius': t(10, at(KT, ['export const Buttons', '  primary: {'], /borderRadius: (\d+)/)),
+  'button.primary.paddingVertical': t(12, at(KT, ['export const Buttons', '  primary: {'], /paddingVertical: (\d+)/)),
+  'button.text.lineHeight': t(24, at(KT, ['export const Buttons', '  primaryText: {'], /lineHeight: (\d+)/)),
+  'button.primary.text': t('#FFFFFF', at(KT, ['export const Buttons', '  primaryText: {'], /color: ColorPalette\.brand\.buttonText,/)),
+  'button.primary.textWeight': t('bold', at(KT, ['export const Buttons', '  primaryText: {'], /fontWeight: '(\w+)'/)),
+  'button.primary.shadowColor': t('#000000', at(KT, ['export const Buttons', '  primary: {'], /shadowColor: '(#[0-9A-Fa-f]{6})'/)),
+  'button.primary.shadowOffsetY': t(4, at(KT, ['export const Buttons', '  primary: {'], /shadowOffset: \{ width: 0, height: (\d+) \}/)),
+  'button.primary.shadowRadius': t(4, at(KT, ['export const Buttons', '  primary: {'], /shadowRadius: (\d+)/)),
+  'button.primary.shadowOpacity': t(0.15, at(KT, ['export const Buttons', '  primary: {'], /shadowOpacity: ([\d.]+)/)),
+  'button.secondary.radius': t(10, at(KT, ['export const Buttons', '  secondary: {'], /borderRadius: (\d+)/)),
+  'button.secondary.padding': t(16, at(KT, ['export const Buttons', '  secondary: {'], /padding: (\d+)/)),
+  'button.secondary.border': t(2, at(KT, ['export const Buttons', '  secondary: {'], /borderWidth: (\d+)/)),
+  'button.secondary.borderColor': t('#622C62', at(KT, ['export const Buttons', '  secondary: {'], /borderColor: ColorPalette\.brand\.primary,/)),
+  'button.secondary.text': t('#622C62', at(KT, ['export const Buttons', '  secondaryText: {'], /color: ColorPalette\.brand\.primary,/)),
+  'button.tertiary.padding': t(16, at(BT, ['tertiary: {'], /padding: (\d+)/)),
 
-  // Buttons (Button.tsx). Heights follow from padding + lineHeight 24 (+ border).
-  'button.primary.fill': t('#1E1A16', INK, ...button('primary', /backgroundColor: ColorPalette\.brand\.primary,/), at(KT, [], /const BRAND_PURPLE = '#622C62'/), swap('#622C62', 'ink')),
-  'button.primary.radius': t(10, ...button('primary', /borderRadius: (\d+)/)),
-  'button.primary.paddingVertical': t(12, ...button('primary', /paddingVertical: (\d+)/)),
-  'button.text.lineHeight': t(24, ...button('primaryText', /lineHeight: (\d+)/)),
-  // White, not the palette's cream: the button styles are built from Keyring's palette, and whites are not swapped.
-  'button.primary.text': t('#FFFFFF', ...button('primaryText', /color: ColorPalette\.brand\.buttonText,/), at(KT, ['export const BrandColors'], /buttonText: GrayscaleColors\.white,/), at(KT, ['export const GrayscaleColors'], new RegExp(`white: ${HEX}`)), kept('#FFFFFF')),
-  'button.primary.shadowColor': t('#1E1A16', INK, ...button('primary', /shadowColor: '#000000'/), swap('#000000', 'ink')),
-  'button.primary.shadowOffsetY': t(4, ...button('primary', /shadowOffset: \{ width: 0, height: (\d+) \}/)),
-  'button.primary.shadowRadius': t(4, ...button('primary', /shadowRadius: (\d+)/)),
-  'button.primary.shadowOpacity': t(0.15, ...button('primary', /shadowOpacity: ([\d.]+)/)),
-  'button.secondary.radius': t(10, ...button('secondary', /borderRadius: (\d+)/)),
-  'button.secondary.padding': t(16, ...button('secondary', /padding: (\d+)/)),
-  'button.secondary.border': t(2, ...button('secondary', /borderWidth: (\d+)/)),
-  'button.secondary.borderColor': t('#1E1A16', INK, ...button('secondary', /borderColor: ColorPalette\.brand\.primary,/), swap('#622C62', 'ink')),
-  'button.secondary.text': t('#1E1A16', INK, ...button('secondaryText', /color: ColorPalette\.brand\.primary,/), swap('#622C62', 'ink')),
-  'button.tertiary.padding': t(16, at(BT, ['tertiary: {'], /padding: (\d+)/), none(KT, ['export const Buttons'], /^  tertiary:/m), noOverride('Buttons')),
-
-  // Contact card (ContactCard): the list row shape used for people and phones. Its styles are its own.
-  'card.fill': t('#FAF7F2', CREAM, at(BRAND, ['export const BrandColors'], /background: BrandPalette\.cream,/), at(CARD, [], /const CARD_BG = BrandColors\.background\b/)),
+  // Contact card (ContactCard): the list row shape used for people and phones. Its ground and avatar are pack colours.
+  'card.fill': t(pack.colors.background, ...packColor(pack, 'background'), at(CARD, [], /const CARD_BG = BrandColors\.background\b/)),
   'card.border': t('rgba(170, 170, 170, 0.4)', at(CARD, [], /const CARD_BORDER = '(rgba\([^)]*\))'/)),
-  'card.avatar': t('#EFE8DC', brand(DERIVED, 'tint'), at(CARD, [], /const AVATAR_BG = BrandColors\.tint\b/)),
+  'card.avatar': t(pack.colors.tint, ...packColor(pack, 'tint'), at(CARD, [], /const AVATAR_BG = BrandColors\.tint\b/)),
   'card.name': t('#010B13', at(CARD, [], /const NAME_COLOR = '(#[0-9A-Fa-f]{6})'/)),
   'card.height': t(62, at(CARD, ['itemContainer: {'], /height: (\d+)/)),
   'card.radius': t(12, at(CARD, ['itemContainer: {'], /borderRadius: (\d+)/)),
@@ -155,15 +159,12 @@ export const TOKENS = {
   'card.shadowRadius': t(4, at(CARD, ['itemContainer: {', 'ios: {'], /shadowRadius: (\d+)/)),
   'card.avatarIcon': t('#666666', at(CARD, [], /<Icon name="account-outline" size=\{22\} color="(#[0-9A-Fa-f]{6})"/)),
 
-  // Tab bar (TabTheme; TabStack.tsx draws a 20-24 icon over a 14 label).
-  'tab.fill': t('#1E1A16', INK, at(TT, ['export const TesseroOverrides', 'TabTheme: {'], /tabBarStyle: \{ backgroundColor: BrandColors\.ink \}/)),
-  'tab.height': t(55, at(KT, ['export const TabTheme', 'tabBarStyle: {'], /height: (\d+)/), none(TT, ['export const TesseroOverrides', 'TabTheme: {'], /height:/)),
-  'tab.active': t('#FAF7F2', CREAM, at(TT, ['export const TesseroOverrides', 'TabTheme: {'], /tabBarActiveTintColor: BrandColors\.cream,/)),
-  'tab.inactive': t('#B4A897', MUTED, at(TT, ['export const TesseroOverrides', 'TabTheme: {'], /tabBarInactiveTintColor: BrandColors\.muted,/)),
-  'tab.label.size': t(14, at(KT, ['export const TextTheme', '  label: {'], /fontSize: (\d+)/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /\.\.\.TextTheme\.label,/), noTextOverride('label')),
-  // The focused label is not bolder: TabStack takes TextTheme.bold.fontWeight, which the Tessero theme removes, and
-  // the family comes from tabBarTextStyle (weight 'normal', so Plex Regular).
-  'tab.label.font': t('IBMPlexSans', at(BRAND, ['export const BrandFonts'], /regular: '([\w-]+)'/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /fontWeight: 'normal',/), at(TABSTACK, [], /fontWeight: focused \? TextTheme\.bold\.fontWeight : TextTheme\.normal\.fontWeight/), at(TT, ['export const remapThemeValue'], /delete out\.fontWeight/)),
+  // Tab bar (KT TabTheme; TabStack.tsx draws a 20-24 icon over a 14 label, bold when focused).
+  'tab.fill': t('#010B13', at(KT, ['export const TabTheme', 'tabBarStyle: {'], /backgroundColor: BKC_BLACK,/)),
+  'tab.height': t(55, at(KT, ['export const TabTheme', 'tabBarStyle: {'], /height: (\d+)/)),
+  'tab.active': t('#FFFFFF', at(KT, ['export const TabTheme'], /tabBarActiveTintColor: ColorPalette\.grayscale\.white,/)),
+  'tab.inactive': t('#666666', at(KT, ['export const TabTheme'], /tabBarInactiveTintColor: ColorPalette\.grayscale\.mediumGrey,/)),
+  'tab.label.size': t(14, at(KT, ['export const TextTheme', '  label: {'], /fontSize: (\d+)/), at(KT, ['export const TabTheme', 'tabBarTextStyle: {'], /\.\.\.TextTheme\.label,/)),
   'tab.label.contacts': t('Contacts', at(BIFOLD_EN, ['"TabStack": {'], /"Contacts": "([^"]+)"/)),
   'tab.label.messages': t('Message', at(BIFOLD_EN, ['"TabStack": {'], /"Messages": "([^"]+)"/)),
   'tab.label.qrCode': t('QR Code', at(BIFOLD_EN, ['"TabStack": {'], /"QRCode": "([^"]+)"/)),
@@ -179,19 +180,56 @@ export const TOKENS = {
   'infobox.border': t(1, at(INFOBOX, ['container: {'], /borderWidth: (\d+)/)),
   'infobox.padding': t(10, at(INFOBOX, ['container: {'], /padding: (\d+)/)),
   'infobox.iconSize': t(30, at(INFOBOX, [], /const iconSize = (\d+)/)),
-  'notice.error.icon': t('#D21E30', at(KT, [], new RegExp(`const BRIGHT_CRIMSON = ${HEX}`)), at(KT, ['export const NotificationColors'], /errorIcon: BRIGHT_CRIMSON,/), kept('#D21E30')),
+  'notice.error.icon': t('#D21E30', at(KT, ['export const NotificationColors'], /errorIcon: BRIGHT_CRIMSON,/)),
 
   // Bottom sheet (DeleteChatSheet inside SafeAreaModal).
   'sheet.backdrop': t('rgba(1,11,19,0.42)', at(SHEET, ['back: {'], /backgroundColor: '(rgba\([^)]*\))'/)),
   'sheet.radius': t(20, at(SHEET, ['sheet: {'], /borderTopLeftRadius: (\d+)/)),
   'sheet.padding': t(20, at(SHEET, ['sheet: {'], /padding: (\d+)/)),
   'sheet.gap': t(14, at(SHEET, ['sheet: {'], /gap: (\d+)/)),
-} satisfies Record<string, Token>
+})
 
-export type TokenName = keyof typeof TOKENS
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
-/** A token's value. */
-export const tok = <N extends TokenName>(name: N): (typeof TOKENS)[N]['value'] => TOKENS[name].value
+/** The pack brands/active.json names. */
+export const activeBrand = (root: string = ROOT): string => {
+  const { brand } = JSON.parse(fs.readFileSync(path.join(root, 'brands', 'active.json'), 'utf8'))
+  if (typeof brand !== 'string' || !/^[a-z0-9-]+$/.test(brand)) throw new Error(`brands/active.json must name a pack folder, got ${JSON.stringify(brand)}`)
+  return brand
+}
+
+/** Reads brands/<name>/: its theme.ts and brand.json. */
+export const loadPack = async (name: string, root: string = ROOT): Promise<Pack> => {
+  const dir = `brands/${name}`
+  const { theme } = await import(pathToFileURL(path.join(root, dir, 'theme.ts')).href)
+  const values = JSON.parse(fs.readFileSync(path.join(root, dir, 'brand.json'), 'utf8'))
+  const colors = Object.assign({}, ...COLOR_GROUPS.map((g) => theme[g] ?? {}))
+  return { name, dir, theme, values, colors }
+}
+
+/** The tokens a pack draws with: the base, then the pack's own mockup-tokens.mjs when it has one. */
+export const tokensFor = async (pack: Pack, root: string = ROOT): Promise<Record<string, Token>> => {
+  const base = baseTokens(pack)
+  const own = path.join(root, pack.dir, 'mockup-tokens.mjs')
+  if (!fs.existsSync(own)) return base
+  const changes = (await import(pathToFileURL(own).href)).default({ at, none, t, pack, base, packColor, packFont })
+  return { ...base, ...changes }
+}
+
+export const PACK = await loadPack(activeBrand())
+
+/** The active pack's tokens. */
+export const TOKENS: Record<string, Token> = await tokensFor(PACK)
+
+export type TokenName = string
+
+/** A token's value. Throws on a name the active pack's tokens do not have. */
+export const tok = (name: TokenName): string | number => {
+  const token = TOKENS[name]
+  if (!token) throw new Error(`no mockup token "${name}" for the ${PACK.dir} pack (scripts/plans/mockup-kit/tokens.ts)`)
+  return token.value
+}
+
 
 /** The text of the block that opens at `start`: up to the line, at the same or less indentation, that closes it. */
 const blockAt = (text: string, start: number): string => {
@@ -216,9 +254,8 @@ export const checkAnchor = (token: Token, anchor: Anchor, source: string): strin
     scope = blockAt(scope, i)
   }
   const m = anchor.pattern.exec(scope)
-  const where = `${anchor.file}${anchor.path.length ? ` (${anchor.path.join(' › ')})` : ''}`
-  if (anchor.absent) return m ? `${anchor.pattern} now matches in ${where}: it changes this value` : null
-  if (!m) return `${anchor.pattern} no longer matches in ${where}`
+  if (anchor.absent) return m ? `${anchor.pattern} now matches in ${anchor.file}${anchor.path.length ? ` (${anchor.path.join(' › ')})` : ''}: "${m[0]}"` : null
+  if (!m) return `${anchor.pattern} no longer matches in ${anchor.file}${anchor.path.length ? ` (${anchor.path.join(' › ')})` : ''}`
   if (m.length > 1 && m[1] !== undefined) {
     const norm = (v: string | number): string => String(v).toLowerCase().replace(/\s+/g, '')
     if (norm(m[1]) !== norm(token.value)) return `${anchor.file} has ${m[1]}, the token has ${token.value}`
