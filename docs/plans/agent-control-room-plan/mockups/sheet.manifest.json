@@ -7,7 +7,7 @@
   "height": 13848,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "6ba3c6240b9dd593ec24548f47a7e1dac9a5155de6a506258eb49b483f64919a"
+    "sha256": "aecff7505b9bc7929de8e0d45abd5f1d69c04eb037beb7a397098fb4d1536114"
   },
   "svgs": {
     "01-developer-switch.svg": "a5fb21a36e36cce234504584b0388e5321db0463d50c5048e6c1958e7a0c6355",
@@ -50,7 +50,7 @@
     "44-e1w-waiting.svg": "a12592374daff2cb0d5d27a45d754830a518e864552ceeda18cfbef1f24d2f05",
     "45-e1w-didnt-arrive.svg": "80946a5a9d42c3c2e9cfe2a91ca865d834fbcbf4cea7d5e0ee21d526288faf8a",
     "46-gap-e2-declined.svg": "2ac0ad4f8104bcf72241b28a092a1aa2c3d88d2f16c822bf75f359b202c68a92",
-    "47-e5-revoke-invited.svg": "7455569cbe46b6f6221e2a47a5ac3cb56859ed7e7054675c765df236c24e5ec2",
+    "47-e5-revoke-invited.svg": "43b82531f4f146ad59868b714d6b03c6562562881e39105c5eb3a7f824ac82c7",
     "48-gap-c1-locked-push.svg": "609b6ebfc387be2bb5daa144c6285d790e0aa9740607f3092a45987bdd66d8d5",
     "49-c1-locked-alert-landing.svg": "d3ce30ff5f3527d0c799550ce094198b1e4ea2b706e843ad625ac8d2eef77616",
     "50-f0c-step-up-cancelled.svg": "fc6aef06dcd42ca15673076401f999a7c4e8cbe22f6d8e92034ce3188f1c1a69",

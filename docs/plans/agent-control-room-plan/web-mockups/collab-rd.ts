@@ -25,7 +25,7 @@ const phone = (file: string, n: number, what: string, desc: string, draw: (c: Ca
   draw(c)
   put(file, c.svg(MW, MH, T(n, what), D(desc)))
 }
-/** One of the plan's own web screens with a new state drawn over it, retitled as PROPOSED. */
+/** One of the plan's own web screens with a new state drawn over it, retitled for the state it shows. */
 const overlay = (file: string, base: string, n: number, what: string, desc: string, draw: (c: Canvas) => void): void => {
   const c = new Canvas(file)
   draw(c)

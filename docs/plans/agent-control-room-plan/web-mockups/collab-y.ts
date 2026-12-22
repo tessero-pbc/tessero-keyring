@@ -26,7 +26,7 @@ const phone = (file: string, frame: string, what: string, desc: string, draw: (c
   draw(c)
   put(file, c.svg(MW, MH, T(frame, what), D(desc)))
 }
-/** One of the plan's own web screens with a new state drawn over it (a toast, a banner), retitled as PROPOSED. */
+/** One of the plan's own web screens with a new state drawn over it (a toast, a banner), retitled for the state it shows. */
 const overlay = (file: string, base: string, frame: string, what: string, desc: string, draw: (c: Canvas) => void): void => {
   const c = new Canvas(file)
   draw(c)
@@ -69,7 +69,7 @@ const inset = (c: Canvas, x: number, y: number, w: number, h: number, label: str
   c.text(label, x + 14, y + 20, { size: 11, weight: 600, fill: C.faint })
 }
 
-/** The top bar chip of a pause under way, on a phone: under the title bar (its place on a phone is PROPOSED). */
+/** The top bar chip of a pause under way, on a phone: under the title bar (its place on a phone is the drawing's). */
 const phoneChip = (c: Canvas, text: string, y: number): number => {
   const lines = wrap(text, MW - 2 * M - 44, 12, 600).length
   const h = 18 + lines * 16
@@ -165,7 +165,7 @@ const since = (c: Canvas, x: number, y: number, w: number, o: { title?: string; 
   return y + h
 }
 
-/** A notice row inside the strip: its subject, why line and buttons (§6.5 `notice` rows; the layout is PROPOSED). */
+/** A notice row inside the strip: its subject, why line and buttons (§6.5 `notice` rows; the layout is the drawing's). */
 const noticeRow = (x: number, w: number, subject: string, why: string | undefined, buttons: [string, 'primary' | 'secondary' | 'quiet'][]) => (c: Canvas, yy: number): number => {
   c.text('Notice', x + 20, yy + 22, { size: 11, weight: 650, fill: C.muted })
   c.fit(subject, x + 20, yy + 42, w - 300, { size: 14, weight: 600 })
@@ -388,7 +388,7 @@ phone('wy-05-b4u-stopped-undo.svg', 'B4u', 'the toast "Stopped agent-7." with "U
   toastP(c, 'Stopped agent-7.', 'Undo: resume')
 })
 
-/** The runners with PROPOSED "Accepts handoffs" values (§6.0 gives none), the same as wy-19's. */
+/** The runners with example "Accepts handoffs" values (§6.0 gives none), the same as wy-19's. */
 const HAND: RunnerRow[] = [
   { ...RUNNERS[0], hand: 'Accepts handoffs: critical path only' },
   { ...RUNNERS[1], hand: 'Accepts handoffs: yes' },
@@ -1025,7 +1025,7 @@ const KY: Mockup[] = [
       destructive(s, 'Revoke', b + 36)
     },
     omits: { tabBar: ABOVE },
-    notes: ['Keyring 04 is "to redraw" without Stop and Reassign. agent-9 is paused, so its button is "Resume"; "Revoke", apart from it and destructive, shows to maintainers only.', 'The "Where" and "Last push" labels follow our earlier page (proposed 05); they are the drawing\'s.'],
+    notes: ['The agent\'s page has no Stop and no Reassign (§6.3). agent-9 is paused, so its button is "Resume"; "Revoke", apart from it and destructive, shows to maintainers only.', 'The "Where" and "Last push" labels are the drawing\'s.'],
   },
   {
     file: 'ky-07-e5-revoke-invited.svg',
@@ -1041,7 +1041,7 @@ const KY: Mockup[] = [
       })
     },
     omits: { tabBar: ABOVE, primary: 'the main action is destructive, drawn in the error colour.' },
-    notes: ['For an invited agent §6.3 adds "Its permission ends." (our proposed 08 lacks it). "Revoke" asks for the app\'s step-up; the HCP grant is revoked as well and a signed revoke-agent sent.'],
+    notes: ['For an invited agent §6.3 adds "Its permission ends."; for any other agent the sheet is the same without it. "Revoke" asks for the app\'s step-up; the HCP grant is revoked as well and a signed revoke-agent sent.'],
   },
   {
     file: 'ky-08-e5-revoked.svg',
