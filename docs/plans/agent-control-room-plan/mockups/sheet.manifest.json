@@ -7,16 +7,15 @@
   "height": 3480,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "59e41652ec214749eb15f4b82c20124249955dba3ce6cf1e64da7134ed9366b5"
+    "sha256": "6b63f04add71eeb01c4f2db5986585bc5d3c9d32d4c6c0eff0a9dfe90aa14a3c"
   },
   "svgs": {
     "01-developer-switch.svg": "a5fb21a36e36cce234504584b0388e5321db0463d50c5048e6c1958e7a0c6355",
     "02-control-room.svg": "d42df8d88add22a590e84abb2faddc53771c2ebb56743040a9bedee462548dfd",
-    "03-plan.svg": "9b7dc884206a28e5a03f7b651e61015f44e5fb77e29c83d28f9a7b847e3faa78",
-    "04-agent-sheet.svg": "f84426475cd2daa0dc1bdbd4f37821fd7b6eb978594c8864ee864ee4d2fd2c47",
+    "04-agent-sheet.svg": "bbbc88fb17ffa562f394a8724570c035966b28735dcbdd1284c0ff14bfe1ec16",
     "05-pause-all.svg": "1951cfa5d0d548f65cc203d252fc1782318206738a4b1a68c119fec2e274f7dd",
     "06-needs-you.svg": "2bbe34831b67dbb237497426a5bc57d8d7f8b76bdc9f8de7c142a110a4eb9998",
-    "07-invite-agent.svg": "53927c263247b170e42300b94fc250e0649c873c60aadf3a1dc5f5fd0bfd10b9",
+    "07-invite-agent.svg": "42390f16176be57fc035a05b31a29e733b0566dc7fc12041b151cffbb2bc4ca9",
     "08-approve.svg": "5d97ce10c0d122653e34a5138fd3725870b822dbfa5ac978a9b97ae44bde1244",
     "09-invite-expired.svg": "eeea98063a95fa214f52d8bae29d19e8eb3ed9535bd5e8cb3b152e000ed0e008",
     "10-cant-reach.svg": "821ed98b5e48fcfeac3efe1a1690056dea353094a19449966c353dfa7ee73775",

@@ -162,25 +162,6 @@ export const MOCKUPS: Mockup[] = [
     notes: ['"Needs you": the urgent item, then Ana\'s waiting item with the least slack, each with its primary action (§6.5), signed in the app (step 7.23). "See all 5", beside the title, opens 06; the team line opens the board.', 'Plan rows from §6.0; read every 15 s while open. Row buttons drawn from the theme tokens. "Pause…" opens 05.'],
   },
   {
-    file: '03-plan.svg',
-    title: `A plan: progress and agents (${PLAN} §6.3, Flow F2)`,
-    draw: (s) => {
-      s.header('Example plan')
-      let y = s.layerRow('Progress', TOP, { muted: '10 of 21 steps' })
-      y = s.label('Deadline 15 Apr 2030 · On track', y - 6) + 22
-      y = section(s, 'Agents', y) + 4
-      for (const a of ["agent-3 · Ana's machine 1 · 7.6 · Waiting for a person", "agent-5 · Ana's machine 1 · 7.8 · Applying fixes", "agent-9 · Ana's machine 2 · 7.18 · Paused by Ben"]) {
-        const top = y
-        y = s.text(a, y + 8, { width: CONTENT_W - 24, lineHeight: 24 }) + 10
-        chevron(s, (top + y) / 2)
-        rule(s, y)
-        y += 2
-      }
-    },
-    omits: { tabBar: ABOVE_TABS, primary: 'rows open the agent sheet (§6.3); the screen has no main action.' },
-    notes: ['The plan: "<merged> of <total> steps", then "Deadline <date>" or "No deadline" and the chip as text; a built plan\'s chip is "Built".', 'Agent rows: "<agent> · <developer>\'s <machine label> · <step id> · <phase in words>", or "Paused by <person>". Tapping one opens 04.'],
-  },
-  {
     file: '04-agent-sheet.svg',
     title: `Agent sheet: a paused, invited agent, for a maintainer (${PLAN} §6.3, Flows E5, F3)`,
     draw: (s) => {
@@ -206,7 +187,7 @@ export const MOCKUPS: Mockup[] = [
       })
     },
     omits: { tabBar: ABOVE_TABS },
-    notes: ['Over 03. Paused, so the primary reads "Resume". The "May: …" line and "Revoke" show only for an agent invited with a VDC; "Revoke" only for a maintainer, apart from the others and drawn as destructive in the error colour (the kit has no destructive button).', 'A developer\'s "Reassign" gets "Not allowed: only a maintainer can reassign a step" (F3d).'],
+    notes: ['Paused, so the primary reads "Resume". The "May: …" line and "Revoke" show only for an agent invited with a VDC; "Revoke" only for a maintainer, apart from the others and drawn as destructive in the error colour (the kit has no destructive button).', 'A developer\'s "Reassign" gets "Not allowed: only a maintainer can reassign a step" (F3d).'],
   },
   {
     file: '05-pause-all.svg',
@@ -269,7 +250,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Continue', BOTTOM)
     },
     omits: { tabBar: ABOVE_TABS },
-    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off, with its off line; on, the line reads "On: it may merge its PRs into feat/<plan> once the merge gate passes." "Until" defaults to the tier\'s deadline, at most 7 days ahead.', '"Continue" shows "Waiting for the approval request…" until the VTA\'s consent request arrives, then 08; after 60 s, "The approval request didn\'t arrive." with "Try again" and "Cancel" (§6.3, step 7.24).'],
+    notes: ['Maintainers only. Shown after the code is scanned or pasted; the camera is not drawn.', 'Pickers, tick boxes and the switch are drawn from the theme tokens (the kit has none). The merge switch is off, with its off line; on, the line reads "On: it may merge its PRs into feat/<plan> once the merge gate passes." "Until" defaults to the plan\'s deadline, at most 7 days ahead.', '"Continue" shows "Waiting for the approval request…" until the VTA\'s consent request arrives, then 08; after 60 s, "The approval request didn\'t arrive." with "Try again" and "Cancel" (§6.3, step 7.24).'],
   },
   {
     file: '08-approve.svg',

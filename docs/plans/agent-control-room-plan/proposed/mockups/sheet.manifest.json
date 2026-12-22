@@ -7,17 +7,17 @@
   "height": 2616,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "9a3d8707f315744444321e06d583c9604a9299b78d931b5a50e3549198c716a7"
+    "sha256": "b4b5ca84abdf2cc5946fc8e332b98c26d6b295b5642dc5ef336feb37b5ebb9c3"
   },
   "svgs": {
     "01-connect.svg": "cca2cedba549db2e900df2634ca715a96c313b2a5af31cec580e7fb0acc49b53",
     "02-confirm-connect.svg": "b4f30f04bef6b788a055f7c56f682f7bf4094384b84f6965a438fe62d5b87736",
     "03-cant-verify.svg": "f42fea76e7fdafb23b68eb9a7e2601339dcbef27551477a23833e7c81e54b721",
     "04-agents-list.svg": "ff447c289c398c2c9ff45a08aa6d3d88e9a4b43b7d601e5ef8653f6b6eeefca9",
-    "05-agent-page.svg": "1e132303c472dac4a3783f6dbfb35448ac9b0886743d066312361b3a96bcfc9d",
+    "05-agent-page.svg": "76994bf05d75deca62ba78db7fe5d022ae1a7a4fdb8f0ae49e00f46de39a8c48",
     "06-pause-one.svg": "cf2330e825031aecbbad839c6e32805a90079475a17e0721c35294b8f9858291",
     "07-resume.svg": "8ee2e52344f5007f39afdb16c4eb71ff4ac443726d88be8f588d4c7f516ff8e8",
     "08-revoke.svg": "bc07b2b83965238777c8cd804ece7a34519be7c2c3f05b3fcccdd701dacc7002",
-    "09-question-card.svg": "3d10e0aba53a9b30005dc8b166611a9c58e443573885d04dd743bbe3a1ca758f"
+    "09-question-card.svg": "94e2d14425fdf110b39f2165021e478e3ac8cf0820a216607ac74a124e5c575f"
   }
 }

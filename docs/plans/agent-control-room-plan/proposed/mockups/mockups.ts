@@ -127,7 +127,7 @@ const CR: Mockup[] = [
   },
   {
     file: '05-agent-page.svg',
-    title: 'PROPOSED · The agent\'s page, no buttons in P0 (F2, "to redraw"; copy from the plan)',
+    title: 'PROPOSED · The agent\'s page, no buttons at 7.22 (F2, "to redraw"; copy from the plan)',
     draw: (s) => {
       s.header('agent-5')
       let y = s.heading('7.8 Apply review fixes', TOP)
@@ -136,8 +136,8 @@ const CR: Mockup[] = [
       y = fact(s, 'Where', "Ana's machine 1", y)
       fact(s, 'Last push', '4 min ago', y)
     },
-    omits: { tabBar: ABOVE, primary: 'P0 has no buttons on this page (F2).' },
-    notes: ['F2 says "Doing: <phase in words>". The label-and-value layout is PROPOSED. P1 adds Pause, Resume and Revoke (06 to 08).'],
+    omits: { tabBar: ABOVE, primary: 'no buttons on this page at 7.22 (F2).' },
+    notes: ['F2 says "Doing: <phase in words>". The label-and-value layout is PROPOSED. Step 7.23 adds Pause, Resume and Revoke (06 to 08).'],
   },
   {
     file: '06-pause-one.svg',
@@ -191,13 +191,13 @@ const CR: Mockup[] = [
       s.header('agent-3')
       let y = s.text('agent-3 asks:', TOP, { bold: true })
       y = s.body('Step 7.6 of Example plan needs your decision before it can go on: keep the old endpoint?', y + 6) + 12
-      y = fact(s, 'Its recommendation', 'Keep it until P1 ships, then remove it.', y)
+      y = fact(s, 'Its recommendation', 'keep it for now and remove it once clients have moved', y)
       y = s.primaryButton('Accept assumption', BOTTOM - 120)
       y = s.secondaryButton('Not now', y + 12)
       s.tertiaryButton('Open on the board', y + 8)
     },
     omits: { tabBar: ABOVE },
-    notes: ['"Accept assumption" asks for the app\'s step-up, then sends a signed accept-assumption, and the screen reads "Accepted. agent-3 carries on."', 'The recommendation text is an invented example.'],
+    notes: ['"Accept assumption" asks for the app\'s step-up, then sends a signed accept-assumption, and the screen reads "Accepted. agent-3 carries on."', 'The recommendation is the plan\'s example data (§6.0).'],
   },
 ]
 
