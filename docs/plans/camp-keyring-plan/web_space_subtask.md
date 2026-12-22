@@ -123,7 +123,7 @@ What talks to what. The host and the grantee are extension points; with neither 
 
 | Decision | Who | When | Why |
 |---|---|---|---|
-| The plan drives straight to completion of everything the CAMP plan and the capabilities sheet request, with one release gate at the end and non-blocking tryouts before it; copying a draft into a group room, valuable but not requested, is not in this plan | Brendan | 2026-12-22 | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
+| The plan drives straight to completion of everything the CAMP plan and the capabilities sheet request, with one release gate at the end and non-blocking tryouts before it; copying a draft into a group room, valuable but not requested, is not in this plan | Keyring maintainers | Rev 3 (§12) | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
 | A grantee the person revoked stays refused when it asks again, until the block is lifted on the VTA; Keyring does not lift it | Keyring maintainers | Rev 1 (§12) | The VTA keeps a revocation record (VTI-ACL-083 to -087), and no online lift is served yet (§3.3, VTI-Q66) |
 | The VTA controls access to the web space; the host checks every request with the VTA | Keyring maintainers | Rev 1 (§12) | One place decides and can end access at once (§3.1) |
 | Fit the W3C CCG PWS draft: a folder is a Collection, the reference host is what 7.5 runs against, and where the draft has no answer (status check, purpose, pointer digest) we assume and ask its editors (VTI-Q64) | Keyring maintainers | Rev 1 (§12) | A host anyone can run, without waiting on the draft (§1.3, §3.6) |

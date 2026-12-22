@@ -78,7 +78,7 @@ Not drawn: no mockups yet; the screens extend existing ones (the contacts list, 
 
 | Decision | Who | When | Why |
 |---|---|---|---|
-| The plan drives straight to completion of the rows it schedules, with one release gate at the end and non-blocking tryouts before it; real devices are required only at the gate | Brendan | 2026-12-22 | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
+| The plan drives straight to completion of the rows it schedules, with one release gate at the end and non-blocking tryouts before it; real devices are required only at the gate | Keyring maintainers | Rev 3 (§12) | No time is spent on intermediate releases; the trade-off is that there is no guaranteed releasable stopping point before the gate (§7.0) |
 | The sheet's plan points to the CAMP subtask plans and adds only what the sheet needs beyond them | Keyring maintainers | Rev 1 (§12) | One owner per screen, and CAMP's deliverable stays whole (§1) |
 | A contact's note stays on the phone and is never sent | Keyring maintainers | Rev 1 (§12) | The row asks for the person's own notes; nothing needs to share them (§3.4) |
 | This plan is not scheduled: its steps are ordered, its timing is agreed separately with the First Person Cooperative, the CAMP demonstration comes first, and items can be pulled earlier by agreement in this plan's order | Keyring maintainers | Rev 1 (§12) | The CAMP demonstration is the first priority; the sheet's owners may want some items sooner (§7.0) |
