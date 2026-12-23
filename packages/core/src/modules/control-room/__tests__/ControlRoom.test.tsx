@@ -18,7 +18,7 @@ import ControlRoom from '../screens/ControlRoom'
 import ControlRoomAgent from '../screens/ControlRoomAgent'
 import { POLL_MS } from '../useControlRoom'
 
-import { MockControlRoom, mockPorts, SERVICE_DID } from './fixtures/mockService'
+import { MockControlRoom, mockPorts, PERSONA, SERVICE_DID } from './fixtures/mockService'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('@bifold/react-hooks', () => ({ useAgent: () => ({ agent: mockAgent }) }))
@@ -103,6 +103,31 @@ describe('connecting (US-31)', () => {
     fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
     await waitFor(() => tree.getByText('ControlRoom.NotOnRoster'))
     expect(tree.getByTestId(id('ControlRoomCopyMyId'))).toBeTruthy()
+  })
+
+  it('shows who it will sign in as, with the whole DID, when there is one identity', async () => {
+    const tree = await paste()
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    expect(tree.getByText('ControlRoom.SignInAs')).toBeTruthy()
+    expect(tree.getByText(PERSONA)).toBeTruthy()
+  })
+
+  it('disconnects from the list', async () => {
+    const tree = await connect()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
+    expect(mockPhone.store.value).toBeUndefined()
+  })
+
+  it('disconnects from "not on a roster"', async () => {
+    await connect().then((tree) => tree.unmount())
+    service.roster.clear()
+    service.endSessions()
+    const tree = render(list())
+    await waitFor(() => tree.getByText('ControlRoom.NotOnRoster'))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
+    expect(mockPhone.store.value).toBeUndefined()
   })
 
   it('keeps "Cancelled" until dismissed', async () => {

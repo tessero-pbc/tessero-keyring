@@ -1,7 +1,7 @@
 /**
  * The service's code (plan §3.20, "Connect"): a `did:web` DID and nothing else. The address comes from that DID's
  * document, fetched over HTTPS from the host the DID names, never from the code. Plain `http://` is taken only for the
- * lab stack's `localhost`.
+ * lab stack's `localhost`, and only in a development build. A redirected answer is refused.
  *
  * @module control-room/code
  */
@@ -29,7 +29,7 @@ export function parseControlRoomCode(text: string): { serviceDid: string; origin
   if (!HOST.test(host)) return undefined
   const path = match[2].split(':').slice(1)
   if (path.some((segment) => segment === '.' || segment === '..')) return undefined
-  const origin = `${isLocalhost(host) ? 'http' : 'https'}://${host}`
+  const origin = `${__DEV__ && isLocalhost(host) ? 'http' : 'https'}://${host}`
   const url = `${origin}/${path.length ? path.join('/') : '.well-known'}/did.json`
   return { serviceDid, origin, url }
 }
@@ -52,11 +52,20 @@ function endpointsOf(value: unknown): string[] {
 
 export const FETCH_TIMEOUT_MS = 15000
 
+/** `origin` + path, for telling whether an answer came from the address asked. */
+const resourceOf = (url: string) => `${originOf(url)}${url.replace(/^[a-z]+:\/\/[^/?#]+/i, '') || '/'}`
+
+/**
+ * One request, refused when it was redirected. React Native ignores `redirect: 'error'` and follows, so the answer's
+ * own address is checked too, and an answer that does not say where it came from is refused.
+ */
 export async function fetchWithTimeout(fetch: FetchLike, url: string, init: RequestInit = {}): Promise<Response> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
   try {
-    return await fetch(url, { ...init, signal: controller.signal })
+    const response = await fetch(url, { ...init, redirect: 'error', signal: controller.signal })
+    if (!response.url || resourceOf(response.url) !== resourceOf(url)) throw new Error('the request was redirected')
+    return response
   } finally {
     clearTimeout(timer)
   }
@@ -69,8 +78,6 @@ export async function resolveControlRoom(text: string, fetch: FetchLike): Promis
   try {
     const response = await fetchWithTimeout(fetch, code.url, { headers: { accept: 'application/json' } })
     if (!response.ok) return undefined
-    // A redirect to another host would serve a document that host does not prove.
-    if (response.url && originOf(response.url) !== originOf(code.origin)) return undefined
     const document = (await response.json()) as { id?: unknown; service?: unknown }
     if (document?.id !== code.serviceDid || !Array.isArray(document.service)) return undefined
     const endpoint = document.service

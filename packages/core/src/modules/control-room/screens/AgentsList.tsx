@@ -7,6 +7,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native'
 
+import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
 import type { ControlRoomAgent } from '../client'
@@ -19,10 +20,11 @@ import { styles } from './styles'
 interface Props {
   state: ControlRoomState
   onRefresh: () => void
+  onDisconnect: () => void
   onOpen: (agent: ControlRoomAgent) => void
 }
 
-const AgentsList: React.FC<Props> = ({ state, onRefresh, onOpen }) => {
+const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen }) => {
   const { t } = useTranslation()
   const { status, unreachable, refreshing, connection } = state
 
@@ -108,6 +110,13 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onOpen }) => {
           {group(t('ControlRoom.Team'), groups.team)}
         </>
       ) : null}
+      <Button
+        title={t('ControlRoom.Disconnect')}
+        accessibilityLabel={t('ControlRoom.Disconnect')}
+        buttonType={ButtonType.Secondary}
+        onPress={onDisconnect}
+        testID={testIdWithKey('ControlRoomDisconnect')}
+      />
     </ScrollView>
   )
 }

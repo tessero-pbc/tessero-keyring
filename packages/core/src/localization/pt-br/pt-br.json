@@ -4479,6 +4479,7 @@
     "NoDeviceLock": "Primeiro defina um bloqueio de tela neste telefone.",
     "NotSigned": "Seu agente não assinou. Tente novamente.",
     "SignInAs": "Entrar como",
+    "Disconnect": "Desconectar",
     "CantVerify": "O Keyring não consegue verificar esta sala de controle.",
     "CheckTheCode": "Confira o código na página More do quadro ou pergunte a um mantenedor.",
     "ScanAgain": "Escanear novamente",

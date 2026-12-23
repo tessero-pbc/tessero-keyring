@@ -4596,6 +4596,7 @@
     "NoDeviceLock": "Set a screen lock on this phone first.",
     "NotSigned": "Your agent didn't sign. Try again.",
     "SignInAs": "Sign in as",
+    "Disconnect": "Disconnect",
     "CantVerify": "Keyring can't verify this control room.",
     "CheckTheCode": "Check the code on the board's More page, or ask a maintainer.",
     "ScanAgain": "Scan again",

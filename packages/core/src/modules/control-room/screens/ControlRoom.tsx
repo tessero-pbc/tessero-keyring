@@ -46,6 +46,9 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
 
   if (!enabled) return null
 
+  // A Keychain that cannot be cleared leaves the connection shown, to be tried again.
+  const disconnect = () => void controlRoom.disconnect().catch(() => undefined)
+
   const button = (title: string, onPress: () => void, id: string, primary = true) => (
     <Button
       title={title}
@@ -89,6 +92,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
               false
             )
           : null}
+        {button(t('ControlRoom.Disconnect'), disconnect, 'ControlRoomDisconnect', false)}
       </>
     )
 
@@ -103,25 +107,23 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
           {t('ControlRoom.ConnectTo', { origin: displayOrigin(pending.service.origin) })}
         </ThemedText>
         <ThemedText style={styles.text}>{t('ControlRoom.YoullSee')}</ThemedText>
-        {pending.identities.length > 1 ? (
-          <>
-            <ThemedText style={styles.label}>{t('ControlRoom.SignInAs')}</ThemedText>
-            {pending.identities.map((identity) => (
-              <Pressable
-                key={identity.did}
-                style={[styles.card, identity.did === pending.chosen && styles.chosen]}
-                onPress={() => controlRoom.chooseIdentity(identity.did)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: identity.did === pending.chosen }}
-                accessibilityLabel={identity.label ?? identity.did}
-                testID={testIdWithKey(`ControlRoomIdentity-${identity.did}`)}
-              >
-                {identity.label ? <ThemedText style={styles.text}>{identity.label}</ThemedText> : null}
-                <ThemedText style={styles.muted}>{short(identity.did)}</ThemedText>
-              </Pressable>
-            ))}
-          </>
-        ) : null}
+        <ThemedText style={styles.label}>{t('ControlRoom.SignInAs')}</ThemedText>
+        {pending.identities.map((identity) => (
+          <Pressable
+            key={identity.did}
+            style={[styles.card, identity.did === pending.chosen && styles.chosen]}
+            onPress={() => controlRoom.chooseIdentity(identity.did)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: identity.did === pending.chosen }}
+            accessibilityLabel={identity.label ? `${identity.label}, ${identity.did}` : identity.did}
+            testID={testIdWithKey(`ControlRoomIdentity-${identity.did}`)}
+          >
+            {identity.label ? <ThemedText style={styles.text}>{identity.label}</ThemedText> : null}
+            <ThemedText style={styles.muted}>
+              {identity.did === pending.chosen ? identity.did : short(identity.did)}
+            </ThemedText>
+          </Pressable>
+        ))}
         {notice ? (
           <Pressable
             style={styles.banner}
@@ -150,6 +152,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
       <AgentsList
         state={state}
         onRefresh={refresh}
+        onDisconnect={disconnect}
         onOpen={(agent) => navigation.navigate(Screens.ControlRoomAgent, { agentId: agent.id })}
       />
     )

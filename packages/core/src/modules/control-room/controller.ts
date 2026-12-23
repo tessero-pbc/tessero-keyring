@@ -40,6 +40,7 @@ export interface StoredControlRoom extends ControlRoomService {
 export interface ControlRoomStore {
   read(): Promise<StoredControlRoom | undefined>
   write(value: StoredControlRoom): Promise<void>
+  clear(): Promise<void>
 }
 
 export interface ControlRoomPorts {
@@ -83,8 +84,11 @@ export class ControlRoomController {
   private session?: ControlRoomSession
   private reading?: Promise<void>
   private connectRun = 0
-  /** A re-sign-in the person turned down is not asked again by the 15 s poll. */
-  private signInDeclined = false
+  /** Moves on when what is in memory is forgotten: work begun before then stores and shows nothing. */
+  private epoch = 0
+  private writes: Promise<unknown> = Promise.resolve()
+  /** A re-sign-in that failed, for any reason, is not tried again until "Try again". */
+  private signInStopped = false
 
   public getState = (): ControlRoomState => this.state
 
@@ -103,10 +107,37 @@ export class ControlRoomController {
     this.stored = undefined
     this.session = undefined
     this.reading = undefined
-    this.signInDeclined = false
+    this.signInStopped = false
     this.connectRun++
+    this.epoch++
     this.state = INITIAL
     this.listeners.forEach((listener) => listener())
+  }
+
+  /** "Disconnect", and a wipe of the wallet: the Keychain item and everything in memory. Sends nothing. */
+  public async disconnect(store: ControlRoomStore | undefined = this.ports?.store): Promise<void> {
+    // Stop work in flight first, so that nothing is written back after the Keychain is cleared.
+    this.connectRun++
+    this.epoch++
+    this.reading = undefined
+    this.set({ refreshing: false })
+    await this.queueWrite(async () => store?.clear())
+    this.reset()
+    this.set({ loaded: true })
+  }
+
+  /** Store writes one at a time, in the order asked. */
+  private queueWrite(write: () => Promise<unknown>): Promise<unknown> {
+    const done = this.writes.then(write)
+    this.writes = done.catch(() => undefined)
+    return done
+  }
+
+  private async persist(value: StoredControlRoom, epoch: number) {
+    const store = this.ports?.store
+    await this.queueWrite(async () => {
+      if (epoch === this.epoch) await store?.write(value)
+    })
   }
 
   private async fetch(url: string, init?: RequestInit): Promise<Response> {
@@ -118,14 +149,16 @@ export class ControlRoomController {
     return { fetch: this.fetch.bind(this), now: this.ports?.now ?? Date.now }
   }
 
-  /** Read the stored connection. Sends nothing. */
+  /** Read the stored connection. Sends nothing. Other ports are another wallet: what was read is read again. */
   public async load(ports: ControlRoomPorts): Promise<void> {
+    if (this.ports && this.ports !== ports) this.reset()
     this.ports = ports
     if (this.state.loaded) return
+    const epoch = this.epoch
     const stored = await ports.store.read().catch(() => undefined)
     // A connection whose identity is no longer on this phone (a reset wallet) is not one.
     const mine = stored && (await ports.identities().catch(() => [])).some((i) => i.did === stored.personaDid)
-    if (this.state.loaded) return
+    if (this.state.loaded || epoch !== this.epoch) return
     this.stored = mine ? stored : undefined
     this.set({ loaded: true, connection: this.connectionOf(this.stored) })
   }
@@ -134,11 +167,11 @@ export class ControlRoomController {
     return stored && { origin: stored.origin, teamName: stored.teamName, agentCount: stored.agentCount }
   }
 
-  private async save(patch: Partial<StoredControlRoom>) {
-    if (!this.stored) return
+  private async save(patch: Partial<StoredControlRoom>, epoch: number) {
+    if (!this.stored || epoch !== this.epoch) return
     this.stored = { ...this.stored, ...patch }
     this.set({ connection: this.connectionOf(this.stored) })
-    await this.ports?.store.write(this.stored)
+    await this.persist(this.stored, epoch)
   }
 
   // Connect (F0 → F0c → F1)
@@ -188,7 +221,8 @@ export class ControlRoomController {
         pending.service,
         pending.chosen,
         newThrowawayKey(secret),
-        ports.signer(pending.chosen)
+        ports.signer(pending.chosen),
+        () => run !== this.connectRun || !isControlRoomEnabled()
       )
       if (run !== this.connectRun) return
       this.stored = {
@@ -198,8 +232,10 @@ export class ControlRoomController {
         refreshToken: session.refreshToken,
       }
       this.session = session
-      this.signInDeclined = false
-      await ports.store.write(this.stored)
+      this.signInStopped = false
+      const epoch = this.epoch
+      await this.persist(this.stored, epoch)
+      if (epoch !== this.epoch) return
       this.set({
         step: 'start',
         pending: undefined,
@@ -219,14 +255,16 @@ export class ControlRoomController {
 
   /** `GET /agents`, renewing or re-making the session as needed. One read at a time. */
   public refresh(reason: string, asked = false): Promise<void> {
-    if (asked) this.signInDeclined = false
-    if (!this.stored || !isControlRoomEnabled()) return Promise.resolve()
+    if (asked) this.signInStopped = false
+    if (!this.stored || this.signInStopped || !isControlRoomEnabled()) return Promise.resolve()
     if (!this.reading) {
       this.set({ refreshing: true })
-      this.reading = this.read(reason).finally(() => {
+      const reading: Promise<void> = this.read(reason).finally(() => {
+        if (this.reading !== reading) return
         this.reading = undefined
         this.set({ refreshing: false })
       })
+      this.reading = reading
     }
     return this.reading
   }
@@ -234,20 +272,23 @@ export class ControlRoomController {
   private async read(reason: string): Promise<void> {
     const stored = this.stored as StoredControlRoom
     const now = this.deps.now
+    const epoch = this.epoch
     try {
       let session = this.session
-      if (!session || session.accessExpiresAt - EARLY_MS <= now()) session = await this.renew(reason)
+      if (!session || session.accessExpiresAt - EARLY_MS <= now()) session = await this.renew(reason, epoch)
       let status: ControlRoomStatus
       try {
         status = await getAgents(this.deps, stored, session.accessToken)
       } catch (error) {
         if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded') throw error
-        session = await this.renew(reason)
+        session = await this.renew(reason, epoch)
         status = await getAgents(this.deps, stored, session.accessToken)
       }
+      if (epoch !== this.epoch) return
       this.set({ status: { ...status, at: now() }, unreachable: false, step: 'start' })
-      await this.save({ teamName: status.teamName, agentCount: status.agents.length })
+      await this.save({ teamName: status.teamName, agentCount: status.agents.length }, epoch)
     } catch (error) {
+      if (epoch !== this.epoch) return
       if (error instanceof ControlRoomError && error.kind === 'notOnRoster')
         return this.set({ step: 'notOnRoster', refusedDid: stored.personaDid, status: undefined, unreachable: false })
       this.set({ unreachable: true })
@@ -255,27 +296,29 @@ export class ControlRoomController {
   }
 
   /** `auth/refresh` with `K_k`; when the session has ended, sign in again through the VTA. */
-  private async renew(reason: string): Promise<ControlRoomSession> {
+  private async renew(reason: string, epoch: number): Promise<ControlRoomSession> {
     const ports = this.ports as ControlRoomPorts
     const stored = this.stored as StoredControlRoom
     const key = sessionKeyFrom(stored.sessionSecret)
+    const gone = () => epoch !== this.epoch || !isControlRoomEnabled()
     let session: ControlRoomSession
     try {
       session = await refreshSession(this.deps, stored, stored.personaDid, key, stored.refreshToken)
     } catch (error) {
-      if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded') throw error
+      if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded' || gone()) throw error
       this.session = undefined
-      if (this.signInDeclined) throw error
-      const owner = await ports.confirmOwner(reason)
-      if (!owner.ok) {
-        this.signInDeclined = true
-        throw error
+      try {
+        if (!(await ports.confirmOwner(reason)).ok || gone()) throw error
+        session = await authenticate(this.deps, stored, stored.personaDid, key, ports.signer(stored.personaDid), gone)
+      } catch (failure) {
+        if (epoch === this.epoch) this.signInStopped = true
+        throw failure
       }
-      session = await authenticate(this.deps, stored, stored.personaDid, key, ports.signer(stored.personaDid))
     }
+    if (epoch !== this.epoch) throw new ControlRoomError('cancelled')
     this.session = session
     // The token rotates: keep the new one before anything else can fail.
-    await this.save({ refreshToken: session.refreshToken })
+    await this.save({ refreshToken: session.refreshToken }, epoch)
     return session
   }
 }

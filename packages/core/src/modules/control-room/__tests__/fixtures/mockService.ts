@@ -65,8 +65,8 @@ export function signAsPersona(document: Record<string, unknown>, domain: string)
 /** The Ed25519 key a `did:key` names (after its two multicodec bytes). */
 const didKeyBytes = (did: string) => TypedArrayEncoder.fromBase58(did.slice('did:key:z'.length)).slice(2)
 
-const json = (body: unknown, status = 200) =>
-  ({ ok: status < 300, status, url: '', json: async () => body }) as unknown as Response
+const json = (url: string, body: unknown, status = 200) =>
+  ({ ok: status < 300, status, url, json: async () => body }) as unknown as Response
 
 export class MockControlRoom {
   public down = false
@@ -104,19 +104,19 @@ export class MockControlRoom {
     const document = init?.body ? JSON.parse(String(init.body)) : undefined
     this.requests.push({ url, document })
     if (this.down) throw new TypeError('Network request failed')
-    if (url === `${ORIGIN}/.well-known/did.json`) return json(this.didDocument)
+    if (url === `${ORIGIN}/.well-known/did.json`) return json(url, this.didDocument)
     if (url === `${ORIGIN}/api/v1/agents`) {
       const token = (init?.headers as Record<string, string>).authorization?.replace('Bearer ', '')
-      if (!this.accessTokens.has(token)) return json({}, 401)
-      return json({ name: this.teamName, viewer: 'Ana', agents: this.agents })
+      if (!this.accessTokens.has(token)) return json(url, {}, 401)
+      return json(url, { name: this.teamName, viewer: 'Ana', agents: this.agents })
     }
-    if (url === `${ORIGIN}/api/v1/trust-tasks`) return this.task(document)
-    return json({}, 404)
+    if (url === `${ORIGIN}/api/v1/trust-tasks`) return this.task(url, document)
+    return json(url, {}, 404)
   }
 
-  private task(document: any): Response {
+  private task(url: string, document: any): Response {
     const answer = (payload: unknown) =>
-      json({
+      json(url, {
         id: `urn:uuid:answer-${++this.counter}`,
         type: `${document.type}#response`,
         threadId: document.id,
@@ -126,6 +126,7 @@ export class MockControlRoom {
       })
     const refuse = (code: string) =>
       json(
+        url,
         { type: 'https://trusttasks.org/spec/trust-task-error/0.6', threadId: document.id, payload: { code } },
         code === 'permissionDenied' ? 403 : 400
       )
@@ -167,6 +168,9 @@ export function memoryStore(): ControlRoomStore & { value?: StoredControlRoom } 
     read: async () => store.value,
     write: async (value) => {
       store.value = value
+    },
+    clear: async () => {
+      store.value = undefined
     },
   }
   return store

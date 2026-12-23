@@ -4564,6 +4564,7 @@
     "NoDeviceLock": "Définissez d'abord un verrouillage d'écran sur ce téléphone.",
     "NotSigned": "Votre agent n'a pas signé. Réessayez.",
     "SignInAs": "Se connecter en tant que",
+    "Disconnect": "Se déconnecter",
     "CantVerify": "Keyring ne peut pas vérifier cette salle de contrôle.",
     "CheckTheCode": "Vérifiez le code sur la page More du tableau, ou demandez à un mainteneur.",
     "ScanAgain": "Scanner à nouveau",

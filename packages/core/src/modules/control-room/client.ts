@@ -22,6 +22,8 @@ export type ControlRoomErrorKind =
   | 'sessionEnded'
   /** The person's VTA did not sign the document asked for. */
   | 'notSigned'
+  /** The person cancelled, disconnected or switched the control room off: stop here. */
+  | 'cancelled'
 
 export class ControlRoomError extends Error {
   public constructor(
@@ -37,7 +39,11 @@ export class ControlRoomError extends Error {
  * The person's VTA signing `document` as `personaDid` (`keys/sign-document/0.1`, `authentication`), with `domain` in the
  * proof.
  */
-export type DocumentSigner = (document: Record<string, unknown>, domain: string) => Promise<Record<string, unknown>>
+export type DocumentSigner = (
+  document: Record<string, unknown>,
+  domain: string,
+  aborted?: () => boolean
+) => Promise<Record<string, unknown>>
 
 export interface ControlRoomSession {
   accessToken: string
@@ -160,8 +166,12 @@ export async function authenticate(
   service: ControlRoomService,
   personaDid: string,
   sessionKey: ThrowawayKey,
-  sign: DocumentSigner
+  sign: DocumentSigner,
+  aborted: () => boolean
 ): Promise<ControlRoomSession> {
+  const goOn = () => {
+    if (aborted()) throw new ControlRoomError('cancelled')
+  }
   const challenge = await post(
     deps,
     service,
@@ -177,12 +187,14 @@ export async function authenticate(
     deps.now()
   )
   let signed: Record<string, unknown>
+  goOn()
   try {
     // The signed proof names the service twice: `recipient`, and the origin its DID document proves as `proof.domain`.
-    signed = checkSignedDocument(document, await sign(document, service.origin), service.origin)
+    signed = checkSignedDocument(document, await sign(document, service.origin, aborted), service.origin)
   } catch {
     throw new ControlRoomError('notSigned')
   }
+  goOn()
   const answer = await post(deps, service, signed)
   // A session that did not bind `K_k` could be refreshed by whoever holds the token alone.
   if (answer.session?.subject !== personaDid || answer.session?.sessionKey !== sessionKey.did)

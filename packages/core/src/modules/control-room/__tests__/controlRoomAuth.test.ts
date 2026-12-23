@@ -45,7 +45,7 @@ describe('signing in to read', () => {
       const response = await honest(url, init)
       if (!url.endsWith('/trust-tasks')) return response
       const body = { ...(await response.json()), issuer: 'did:web:another.example' }
-      return { ok: true, status: 200, url: '', json: async () => body } as unknown as Response
+      return { ok: true, status: 200, url, json: async () => body } as unknown as Response
     }
     const { ports, room } = await setUp(service)
     await room.connect('why')
@@ -174,5 +174,147 @@ describe('the session', () => {
     const again = new ControlRoomController()
     await again.load(ports)
     expect(again.getState().connection).toBeUndefined()
+  })
+})
+
+describe('a failed re-sign-in', () => {
+  it.each([
+    [
+      'the VTA will not sign',
+      (set: Awaited<ReturnType<typeof connected>>) => set.ports.sign.mockRejectedValue(new Error('no')),
+    ],
+    [
+      'the service refuses the signature',
+      (set: Awaited<ReturnType<typeof connected>>) =>
+        set.ports.sign.mockImplementation(async (document, domain) => ({
+          ...signAsPersona(document, domain),
+          proof: { ...(signAsPersona(document, domain).proof as object), proofValue: 'z1111' },
+        })),
+    ],
+    [
+      'the step-up itself fails',
+      (set: Awaited<ReturnType<typeof connected>>) => set.ports.confirmOwner.mockRejectedValue(new Error('no')),
+    ],
+  ])('stops until "Try again" when %s', async (_, break_) => {
+    const set = await connected()
+    set.service.endSessions()
+    break_(set)
+    await set.room.refresh('why')
+    const asked = set.ports.confirmOwner.mock.calls.length
+    const sent = set.service.requests.length
+    await set.room.refresh('why')
+    await set.room.refresh('why')
+    expect(set.ports.confirmOwner).toHaveBeenCalledTimes(asked)
+    expect(set.service.requests).toHaveLength(sent)
+    expect(set.room.getState().unreachable).toBe(true)
+    await set.room.refresh('why', true)
+    expect(set.ports.confirmOwner).toHaveBeenCalledTimes(asked + 1)
+  })
+})
+
+describe('stopping', () => {
+  /** A promise the test lets go of when it likes. */
+  function held<T>() {
+    let release!: (value: T) => void
+    const promise = new Promise<T>((resolve) => (release = resolve))
+    return { promise, release }
+  }
+  const until = async (done: () => boolean) => {
+    while (!done()) await new Promise((resolve) => setImmediate(resolve))
+  }
+
+  it('Cancel before the signature is asked for signs nothing', async () => {
+    const { service, ports, room } = await setUp()
+    const gate = held<void>()
+    const honest = service.fetch
+    ports.fetch.mockImplementation(async (url, init) => {
+      const response = await honest(url, init)
+      await gate.promise
+      return response
+    })
+    const connecting = room.connect('why')
+    await until(() => service.posted('challenge').length === 1)
+    room.cancelConnect()
+    gate.release()
+    await connecting
+    expect(ports.sign).not.toHaveBeenCalled()
+    expect(service.posted('authenticate')).toHaveLength(0)
+    expect(ports.store.value).toBeUndefined()
+  })
+
+  it('Cancel while signing sends no signature', async () => {
+    const { service, ports, room } = await setUp()
+    const gate = held<void>()
+    ports.sign.mockImplementation(async (document, domain) => {
+      await gate.promise
+      return signAsPersona(document, domain)
+    })
+    const connecting = room.connect('why')
+    await until(() => ports.sign.mock.calls.length === 1)
+    room.cancelConnect()
+    gate.release()
+    await connecting
+    expect(service.posted('authenticate')).toHaveLength(0)
+    expect(ports.store.value).toBeUndefined()
+    expect(room.getState().step).toBe('start')
+  })
+
+  it('a connected controller sends and signs nothing once switched off', async () => {
+    const { service, ports, room } = await connected()
+    service.endSessions()
+    setControlRoomEnabled(false)
+    const sent = service.requests.length
+    await room.refresh('why')
+    await room.refresh('why', true)
+    await room.readCode(SERVICE_DID)
+    await room.connect('why')
+    expect(service.requests).toHaveLength(sent)
+    expect(ports.sign).toHaveBeenCalledTimes(1)
+  })
+
+  it('Disconnect clears the Keychain and the state, and a read in flight writes nothing back', async () => {
+    const { service, ports, room } = await connected()
+    service.expireAccessTokens()
+    const gate = held<void>()
+    const honest = service.fetch
+    ports.fetch.mockImplementation(async (url, init) => {
+      const response = await honest(url, init)
+      if (url.endsWith('/trust-tasks')) await gate.promise
+      return response
+    })
+    const reading = room.refresh('why')
+    await until(() => service.posted('refresh').length === 1)
+    await room.disconnect()
+    gate.release()
+    await reading
+    expect(ports.store.value).toBeUndefined()
+    expect(room.getState()).toEqual({
+      loaded: true,
+      step: 'start',
+      unreachable: false,
+      refreshing: false,
+    })
+    const sent = service.requests.length
+    await room.refresh('why', true)
+    expect(service.requests).toHaveLength(sent)
+  })
+
+  it('a Keychain that will not clear leaves the connection shown', async () => {
+    const { ports, room } = await connected()
+    ports.store.clear = async () => Promise.reject(new Error('keychain'))
+    await expect(room.disconnect()).rejects.toThrow('keychain')
+    expect(room.getState().connection).toBeDefined()
+  })
+
+  it('reads again for another wallet, and drops a connection that wallet has no identity for', async () => {
+    const { service, ports, room } = await connected()
+    const other = mockPorts(service, ports.store)
+    other.identities.mockResolvedValue([])
+    await room.load(other)
+    expect(room.getState().connection).toBeUndefined()
+    expect(room.getState().status).toBeUndefined()
+    const sent = service.requests.length
+    await room.refresh('why', true)
+    expect(service.requests).toHaveLength(sent)
   })
 })
