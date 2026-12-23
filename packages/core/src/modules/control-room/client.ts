@@ -217,6 +217,18 @@ export async function refreshSession(
 const WORDS: readonly string[] = ['Working', 'Waiting for you', 'Paused']
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
+/** The viewer's role on the roster (`GET /me`). Only what is shown depends on it: the service decides. */
+export async function getRole(
+  deps: Deps,
+  service: ControlRoomService,
+  accessToken: string
+): Promise<string | undefined> {
+  const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/me`, {
+    headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
+  })
+  return response.ok ? text(((await response.json()) as { role?: unknown })?.role) || undefined : undefined
+}
+
 export async function getAgents(
   deps: Deps,
   service: ControlRoomService,

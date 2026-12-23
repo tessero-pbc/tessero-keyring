@@ -1,0 +1,152 @@
+/**
+ * What a person can do about one agent (J1 to J5): Pause and Resume are signed here; Revoke and Accept assumption are
+ * high-risk and open the board.
+ *
+ * @module control-room/screens/AgentActions
+ */
+import React from 'react'
+import { useTranslation } from 'react-i18next'
+import { ActivityIndicator, Pressable, View } from 'react-native'
+
+import Button, { ButtonType } from '../../../components/buttons/Button'
+import { ThemedText } from '../../../components/texts/ThemedText'
+import { testIdWithKey } from '../../../utils/testable'
+import type { ControlRoomAgent } from '../client'
+import { controlRoom, ControlRoomState, RequestNotice } from '../controller'
+import type { AgentAction } from '../requests'
+import { ageOf } from '../status'
+
+import { openBoard } from './openBoard'
+import { styles } from './styles'
+
+export type Asking = AgentAction | 'revoke'
+
+export const actionButton = (title: string, onPress: () => void, id: string, type = ButtonType.Primary) => (
+  <Button title={title} accessibilityLabel={title} buttonType={type} onPress={onPress} testID={testIdWithKey(id)} />
+)
+
+interface ConfirmProps {
+  asking: Asking
+  agentId: string
+  origin?: string
+  onDone: () => void
+}
+
+/** The sheet before an action: what the person reads here is what is then signed. */
+export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agentId, origin, onDone }) => {
+  const { t } = useTranslation()
+  const keys = {
+    pause: { ask: 'ControlRoom.PauseAsk', will: 'ControlRoom.PauseWill', go: 'ControlRoom.Pause' },
+    resume: { ask: 'ControlRoom.ResumeAsk', will: 'ControlRoom.ResumeWill', go: 'ControlRoom.Resume' },
+    revoke: { ask: 'ControlRoom.RevokeAsk', will: 'ControlRoom.RevokeWill', go: 'ControlRoom.OpenOnBoard' },
+  }[asking]
+
+  const go = () => {
+    onDone()
+    if (asking === 'revoke') return openBoard(origin)
+    void controlRoom.request(asking, agentId, t('ControlRoom.ResumePrompt', { agent: agentId }))
+  }
+
+  return (
+    <View style={styles.body} testID={testIdWithKey('ControlRoomConfirmAction')}>
+      <ThemedText style={styles.heading}>{t(keys.ask, { agent: agentId })}</ThemedText>
+      <ThemedText style={styles.text}>{t(keys.will)}</ThemedText>
+      {asking === 'revoke' ? <ThemedText style={styles.muted}>{t('ControlRoom.DoneOnBoard')}</ThemedText> : null}
+      {actionButton(t(keys.go), go, 'ControlRoomActionConfirm')}
+      {actionButton(t('ControlRoom.Cancel'), onDone, 'ControlRoomActionCancel', ButtonType.Secondary)}
+    </View>
+  )
+}
+
+interface Props {
+  agent: ControlRoomAgent
+  state: ControlRoomState
+  onAsk: (asking: Asking) => void
+}
+
+export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
+  const { t } = useTranslation()
+  const request = state.requests?.[agent.id]
+  const mine = !!state.status?.viewer && agent.developer === state.status.viewer
+  const maintainer = state.role === 'maintainer'
+  const paused = agent.word === 'Paused'
+  const origin = state.connection?.origin
+
+  const notice = (why: RequestNotice, action: AgentAction) => {
+    switch (why.kind) {
+      case 'cancelled':
+        return t('ControlRoom.Cancelled')
+      case 'noDeviceLock':
+        return t('ControlRoom.NoDeviceLock')
+      case 'notSigned':
+        return t('ControlRoom.NotSigned')
+      case 'unreachable':
+        return t('ControlRoom.CantReach')
+      case 'expired':
+        return t('ControlRoom.Expired')
+      case 'refused':
+        // The service's own "Not allowed: …" says who may; anything else is introduced as a refusal.
+        return why.message.startsWith('Not allowed') ? why.message : t('ControlRoom.Refused', { why: why.message })
+      case 'already': {
+        const age = ageOf(why.at, Date.now())
+        const done = t(action === 'pause' ? 'ControlRoom.Pause' : 'ControlRoom.Resume')
+        if (!why.by) return t('ControlRoom.AlreadyDone', { action: done })
+        return age
+          ? t('ControlRoom.AlreadyDoneByAt', { person: why.by, age: t(age.key, age.values), action: done })
+          : t('ControlRoom.AlreadyDoneBy', { person: why.by, action: done })
+      }
+    }
+  }
+
+  const progress = () => {
+    if (!request || request.stage === 'failed') return null
+    if (request.stage !== 'received') return <ActivityIndicator testID={testIdWithKey('ControlRoomSending')} />
+    return (
+      <View style={styles.card} accessibilityRole="alert" testID={testIdWithKey('ControlRoomReceived')}>
+        <ThemedText style={styles.word}>{t('ControlRoom.Received')}</ThemedText>
+        {request.action === 'pause' ? <ThemedText style={styles.text}>{t('ControlRoom.Pausing')}</ThemedText> : null}
+      </View>
+    )
+  }
+
+  const idle = !request || request.stage === 'failed'
+
+  return (
+    <>
+      {request?.stage === 'failed' && request.notice ? (
+        <Pressable
+          style={styles.banner}
+          onPress={() => controlRoom.dismissRequest(agent.id)}
+          accessibilityRole="alert"
+          testID={testIdWithKey('ControlRoomRequestNotice')}
+        >
+          <ThemedText style={styles.text}>{notice(request.notice, request.action)}</ThemedText>
+        </Pressable>
+      ) : null}
+      {agent.word === 'Waiting for you' ? (
+        <View style={styles.card} testID={testIdWithKey('ControlRoomQuestion')}>
+          <ThemedText style={styles.word}>{t('ControlRoom.AcceptAssumption')}</ThemedText>
+          {/* A developer may accept only for a step of their own (§3.5). */}
+          <ThemedText style={styles.text}>
+            {maintainer || mine ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
+          </ThemedText>
+          {actionButton(
+            t('ControlRoom.OpenOnBoard'),
+            () => openBoard(origin),
+            'ControlRoomAcceptOnBoard',
+            ButtonType.Secondary
+          )}
+        </View>
+      ) : null}
+      {progress()}
+      {idle && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
+      {/* A developer resumes their own agents only. */}
+      {idle && paused && (maintainer || mine)
+        ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')
+        : null}
+      {idle && maintainer
+        ? actionButton(t('ControlRoom.Revoke'), () => onAsk('revoke'), 'ControlRoomRevoke', ButtonType.Critical)
+        : null}
+    </>
+  )
+}

@@ -1,10 +1,10 @@
 /**
- * F2: one agent, read-only at this step. It is refreshed with the list.
+ * F2: one agent and what can be done about it. It is refreshed with the list.
  *
  * @module control-room/screens/ControlRoomAgent
  */
 import type { StackScreenProps } from '@react-navigation/stack'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
 
@@ -14,6 +14,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import { ageOf, clockTime, phaseKey, wordKey } from '../status'
 import { useControlRoomPolling } from '../useControlRoom'
 
+import { AgentActions, Asking, ConfirmAction } from './AgentActions'
 import { styles } from './styles'
 
 const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.ControlRoomAgent>> = ({
@@ -23,6 +24,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
   const { t } = useTranslation()
   const { state, enabled } = useControlRoomPolling()
   const agent = state.status?.agents.find((a) => a.id === route.params.agentId)
+  const [asking, setAsking] = useState<Asking>()
   // An agent that stopped is no longer listed, and a person taken off the roster sees no status: back to the list.
   const gone = !enabled || state.step === 'notOnRoster' || (!!state.status && !agent)
 
@@ -31,6 +33,16 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
   }, [gone, navigation])
 
   if (gone || !agent) return null
+
+  if (asking)
+    return (
+      <ConfirmAction
+        asking={asking}
+        agentId={agent.id}
+        origin={state.connection?.origin}
+        onDone={() => setAsking(undefined)}
+      />
+    )
 
   const age = ageOf(agent.lastPush, Date.now())
   const line = (label: string, value: string) => (
@@ -57,6 +69,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
         t('ControlRoom.Where', { developer: agent.developer, machine: agent.machine })
       )}
       {age ? line(t('ControlRoom.LastPushLabel'), t(age.key, age.values)) : null}
+      <AgentActions agent={agent} state={state} onAsk={setAsking} />
     </ScrollView>
   )
 }

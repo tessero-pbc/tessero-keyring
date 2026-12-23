@@ -15,6 +15,7 @@ import { displayOrigin } from '../code'
 import type { ControlRoomState } from '../controller'
 import { ageOf, clockTime, groupAgents, wordKey } from '../status'
 
+import { openBoard } from './openBoard'
 import { styles } from './styles'
 
 interface Props {
@@ -109,6 +110,20 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen })
           {group(t('ControlRoom.Yours'), groups.yours)}
           {group(t('ControlRoom.Team'), groups.team)}
         </>
+      ) : null}
+      {/* Only a maintainer accepts a decision batch. The service lists none to the phone, so there is no count. */}
+      {status && state.role === 'maintainer' ? (
+        <View style={styles.card} testID={testIdWithKey('ControlRoomDecisions')}>
+          <ThemedText style={styles.word}>{t('ControlRoom.AcceptDecisions')}</ThemedText>
+          <ThemedText style={styles.text}>{t('ControlRoom.DecisionsOnBoard')}</ThemedText>
+          <Button
+            title={t('ControlRoom.OpenOnBoard')}
+            accessibilityLabel={t('ControlRoom.OpenOnBoard')}
+            buttonType={ButtonType.Secondary}
+            onPress={() => openBoard(connection?.origin)}
+            testID={testIdWithKey('ControlRoomDecisionsOnBoard')}
+          />
+        </View>
       ) : null}
       <Button
         title={t('ControlRoom.Disconnect')}

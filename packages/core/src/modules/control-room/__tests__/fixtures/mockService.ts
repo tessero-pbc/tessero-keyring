@@ -78,6 +78,13 @@ export class MockControlRoom {
     id: SERVICE_DID,
     service: [{ id: '#tt', type: 'TrustTaskHTTPS', serviceEndpoint: `${ORIGIN}/api/v1` }],
   }
+  /** The viewer's role, as `GET /me` answers it. */
+  public role = 'developer'
+  /** Signed requests taken: the bytes as posted. */
+  public signed: string[] = []
+  /** What `POST /requests` refuses with, and what `GET /requests/:id` then says. */
+  public refusal?: { code: string; message: string }
+  public outcome?: { state: 'done' | 'refused'; payload: unknown }
   /** Every request: the URL, and the document posted. */
   public requests: { url: string; document?: any }[] = []
   private challenges = new Map<string, string>()
@@ -111,7 +118,52 @@ export class MockControlRoom {
       return json(url, { name: this.teamName, viewer: 'Ana', agents: this.agents })
     }
     if (url === `${ORIGIN}/api/v1/trust-tasks`) return this.task(url, document)
+    if (url === `${ORIGIN}/api/v1/requests`) return this.take(url, String(init?.body))
+    const bearer = (init?.headers as Record<string, string> | undefined)?.authorization?.replace('Bearer ', '') ?? ''
+    if (url === `${ORIGIN}/api/v1/me`)
+      return this.accessTokens.has(bearer) ? json(url, { id: 'ana', name: 'Ana', role: this.role }) : json(url, {}, 401)
+    if (url.startsWith(`${ORIGIN}/api/v1/requests/`)) {
+      if (!this.accessTokens.has(bearer)) return json(url, {}, 401)
+      const id = decodeURIComponent(url.slice(url.lastIndexOf('/') + 1))
+      const state = this.outcome?.state ?? 'done'
+      return json(url, { id, state, response: { payload: this.outcome?.payload ?? { runs: [{ changed: true }] } } })
+    }
     return json(url, {}, 404)
+  }
+
+  /**
+   * `POST /api/v1/requests` with the checks the built verifier makes of a VTA-signed pause or resume (service repository,
+   * `src/requests/verify.ts` and `schema/verify.ts` at step 7.21).
+   */
+  private take(url: string, text: string): Response {
+    const error = (code: string, message: string, status = 403) =>
+      json(url, { type: 'https://trusttasks.org/spec/trust-task-error/0.6', payload: { code, message } }, status)
+    if (this.refusal) return error(this.refusal.code, this.refusal.message)
+    const document = JSON.parse(text)
+    const { id, type, issuer, recipient, issuedAt, expiresAt, payload, proof, ...more } = document
+    const issued = Date.parse(issuedAt)
+    const expires = Date.parse(expiresAt)
+    const wellFormed =
+      text === jcsCanonicalize(document) &&
+      new TextEncoder().encode(text).length <= 6 * 1024 &&
+      Object.keys(more).length === 0 &&
+      /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) &&
+      /^https:\/\/tessero\.network\/spec\/agent-runs\/(pause|resume)\/0\.1$/.test(type) &&
+      Object.keys(payload).join() === 'target' &&
+      Object.keys(payload.target).join() === 'runIds' &&
+      expires > issued &&
+      expires - issued <= 10 * 60000
+    if (!wellFormed) return error('malformedRequest', 'badPayload')
+    if (recipient !== SERVICE_DID) return error('wrongRecipient', 'wrongRecipient')
+    if (expires <= Date.now()) return error('expired', 'expired')
+    if (
+      !this.roster.has(issuer) ||
+      proof?.proofPurpose !== 'authentication' ||
+      !verifies(document, ed25519.getPublicKey(personaSecret))
+    )
+      return error('proofInvalid', 'badProof')
+    this.signed.push(text)
+    return json(url, { state: 'received', id }, 202)
   }
 
   private task(url: string, document: any): Response {

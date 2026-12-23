@@ -1,0 +1,137 @@
+/**
+ * The signed requests of step 7.23: `agent-runs/pause` and `agent-runs/resume` for one run, signed by the person's VTA
+ * and sent to `POST /requests`, and what `GET /requests/:id` says became of them. Revoke and every acceptance are
+ * high-risk (plan §3.5) and are done on the board with a passkey: nothing here sends them.
+ *
+ * @module control-room/requests
+ */
+import { jcsCanonicalize, wireTimestamp } from '@bifold/trust-tasks'
+import { v4 as uuid } from 'uuid'
+
+import { checkSignedDocument, ControlRoomError, DocumentSigner } from './client'
+import { ControlRoomService, FetchLike, fetchWithTimeout } from './code'
+import { AGENT_PAUSE_TYPE, AGENT_RESUME_TYPE } from './constants'
+
+export type AgentAction = 'pause' | 'resume'
+
+/** How long a request is good for (the service takes at most 10 minutes). */
+export const REQUEST_LIFE_MS = 5 * 60 * 1000
+/** A VTA that has not signed by now: the request counts as expired and is not sent. */
+export const SIGN_TIMEOUT_MS = 30 * 1000
+
+export type RequestOutcome =
+  /** Accepted; the runner has still to act. */
+  | { kind: 'received' }
+  | { kind: 'refused'; code: string; message: string }
+  | { kind: 'expired' }
+  /** Nothing changed: somebody had done it. */
+  | { kind: 'already'; by?: string; at?: string }
+
+/** The document to be signed: one run, named by the id the person was shown. */
+export function agentRequest(
+  action: AgentAction,
+  runId: string,
+  personaDid: string,
+  service: ControlRoomService,
+  now: number
+): Record<string, unknown> {
+  return {
+    id: `urn:uuid:${uuid()}`,
+    type: action === 'pause' ? AGENT_PAUSE_TYPE : AGENT_RESUME_TYPE,
+    issuer: personaDid,
+    recipient: service.serviceDid,
+    issuedAt: wireTimestamp(new Date(now)),
+    expiresAt: wireTimestamp(new Date(now + REQUEST_LIFE_MS)),
+    payload: { target: { runIds: [runId] } },
+  }
+}
+
+/**
+ * The VTA's signature over exactly `document`. Gives `expired` when the VTA takes more than 30 s, and tells the signer
+ * to stop, so that nothing is signed or sent afterwards.
+ */
+export async function signRequest(
+  document: Record<string, unknown>,
+  service: ControlRoomService,
+  sign: DocumentSigner,
+  aborted: () => boolean
+): Promise<Record<string, unknown> | 'expired'> {
+  let late = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<'expired'>((resolve) => {
+    timer = setTimeout(() => {
+      late = true
+      resolve('expired')
+    }, SIGN_TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([
+      sign(document, service.origin, () => late || aborted()).then((signed) =>
+        checkSignedDocument(document, signed, service.origin)
+      ),
+      timeout,
+    ])
+  } catch {
+    throw new ControlRoomError('notSigned')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+interface Deps {
+  fetch: FetchLike
+}
+
+const shortText = (value: unknown) => (typeof value === 'string' ? value.slice(0, 300) : '')
+
+function refusalOf(payload: any): RequestOutcome {
+  const code = shortText(payload?.code)
+  return code === 'expired' ? { kind: 'expired' } : { kind: 'refused', code, message: shortText(payload?.message) }
+}
+
+const isError = (document: any) => typeof document?.type === 'string' && document.type.includes('/trust-task-error/')
+
+/** `POST /requests` with the signed bytes as the service checks them: canonical JSON. */
+export async function sendRequest(
+  deps: Deps,
+  service: ControlRoomService,
+  signed: Record<string, unknown>
+): Promise<RequestOutcome> {
+  let status: number
+  let body: any
+  try {
+    const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/requests`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: jcsCanonicalize(signed),
+    })
+    status = response.status
+    body = await response.json()
+  } catch {
+    throw new ControlRoomError('unreachable')
+  }
+  if (isError(body)) return refusalOf(body.payload)
+  if (status === 202 && body?.state === 'received' && body.id === signed.id) return { kind: 'received' }
+  throw new ControlRoomError('unreachable', `${status}`)
+}
+
+/** What became of a request that was received. `received` while there is nothing more to say. */
+export async function getRequest(
+  deps: Deps,
+  service: ControlRoomService,
+  accessToken: string,
+  id: string
+): Promise<RequestOutcome> {
+  const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/requests/${encodeURIComponent(id)}`, {
+    headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
+  })
+  const body: any = response.ok ? await response.json() : undefined
+  if (body?.id !== id) return { kind: 'received' }
+  const payload = body.response?.payload
+  if (body.state === 'refused') return refusalOf(payload)
+  const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
+  const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
+  return unchanged
+    ? { kind: 'already', by: shortText(payload.by) || undefined, at: shortText(payload.at) || undefined }
+    : { kind: 'received' }
+}

@@ -17,10 +17,20 @@ import {
   ControlRoomStatus,
   DocumentSigner,
   getAgents,
+  getRole,
   refreshSession,
 } from './client'
 import { ControlRoomService, FetchLike, resolveControlRoom } from './code'
 import { isControlRoomEnabled } from './controlRoomFlag'
+import {
+  AgentAction,
+  agentRequest,
+  getRequest,
+  REQUEST_LIFE_MS,
+  RequestOutcome,
+  sendRequest,
+  signRequest,
+} from './requests'
 
 export interface ControlRoomIdentity {
   did: string
@@ -53,6 +63,22 @@ export interface ControlRoomPorts {
 }
 
 export type ConnectStep = 'start' | 'checking' | 'confirm' | 'connecting' | 'cantVerify' | 'notOnRoster' | 'noIdentity'
+/** Why a request came to nothing. */
+export type RequestNotice =
+  | { kind: 'cancelled' | 'noDeviceLock' | 'notSigned' | 'unreachable' | 'expired' }
+  | { kind: 'refused'; message: string }
+  | { kind: 'already'; by?: string; at?: string }
+
+/** A Pause or Resume from this phone, by agent id. */
+export interface AgentRequest {
+  action: AgentAction
+  /** `received` stands until the status shows the result, or the request runs out. */
+  stage: 'asking' | 'sending' | 'received' | 'failed'
+  id?: string
+  until?: number
+  notice?: RequestNotice
+}
+
 export type ConnectNotice = 'cancelled' | 'noDeviceLock' | 'notSigned' | 'unreachable'
 
 export interface ControlRoomState {
@@ -67,6 +93,10 @@ export interface ControlRoomState {
   /** The last read failed: the status above is old. */
   unreachable: boolean
   refreshing: boolean
+  /** The viewer's roster role, once read. Unknown is treated as no maintainer. */
+  role?: string
+  /** By agent id. Absent until the first one. */
+  requests?: Record<string, AgentRequest>
 }
 
 interface Renewed {
@@ -246,6 +276,8 @@ export class ControlRoomController {
         step: 'start',
         pending: undefined,
         status: undefined,
+        role: undefined,
+        requests: undefined,
         unreachable: false,
         connection: this.connectionOf(this.stored),
       })
@@ -261,7 +293,11 @@ export class ControlRoomController {
 
   /** `GET /agents`, renewing or re-making the session as needed. One read at a time. */
   public refresh(reason: string, asked = false): Promise<void> {
-    if (asked) this.signInStopped = false
+    if (asked) {
+      this.signInStopped = false
+      // The role may have changed: read it again.
+      this.set({ role: undefined })
+    }
     if (!this.stored || this.signInStopped || !isControlRoomEnabled()) return Promise.resolve()
     if (!this.reading) {
       this.set({ refreshing: true })
@@ -304,12 +340,100 @@ export class ControlRoomController {
       }
       if (epoch !== this.epoch) return
       this.set({ status: { ...status, at: now() }, unreachable: false, step: 'start' })
+      await this.readRole(epoch)
+      await this.settleRequests(status, epoch)
       await this.save({ teamName: status.teamName, agentCount: status.agents.length }, epoch)
     } catch (error) {
       if (epoch !== this.epoch) return
       if (error instanceof ControlRoomError && error.kind === 'notOnRoster')
         return this.set({ step: 'notOnRoster', refusedDid: stored.personaDid, status: undefined, unreachable: false })
       this.set({ unreachable: true })
+    }
+  }
+
+  private async readRole(epoch: number) {
+    if (this.state.role || !this.stored || !this.session) return
+    const role = await getRole(this.deps, this.stored, this.session.accessToken).catch(() => undefined)
+    if (role && epoch === this.epoch) this.set({ role })
+  }
+
+  // Pause and resume (J1, J2)
+
+  private setRequest(agentId: string, request: AgentRequest | undefined) {
+    const requests: Record<string, AgentRequest> = { ...this.state.requests }
+    if (request) requests[agentId] = request
+    else delete requests[agentId]
+    this.set({ requests })
+  }
+
+  public dismissRequest(agentId: string) {
+    if (this.state.requests?.[agentId]?.stage === 'failed') this.setRequest(agentId, undefined)
+  }
+
+  /**
+   * "Pause" (no step-up) or "Resume" (after the app's step-up) for the agent on the screen: the VTA signs, the service
+   * takes it. Nothing is sent when the step-up is cancelled or the VTA does not sign in time.
+   */
+  public async request(action: AgentAction, agentId: string, reason: string): Promise<void> {
+    const ports = this.ports
+    const stored = this.stored
+    const busy = this.state.requests?.[agentId]
+    if (!ports || !stored || !isControlRoomEnabled() || (busy && busy.stage !== 'failed')) return
+    if (!this.state.status?.agents.some((a) => a.id === agentId)) return
+    const epoch = this.epoch
+    const gone = () => epoch !== this.epoch || !isControlRoomEnabled()
+    const fail = (notice: RequestNotice) => {
+      if (epoch === this.epoch) this.setRequest(agentId, { action, stage: 'failed', notice })
+    }
+    this.setRequest(agentId, { action, stage: 'asking' })
+    try {
+      if (action === 'resume') {
+        const owner = await ports.confirmOwner(reason)
+        if (gone()) return this.abandon(agentId, epoch)
+        if (!owner.ok) return fail({ kind: owner.reason === 'unavailable' ? 'noDeviceLock' : 'cancelled' })
+      }
+      this.setRequest(agentId, { action, stage: 'sending' })
+      const document = agentRequest(action, agentId, stored.personaDid, stored, this.deps.now())
+      const signed = await signRequest(document, stored, ports.signer(stored.personaDid), gone)
+      if (gone()) return this.abandon(agentId, epoch)
+      if (signed === 'expired') return fail({ kind: 'expired' })
+      const outcome = await sendRequest(this.deps, stored, signed)
+      if (epoch !== this.epoch) return
+      if (outcome.kind !== 'received') return fail(outcome)
+      const id = document.id as string
+      this.setRequest(agentId, { action, stage: 'received', id, until: this.deps.now() + REQUEST_LIFE_MS })
+      await this.followRequest(agentId, epoch)
+    } catch (error) {
+      const kind = error instanceof ControlRoomError && error.kind === 'notSigned' ? 'notSigned' : 'unreachable'
+      fail({ kind })
+    }
+  }
+
+  /** Switched off before anything was sent. */
+  private abandon(agentId: string, epoch: number) {
+    if (epoch === this.epoch) this.setRequest(agentId, undefined)
+  }
+
+  /** A request can be refused after it is received (no such run): ask once what became of it. */
+  private async followRequest(agentId: string, epoch: number) {
+    const sent = this.state.requests?.[agentId]
+    if (sent?.stage !== 'received' || !sent.id || !this.stored || !this.session) return
+    const outcome: RequestOutcome = await getRequest(this.deps, this.stored, this.session.accessToken, sent.id).catch(
+      () => ({ kind: 'received' }) as const
+    )
+    if (epoch !== this.epoch || this.state.requests?.[agentId]?.id !== sent.id || outcome.kind === 'received') return
+    this.setRequest(agentId, { action: sent.action, stage: 'failed', notice: outcome })
+  }
+
+  /** A received request is done with when the status shows its result, the agent has gone or it has run out. */
+  private async settleRequests(status: ControlRoomStatus, epoch: number) {
+    for (const [agentId, sent] of Object.entries(this.state.requests ?? {})) {
+      if (epoch !== this.epoch) return
+      if (sent.stage !== 'received') continue
+      const agent = status.agents.find((a) => a.id === agentId)
+      const done = !!agent && (agent.word === 'Paused') === (sent.action === 'pause')
+      if (!agent || done || (sent.until as number) <= this.deps.now()) this.setRequest(agentId, undefined)
+      else await this.followRequest(agentId, epoch)
     }
   }
 
