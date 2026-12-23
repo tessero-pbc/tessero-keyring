@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="system-ui, sans-serif">
+  <title>web 02: the demo page waits for the person's answer (agent_access_subtask §6.1, frames A2s to A3)</title>
+  <desc>Plain web frame for agent_access_subtask.md, in the SVG 1.1 presentation subset; the grey box at the foot is the frame's note, not part of the page.</desc>
+  <rect width="1440" height="900" fill="#F7F7F8"/>
+  <rect width="1440" height="52" fill="#E9E9EC"/>
+  <circle cx="24" cy="26" r="6" fill="#C9C9CF"/>
+  <circle cx="44" cy="26" r="6" fill="#C9C9CF"/>
+  <circle cx="64" cy="26" r="6" fill="#C9C9CF"/>
+  <rect x="110" y="12" width="1220" height="28" rx="14" fill="#FFFFFF"/>
+  <text x="130" y="29" font-size="14" fill="#6B7280"><tspan x="130" >localhost:&lt;port&gt;/assistant</tspan></text>
+  <rect y="52" width="1440" height="64" fill="#FFFFFF"/><line x1="0" y1="116" x2="1440" y2="116" stroke="#E5E7EB"/>
+  <text x="120" y="92" font-size="20" font-weight="700" fill="#1F2328"><tspan x="120" >Demo assistant</tspan></text>
+  <text x="120" y="188" font-size="28" font-weight="700" fill="#1F2328"><tspan x="120" >Waiting for your approval</tspan></text>
+  <text x="120" y="221" font-size="17" fill="#1F2328"><tspan x="120" >We asked your VTA for &lt;categories&gt;, for &lt;purpose&gt;, for &lt;n&gt; hours. Approve or decline</tspan><tspan x="120" dy="25">it in Tessero Keyring.</tspan></text>
+  <circle cx="150" cy="306" r="20" fill="none" stroke="#E5E7EB" stroke-width="5"/><path d="M150 286 a20 20 0 0 1 20 20" fill="none" stroke="#3E63DD" stroke-width="5"/>
+  <text x="120" y="368" font-size="16" fill="#6B7280"><tspan x="120" >Declined or expired: nothing was shared.</tspan></text>
+  <rect x="40" y="760" width="1360" height="64" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+  <text x="56" y="786" font-size="14" fill="#6B7280"><tspan x="56" >Between A2s (&quot;Go back to the site for the next step&quot;) and the person's answer, which waits under &quot;Requests&quot; in Keyring (screen 40). The page learns the answer from the VTA,</tspan><tspan x="56" dy="20">never from Keyring (§1.5).</tspan></text>
+</svg>
