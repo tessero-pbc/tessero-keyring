@@ -23,6 +23,8 @@ export NVM_DIR=$HOME/.nvm; . $NVM_DIR/nvm.sh >/dev/null; nvm use 20.19.2 >/dev/n
 LAB=${LAB:-$HOME/agent-pay-lab}
 set -a; . $LAB/stack/stack.env; set +a
 export PLATFORM=android ANDROID_AVD=$AVD ANDROID_SERIAL=$SERIAL ANDROID_APK="$APK" APPIUM_PORT=${APPIUM_PORT:-4753}
+# UiAutomator2's system port: 8200 is often a lab VTC's on this Mac.
+export ANDROID_SYSTEM_PORT=${ANDROID_SYSTEM_PORT:-8291}
 export STACK=$LAB/stack STACK_DIR=$LAB/stack PNM_BIN=$LAB/bin/pnm PNM_HOME=$LAB/stack/pnm-member VTI_SECURE_STORE=file RUNNER_VTA=member
 export ENROL_MANAGER="$HERE/../../scripts/openvtc/local-vti-stack/enrol-manager.sh"
 export E2E_RUN_DIR=${E2E_RUN_DIR:-$HOME/Documents/agent-pay-results/${AP_SHA:+$AP_SHA-}android-$(date -u +%Y%m%dT%H%M%SZ)}

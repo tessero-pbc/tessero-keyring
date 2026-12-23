@@ -76,6 +76,12 @@ The website by hand: `lab/pay-lab.sh new-payment` (prints `STEP_UP_LINK=` and `R
 - Removing the last approval device starts upstream's 72-hour cooling-off, so `remove` runs last
   and a new run needs a new member (a re-minted lab).
 - The simulated seller's prices are seeded by the lab patch above.
+- Collection by default is disabled on the member's VTA (`pnm collection disable --context vta`).
+  The app collects its persona's messages itself and does not claim them (`vta/collection/claim/0.1`),
+  so with the VTA also collecting, the two race for the persona's inbox. If the VTA wins, it takes
+  and refuses the community's membership cards, and the join stays on "Sent — … is deciding".
+  Upstream's collection doc says to disable it while such a client is in use. The race was seen on
+  Android at def28712f and is an app gap, not a lab one.
 - An expired code (K8a) is the hand-off link with `_exp` moved into the past. The app reads `_exp`
   offline and refuses it before sending anything. A code that runs out while K5a is open is not
   timed here.

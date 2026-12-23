@@ -302,6 +302,14 @@ EOF
     "$PNM_BIN" --vta "$n" did-mgmt servers add --id dids --did "$DIDS_DID" --label "pay-lab DID host" \
       > "$STACK/logs/$n-servers.log" 2>&1 || { tail -8 "$STACK/logs/$n-servers.log" >&2; die "registering the DID host on $n failed"; }
   done
+  # LAB SETTING (declared): the app collects its persona's messages itself and does not send
+  # vta/collection/claim/0.1 (VTI-NTF-082), so with collection by default on, the member's VTA
+  # races the phone for the persona's inbox and can take (and refuse) the community's
+  # credential-exchange/issue, leaving the join on "Sent — … is deciding". Upstream's own advice
+  # (docs/02-vta/collection.md): disable it while a client that collects without claiming is in use.
+  export PNM_HOME="$STACK/pnm-member"
+  "$PNM_BIN" --vta member collection disable --context vta > "$STACK/logs/member-collection.log" 2>&1 \
+    || { tail -8 "$STACK/logs/member-collection.log" >&2; die "disabling collection by default on member failed"; }
   export PNM_HOME="$STACK/pnm-community"
 
   log "VTC :$VTC_PORT (level 1, single administrator, payments)"
