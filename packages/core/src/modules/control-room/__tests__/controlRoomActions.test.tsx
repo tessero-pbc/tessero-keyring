@@ -170,8 +170,18 @@ describe('resume (J2)', () => {
     expect(tree.queryByText(line)).toBeNull()
   })
 
+  it('is not offered while the service does not say a resume can restart the agent', async () => {
+    service.agents = service.agents.map(({ ...a }) => (delete (a as { resumable?: boolean }).resumable, a))
+    service.role = 'maintainer'
+    await status()
+    const tree = await openAgent('agent-9')
+    expect(tree.queryByTestId(id('ControlRoomResume'))).toBeNull()
+    expect(tree.getByTestId(id('ControlRoomRevoke'))).toBeTruthy()
+  })
+
   it('is offered to a developer for their own agents only, and to a maintainer for any', async () => {
     word('agent-7', 'Paused')
+    service.agents = service.agents.map((a) => (a.id === 'agent-7' ? { ...a, resumable: true } : a))
     await status()
     const developer = await openAgent('agent-7')
     expect(developer.queryByTestId(id('ControlRoomResume'))).toBeNull()

@@ -62,6 +62,8 @@ export interface ControlRoomAgent {
   phase: string
   word: AgentWord
   lastPush?: string
+  /** The service says a resume can start this agent again. Absent means it cannot. */
+  resumable?: boolean
 }
 
 export interface ControlRoomStatus {
@@ -259,6 +261,7 @@ export async function getAgents(
       phase: text(a?.phase),
       word: (WORDS.includes(a?.word) ? a.word : 'Working') as AgentWord,
       lastPush: text(a?.lastPush) || undefined,
+      resumable: a?.resumable === true,
     })),
   }
 }
