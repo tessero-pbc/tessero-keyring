@@ -111,6 +111,8 @@ const ApprovePayment: React.FC = () => {
   const [now, setNow] = useState(Date.now())
   const busy = useRef(false)
   const read = useRef<string | undefined>(undefined)
+  // Counts the payments opened on this screen: a state read for an earlier one is dropped when it lands.
+  const opened = useRef(0)
 
   const communityOf = (link: string): string => {
     try {
@@ -132,6 +134,7 @@ const ApprovePayment: React.FC = () => {
       read.current = link
       busy.current = true
       // A new payment starts with no state: one settled for an earlier payment on this screen never carries over.
+      opened.current += 1
       setState(undefined)
       setStage({ kind: 'checking' })
       const community = communityOf(link)
@@ -175,12 +178,16 @@ const ApprovePayment: React.FC = () => {
   const checkState = useCallback(
     async (paying: PaymentShown) => {
       if (!wiring) return
+      const forPayment = opened.current
+      let answer: PaymentState
       try {
-        const read = await readPaymentState(paying, wiring)
-        setState((shown) => nextPaymentState(shown, read))
+        answer = await readPaymentState(paying, wiring)
       } catch {
-        setState((shown) => nextPaymentState(shown, 'unknown'))
+        answer = 'unknown'
       }
+      // Another payment was opened while this one's state was read: the answer is not about the one on screen.
+      if (forPayment !== opened.current) return
+      setState((shown) => nextPaymentState(shown, answer))
     },
     [wiring]
   )
