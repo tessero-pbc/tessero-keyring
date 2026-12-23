@@ -69,6 +69,12 @@ export interface ControlRoomState {
   refreshing: boolean
 }
 
+interface Renewed {
+  session: ControlRoomSession
+  /** The person was asked and the VTA signed, rather than a silent refresh. */
+  signedIn: boolean
+}
+
 const INITIAL: ControlRoomState = { loaded: false, step: 'start', unreachable: false, refreshing: false }
 
 /** Renew an access token this long before it runs out. */
@@ -87,7 +93,7 @@ export class ControlRoomController {
   /** Moves on when what is in memory is forgotten: work begun before then stores and shows nothing. */
   private epoch = 0
   private writes: Promise<unknown> = Promise.resolve()
-  /** A re-sign-in that failed, for any reason, is not tried again until "Try again". */
+  /** A re-sign-in that failed, or whose new session was refused, is not tried again until "Try again". */
   private signInStopped = false
 
   public getState = (): ControlRoomState => this.state
@@ -274,15 +280,27 @@ export class ControlRoomController {
     const now = this.deps.now
     const epoch = this.epoch
     try {
-      let session = this.session
-      if (!session || session.accessExpiresAt - EARLY_MS <= now()) session = await this.renew(reason, epoch)
+      const ended = (error: unknown) => error instanceof ControlRoomError && error.kind === 'sessionEnded'
+      const agents = async ({ session, signedIn }: Renewed): Promise<ControlRoomStatus> => {
+        try {
+          return await getAgents(this.deps, stored, session.accessToken)
+        } catch (error) {
+          // Refused straight after a sign-in: signing in again would ask the person on every poll.
+          if (signedIn && ended(error) && epoch === this.epoch) this.signInStopped = true
+          throw error
+        }
+      }
+      const session = this.session
+      const current =
+        !session || session.accessExpiresAt - EARLY_MS <= now()
+          ? await this.renew(reason, epoch)
+          : { session, signedIn: false }
       let status: ControlRoomStatus
       try {
-        status = await getAgents(this.deps, stored, session.accessToken)
+        status = await agents(current)
       } catch (error) {
-        if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded') throw error
-        session = await this.renew(reason, epoch)
-        status = await getAgents(this.deps, stored, session.accessToken)
+        if (!ended(error) || current.signedIn) throw error
+        status = await agents(await this.renew(reason, epoch))
       }
       if (epoch !== this.epoch) return
       this.set({ status: { ...status, at: now() }, unreachable: false, step: 'start' })
@@ -296,12 +314,13 @@ export class ControlRoomController {
   }
 
   /** `auth/refresh` with `K_k`; when the session has ended, sign in again through the VTA. */
-  private async renew(reason: string, epoch: number): Promise<ControlRoomSession> {
+  private async renew(reason: string, epoch: number): Promise<Renewed> {
     const ports = this.ports as ControlRoomPorts
     const stored = this.stored as StoredControlRoom
     const key = sessionKeyFrom(stored.sessionSecret)
     const gone = () => epoch !== this.epoch || !isControlRoomEnabled()
     let session: ControlRoomSession
+    let signedIn = false
     try {
       session = await refreshSession(this.deps, stored, stored.personaDid, key, stored.refreshToken)
     } catch (error) {
@@ -310,6 +329,7 @@ export class ControlRoomController {
       try {
         if (!(await ports.confirmOwner(reason)).ok || gone()) throw error
         session = await authenticate(this.deps, stored, stored.personaDid, key, ports.signer(stored.personaDid), gone)
+        signedIn = true
       } catch (failure) {
         if (epoch === this.epoch) this.signInStopped = true
         throw failure
@@ -319,7 +339,7 @@ export class ControlRoomController {
     this.session = session
     // The token rotates: keep the new one before anything else can fail.
     await this.save({ refreshToken: session.refreshToken }, epoch)
-    return session
+    return { session, signedIn }
   }
 }
 

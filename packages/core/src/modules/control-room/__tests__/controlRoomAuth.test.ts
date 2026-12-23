@@ -212,6 +212,32 @@ describe('a failed re-sign-in', () => {
   })
 })
 
+describe('a read refused straight after a sign-in', () => {
+  it.each([
+    ['the app holds no session', true],
+    ['the held session is refused', false],
+  ])('asks once, then stops until "Try again", when %s', async (_, restarted) => {
+    const { service, ports, room: first } = await connected()
+    let room = first
+    if (restarted) {
+      room = new ControlRoomController()
+      await room.load(ports)
+    }
+    service.endSessions()
+    // Every sign-in is good, and the session it gives is gone by the time it reads.
+    ports.fetch.mockImplementation(async (url, init) => {
+      if (url.endsWith('/agents')) service.endSessions()
+      return service.fetch(url, init)
+    })
+    for (let poll = 0; poll < 5; poll++) await room.refresh('why')
+    expect(ports.confirmOwner).toHaveBeenCalledTimes(2)
+    expect(service.posted('authenticate')).toHaveLength(2)
+    expect(room.getState().unreachable).toBe(true)
+    await room.refresh('why', true)
+    expect(ports.confirmOwner).toHaveBeenCalledTimes(3)
+  })
+})
+
 describe('stopping', () => {
   /** A promise the test lets go of when it likes. */
   function held<T>() {
