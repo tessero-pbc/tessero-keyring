@@ -304,6 +304,23 @@ export async function completeOnboarding(
       continue;
     }
 
+    // Tessero's "Before you start" notice (testID Accept, "I understand and agree"), on builds that have it:
+    // its text is scrolled to the end first, then it is accepted. A build without it never shows Accept here.
+    if (await existsTestId(driver, "Accept", 1000)) {
+      const scroll = byTestId(driver, "NoticeScroll");
+      for (let i = 0; i < 4 && (await scroll.isExisting().catch(() => false)); i++) {
+        if (driver.e2ePlatform === "ios") {
+          await driver.execute("mobile: swipe", { direction: "up", elementId: await scroll.elementId }).catch(() => undefined);
+        } else {
+          await scrollToTestId(driver, "Accept", 1).catch(() => undefined);
+        }
+      }
+      await tapTestId(driver, "Accept");
+      lastAction = "Accept";
+      console.log(`[e2e] ${driver.e2ePlatform}: Before you start — I understand and agree`);
+      continue;
+    }
+
     if (await existsTestId(driver, "EnterPIN", 2000)) {
       const enterPin = byTestId(driver, "EnterPIN");
       await enterPin.click();
