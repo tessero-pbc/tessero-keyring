@@ -28,6 +28,7 @@ import {
   approvePayment,
   declinePayment,
   isPaymentCode,
+  isSettledState,
   keyEnded,
   paymentCodeOf,
   PaymentStepUpRefused,
@@ -414,6 +415,27 @@ const ApprovePayment: React.FC = () => {
       }
       case 'answered': {
         const community = stage.paying ? communityLabelOf(stage.paying.member.communityDid, t) : ''
+        // Once the community has settled it, its state takes K6's place, with Done only (B4p, B4n, B4g).
+        if (stage.approved && state && isSettledState(state))
+          return (
+            <>
+              <ThemedText
+                variant="headingFour"
+                accessibilityLiveRegion="polite"
+                style={
+                  state === 'paid'
+                    ? { color: ColorPalette.semantic.success }
+                    : state === 'notPaid'
+                      ? { color: ColorPalette.semantic.error }
+                      : undefined
+                }
+                testID={testIdWithKey(PaymentsIds.status)}
+              >
+                {t(STATE_WORDS[state], { community })}
+              </ThemedText>
+              {doneButton}
+            </>
+          )
         return (
           <>
             <ThemedText

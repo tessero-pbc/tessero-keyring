@@ -25,6 +25,7 @@ export { paymentMemberAt, paymentMembers, type PaymentMember } from './paymentMe
 export {
   approvePayment,
   isPaymentCode,
+  isSettledState,
   keyEnded,
   PaymentStepUpRefused,
   readPaymentState,

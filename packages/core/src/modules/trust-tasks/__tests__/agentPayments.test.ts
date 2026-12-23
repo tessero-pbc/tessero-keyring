@@ -11,7 +11,7 @@ import {
 } from '../payments/agentPaymentsSwitch'
 import { decimalsOf, formatMinorUnits } from '../payments/currency'
 import { isPaymentCode, paymentCodeOf, PaymentStepUpRefused } from '../payments/paymentCode'
-import { isShowableTarget } from '../payments/paymentStepUp'
+import { isSettledState, isShowableTarget } from '../payments/paymentStepUp'
 import { sellerOf } from '../payments/screens/ApprovePayment'
 import { failureWords } from '../payments/screens/paymentsWiring'
 import { ApproverKeyError } from '../vtcApprover/approverKey'
@@ -197,5 +197,19 @@ describe('failure words', () => {
     // Reading takes approving's words where they are true.
     const refused = Object.assign(new Error('x'), { name: 'IdentitySignError', reason: 'agentRefused' })
     expect(words(refused, 'read')).toContain('AgentPayments.AgentGoneApprove')
+  })
+})
+
+describe('a payment the community has settled', () => {
+  it("takes the approval's place once paid, not paid or with the administrators (B4p, B4n, B4g)", () => {
+    expect(['paid', 'notPaid', 'governor'].map((state) => isSettledState(state as never))).toEqual([true, true, true])
+  })
+
+  it("control: waiting, no answer or not read yet keep the approval's words (B4w)", () => {
+    expect(['waiting', 'unknown', undefined].map((state) => isSettledState(state as never))).toEqual([
+      false,
+      false,
+      false,
+    ])
   })
 })

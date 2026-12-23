@@ -316,6 +316,13 @@ export const keyEnded = (error: unknown): boolean => error instanceof ApproverKe
 /** Where a payment stands, read as the member when they come back to Keyring (P1 status, §3.6). */
 export type PaymentState = 'waiting' | 'paid' | 'notPaid' | 'governor' | 'unknown'
 
+/**
+ * A state the community has settled (B4p, B4n, B4g): it takes K6's place with Done only, and nothing is read again.
+ * Waiting or no answer keeps K6's words, since the member still presses "I approved it — continue" (B4w).
+ */
+export const isSettledState = (state: PaymentState | undefined): boolean =>
+  state === 'paid' || state === 'notPaid' || state === 'governor'
+
 const STATE: Record<string, PaymentState> = {
   captured: 'paid',
   refunded: 'paid',
