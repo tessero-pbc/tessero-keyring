@@ -61,14 +61,16 @@ const withoutVariant = (type: string) => type.replace(/#.*$/, '')
 
 /**
  * Whether the seller can be shown as it is: printable ASCII only (a look-alike host never reaches the screen, and a
- * real international one comes in its xn-- form), and a website with no user info before its host to hide behind.
+ * real international one comes in its xn-- form), and a website with no user info before its host to hide behind and
+ * no fragment: what the member approves is everything they are shown.
  */
 export function isShowableTarget(target: string): boolean {
   if (!/^[\x21-\x7e]+$/.test(target)) return false
   if (!target.startsWith('https://')) return true
   try {
     const url = new URL(target)
-    return !url.username && !url.password && url.host.length > 0
+    // No user info to hide the host behind, and no fragment the member would not be shown.
+    return !url.username && !url.password && !url.hash && !target.includes('#') && url.host.length > 0
   } catch {
     return false
   }

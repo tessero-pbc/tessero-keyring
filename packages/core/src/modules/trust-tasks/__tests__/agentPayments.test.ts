@@ -122,6 +122,8 @@ describe('the seller', () => {
     expect(isShowableTarget('https://sh\u03bfp.example/a')).toBe(false)
     expect(isShowableTarget('https://shop.example@evil.example/a')).toBe(false)
     expect(isShowableTarget('https://shop.example/a b')).toBe(false)
+    expect(isShowableTarget('https://shop.example/a#b')).toBe(false)
+    expect(isShowableTarget('https://shop.example/a#')).toBe(false)
   })
 
   test('a DID whole, as plain text: two sellers under one host never look the same', () => {

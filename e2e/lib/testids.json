@@ -15,6 +15,15 @@
     "ActingAsRow": ["src/modules/connected-agents/components/ActingAsRow.tsx"],
     "AddAgentFlowScrim": ["src/modules/rooms/components/AddAgentFlow.tsx"],
     "AddContact": ["src/screens/Messages.tsx"],
+    "AddPaymentPhone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneAdding": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneAgain": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneApprove": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneBody": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneCancel": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneDone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneResult": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "AddPaymentPhoneTitle": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "AddProfile": ["src/modules/vrc/screens/MyProfiles.tsx"],
     "AddToProfileAdd": ["src/modules/connected-agents/screens/AddToProfileSheet.tsx"],
     "AddToProfileDone": ["src/modules/connected-agents/screens/AddToProfileSheet.tsx"],
@@ -334,6 +343,10 @@
     "ApprovalCantDescribe": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
     "ApprovalCommunity": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
     "ApprovalDecline": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
+    "ApprovalDevices": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovalDevicesCommunity": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovalDevicesNone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovalDevicesUseAt": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "ApprovalDigest": ["src/modules/trust-tasks/screens/ApprovalDetails.tsx"],
     "ApprovalDigestToggle": ["src/modules/trust-tasks/screens/ApprovalDetails.tsx"],
     "ApprovalFields": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
@@ -360,6 +373,25 @@
       "src/modules/trust-tasks/screens/MyAgent.ids.ts",
       "src/modules/trust-tasks/screens/RequestCard.tsx"
     ],
+    "ApprovePayment": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentAmount": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentApprove": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentCard": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentCheckStatus": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentChecking": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentDecline": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentDone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentGroup": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentOpenPasted": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentPaste": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentPasteField": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentRefused": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentResult": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentSeller": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentSellerSets": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentSending": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentStatus": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentTimeLeft": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "ApproveRequest": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
     "ApproverAlreadyApproves": ["src/modules/trust-tasks/screens/ApproverAskRow.tsx"],
     "ApproverApproved": ["src/modules/trust-tasks/screens/ApproverWaitNote.tsx"],
@@ -612,6 +644,7 @@
     "CommunityPassTitle": ["src/modules/trust-tasks/components/CommunityPass.tsx"],
     "CommunityPassTitleBlock": ["src/modules/trust-tasks/components/CommunityPass.tsx"],
     "CommunityPassUnderTitle": ["src/modules/trust-tasks/components/CommunityPass.tsx"],
+    "CommunityPayments": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "CommunityPollRow": ["src/modules/polls/components/Polls.ids.ts"],
     "CommunityPollRowChip": ["src/modules/polls/components/Polls.ids.ts"],
     "CommunityPollRowStatus": ["src/modules/polls/components/Polls.ids.ts"],
@@ -1417,6 +1450,7 @@
     "MyAgentNoApprovals": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "MyAgentNoInvitations": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "MyAgentOpenCommunity": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
+    "MyAgentPayments": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "MyAgentPeerLeg": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "MyAgentPersonaDid": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "MyAgentVettingOpen": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
@@ -1470,6 +1504,21 @@
     "PasteRead": ["src/screens/PasteUrl.tsx"],
     "PasteUrlButton": ["src/components/misc/QRScanner.tsx"],
     "PastedUrl": ["src/screens/PasteUrl.tsx"],
+    "PaymentPhoneRemove": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentPhoneRow": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentPhones": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentPhonesFailed": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentPhonesReading": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentPhonesResult": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsAddThisPhone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsPasteHint": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsPasteLink": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsPhones": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsRemoveThisPhone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsSectionFailed": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsThisPhone": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsThisPhoneByInvitation": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "PaymentsWarning": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "PersonaAgentNotice": ["src/modules/trust-tasks/screens/PersonaAgentNotice.tsx"],
     "PersonaAgentNoticeLine": ["src/modules/trust-tasks/screens/PersonaAgentNotice.tsx"],
     "PersonaAgentNoticeOpen": ["src/modules/trust-tasks/screens/PersonaAgentNotice.tsx"],
@@ -3069,6 +3118,156 @@
       "src/modules/trust-tasks/components/DemoPill.tsx": "testID"
     },
     {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addAgain"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addApprove"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addBody"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addCancel"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addDone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addResult"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addScreen"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.addTitle"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.adding"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/AddPaymentPhone.tsx": "PaymentsIds.warning"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovalDevices.tsx": "PaymentsIds.devicesNone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovalDevices.tsx": "PaymentsIds.devicesScreen"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovalDevices.tsx": "PaymentsIds.warning"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovalDevices.tsx": "testID"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.addThisPhone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.amount"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.approve"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.approveScreen"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.checkStatus"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.checking"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.decline"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.done"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.openPasted"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.pasteButton"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.pasteField"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.refused"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.result"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.seller"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.sellerSets"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.sending"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.status"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.timeLeft"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.warning"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "id"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.addThisPhone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.pasteHint"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.pasteLink"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.phones"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.removeThisPhone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.section"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.sectionFailed"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.thisPhone"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.thisPhoneByInvitation"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/CommunityPaymentsSection.tsx": "PaymentsIds.warning"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phoneRemove"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phoneRow"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phonesFailed"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phonesReading"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phonesResult"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/PaymentPhones.tsx": "PaymentsIds.phonesScreen"
+    },
+    {
       "src/modules/trust-tasks/screens/ApproverAskRow.tsx": "ApproverAskRowIds.again"
     },
     {
@@ -3427,6 +3626,9 @@
     },
     {
       "src/modules/trust-tasks/screens/SuggestedAccessLabel.tsx": "testIdStem"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaAgentHome.tsx": "PaymentsIds.myAgentRow"
     },
     {
       "src/modules/trust-tasks/screens/VtaAgentHome.tsx": "VtaAgentHomeIds.addedCard"
