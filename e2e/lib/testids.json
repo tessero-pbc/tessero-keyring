@@ -804,6 +804,7 @@
     "ControlRoomAgentPage": ["src/modules/control-room/screens/ControlRoomAgent.tsx"],
     "ControlRoomAgents": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomConnecting": ["src/modules/control-room/screens/ControlRoom.tsx"],
+    "ControlRoomDisconnect": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomLoading": [
       "src/modules/control-room/screens/AgentsList.tsx",
       "src/modules/control-room/screens/ControlRoom.tsx"
