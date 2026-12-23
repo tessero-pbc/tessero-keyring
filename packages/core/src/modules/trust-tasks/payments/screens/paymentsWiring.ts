@@ -95,11 +95,7 @@ export function failureWords(
   if (signing) {
     if (signing === 'agentRefused' || signing === 'agentNotFound')
       return say('AgentPayments.AgentGoneAdd', 'AgentPayments.AgentGoneApprove', 'AgentPayments.NothingRemovedAgent')
-    if (
-      error.reason === 'agentNeedsUpdate' ||
-      error.reason === 'identityCannotApprove' ||
-      error.reason === 'noVaultEntry'
-    )
+    if (signing === 'agentNeedsUpdate' || signing === 'identityCannotApprove' || signing === 'noVaultEntry')
       return t('AgentPayments.AgentNeedsUpdate')
     return say(
       'AgentPayments.AgentUnreachableAdd',

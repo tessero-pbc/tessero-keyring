@@ -71,14 +71,35 @@ const STATE_WORDS: Record<PaymentState, string> = {
   unknown: 'AgentPayments.NoAnswer',
 }
 
-/** The seller as the person knows it: a website's host, or the DID as given. */
-export function sellerOf(target: string): string {
-  if (!target.startsWith('https://')) return target
+/** The host a did:web or did:webvh is served from: its host-like label. Any other DID has none. */
+function didWebHost(did: string): string | undefined {
+  const parts = did.split(':')
+  const host = parts[1] === 'web' ? parts[2] : parts[1] === 'webvh' ? parts[3] : undefined
+  if (!host) return undefined
   try {
-    return new URL(target).host
+    return decodeURIComponent(host)
   } catch {
-    return target
+    return undefined
   }
+}
+
+/**
+ * The seller as the member reads it (§3.5 step 7): a website's full address, its host in bold and the path after it,
+ * so two sellers under one host never look the same; a DID by its host-like label until VTI-Q102 names sellers.
+ */
+export function sellerOf(target: string): { strong: string; rest: string } {
+  if (target.startsWith('https://')) {
+    try {
+      const url = new URL(target)
+      const whole = target.slice('https://'.length)
+      const rest = whole.startsWith(url.host) ? whole.slice(url.host.length) : whole
+      return { strong: url.host, rest: rest === '/' ? '' : rest }
+    } catch {
+      return { strong: '', rest: target }
+    }
+  }
+  const host = didWebHost(target)
+  return host ? { strong: host, rest: '' } : { strong: '', rest: target }
 }
 
 const ApprovePayment: React.FC = () => {
@@ -343,7 +364,7 @@ const ApprovePayment: React.FC = () => {
               {t('AgentPayments.UpTo', { amount: formatMinorUnits(amount, currency) })}
             </ThemedText>
             <View style={box}>
-              <Row label={t('AgentPayments.Seller')} value={sellerOf(paying.target)} id={PaymentsIds.seller} />
+              <SellerRow label={t('AgentPayments.Seller')} seller={sellerOf(paying.target)} />
               <Row label={t('AgentPayments.Card')} value={card} id={PaymentsIds.card} />
               <Row label={t('AgentPayments.Group')} value={paying.groupName} id={PaymentsIds.group} />
             </View>
@@ -424,6 +445,22 @@ const ApprovePayment: React.FC = () => {
         {body()}
       </ScrollView>
     </SafeAreaView>
+  )
+}
+
+const SellerRow: React.FC<{ label: string; seller: { strong: string; rest: string } }> = ({ label, seller }) => {
+  const { ColorPalette } = useTheme()
+  const whole = `${seller.strong}${seller.rest}`
+  return (
+    <View style={{ gap: 2 }} accessible accessibilityLabel={`${label}: ${whole}`}>
+      <ThemedText variant="caption" style={{ color: ColorPalette.grayscale.mediumGrey }}>
+        {label}
+      </ThemedText>
+      <ThemedText testID={testIdWithKey(PaymentsIds.seller)}>
+        {seller.strong ? <ThemedText variant="bold">{seller.strong}</ThemedText> : null}
+        {seller.rest}
+      </ThemedText>
+    </View>
   )
 }
 

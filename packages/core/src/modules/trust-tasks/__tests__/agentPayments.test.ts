@@ -103,9 +103,19 @@ describe('amounts in minor units', () => {
 })
 
 describe('the seller', () => {
-  test('a website by its host, a DID as given', () => {
-    expect(sellerOf('https://shop.example/checkout?id=1')).toBe('shop.example')
-    expect(sellerOf('did:web:shop.example')).toBe('did:web:shop.example')
+  test('a website by its full address, host apart, so two sellers under one host differ', () => {
+    expect(sellerOf('https://shop.example/a?item=1')).toEqual({ strong: 'shop.example', rest: '/a?item=1' })
+    expect(sellerOf('https://shop.example/b')).toEqual({ strong: 'shop.example', rest: '/b' })
+    expect(sellerOf('https://shop.example/')).toEqual({ strong: 'shop.example', rest: '' })
+  })
+
+  test('a DID by its host-like label, or as given when it has none', () => {
+    expect(sellerOf('did:web:shop.example')).toEqual({ strong: 'shop.example', rest: '' })
+    expect(sellerOf('did:webvh:QmScid:shop.example%3A8443')).toEqual({ strong: 'shop.example:8443', rest: '' })
+    expect(sellerOf('did:key:z6MkhFW8WzNCPQufPR5beXJ9')).toEqual({
+      strong: '',
+      rest: 'did:key:z6MkhFW8WzNCPQufPR5beXJ9',
+    })
   })
 })
 
