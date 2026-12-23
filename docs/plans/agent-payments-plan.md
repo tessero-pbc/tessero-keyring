@@ -853,8 +853,9 @@ enrolment never reuses or deletes its key.
    `vtc/groups/show` instead.)
 7. The seller: a web target shows its full address, host and path (so a member can
    recognise the item), with the host in bold; a seller DID
-   (`did:…?surface=…&point=…`) shows the seller's name (US-24; its host-like label until
-   7.6 adds the name).
+   (`did:…?surface=…&point=…`) shows the seller's name (US-24), and until 7.6 adds the
+   name it is shown whole, as plain text, with no part put forward as the name
+   (companion 2026-12-23-al §2; VTI-Q102).
 8. **The binding digest** is `stepUpDigest` (`vtcApprover/stepUpDigest.ts`), upstream's
    `vti-common/src/task_consent/mod.rs` `domain_digest` (line 121; pinned vectors in
    the tests at 1031–1062, e.g. `domain_digest(b"vtc/step-up/v1\0",
@@ -2138,7 +2139,7 @@ Alberto's call (D29 A4).
 | Whether the VTI browser wallet can answer a held enrolment of a phone, and how the member hands it the code; a member whose only live approver is the browser wallet then has no phone to scan with | VTI-Q99 | 7.12 (US-39) | A3w names a phone; the website's held-enrolment page serves the browser wallet |
 | A way to read approver notices without a fresh user gesture per read: upstream accepts only the approver's own key, and the phone's key asks for the biometric on every use (the browser wallet cannot read unattended either) | VTI-Q100 | 7.12 (US-41) | read on opening the Payments section or Approval devices, one biometric each (§3.10) |
 | How a wallet learns that a community runs payments, so the Payments section shows only there, and what `enrol/start` answers at one with no cards | VTI-Q101 | 7.1 | the section shows at every community where the member is a member; an unexpected refusal shows A4e |
-| Where a wallet reads a seller DID's display name (no task gives it) | VTI-Q102 | 7.6 (US-24) | the seller's host-like label |
+| Where a wallet reads a seller DID's display name (no task gives it) | VTI-Q102 | 7.6 (US-24) | the seller DID shown whole, as plain text |
 
 VTI-Q4 (is borrowing a persona's key the expected way to sign as the member?) no
 longer touches this plan: payments does not borrow, the VTA signs (§3.2), and
@@ -2163,6 +2164,7 @@ with its own fallback.
 | [2026-12-20-bam.md](./agent-payments-plan/2026-12-20-bam.md) | The approval key proven on two Android phones (Android 13 and 17), what stays unproven, the two strings that still say iPhone only, and the settling of D3, D4 and D5 (the own-card app follows the community flow) |
 | [2026-12-22-bam.md](./agent-payments-plan/2026-12-22-bam.md) | The conversion to straight-to-completion steps: screens and logic together, one release gate, and the history and waiting notice moved to stretch |
 | [2026-12-22-al-2.md](./agent-payments-plan/2026-12-22-al-2.md) | D29 written in: upstream's approver changes and what they ask of the phone, US-39 to US-43 and Flow H, the story-by-story answers and behaviour rules, the follow-ups left from the review before merge, the upstream questions VTI-Q92 to VTI-Q102, and what was checked |
+| [2026-12-23-al.md](./agent-payments-plan/2026-12-23-al.md) | What the build and its recorded end-to-end run found: four fixes the recordings caught, the seller DID shown whole until sellers are named, the lab and its declared differences, and what was not checked |
 
 ## Appendix — Not in this plan
 
