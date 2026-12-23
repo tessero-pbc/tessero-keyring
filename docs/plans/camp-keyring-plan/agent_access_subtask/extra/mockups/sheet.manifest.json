@@ -4,14 +4,16 @@
   "tokens": "fa0c5a2efea7",
   "columns": 3,
   "width": 1968,
-  "height": 888,
+  "height": 1752,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "f70a57d4709bd9ffd720fbe9a605a69574f09e33f5b2e12182810ee98e9eaedf"
+    "sha256": "1610ff548373b6dcac5722e92b953892cd3657b1e666631c4786eb1f9eac1e33"
   },
   "svgs": {
-    "01-review-request.svg": "90a08e33b52a48bd6b012304a6e6fcbdb99485665c1705a6073367b9bb0a0fcd",
-    "02-request-not-yet.svg": "b44d66eaf714a8ead08225c111cecf836fc1c0c97c9972b3c1bc0d0b7289daf9",
-    "03-category-entries.svg": "93196484df093a06b9cdb3c22b05dce1ec6e0bd137bd7b13e3c847832869f5d8"
+    "01-review-request.svg": "c2c1572f43d7eec316d9d169bfe4d4aa2ce77638d030c493b2bc84ecccc6f253",
+    "02-request-not-yet.svg": "953ac356c4dfd9a57b65a4099066642fb0468937c1b99dff3eb4c3c0a8fdb7ce",
+    "03-category-entries.svg": "bf2d56526166a9b98665835e848041fcbecd9b654bfe16eb997ab28c06f7fd77",
+    "04-which-vta-from-link.svg": "9d5b55ab453a5f3f77956e064b0929cc119998872dcd7916b8438d414dceed32",
+    "05-approve-no-registration.svg": "a58efb949dcb61c6e6c37370a319d15e18b5c9598da7e8292f1a22ad3b67fb53"
   }
 }

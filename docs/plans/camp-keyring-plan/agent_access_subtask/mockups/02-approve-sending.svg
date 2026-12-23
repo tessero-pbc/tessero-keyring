@@ -30,17 +30,16 @@
     <text x="350" y="757" font-size="11.4" fill="#B4A897" text-anchor="middle">Settings</text>
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="170">Who is asking</tspan></text>
     <text font-size="18" fill="#75695B"><tspan x="36" y="196">&lt;client&gt;, run by &lt;operator&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="216">The tool's own name. Not checked.</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="248">What for</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="274">&lt;purpose&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="306">What it can read</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="328">&lt;category&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="344">&lt;the VTA's description of it&gt;</tspan></text>
-    <path d="M356 325 l6 6 l-6 6" fill="none" stroke="#75695B" stroke-width="2" stroke-linecap="round"/>
-    <line x1="36" y1="350" x2="364" y2="350" stroke="#E2DBCE" stroke-width="1"/>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="378">For how long</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="404">Once, within 10 minutes</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="444">Sending your answer to your VTA…</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="236">What for</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="262">&lt;purpose&gt;</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="294">What it can read</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="316">&lt;category&gt;</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="332">&lt;the VTA's description of it&gt;</tspan></text>
+    <path d="M356 313 l6 6 l-6 6" fill="none" stroke="#75695B" stroke-width="2" stroke-linecap="round"/>
+    <line x1="36" y1="338" x2="364" y2="338" stroke="#E2DBCE" stroke-width="1"/>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="366">For how long</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="392">Once, within 10 minutes</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="432">Sending your answer to your VTA…</tspan></text>
     <rect x="140" y="788" width="120" height="5" rx="2.5" fill="#FFFFFF" opacity="0.6"/>
   </g>
   <rect x="20" y="20" width="360" height="780" rx="36" fill="none" stroke="#9A9A9A" stroke-width="2"/>

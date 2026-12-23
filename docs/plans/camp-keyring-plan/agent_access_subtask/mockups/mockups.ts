@@ -25,14 +25,18 @@ const APPROVE_NOTICE = 'Approving lets this tool read what is listed, for this p
 const NAME_NOT_CHECKED = "The tool's own name. Not checked."
 const SITE_NOT_CHECKED = "The site's own name. Not checked."
 const CANT_STOP = "Keyring can't stop a tool that acts without asking."
-const CHANGES_NOTE = 'Agreed 22 Dec (2026-12-22-al.md); draft words.'
+const CHANGES_NOTE = 'Agreed 22 Dec (2026-12-23-al.md).'
 const CHECK_AGAIN = 'Tap "Check again" to see whether your VTA has it.'
 
 type S = Parameters<Mockup['draw']>[0]
 
-/** "Who is asking", with the not-checked line when the name is the tool's own (proposal 5). */
-const whoIsAsking = (s: S, y: number): number => {
-  y = s.layerRow('Who is asking', y, { muted: '<client>, run by <operator>' })
+/**
+ * "Who is asking" (§6.2): with the VTA's registration of the tool, "<client>, run by <operator>"; with none
+ * (`own`), "<client>" alone, marked as the tool's own name (proposal 5; extra screen 05).
+ */
+const whoIsAsking = (s: S, y: number, own = false): number => {
+  if (!own) return s.layerRow('Who is asking', y, { muted: '<client>, run by <operator>' })
+  y = s.layerRow('Who is asking', y, { muted: '<client>' })
   return s.text(NAME_NOT_CHECKED, y - 8, { size: 14, color: tok('color.mediumGrey') as string, lineHeight: 18 }) + 2
 }
 /** One category of "What it can read": its name and the VTA's description, opening its entries (proposal 4). */
@@ -44,8 +48,8 @@ const categoryRow = (s: S, y: number): number => {
   s.parts.push(`<line x1="${CONTENT_X}" y1="${yy}" x2="${CONTENT_X + CONTENT_W}" y2="${yy}" stroke="${tok('color.lightGrey')}" stroke-width="1"/>`)
   return yy
 }
-const approveRows = (s: S, y: number, long = 'Once, within 10 minutes'): number => {
-  y = whoIsAsking(s, y)
+const approveRows = (s: S, y: number, long = 'Once, within 10 minutes', own = false): number => {
+  y = whoIsAsking(s, y, own)
   y = s.layerRow('What for', y, { muted: '<purpose>' })
   y = s.label('What it can read', y + 4)
   y = categoryRow(s, y - 2)
@@ -84,7 +88,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: ['"For how long" reads "For <n> hours" or "Once, within 10 minutes" (§6.2). Silence after "Answer by" counts as no.', 'The not-checked line shows when the name is the tool\'s own, not the VTA\'s registration. One row per category with the VTA\'s description; a row opens its entries (extra 03).', 'Approve asks for the phone lock first.', CHANGES_NOTE],
+    notes: ['"For how long" reads "For <n> hours" or "Once, within 10 minutes" (§6.2). Silence after "Answer by" counts as no.', 'With the VTA\'s registration of the tool, as here; with none, "<client>" alone, marked "The tool\'s own name. Not checked." (extra 05). One row per category with the VTA\'s description; a row opens its entries (extra 03).', 'Approve asks for the phone lock first.', CHANGES_NOTE],
   },
   {
     file: '02-approve-sending.svg',
@@ -1061,7 +1065,7 @@ export const EXTRA: Mockup[] = [
     title: `"Which VTA?": the request has arrived (${PLAN} §6.1, frame A2s)`,
     draw: (s) => {
       vtaAsk(s)
-      s.body('“<site>” sent its request.', TOP)
+      s.body('A request arrived from the site you scanned.', TOP)
       s.primaryButton('Review request', NOTAB_BOTTOM)
     },
     omits: { tabBar: VTA_TABS },
@@ -1086,9 +1090,40 @@ export const EXTRA: Mockup[] = [
       s.tabBar('myAgent')
       let y = s.label("<the VTA's description of it>", TOP)
       for (let i = 0; i < 3; i++) { y = row(s, '<entry>', ['Added <date>'], y + 2); rule(s, y) }
+      s.body('It can also read what you add here until <time>.', y + 12)
     },
     omits: { primary: 'a read-only list: nothing here changes the request.' },
-    notes: [TAB_NOTE, 'Opened from a category on "Approve a request" (screen 01; proposal 4, second step). Read-only. Assumed: that the VTA\'s entries query can filter by category; if not, the approve screen shows the description only.', CHANGES_NOTE],
+    notes: [TAB_NOTE, 'Opened from a category on "Approve a request" (screen 01; proposal 4, second step). Read-only. The last line names the grant\'s end: entries added before it are readable too. Assumed: that the VTA\'s entries query can filter by category; if not, the approve screen shows the description only.', CHANGES_NOTE],
+  },
+  {
+    file: '04-which-vta-from-link.svg',
+    title: `"Which VTA?" opened from a link on this phone (${PLAN} §6.1, frames A1o to A2)`,
+    draw: (s) => {
+      vtaAsk(s)
+      let y = s.heading('Let “<site>” send you a request?', TOP)
+      y = s.text(SITE_NOT_CHECKED, y + 2, { size: 14, color: MUTED, lineHeight: 18 })
+      y = s.text('Opened from a link on this phone.', y + 2, { size: 14, color: MUTED, lineHeight: 18 })
+      s.body("It only gets your VTA's address. It can't see anything until you approve.", y + 10)
+      const b = s.primaryButton('Continue', NOTAB_BOTTOM - 56)
+      s.secondaryButton('No thanks', b + 12)
+    },
+    omits: { tabBar: VTA_TABS },
+    notes: [VTA_NOTE.replace('unchanged by this plan', 'with one line added'), 'Screen 30 when the code came from "Open in Keyring" on the same phone (A1o), not a scan: the added line says so. Nothing is sent before "Continue".', CHANGES_NOTE],
+  },
+  {
+    file: '05-approve-no-registration.svg',
+    title: `Approve a request: a tool the VTA has no registration of (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('Approve a request')
+      s.tabBar('myAgent')
+      let y = approveRows(s, TOP, 'For <n> hours', true)
+      y = s.body('Answer by <time>', y + 8)
+      s.body(APPROVE_NOTICE, y + 8)
+      const b = s.primaryButton('Approve', BOTTOM - 56)
+      s.secondaryButton('Decline', b + 12)
+    },
+    omits: {},
+    notes: [TAB_NOTE, 'Screen 01 when the VTA has no registration of the tool: "Who is asking" shows "<client>" alone, the tool\'s own word, marked "The tool\'s own name. Not checked.", with no "run by" line (§6.2, X-4). The same row shows on every approve screen for such a tool.', CHANGES_NOTE],
   },
 ]
 

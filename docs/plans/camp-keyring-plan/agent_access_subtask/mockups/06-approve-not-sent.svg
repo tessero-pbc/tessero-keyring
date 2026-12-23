@@ -35,16 +35,15 @@
     <text font-size="18" fill="#4A0D15"><tspan x="91" y="235">Tap &quot;Check again&quot; to see</tspan><tspan x="91" dy="24">whether your VTA has it.</tspan></text>
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="334">Who is asking</tspan></text>
     <text font-size="18" fill="#75695B"><tspan x="36" y="360">&lt;client&gt;, run by &lt;operator&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="380">The tool's own name. Not checked.</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="412">What for</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="438">&lt;purpose&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="470">What it can read</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="492">&lt;category&gt;</tspan></text>
-    <text font-size="14" fill="#75695B"><tspan x="36" y="508">&lt;the VTA's description of it&gt;</tspan></text>
-    <path d="M356 489 l6 6 l-6 6" fill="none" stroke="#75695B" stroke-width="2" stroke-linecap="round"/>
-    <line x1="36" y1="514" x2="364" y2="514" stroke="#E2DBCE" stroke-width="1"/>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="542">For how long</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="568">Once, within 10 minutes</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="400">What for</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="426">&lt;purpose&gt;</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="458">What it can read</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="480">&lt;category&gt;</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="496">&lt;the VTA's description of it&gt;</tspan></text>
+    <path d="M356 477 l6 6 l-6 6" fill="none" stroke="#75695B" stroke-width="2" stroke-linecap="round"/>
+    <line x1="36" y1="502" x2="364" y2="502" stroke="#E2DBCE" stroke-width="1"/>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="530">For how long</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="556">Once, within 10 minutes</tspan></text>
     <rect x="36" y="651" width="328" height="48" rx="10" fill="#1E1A16" fill-opacity="0.15" filter="url(#kr-button-shadow)"/>
     <rect x="36" y="647" width="328" height="48" rx="10" fill="#1E1A16"/>
     <text x="200" y="677.3" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Check again</text>
