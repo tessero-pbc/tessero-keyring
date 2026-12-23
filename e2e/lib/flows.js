@@ -304,7 +304,7 @@ export async function completeOnboarding(
       continue;
     }
 
-    // Tessero's "Before you start" notice (testID Accept, "I understand and agree"), on builds that have it:
+    // The "Before you start" notice (testID Accept, "I understand and agree"), on builds that have it:
     // its text is scrolled to the end first, then it is accepted. A build without it never shows Accept here.
     if (await existsTestId(driver, "Accept", 1000)) {
       const scroll = byTestId(driver, "NoticeScroll");

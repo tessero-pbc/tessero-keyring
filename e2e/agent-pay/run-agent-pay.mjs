@@ -27,7 +27,7 @@
  */
 import "../lib/cli-guard.js";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync, appendFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync, appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +38,12 @@ import { createLinkPage } from "../lib/pages/link.js";
 import { printSuccess, printFailure } from "../lib/banner.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// The active brand's pack (brands/active.json): its link scheme and app name, so this script names no product.
+const REPO_ROOT = path.resolve(here, "../..");
+const BRAND = JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", "active.json"), "utf8")).brand, "brand.json"), "utf8"));
+const APP_SCHEME = process.env.APP_SCHEME || BRAND.links.urlScheme;
+const APP_NAME = process.env.APP_NAME || BRAND.identity.appName;
+const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const LAB_ADMIN = process.env.LAB_ADMIN || path.join(here, "lab", "lab-admin.mjs");
 const ENROL_MANAGER = process.env.ENROL_MANAGER || path.resolve(here, "../../scripts/openvtc/local-vti-stack/enrol-manager.sh");
 const RUN_DIR = process.env.E2E_RUN_DIR || `/tmp/agent-pay-${new Date().toISOString().replace(/[:.]/g, "-")}`;
@@ -127,7 +133,7 @@ async function relaunch() {
 }
 
 /**
- * Onboarding as this build has it: the Tessero "Before you start" notice (Accept, after its text is scrolled to
+ * Onboarding as this build has it: the "Before you start" notice (Accept, after its text is scrolled to
  * the end) comes before the steps lib/flows.js completeOnboarding knows, so it is answered first.
  */
 async function onboard() {
@@ -506,7 +512,7 @@ const CASE = {
 
   async deeplink() {
     const pay = lab("new-payment");
-    const outside = pay.STEP_UP_LINK.replace(/^https:\/\//, "tessero://");
+    const outside = pay.STEP_UP_LINK.replace(/^https:\/\//, `${APP_SCHEME}://`);
     execFileSync("xcrun", ["simctl", "openurl", udid, outside]);
     const refused = await pageSays(/doesn.t open payment links from other apps/, 20000);
     await screenshot(driver, "b0x");
@@ -532,7 +538,7 @@ const CASE = {
     note(`[K8c] "${said}"`);
     await screenshot(driver, "k8c");
     await hold();
-    if (!/^You.re not a member of this community in Tessero Keyring\.$/.test(said)) throw new Error(`K8c: "${said}"`);
+    if (!new RegExp(`^You.re not a member of this community in ${reEscape(APP_NAME)}\\.$`).test(said)) throw new Error(`K8c: "${said}"`);
     await tapTestId(driver, "ApprovePaymentDone", 10000).catch(() => undefined);
   },
 

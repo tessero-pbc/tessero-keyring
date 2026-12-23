@@ -31,6 +31,13 @@ import { createHash, createPrivateKey, createPublicKey, randomBytes, randomUUID,
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The active brand's link scheme (brands/active.json), so this script names no product.
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const APP_SCHEME =
+  process.env.APP_SCHEME ||
+  JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", "active.json"), "utf8")).brand, "brand.json"), "utf8")).links.urlScheme;
 
 const LAB = process.env.LAB || path.join(process.env.HOME, "agent-pay-lab");
 const STACK = process.env.STACK || path.join(LAB, "stack");
@@ -271,7 +278,7 @@ async function reopen() {
 async function admit(personaDid) {
   const p = ok(await adminCall(`${TT}vtc/invitations/issue/0.1`, { subjectDid: personaDid, role: "member" }), "invitations/issue");
   const vic = p.vic ?? p.credential ?? p.invitation;
-  console.log(`INVITATION_LINK=tessero://vti/invitation?c=${Buffer.from(JSON.stringify(vic)).toString("base64url")}`);
+  console.log(`INVITATION_LINK=${APP_SCHEME}://vti/invitation?c=${Buffer.from(JSON.stringify(vic)).toString("base64url")}`);
 }
 
 async function membersList() {

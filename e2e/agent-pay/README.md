@@ -6,8 +6,12 @@ from VTI `payments`, with a video of every case. The videos are the results.
 - `lab/pay-lab.sh`: the lab. A member's VTA, a community VTA (simulated rail) with its VTC
   (community payment cards), a mediator and a DID host. Every service is bound to 127.0.0.1 and
   reached through a public tunnel: the app refuses localhost, ports and private names for a
-  community. ngrok (the account's agent with `$LAB/ngrok-lab.yml`, `agentpay-<role>.ngrok.app`)
+  community. ngrok (the account's agent with `$LAB/ngrok-lab.yml`, the lab's own reserved domains,
+  not committed; `$NGROK_REFUSE` or `$LAB/ngrok-refuse` names the domains it must never start)
   or, as a fallback, Cloudflare quick tunnels (`TUNNEL_PROVIDER=cloudflare`). One provider per run.
+  Point `STACK` and `PNM_HOME` only at this lab: `lab-admin.mjs` exports the member agent's key
+  secrets into `lab-state.json`, and `sync-mini` copies them to the simulator machine. Never use a
+  real agent here.
 - `lab/lab-admin.mjs`: the community's administrator and the website.
   - The administrator: a software EdDSA passkey claims the VTC install and answers its step-ups.
   - The website: `payments/community/pay` signed as the member's persona, on a group opened with
@@ -39,14 +43,14 @@ lab/pay-lab.sh up               # mint everything (tunnels first), print stack.e
 lab/pay-lab.sh claim            # the VTC's first administrator (soft passkey)
 lab/pay-lab.sh setup-community  # branding "Riverside FC", group "Under-10 coaches",
                                 # "Club card" (simulated rail), opened to the group
-lab/pay-lab.sh sync-mini        # lab state, pnm and e2e to the mini
+MINI=<ssh host> lab/pay-lab.sh sync-mini   # lab state, pnm and e2e to the simulator machine
 # The app's own mediator: `yarn mediator --endpoint http://localhost:3010` in the build worktree,
 # lab/mediator-front.mjs on 3011 (answers `/` with 200, whatever the query: netinfo checks
 # `HEAD /?_=<ms>` and, for a plain-http mediator, counts only a 2xx, so without the front every
 # frame shows "No internet connection"), then a tunnel of its own (ControlPersist would close it):
-# ssh -N -o ControlMaster=no -o ControlPath=none -R 3010:127.0.0.1:3011 mini
-ssh mini 'cd ~/agent-pay/repo/e2e/agent-pay && AP_CASES=switch,setup bash run-on-mini.sh <app>'
-ssh mini 'cd ~/agent-pay/repo/e2e/agent-pay && AP_CASES=enrol,approve,decline,expired,deeplink,notmember,badlink,remove bash run-on-mini.sh <app>'
+# ssh -N -o ControlMaster=no -o ControlPath=none -R 3010:127.0.0.1:3011 "$MINI"
+ssh "$MINI" 'cd ~/agent-pay/repo/e2e/agent-pay && AP_CASES=switch,setup bash run-on-mini.sh <app>'
+ssh "$MINI" 'cd ~/agent-pay/repo/e2e/agent-pay && AP_CASES=enrol,approve,decline,expired,deeplink,notmember,badlink,remove bash run-on-mini.sh <app>'
 lab/pay-lab.sh down             # services and tunnels, by pid
 ```
 

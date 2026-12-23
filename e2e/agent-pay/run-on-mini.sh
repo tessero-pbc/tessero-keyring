@@ -13,7 +13,7 @@ LINE="Pay-Tester agent-pay Appium run (${AP_CASES:-all}) on iPhone 17 AgentPay $
 UDID=$(xcrun simctl list devices | grep "iPhone 17 AgentPay (" | grep -oE '[0-9A-F-]{36}' | head -1)
 trap 'for p in $(pgrep -f "simctl io $UDID recordVideo"); do kill -INT $p; done; sleep 2; left=$(pgrep -f "simctl io $UDID recordVideo" | wc -l | tr -d " "); echo "[mini] recorders left: $left"; xcrun simctl shutdown "$UDID" >/dev/null 2>&1; [ "$(cat "$F" 2>/dev/null)" = "$LINE" ] && rm -f "$F"; echo "[mini] flag released, sim shut down"' EXIT
 export NVM_DIR=$HOME/.nvm; . $NVM_DIR/nvm.sh >/dev/null; nvm use 20.19.2 >/dev/null
-APP=${1:-$(ls -dt $AP/app/*/TesseroKeyring.app | head -1)}
+APP=${1:-$(ls -dt $AP/app/*/*.app | head -1)}
 set -a; [ -f $AP/stack/stack.env ] && . $AP/stack/stack.env; set +a
 export PLATFORM=ios IOS_DEVICE_NAME="iPhone 17 AgentPay" IOS_PLATFORM_VERSION=26.3 IOS_APP="$APP" E2E_IOS_HEADLESS=1
 export APPIUM_PORT=4752 WDA_LOCAL_PORT=8131 WDA_DERIVED_DATA=$HOME/Library/Developer/Xcode/DerivedData/keyring-wda

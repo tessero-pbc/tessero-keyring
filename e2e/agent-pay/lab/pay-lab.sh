@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # pay-lab — the agent payments e2e lab: a member's VTA, a community (VTA + VTC with
 # community payment cards on the simulated rail), a mediator and a DID host, each bound
-# to 127.0.0.1 and reached through its own cloudflared quick tunnel (public https, no
-# account, a new hostname per `up`; the app refuses localhost, ports and private names).
+# to 127.0.0.1 and reached through a public https tunnel: ngrok by default (one agent, the
+# lab's own reserved domains), or cloudflared quick tunnels as the fallback (no account, a
+# new hostname per `up`). The app refuses localhost, ports and private names.
 #
 #   pay-lab.sh up                 stop anything left, then bring the services up, mint every DID
 #   pay-lab.sh down               stop what `up` started (by pid file, never by name)
@@ -105,15 +106,18 @@ tunnel() { # name port -> echoes the https host. A live tunnel from an earlier a
   die "tunnel $name never came up (see $TUN/$name.log)"
 }
 
-# ngrok (primary, Alberto 2026-12-23): the MacBook's own ngrok agent and account file, with this lab's tunnels file
-# stacked on it ($LAB/ngrok-lab.yml, mode 600, tunnels only, no token): one agent process, the five named tunnels,
-# agentpay-<role>.ngrok.app. Never --all, never the keyring-vti-* / keyring-signin-* domains. Cloudflare quick
-# tunnels are the fallback (TUNNEL_PROVIDER=cloudflare); one provider per run.
+# ngrok (the default): this machine's ngrok agent and account file, with this lab's tunnels file stacked on it
+# ($LAB/ngrok-lab.yml, mode 600, tunnels only, no token, not committed): one agent process, the five named tunnels.
+# Never --all. Domains this lab must never start (another stack's) are refused by the pattern in $NGROK_REFUSE, or
+# in $LAB/ngrok-refuse when that is unset. Cloudflare quick tunnels are the fallback (TUNNEL_PROVIDER=cloudflare);
+# one provider per run.
 NGROK_ACCOUNT="${NGROK_ACCOUNT:-$HOME/.config/ngrok/ngrok.yml}"; NGROK_LAB="${NGROK_LAB:-$LAB/ngrok-lab.yml}"; NGROK_API=http://127.0.0.1:4046/api/tunnels
+NGROK_REFUSE="${NGROK_REFUSE:-$(cat "$LAB/ngrok-refuse" 2>/dev/null || true)}"
 ngrok_host() { curl -s -m 5 "$NGROK_API" | python3 -c "import sys,json; print(next((t['public_url'][8:] for t in json.load(sys.stdin)['tunnels'] if t['name']=='$1' and t['public_url'].startswith('https://')), ''))" 2>/dev/null; }
 ngrok_up() {
   mkdir -p "$TUN"
-  grep -qE 'keyring-(vti|signin)-' "$NGROK_LAB" && die "$NGROK_LAB names a live shared domain"
+  [ -n "$NGROK_REFUSE" ] || die "no refused-domain pattern: set NGROK_REFUSE or write it to $LAB/ngrok-refuse"
+  grep -qE "$NGROK_REFUSE" "$NGROK_LAB" && die "$NGROK_LAB names a domain this lab must not start"
   if ! { [ -f "$TUN/ngrok.pid" ] && kill -0 "$(cat "$TUN/ngrok.pid")" 2>/dev/null; }; then
     nohup ngrok start --config "$NGROK_ACCOUNT" --config "$NGROK_LAB" --log "$TUN/ngrok.log" --log-format json \
       mediator dids member community vtc > /dev/null 2>&1 &
@@ -374,7 +378,7 @@ status() {
   for f in "$TUN"/*.pid; do
     [ -f "$f" ] || continue
     n=$(basename "$f" .pid); kill -0 "$(cat "$f")" 2>/dev/null && s=up || s=DOWN
-    printf '  tunnel %-10s %s %s\n' "$n" "$s" "$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$TUN/$n.log" | head -1)"
+    printf '  tunnel %-10s %s %s\n' "$n" "$s" "$(tunnel_url "$n")"
   done
   [ -f "$STACK/stack.env" ] && { echo; cat "$STACK/stack.env"; }
 }
@@ -384,8 +388,16 @@ status() {
 # tunnel, so the mini needs only: the lab's state (stack.env, lab-state.json, the member VTA's pnm
 # profile), pnm itself, the e2e folder, and the app's own mediator, which is 127.0.0.1:3010 here and
 # is put on the mini's loopback with ssh -R.
-MINI="${MINI:-mini}"; MINI_DIR="${MINI_DIR:-agent-pay}"
+# The tunnel's public URL: from ngrok's local API, or from cloudflared's log.
+tunnel_url() {
+  if [ "${TUNNEL_PROVIDER:-ngrok}" = ngrok ]; then h=$(ngrok_host "$1"); [ -n "$h" ] && echo "https://$h"; return 0; fi
+  [ -f "$TUN/$1.pid" ] && kill -0 "$(cat "$TUN/$1.pid")" 2>/dev/null && grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$TUN/$1.log" | head -1
+  return 0
+}
+MINI="${MINI:-}"; MINI_DIR="${MINI_DIR:-agent-pay}"
+need_mini() { [ -n "$MINI" ] || die "set MINI to the simulator machine's ssh host"; }
 sync_mini() {
+  need_mini
   local repo; repo="$(cd "$HERE/../../.." && pwd)"
   ssh "$MINI" "mkdir -p $MINI_DIR/stack $MINI_DIR/bin $MINI_DIR/repo/scripts/openvtc/local-vti-stack $MINI_DIR/app"
   rsync -a --delete "$STACK/stack.env" "$STACK/lab-state.json" "$STACK/pnm-member" "$MINI:$MINI_DIR/stack/" 2>/dev/null \
@@ -398,6 +410,7 @@ sync_mini() {
   echo "synced to $MINI:~/$MINI_DIR"
 }
 mini_tunnel() { # up|down: the app mediator (3010) on the mini's loopback
+  need_mini
   local pidf="$LAB/appmed/ssh-R.pid"
   if [ "$1" = down ]; then [ -f "$pidf" ] && kill "$(cat "$pidf")" 2>/dev/null; rm -f "$pidf"; return 0; fi
   [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2>/dev/null && { echo "mini tunnel up (pid $(cat "$pidf"))"; return 0; }
@@ -411,7 +424,7 @@ case "${1:-}" in
   sync-mini) sync_mini ;;
   mini-tunnel) mini_tunnel "${2:-up}" ;;
   down) down; [ "${2:-}" = keep-tunnels ] || down_tunnels ;;
-  tunnels) for n in mediator dids member community vtc; do printf '%-10s ' $n; [ -f "$TUN/$n.pid" ] && kill -0 "$(cat "$TUN/$n.pid")" 2>/dev/null && grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$TUN/$n.log" | head -1 || echo down; done ;;
+  tunnels) for n in mediator dids member community vtc; do printf '%-10s ' $n; u=$(tunnel_url "$n"); echo "${u:-down}"; done ;;
   status) status ;;
   "") sed -n '2,13p' "$0"; exit 1 ;;
   *) exec node "$HERE/lab-admin.mjs" "$@" ;;
