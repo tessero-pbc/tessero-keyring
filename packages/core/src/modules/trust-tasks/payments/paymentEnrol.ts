@@ -74,7 +74,12 @@ async function exchange(
   const id = typeof signed.id === 'string' ? signed.id : ''
   const threadId = typeof signed.threadId === 'string' ? signed.threadId : undefined
   const answer = await sendToTheCommunity(signed, { communities, keys, clock })
-  return readCommunityReply(answer, { replyType: `${replyType}#response`, id, ...(threadId ? { threadId } : {}) }, place, communities)
+  return readCommunityReply(
+    answer,
+    { replyType: `${replyType}#response`, id, ...(threadId ? { threadId } : {}) },
+    place,
+    communities
+  )
 }
 
 /** The enrolment a signed `enrol/start` answer opens, or nothing if it is not one. */
@@ -111,57 +116,65 @@ export async function enrolPaymentApprover(at: PaymentsAt, label: string, prompt
   if (await keys.enrolledAt(place)) return { kind: 'alreadyHere' }
   if (!(await readHolds(agent, keys))) throw new PaymentLinksUnread()
 
-  return withIdentityAgent(agent, member.communityDid, identityOf(member), { keys, clock, gatedBy: 'payments' }, async (signOne) => {
-    // Which key: a new one, unless one an unfinished payments enrolment left (`toEnrol`); that one is never replaced.
-    let approverDid = await keys.toEnrol({ ...place, vtaDid: member.vtaDid, madeFor: 'payments' })
-    const records = await keys.records()
-    const left = records.find((r) => r.did === approverDid)
-    if (left?.state === 'sent') {
-      // It may be bound already: the community's own list says (§3.4 step 1).
-      const listed = await listedDids(signOne, at)
-      if (listed?.some((row) => row.approverDid === approverDid)) {
+  return withIdentityAgent(
+    agent,
+    member.communityDid,
+    identityOf(member),
+    { keys, clock, gatedBy: 'payments' },
+    async (signOne) => {
+      // Which key: a new one, unless one an unfinished payments enrolment left (`toEnrol`); that one is never replaced.
+      let approverDid = await keys.toEnrol({ ...place, vtaDid: member.vtaDid, madeFor: 'payments' })
+      const records = await keys.records()
+      const left = records.find((r) => r.did === approverDid)
+      if (left?.state === 'sent') {
+        // It may be bound already: the community's own list says (§3.4 step 1).
+        const listed = await listedDids(signOne, at)
+        if (listed?.some((row) => row.approverDid === approverDid)) {
+          await keys.markEnrolled(approverDid)
+          return { kind: 'enrolled', approverDid }
+        }
+      }
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const start = await exchange(signOne, enrolStartRequest(place, clock()), PAYMENT_TYPE.enrolStart, place, at)
+        if (start.kind === 'error') {
+          return start.code === 'payments:tooManyApprovers'
+            ? { kind: 'tooMany' }
+            : { kind: 'notAdded', code: start.code }
+        }
+        const enrolment = start.kind === 'response' ? enrolmentOf(start.payload, place) : undefined
+        if (!enrolment) return { kind: 'mayHaveGone' }
+
+        // From here the community may have bound it: the key is kept until that is known.
+        await keys.markSent(approverDid)
+        const approver = await keys.signer(place, approverDid, 'enrol', prompt)
+        const statement = await signEnrolStatement(enrolment, approver, clock)
+        const finish = await exchange(
+          signOne,
+          enrolFinishRequest(statement, label, clock()),
+          PAYMENT_TYPE.enrolFinish,
+          place,
+          at
+        )
+        if (finish.kind === 'error') {
+          if (finish.code === ALREADY_BOUND && attempt === 0) {
+            // A key the community bound and then removed: it is never bound again. End it and try once with a new one.
+            await keys.end(approverDid, 'revoked')
+            approverDid = await keys.toEnrol({ ...place, vtaDid: member.vtaDid, madeFor: 'payments' })
+            continue
+          }
+          if (finish.code === 'payments:tooManyApprovers') return { kind: 'tooMany' }
+          return { kind: 'notAdded', code: finish.code }
+        }
+        if (finish.kind !== 'response') return { kind: 'mayHaveGone' }
+        const bound = finish.payload.approver
+        if (!isObject(bound) || bound.approverDid !== approverDid) return { kind: 'mayHaveGone' }
         await keys.markEnrolled(approverDid)
         return { kind: 'enrolled', approverDid }
       }
+      return { kind: 'notAdded', code: ALREADY_BOUND }
     }
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const start = await exchange(signOne, enrolStartRequest(place, clock()), PAYMENT_TYPE.enrolStart, place, at)
-      if (start.kind === 'error') {
-        return start.code === 'payments:tooManyApprovers' ? { kind: 'tooMany' } : { kind: 'notAdded', code: start.code }
-      }
-      const enrolment = start.kind === 'response' ? enrolmentOf(start.payload, place) : undefined
-      if (!enrolment) return { kind: 'mayHaveGone' }
-
-      // From here the community may have bound it: the key is kept until that is known.
-      await keys.markSent(approverDid)
-      const approver = await keys.signer(place, approverDid, 'enrol', prompt)
-      const statement = await signEnrolStatement(enrolment, approver, clock)
-      const finish = await exchange(
-        signOne,
-        enrolFinishRequest(statement, label, clock()),
-        PAYMENT_TYPE.enrolFinish,
-        place,
-        at
-      )
-      if (finish.kind === 'error') {
-        if (finish.code === ALREADY_BOUND && attempt === 0) {
-          // A key the community bound and then removed: it is never bound again. End it and try once with a new one.
-          await keys.end(approverDid, 'revoked')
-          approverDid = await keys.toEnrol({ ...place, vtaDid: member.vtaDid, madeFor: 'payments' })
-          continue
-        }
-        if (finish.code === 'payments:tooManyApprovers') return { kind: 'tooMany' }
-        return { kind: 'notAdded', code: finish.code }
-      }
-      if (finish.kind !== 'response') return { kind: 'mayHaveGone' }
-      const bound = finish.payload.approver
-      if (!isObject(bound) || bound.approverDid !== approverDid) return { kind: 'mayHaveGone' }
-      await keys.markEnrolled(approverDid)
-      return { kind: 'enrolled', approverDid }
-    }
-    return { kind: 'notAdded', code: ALREADY_BOUND }
-  })
+  )
 }
 
 /** One of the member's payment approval devices, as the community lists it. */
@@ -189,8 +202,12 @@ function approverRowsOf(value: unknown): PaymentApproverRow[] | undefined {
 export async function listPaymentApprovers(at: PaymentsAt): Promise<PaymentApproverRow[] | undefined> {
   const { agent, member, keys, clock = Date.now } = at
   if (!(await readHolds(agent, keys))) throw new PaymentLinksUnread()
-  return withIdentityAgent(agent, member.communityDid, identityOf(member), { keys, clock, gatedBy: 'payments' }, (signOne) =>
-    listedDids(signOne, at)
+  return withIdentityAgent(
+    agent,
+    member.communityDid,
+    identityOf(member),
+    { keys, clock, gatedBy: 'payments' },
+    (signOne) => listedDids(signOne, at)
   )
 }
 

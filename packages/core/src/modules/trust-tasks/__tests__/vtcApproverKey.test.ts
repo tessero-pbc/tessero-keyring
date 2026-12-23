@@ -144,7 +144,7 @@ describe('making a key', () => {
 
   test('the record holds no secret, and the name says nothing of the community', async () => {
     const did = await keys.toEnrol(PLACE)
-    expect(await store.list()).toEqual([{ did, ...PLACE, state: 'made' }])
+    expect(await store.list()).toEqual([{ did, ...PLACE, state: 'made', alg: 'Ed25519' }])
     expect(JSON.stringify(agent.records)).not.toContain(mock.__items.get(serviceOf(did))!.password)
     expect([...mock.__items.keys()].join()).not.toMatch(/community|me\.example/)
   })
@@ -193,7 +193,13 @@ describe('making a key', () => {
   test('asking to enrol where one is in use also says which agent holds the identity', async () => {
     const did = await enrolled()
     expect(await reasonOf(keys.toEnrol({ ...PLACE, vtaDid: 'did:web:vta2.example' }))).toBe('exists')
-    expect((await store.list())[0]).toEqual({ did, ...PLACE, vtaDid: 'did:web:vta2.example', state: 'enrolled' })
+    expect((await store.list())[0]).toEqual({
+      did,
+      ...PLACE,
+      vtaDid: 'did:web:vta2.example',
+      state: 'enrolled',
+      alg: 'Ed25519',
+    })
   })
 
   test('an ended key keeps the agent it ended with', async () => {

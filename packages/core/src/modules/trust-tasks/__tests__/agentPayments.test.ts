@@ -1,0 +1,141 @@
+/**
+ * Agent payments, offline parts (agent-payments-plan.md §3, §6): the switch and its kill, reading a payment code, the
+ * amount in minor units, the failure words, and where a scanned code goes.
+ */
+import { routeKeyringAgentLink } from '../module/vtiLinks'
+import {
+  AGENT_PAYMENTS_REMOTE_OFF,
+  isAgentPaymentsKilled,
+  isAgentPaymentsOn,
+  setAgentPaymentsEnabled,
+} from '../payments/agentPaymentsSwitch'
+import { decimalsOf, formatMinorUnits } from '../payments/currency'
+import { isPaymentCode, paymentCodeOf, PaymentStepUpRefused } from '../payments/paymentCode'
+import { sellerOf } from '../payments/screens/ApprovePayment'
+import { failureWords } from '../payments/screens/paymentsWiring'
+import { ApproverKeyError } from '../vtcApprover/approverKey'
+import { NotSent, OutcomeUnknown } from '../vtcApprover/communityPost'
+import { NotAllowed } from '../vtcApprover/gate'
+
+const FROM = 'did:webvh:QmCommScid:portal.community.example'
+const now = () => Math.floor(Date.now() / 1000)
+const code = (type = '/vti/flow/step-up/0.1', exp = now() + 120) =>
+  `https://link.trustoverip.org/t#_from=${FROM}&_id=q3Vn7Zk2Xo9Rt1LwPb4HdA&_exp=${exp}&_type=${type}`
+
+const t = ((key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key)) as never
+
+afterEach(() => {
+  setAgentPaymentsEnabled(false)
+  AGENT_PAYMENTS_REMOTE_OFF.off = false
+})
+
+describe('the switch', () => {
+  test('off by default; on only with the developer switch and no kill', () => {
+    expect(isAgentPaymentsOn()).toBe(false)
+    setAgentPaymentsEnabled(true)
+    expect(isAgentPaymentsOn()).toBe(true)
+    AGENT_PAYMENTS_REMOTE_OFF.off = true
+    expect(isAgentPaymentsOn()).toBe(false)
+    expect(isAgentPaymentsKilled()).toBe(true)
+  })
+
+  test('only a real true turns it on', () => {
+    setAgentPaymentsEnabled('yes' as unknown as boolean)
+    expect(isAgentPaymentsOn()).toBe(false)
+  })
+})
+
+describe('a payment code, read offline', () => {
+  test('with the switch on, a step-up code names its community and handle', () => {
+    setAgentPaymentsEnabled(true)
+    expect(paymentCodeOf(code())).toEqual({ communityDid: FROM, handle: 'q3Vn7Zk2Xo9Rt1LwPb4HdA' })
+    expect(isPaymentCode(code())).toBe(true)
+  })
+
+  test('control: with the switch off the same code is not a payment code', () => {
+    expect(isPaymentCode(code())).toBe(false)
+    expect(() => paymentCodeOf(code())).toThrow(PaymentStepUpRefused)
+  })
+
+  test('another flow, or plain text, is not a payment code', () => {
+    setAgentPaymentsEnabled(true)
+    expect(isPaymentCode(code('/vti/flow/sign-in/0.1'))).toBe(false)
+    expect(isPaymentCode('hello')).toBe(false)
+  })
+
+  test('a step-up code longer than 300 s is refused before anything is sent', () => {
+    setAgentPaymentsEnabled(true)
+    expect(isPaymentCode(code(undefined, now() + 3600))).toBe(false)
+  })
+})
+
+describe('where a scanned or pasted code goes', () => {
+  test('a payment code opens Approve a payment, each scan its own screen', async () => {
+    setAgentPaymentsEnabled(true)
+    const navigate = jest.fn()
+    await routeKeyringAgentLink(code(), {} as never, navigate)
+    expect(navigate).toHaveBeenCalledWith({ screen: 'ApprovePayment', link: code(), scanId: expect.any(String) })
+  })
+
+  test('control: with the switch off it opens nothing', async () => {
+    const navigate = jest.fn()
+    await expect(routeKeyringAgentLink(code(), {} as never, navigate)).rejects.toThrow()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+})
+
+describe('amounts in minor units', () => {
+  test('decimals by currency, none for an asset code', () => {
+    expect(decimalsOf('USD')).toBe(2)
+    expect(decimalsOf('JPY')).toBe(0)
+    expect(decimalsOf('KWD')).toBe(3)
+    expect(decimalsOf('USDC')).toBeUndefined()
+  })
+
+  test('exact, never through a float', () => {
+    expect(formatMinorUnits(2500, 'USD', 'en-US')).toBe('25.00 USD')
+    expect(formatMinorUnits(123456789, 'USD', 'en-US')).toBe('1,234,567.89 USD')
+    expect(formatMinorUnits(500, 'JPY', 'en-US')).toBe('500 JPY')
+    expect(formatMinorUnits(1005, 'KWD', 'en-US')).toBe('1.005 KWD')
+    expect(formatMinorUnits(7, 'USDC', 'en-US')).toBe('7 USDC')
+    expect(() => formatMinorUnits(-1, 'USD')).toThrow(RangeError)
+  })
+})
+
+describe('the seller', () => {
+  test('a website by its host, a DID as given', () => {
+    expect(sellerOf('https://shop.example/checkout?id=1')).toBe('shop.example')
+    expect(sellerOf('did:web:shop.example')).toBe('did:web:shop.example')
+  })
+})
+
+describe('failure words', () => {
+  const words = (error: unknown, at: 'add' | 'approve' | 'remove') => failureWords(error, at, t, 'Lab', 'Face ID')
+
+  test('a device that cannot hold the key says so, whichever flow', () => {
+    expect(words(new ApproverKeyError('notAvailable'), 'add')).toContain('AgentPayments.CantKeepKey')
+    expect(words(new NotAllowed('notAvailable'), 'approve')).toContain('AgentPayments.CantKeepKey')
+  })
+
+  test('a key ended by a change of biometrics asks to add the phone again', () => {
+    expect(words(new ApproverKeyError('lost'), 'approve')).toContain('AgentPayments.KeyEnded')
+  })
+
+  test('the agent refusing this phone, by name, in each flow', () => {
+    const refused = Object.assign(new Error('x'), { name: 'IdentitySignError', reason: 'agentRefused' })
+    expect(words(refused, 'add')).toContain('AgentPayments.AgentGoneAdd')
+    expect(words(refused, 'approve')).toContain('AgentPayments.AgentGoneApprove')
+    expect(words(refused, 'remove')).toContain('AgentPayments.NothingRemovedAgent')
+  })
+
+  test('the community unreachable, and an outcome not known', () => {
+    expect(words(new NotSent('communityUnread'), 'add')).toContain('AgentPayments.CommunityUnreachableAdd')
+    expect(words(new OutcomeUnknown(new Error()), 'approve')).toContain('AgentPayments.MayHaveGone')
+  })
+
+  test('anything else reads as not done, never as done', () => {
+    expect(words(new Error('?'), 'add')).toContain('AgentPayments.NotAdded')
+    expect(words(new Error('?'), 'approve')).toContain('AgentPayments.Invalid')
+    expect(words(new Error('?'), 'remove')).toContain('AgentPayments.NotRemoved')
+  })
+})

@@ -26,7 +26,8 @@ export async function paymentMembers(agent: Agent): Promise<PaymentMember[]> {
   for (const membership of memberships) {
     if (!isCurrentMembership(membership)) continue
     const persona = personas.find(
-      (p) => p.communityDid === membership.communityDid && p.did === membership.personaDid && vtaAgent.hasAgent(p.vtaDid)
+      (p) =>
+        p.communityDid === membership.communityDid && p.did === membership.personaDid && vtaAgent.hasAgent(p.vtaDid)
     )
     if (!persona) continue
     if (found.some((m) => m.communityDid === membership.communityDid)) continue

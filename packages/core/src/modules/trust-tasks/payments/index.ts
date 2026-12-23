@@ -9,6 +9,7 @@ export {
   isAgentPaymentsOn,
   setAgentPaymentsEnabled,
 } from './agentPaymentsSwitch'
+export { approvalDeviceCommunities } from './approvalDevicesHere'
 export { decimalsOf, formatMinorUnits, spokenMinorUnits } from './currency'
 export {
   enrolPaymentApprover,

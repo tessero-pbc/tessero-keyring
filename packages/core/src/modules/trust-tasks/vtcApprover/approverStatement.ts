@@ -233,5 +233,11 @@ export function approvedAnswer(
 }
 
 /** The no, unsigned: the identity's own signature is all a refusal carries, and it ends the request. */
-export const declinedAnswer = (shown: ShownStepUp, now: number = Date.now()) =>
-  answer(shown, { decision: 'denied', deniedReason: DECLINED_REASON, evidence: { kind: 'didSigned' } }, now)
+export const declinedAnswer = (shown: ShownStepUp, now: number = Date.now(), use?: About['use']) =>
+  answer(
+    shown,
+    { decision: 'denied', deniedReason: DECLINED_REASON, evidence: { kind: 'didSigned' } },
+    now,
+    undefined,
+    use
+  )

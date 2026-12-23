@@ -14,10 +14,10 @@ import { utils } from '@credo-ts/core'
 
 import { wireTimestamp } from '../documentProof'
 import { newThrowawayKey, tasksUrl, TRUST_TASK_HTTPS, type SignInDidDocument } from '../module/oobSignIn'
-import { readTrigger, serviceEndpointOfType, STEP_UP_FLOW_NAME, triggerAction } from '../module/triggerLink'
+import { serviceEndpointOfType } from '../module/triggerLink'
 import { checkAnswer } from '../vtcApprover/answerCheck'
 import { ApproverKeyError, type ApproverKeys } from '../vtcApprover/approverKey'
-import { approveStepUp } from '../vtcApprover/approveFlow'
+import { approveStepUp, declineStepUp } from '../vtcApprover/approveFlow'
 import { OutcomeUnknown, sendToTheCommunity, type CommunityReader } from '../vtcApprover/communityPost'
 import { isObject, readCommunityReply } from '../vtcApprover/communityReply'
 import { readExactJson } from '../vtcApprover/exactJson'
@@ -25,46 +25,18 @@ import { withIdentityAgent } from '../vtcApprover/identitySignature'
 import { checkShownStepUp, StepUpRefused, type ShownStepUp } from '../vtcApprover/shownStepUp'
 import { strictFetch } from '../vtcApprover/strictFetch'
 
-import { isAgentPaymentsOn } from './agentPaymentsSwitch'
 import { groupShowRequest, mineRequest, PAYMENT_TYPE, statusRequest, type Place } from './paymentDocuments'
+import { paymentCodeOf, PaymentStepUpRefused, type PaymentStepUpRefusal } from './paymentCode'
 import { paymentMemberAt, type PaymentMember } from './paymentMember'
+
+export { isPaymentCode, paymentCodeOf } from './paymentCode'
 
 export const REQUESTS_SHOW_TYPE = 'https://trusttasks.org/spec/auth/step-up/requests/show/0.1'
 
 /** How long reading the request may take before the phone says it could not reach the community. */
 export const READ_REQUEST_TIMEOUT_MS = 20_000
 
-/** Why a payment is not put to the person. Each names its frame (§6.1, Flow B). */
-export type PaymentStepUpRefusal =
-  /** The code's time ran out, or the community no longer has it: K8a (B2x). */
-  | 'expired'
-  /** Not a member of the community in Keyring: K8c (B2m). */
-  | 'notMember'
-  /** This phone is not one of the devices the request offers: K8b (B2n). */
-  | 'notSetUp'
-  /** Not shown as the community's: B2v. */
-  | 'notFromCommunity'
-  /** Signed in a way this version can't check: B2s. */
-  | 'cantCheck'
-  /** The operation is not the payment it is bound to, or carries what the phone would not show: B2b. */
-  | 'doesntMatch'
-  /** A payment of another version: "This code needs a newer version of the app." */
-  | 'newerVersion'
-  /** The card can't be named by its label and last four: B2c. */
-  | 'cardUnread'
-  /** The group can't be read: B2g. */
-  | 'groupUnread'
-  /** The community could not be reached while reading: B3g's words, then "Try again" reads once more. */
-  | 'unreachable'
-  /** Agent payments are off, or the code is not a payment code. */
-  | 'notPayment'
-
-export class PaymentStepUpRefused extends Error {
-  constructor(readonly reason: PaymentStepUpRefusal) {
-    super(`payment not shown: ${reason}`)
-    this.name = 'PaymentStepUpRefused'
-  }
-}
+export { PaymentStepUpRefused, type PaymentStepUpRefusal } from './paymentCode'
 
 /** What K5a shows, all of it from the operation the binding covers, and the card and group the member's reads gave. */
 export type PaymentShown = {
@@ -105,8 +77,10 @@ function payOf(shown: ShownStepUp): Omit<PaymentShown, 'shown' | 'member' | 'car
     throw new PaymentStepUpRefused('doesntMatch')
   }
   const { amount, currency } = maxAmount
-  if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 0) throw new PaymentStepUpRefused('doesntMatch')
-  if (typeof currency !== 'string' || !/^[A-Z][A-Z0-9]{2,7}$/.test(currency)) throw new PaymentStepUpRefused('doesntMatch')
+  if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 0)
+    throw new PaymentStepUpRefused('doesntMatch')
+  if (typeof currency !== 'string' || !/^[A-Z][A-Z0-9]{2,7}$/.test(currency))
+    throw new PaymentStepUpRefused('doesntMatch')
   return { cardId, groupId, reference, target, maxAmount: { amount, currency } }
 }
 
@@ -121,27 +95,6 @@ const STEP_UP_REFUSAL: Partial<Record<string, PaymentStepUpRefusal>> = {
   notOneOperation: 'doesntMatch',
   numberNotExact: 'doesntMatch',
   malformed: 'doesntMatch',
-}
-
-/** The code, read offline: the community it names and its handle, or the refusal it gets before anything is sent. */
-export function paymentCodeOf(link: string): { communityDid: string; handle: string } {
-  if (!isAgentPaymentsOn()) throw new PaymentStepUpRefused('notPayment')
-  const action = triggerAction(readTrigger(link))
-  if (action.kind !== 'proceed' || action.flow !== STEP_UP_FLOW_NAME) {
-    if (action.kind === 'say' && action.ui === 'expired') throw new PaymentStepUpRefused('expired')
-    throw new PaymentStepUpRefused('notPayment')
-  }
-  return { communityDid: action.trigger.from, handle: action.trigger.id }
-}
-
-/** Whether a link is a payment code: read offline, nothing sent (the deep-link refusal, B0x, and the paste route). */
-export function isPaymentCode(link: string): boolean {
-  try {
-    paymentCodeOf(link)
-    return true
-  } catch (error) {
-    return error instanceof PaymentStepUpRefused && error.reason === 'expired'
-  }
 }
 
 /** POST the read, signed by a key made for it alone (VTI-LNK-129), and the community's answer as it came. */
@@ -212,26 +165,35 @@ async function displayReads(
 ) {
   const place: Place = { communityDid: member.communityDid, identityDid: member.did }
   const identity = { vtaDid: member.vtaDid, did: member.did, contextId: member.contextId, entryId: member.entryId }
-  return withIdentityAgent(agent, member.communityDid, identity, { keys, clock, gatedBy: 'payments' }, async (signOne) => {
-    const ask = async (document: Parameters<typeof signOne>[0], type: string) => {
-      const signed = await signOne(document)
-      const answer = await sendToTheCommunity(signed, { communities, keys, clock })
-      return readCommunityReply(answer, { replyType: `${type}#response`, id: String(signed.id) }, place, communities)
+  return withIdentityAgent(
+    agent,
+    member.communityDid,
+    identity,
+    { keys, clock, gatedBy: 'payments' },
+    async (signOne) => {
+      const ask = async (document: Parameters<typeof signOne>[0], type: string) => {
+        const signed = await signOne(document)
+        const answer = await sendToTheCommunity(signed, { communities, keys, clock })
+        return readCommunityReply(answer, { replyType: `${type}#response`, id: String(signed.id) }, place, communities)
+      }
+      const mine = await ask(mineRequest(place, clock()), PAYMENT_TYPE.mine)
+      const cards = mine.kind === 'response' && Array.isArray(mine.payload.cards) ? mine.payload.cards : []
+      const card = cards.find((c) => isObject(c) && c.cardId === pay.cardId && c.groupId === pay.groupId)
+      if (!isObject(card) || typeof card.label !== 'string' || !card.label) throw new PaymentStepUpRefused('cardUnread')
+      const group = await ask(
+        groupShowRequest(place, pay.groupId, clock()),
+        'https://trusttasks.org/spec/vtc/groups/show/0.1'
+      )
+      const named = group.kind === 'response' && isObject(group.payload.group) ? group.payload.group.name : undefined
+      if (typeof named !== 'string' || !named) throw new PaymentStepUpRefused('groupUnread')
+      return {
+        cardLabel: card.label,
+        ...(typeof card.brand === 'string' ? { brand: card.brand } : {}),
+        ...(typeof card.lastFour === 'string' ? { lastFour: card.lastFour } : {}),
+        groupName: named,
+      }
     }
-    const mine = await ask(mineRequest(place, clock()), PAYMENT_TYPE.mine)
-    const cards = mine.kind === 'response' && Array.isArray(mine.payload.cards) ? mine.payload.cards : []
-    const card = cards.find((c) => isObject(c) && c.cardId === pay.cardId && c.groupId === pay.groupId)
-    if (!isObject(card) || typeof card.label !== 'string' || !card.label) throw new PaymentStepUpRefused('cardUnread')
-    const group = await ask(groupShowRequest(place, pay.groupId, clock()), 'https://trusttasks.org/spec/vtc/groups/show/0.1')
-    const named = group.kind === 'response' && isObject(group.payload.group) ? group.payload.group.name : undefined
-    if (typeof named !== 'string' || !named) throw new PaymentStepUpRefused('groupUnread')
-    return {
-      cardLabel: card.label,
-      ...(typeof card.brand === 'string' ? { brand: card.brand } : {}),
-      ...(typeof card.lastFour === 'string' ? { lastFour: card.lastFour } : {}),
-      groupName: named,
-    }
-  })
+  )
 }
 
 /**
@@ -294,7 +256,11 @@ function answerOfCode(code: string | undefined): PaymentAnswer {
 }
 
 /** Approve the payment: the biometric (with `prompt`), the approver key's statement, the member's agent's signature. */
-export async function approvePayment(paying: PaymentShown, reading: PaymentReading, prompt: string): Promise<PaymentAnswer> {
+export async function approvePayment(
+  paying: PaymentShown,
+  reading: PaymentReading,
+  prompt: string
+): Promise<PaymentAnswer> {
   const { agent, keys, communities, clock = Date.now } = reading
   const { shown, member } = paying
   const identity = { vtaDid: member.vtaDid, did: member.did, contextId: member.contextId, entryId: member.entryId }
@@ -342,18 +308,38 @@ export async function readPaymentState(paying: PaymentShown, reading: PaymentRea
   const { member, cardId, reference } = paying
   const place: Place = { communityDid: member.communityDid, identityDid: member.did }
   const identity = { vtaDid: member.vtaDid, did: member.did, contextId: member.contextId, entryId: member.entryId }
-  return withIdentityAgent(agent, member.communityDid, identity, { keys, clock, gatedBy: 'payments' }, async (signOne) => {
-    const signed = await signOne(statusRequest(place, { cardId, reference }, clock()))
-    const answer = await sendToTheCommunity(signed, { communities, keys, clock })
-    const read = await readCommunityReply(
-      answer,
-      { replyType: `${PAYMENT_TYPE.status}#response`, id: String(signed.id) },
-      place,
-      communities
-    )
-    if (read.kind === 'error') return read.code === 'payments:walletUnavailable' || read.code === 'payments:instrumentNotFound' ? 'waiting' : 'unknown'
-    if (read.kind !== 'response' || !isObject(read.payload.payment)) return 'unknown'
-    const state = read.payload.payment.state
-    return typeof state === 'string' ? STATE[state] ?? 'waiting' : 'unknown'
-  })
+  return withIdentityAgent(
+    agent,
+    member.communityDid,
+    identity,
+    { keys, clock, gatedBy: 'payments' },
+    async (signOne) => {
+      const signed = await signOne(statusRequest(place, { cardId, reference }, clock()))
+      const answer = await sendToTheCommunity(signed, { communities, keys, clock })
+      const read = await readCommunityReply(
+        answer,
+        { replyType: `${PAYMENT_TYPE.status}#response`, id: String(signed.id) },
+        place,
+        communities
+      )
+      if (read.kind === 'error')
+        return read.code === 'payments:walletUnavailable' || read.code === 'payments:instrumentNotFound'
+          ? 'waiting'
+          : 'unknown'
+      if (read.kind !== 'response' || !isObject(read.payload.payment)) return 'unknown'
+      const state = read.payload.payment.state
+      return typeof state === 'string' ? (STATE[state] ?? 'waiting') : 'unknown'
+    }
+  )
+}
+
+/**
+ * Decline the payment: the member's agent signs a declined answer and it is sent once. Whatever comes of the send,
+ * nothing was approved, so the screen says "Declined" (B3d); a failure is only noted.
+ */
+export async function declinePayment(paying: PaymentShown, reading: PaymentReading): Promise<void> {
+  const { agent, keys, communities, clock = Date.now } = reading
+  const { shown, member } = paying
+  const identity = { vtaDid: member.vtaDid, did: member.did, contextId: member.contextId, entryId: member.entryId }
+  await declineStepUp(shown, { agent, identity, keys, communities, clock, use: 'payments' })
 }

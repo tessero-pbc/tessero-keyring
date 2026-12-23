@@ -84,10 +84,10 @@ export async function approveStepUp(shown: ShownStepUp, answering: Answering, pr
 
 /** Decline: no Face ID, as nothing is approved. */
 export async function declineStepUp(shown: ShownStepUp, answering: Answering): Promise<Answered> {
-  const { agent, identity, keys, communities, clock = Date.now } = answering
+  const { agent, identity, keys, communities, clock = Date.now, use } = answering
   await before(shown, answering)
-  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock }, async (signOne) => {
-    const signed = await signOne(declinedAnswer(shown, clock()))
+  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock, gatedBy: use }, async (signOne) => {
+    const signed = await signOne(declinedAnswer(shown, clock(), use))
     const sent = sentOf('declined', signed)
     return { answer: await sendToTheCommunity(signed, { communities, keys, clock }), sent }
   })

@@ -189,6 +189,7 @@ const translation = {
     "EnableD63Pairing": "Associer des agents avec un numéro du terminal (expérimental)",
     "EnableOpenIdLinks": "Ouvrir les offres d'attestation et les demandes de présentation OpenID (expérimental)",
     "EnableRoomNameWriting": "Me donner un nom dans les salons (expérimental)",
+    "EnableAgentPayments": "Paiements par agent (test)",
     "LinkedAgentsPreview": "Aperçu des agents liés (données d'exemple)",
     "EnableTrustedApprovers": "Approbateurs de confiance : une personne de confiance approuve pour vous (expérimental). Activez-le sur les deux téléphones : tant qu'il est désactivé, les demandes pour devenir approbateur sont ignorées.",
     "EnableStateVerifiedApprovers": "Approbateurs vérifiés par l'État : vérifier la carte de tuteur d'un approbateur (expérimental)",

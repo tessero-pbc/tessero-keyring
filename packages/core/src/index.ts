@@ -308,6 +308,7 @@ export { isOpenIdLinksEnabled, OPENID_LINKS_OFF, setOpenIdLinksEnabled } from '.
 export { isRoomNameWritingOn, setRoomNameWritingEnabled } from './modules/rooms/roomNameWritingSwitch'
 export {
   AGENT_PAYMENTS_REMOTE_OFF,
+  approvalDeviceCommunities,
   isAgentPaymentsKilled,
   isAgentPaymentsOn,
   setAgentPaymentsEnabled,

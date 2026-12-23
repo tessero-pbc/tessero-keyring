@@ -18,6 +18,9 @@ import {
   setD63PairingEnabled,
   setOpenIdLinksEnabled,
   setRoomNameWritingEnabled,
+  setAgentPaymentsEnabled,
+  isAgentPaymentsKilled,
+  approvalDeviceCommunities,
   setTrustedApproversEnabled,
   setStateVerifiedApproversEnabled,
   setTrustTestStateEnabled,
@@ -137,6 +140,8 @@ const Developer: React.FC = () => {
   const [enableD63Pairing, setEnableD63Pairing] = useState(!!store.developer.enableD63Pairing)
   const [enableOpenIdLinks, setEnableOpenIdLinks] = useState(!!store.developer.enableOpenIdLinks)
   const [enableRoomNameWriting, setEnableRoomNameWriting] = useState(!!store.developer.enableRoomNameWriting)
+  const [enableAgentPayments, setEnableAgentPayments] = useState(!!store.developer.enableAgentPayments)
+  const agentPaymentsKilled = isAgentPaymentsKilled()
   const [enableTrustedApprovers, setEnableTrustedApprovers] = useState(!!store.developer.enableTrustedApprovers)
   const [enableStateVerifiedApprovers, setEnableStateVerifiedApprovers] = useState(
     !!store.developer.enableStateVerifiedApprovers
@@ -166,6 +171,11 @@ const Developer: React.FC = () => {
   const navigation = useNavigation()
 
   const styles = StyleSheet.create({
+    agentPaymentsKilled: {
+      ...TextTheme.caption,
+      paddingHorizontal: 25,
+      paddingBottom: 12,
+    },
     container: {
       backgroundColor: ColorPalette.brand.primaryBackground,
       width: '100%',
@@ -562,6 +572,27 @@ const Developer: React.FC = () => {
     // Read when a room's own sheet opens: the next one offers a room name, no restart.
     setRoomNameWritingEnabled(next)
     setEnableRoomNameWriting(next)
+  }
+
+  const setAgentPayments = (next: boolean) => {
+    dispatch({ type: BCDispatchAction.TOGGLE_AGENT_PAYMENTS, payload: [next] })
+    // Read when a code is scanned or a community screen opens: no restart.
+    setAgentPaymentsEnabled(next)
+    setEnableAgentPayments(next)
+  }
+
+  const toggleEnableAgentPaymentsSwitch = async () => {
+    // A release turned them off: the row stays, greyed and off (D29).
+    if (agentPaymentsKilled) return
+    const next = !enableAgentPayments
+    if (next) return setAgentPayments(true)
+    // Turning off hides the screens while this phone stays an approval device there (§9): asked only when it is one (E1o).
+    const where = agent ? await approvalDeviceCommunities(agent).catch(() => []) : []
+    if (!where.length) return setAgentPayments(false)
+    Alert.alert(t('AgentPayments.TurnOffTitle'), t('AgentPayments.TurnOffBody'), [
+      { text: t('Global.Cancel'), style: 'cancel' },
+      { text: t('AgentPayments.TurnOff'), style: 'destructive', onPress: () => setAgentPayments(false) },
+    ])
   }
 
   const toggleEnableTrustedApproversSwitch = () => {
@@ -1336,6 +1367,30 @@ const Developer: React.FC = () => {
             value={enableRoomNameWriting}
           />
         </SectionRow>
+        <SectionRow
+          title={t('Developer.EnableAgentPayments')}
+          accessibilityLabel={t('Developer.EnableAgentPayments')}
+          testID={testIdWithKey('ToggleEnableAgentPayments')}
+          showRowSeparator
+          // The row toggles too, as the rows above (iOS hides the Switch from automation).
+          onPress={toggleEnableAgentPaymentsSwitch}
+        >
+          <Switch
+            trackColor={{ false: ColorPalette.grayscale.lightGrey, true: ColorPalette.brand.primaryDisabled }}
+            thumbColor={
+              enableAgentPayments && !agentPaymentsKilled ? ColorPalette.brand.primary : ColorPalette.grayscale.mediumGrey
+            }
+            ios_backgroundColor={ColorPalette.grayscale.lightGrey}
+            onValueChange={toggleEnableAgentPaymentsSwitch}
+            value={enableAgentPayments && !agentPaymentsKilled}
+            disabled={agentPaymentsKilled}
+          />
+        </SectionRow>
+        {agentPaymentsKilled ? (
+          <Text style={styles.agentPaymentsKilled} testID={testIdWithKey('AgentPaymentsKilled')}>
+            {t('AgentPayments.Killed')}
+          </Text>
+        ) : null}
         {/* The linked agent views (plan §11 Q11) over example data, before any real link exists. */}
         <SectionRow
           title={t('Developer.LinkedAgentsPreview')}
