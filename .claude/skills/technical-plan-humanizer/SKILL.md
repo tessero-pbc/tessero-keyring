@@ -195,11 +195,11 @@ the flow and the words in something that looks like Keyring.
   component the real screen would use. Run the spec to write the SVGs, then build
   the contact sheet with `kit.ts sheet` and look at it next to a real screenshot
   of a comparable screen (`e2e/artifacts/`, `docs/gate-evidence/`).
-- **The app's chrome, or a reason.** Keyring's colour comes from three things,
-  and a mockup without them reads as a wireframe: the gradient header with its
-  centred white bold title, the filled purple primary button (with its shadow)
-  for the screen's main action, and the near-black tab bar with the active tab
-  white and bold. Each mockup draws each of them or says why not, in one of
+- **The app's chrome, or a reason.** Keyring's look comes from three things,
+  and a mockup without them reads as a wireframe: the ink header with its
+  centred cream semibold title, the filled ink primary button (with its shadow)
+  for the screen's main action, and the ink tab bar with the active tab
+  in cream. Each mockup draws each of them or says why not, in one of
   three ways:
   - **Drawn** from the plan's copy or the code: `header('<plan title>')`,
     `primaryButton('<plan label>', y)`, `tabBar('contacts')` where the code puts
@@ -232,9 +232,9 @@ the flow and the words in something that looks like Keyring.
 - Draw the states the precision section lists: the main path, at least one error,
   and empty or loading where they exist.
 - **Build the contact sheet and look at it.** The sheet is what reviewers see:
-  every screen with its notes, side by side, in the app's Source Sans 3, as a PNG
+  every screen with its notes, side by side, in the app's fonts, as a PNG
   that renders the same everywhere. An SVG on its own may not render correctly
-  in some viewers (in VS Code the purple header and buttons were reported
+  in some viewers (in VS Code the header and button colour was reported
   missing), so the SVGs are the editable source and the sheet is the review
   artifact. Regenerate it after any change to the spec, the kit or the theme, and
   commit `sheet.png` and `sheet.manifest.json` with the SVGs:
