@@ -107,7 +107,7 @@ async function listedDids(
 
 /**
  * Add this phone as the member's payment approval device at the community. The biometric asks with the words in
- * `prompt`; `label` is "Tessero Keyring — {{model}}", never the device's own name (§3.3, §9).
+ * `prompt`; `label` is "{{appName}} — {{model}}", never the device's own name (§3.3, §9).
  */
 export async function enrolPaymentApprover(at: PaymentsAt, label: string, prompt: string): Promise<PaymentEnrolResult> {
   const { agent, member, keys, clock = Date.now } = at

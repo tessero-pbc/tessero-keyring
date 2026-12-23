@@ -1,5 +1,5 @@
 /**
- * Agent payments: Tessero Keyring as a member's approval device for community-card payments (docs/plans/agent-payments-plan.md).
+ * Agent payments: the app as a member's approval device for community-card payments (docs/plans/agent-payments-plan.md).
  *
  * @module trust-tasks/payments
  */
