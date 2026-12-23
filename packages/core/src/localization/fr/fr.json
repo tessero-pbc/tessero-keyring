@@ -4547,7 +4547,7 @@
   },
   "ControlRoom": {
     "Title": "Salle de contrôle",
-    "RowConnect": "Connectez la salle de contrôle de votre équipe",
+    "RowConnect": "Connectez-vous à la salle de contrôle de votre équipe",
     "AgentCount": "{{n}} agents",
     "OneAgent": "1 agent",
     "ScanTheCode": "Scannez le code affiché par la salle de contrôle de votre équipe.",
@@ -4609,7 +4609,7 @@
       "Committing": "Commit et push",
       "WaitingForCi": "En attente de la CI",
       "Reviewing": "Relecture",
-      "WritingHandoff": "Rédaction du relais",
+      "WritingHandoff": "Rédaction de la passation",
       "WaitingForPerson": "En attente d'une personne",
       "Paused": "En pause",
       "Working": "Au travail"
