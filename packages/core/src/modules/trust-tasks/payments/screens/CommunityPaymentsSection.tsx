@@ -49,9 +49,10 @@ export const CommunityPaymentsSection: React.FC<{ communityDid: string }> = ({ c
       const member = await paymentMemberAt(wiring.agent, communityDid)
       if (!member) return setHere(null)
       const records = await wiring.keys.records()
-      const mine = records.find(
+      const here = records.filter(
         (r) => r.communityDid === communityDid && r.identityDid === member.did && r.state === 'enrolled'
       )
+      const mine = here.find((r) => r.madeFor === 'payments') ?? here[0]
       setHere({ member, ...(mine ? { mine } : {}) })
     } catch {
       setHere(null)

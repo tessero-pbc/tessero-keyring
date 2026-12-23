@@ -427,6 +427,21 @@ describe('signing', () => {
 })
 
 describe('what is enrolled', () => {
+  test("a payments key and an administrator's key at one place are each used only for their own kind", async () => {
+    // Both kinds bound at one place: an administrator's approver who also adds this phone for payments.
+    const admin = await enrolled()
+    const paymentsDid = 'did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH'
+    await store.put({ did: paymentsDid, ...PLACE, state: 'enrolled', alg: 'Ed25519', madeFor: 'payments' })
+
+    expect(await keys.enrolledAt(PLACE)).toBe(admin)
+    expect(await keys.enrolledAt(PLACE, 'payments')).toBe(paymentsDid)
+    expect(await reasonOf(keys.assertUsable(PLACE, admin, 'stepUp', 'payments'))).toBe('notUsable')
+    expect(await reasonOf(keys.assertUsable(PLACE, paymentsDid, 'stepUp'))).toBe('notUsable')
+    // Control: each for its own kind.
+    expect(await reasonOf(keys.assertUsable(PLACE, admin, 'stepUp'))).toBe('done')
+    expect(await reasonOf(keys.assertUsable(PLACE, paymentsDid, 'stepUp', 'payments'))).toBe('done')
+  })
+
   test('only a bound key, at its own place', async () => {
     const did = await keys.toEnrol(PLACE)
     expect(await keys.enrolledAt(PLACE)).toBeUndefined()

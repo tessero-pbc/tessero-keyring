@@ -71,35 +71,24 @@ const STATE_WORDS: Record<PaymentState, string> = {
   unknown: 'AgentPayments.NoAnswer',
 }
 
-/** The host a did:web or did:webvh is served from: its host-like label. Any other DID has none. */
-function didWebHost(did: string): string | undefined {
-  const parts = did.split(':')
-  const host = parts[1] === 'web' ? parts[2] : parts[1] === 'webvh' ? parts[3] : undefined
-  if (!host) return undefined
-  try {
-    return decodeURIComponent(host)
-  } catch {
-    return undefined
-  }
-}
-
 /**
  * The seller as the member reads it (§3.5 step 7): a website's full address, its host in bold and the path after it,
- * so two sellers under one host never look the same; a DID by its host-like label until VTI-Q102 names sellers.
+ * so two sellers under one host never look the same; a DID whole, in plain text.
  */
 export function sellerOf(target: string): { strong: string; rest: string } {
   if (target.startsWith('https://')) {
+    // From the parsed address only, never the raw text: the host lower-cased with its port, then path and query.
     try {
       const url = new URL(target)
-      const whole = target.slice('https://'.length)
-      const rest = whole.startsWith(url.host) ? whole.slice(url.host.length) : whole
-      return { strong: url.host, rest: rest === '/' ? '' : rest }
+      if (url.username || url.password) return { strong: '', rest: '' }
+      const rest = `${url.pathname === '/' ? '' : url.pathname}${url.search}`
+      return { strong: url.host.toLowerCase(), rest }
     } catch {
-      return { strong: '', rest: target }
+      return { strong: '', rest: '' }
     }
   }
-  const host = didWebHost(target)
-  return host ? { strong: host, rest: '' } : { strong: '', rest: target }
+  // A DID seller is shown whole, as plain text: no part of it is put forward as its name until VTI-Q102 names sellers.
+  return { strong: '', rest: target }
 }
 
 const ApprovePayment: React.FC = () => {
@@ -187,8 +176,11 @@ const ApprovePayment: React.FC = () => {
   useEffect(() => {
     if (stage.kind !== 'answered' || !stage.approved || !stage.paying) return
     const paying = stage.paying
+    let readOnce = false
     const subscription = AppState.addEventListener('change', (next) => {
-      if (next === 'active') void checkState(paying)
+      if (next !== 'active' || readOnce) return
+      readOnce = true
+      void checkState(paying)
     })
     return () => subscription.remove()
   }, [stage, checkState])

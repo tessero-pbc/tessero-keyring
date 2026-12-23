@@ -52,7 +52,7 @@ const PaymentPhones: React.FC = () => {
       if (!member) return setRead({ kind: 'failed', words: t('AgentPayments.NotMember') })
       const rows = await listPaymentApprovers({ ...wiring, member })
       if (!rows) return setRead({ kind: 'failed', words: t('AgentPayments.CantRead', { community }) })
-      const mine = await wiring.keys.enrolledAt({ communityDid, identityDid: member.did })
+      const mine = await wiring.keys.enrolledAt({ communityDid, identityDid: member.did }, 'payments')
       setRead({ kind: 'read', member, rows, ...(mine ? { mine } : {}) })
     } catch (error) {
       setRead({ kind: 'failed', words: failureWords(error, 'remove', t, community, biometric) })

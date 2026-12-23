@@ -47,7 +47,8 @@ export async function checkAnswer(
     communities
   )
   // A signed refusal: nothing was recorded, whichever answer was sent.
-  if (read.kind === 'error') return { kind: 'notAccepted', theirWords: read.message, ...(read.code ? { code: read.code } : {}) }
+  if (read.kind === 'error')
+    return { kind: 'notAccepted', theirWords: read.message, ...(read.code ? { code: read.code } : {}) }
   if (read.kind !== 'response') return MAY_HAVE_GONE
   const { payload } = read
   if (payload.status === 'recorded') {

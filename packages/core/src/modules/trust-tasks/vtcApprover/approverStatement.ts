@@ -19,10 +19,13 @@ import { frozen, outgoing, type About, type Outgoing } from './outgoing'
 import { isCheckedStepUp, type ShownStepUp } from './shownStepUp'
 
 /**
- * The approver statement's version. 0.2 for `enrol` and `stepUp` alike: payment enrolment requires it, and a community
- * takes 0.1 and 0.2 for a step-up (`acl/approver.rs`), so 0.2 serves both (agent-payments-plan.md §3.4).
+ * The approver statement's version, by use. An administrator's approver signs 0.1, as it always has; a payments
+ * approver signs 0.2, which payment enrolment requires and a community takes for a step-up (agent-payments-plan.md
+ * §3.4). The administrators' flow is not moved to 0.2 until the communities it serves are known to take it.
  */
-export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2'
+export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.1'
+export const PAYMENTS_ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2'
+const attestTypeFor = (use?: About['use']) => (use === 'payments' ? PAYMENTS_ATTEST_TYPE : ATTEST_TYPE)
 /** The approval version every identity answers with now: see `approvalVersion.ts`. */
 export const APPROVE_RESPONSE_TYPE = APPROVAL_0_7.responseType
 
@@ -90,7 +93,12 @@ function envelope(type: string, issuer: string, recipient: string, payload: Reco
  * A signed statement. The signature is checked here: the community uses the request up before it looks, so a bad one
  * would cost the person the request.
  */
-async function signStatement(terms: StatementTerms, approver: Approver, now: number): Promise<Record<string, unknown>> {
+async function signStatement(
+  terms: StatementTerms,
+  approver: Approver,
+  now: number,
+  use?: About['use']
+): Promise<Record<string, unknown>> {
   const { purpose, subject, audience, challenge, boundTo } = terms
   if (!isDid(subject) || !isDid(audience) || !isText(challenge, 16, 512) || !isText(boundTo, 1, 256)) {
     throw new StatementError('badTerms')
@@ -100,7 +108,7 @@ async function signStatement(terms: StatementTerms, approver: Approver, now: num
 
   const payload = { purpose, subject, audience, challenge, boundTo }
   return signWithSigner(
-    envelope(ATTEST_TYPE, approver.did, audience, payload, now),
+    envelope(attestTypeFor(use), approver.did, audience, payload, now),
     async (bytes) => {
       const signature = await approver.sign(bytes)
       if (!isSignatureBy(publicKey, signature, bytes)) throw new StatementError('badSignature')
@@ -121,7 +129,8 @@ const SIGNED_FOR = new WeakMap<object, ShownStepUp>()
 export async function signStepUpStatement(
   shown: ShownStepUp,
   approver: Approver,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  use?: About['use']
 ): Promise<Record<string, unknown>> {
   if (!isCheckedStepUp(shown)) throw new StatementError('notChecked')
   if (approver.did !== shown.approverDid) throw new StatementError('badApprover')
@@ -136,7 +145,8 @@ export async function signStepUpStatement(
       boundTo: shown.boundTo,
     },
     approver,
-    now
+    now,
+    use
   )
   if (clock() >= shown.expiresAt) throw new StatementError('expired')
   SIGNED_FOR.set(frozen(statement), shown)
@@ -166,7 +176,8 @@ export function takeEnrolmentOf(statement: object) {
 export async function signEnrolStatement(
   enrolment: Enrolment,
   approver: Approver,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  use?: About['use']
 ): Promise<Record<string, unknown>> {
   const { subject, communityDid, challenge, enrollmentId, expiresAt } = enrolment
   // An expiry that is not a time at all would never come.
@@ -176,7 +187,8 @@ export async function signEnrolStatement(
   const statement = await signStatement(
     { purpose: 'enrol', subject, audience: communityDid, challenge, boundTo: enrollmentId },
     approver,
-    now
+    now,
+    use
   )
   if (clock() >= expiresAt) throw new StatementError('expired')
   ENROLS.set(frozen(statement), {

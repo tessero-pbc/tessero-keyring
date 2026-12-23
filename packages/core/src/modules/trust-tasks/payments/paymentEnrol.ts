@@ -113,7 +113,7 @@ export async function enrolPaymentApprover(at: PaymentsAt, label: string, prompt
   const { agent, member, keys, clock = Date.now } = at
   const place = placeOf(member)
   // Locally first (§3.4 step 1): a live record of this phone's there answers before anything is sent.
-  if (await keys.enrolledAt(place)) return { kind: 'alreadyHere' }
+  if (await keys.enrolledAt(place, 'payments')) return { kind: 'alreadyHere' }
   if (!(await readHolds(agent, keys))) throw new PaymentLinksUnread()
 
   return withIdentityAgent(
@@ -147,8 +147,8 @@ export async function enrolPaymentApprover(at: PaymentsAt, label: string, prompt
 
         // From here the community may have bound it: the key is kept until that is known.
         await keys.markSent(approverDid)
-        const approver = await keys.signer(place, approverDid, 'enrol', prompt)
-        const statement = await signEnrolStatement(enrolment, approver, clock)
+        const approver = await keys.signer(place, approverDid, 'enrol', prompt, 'payments')
+        const statement = await signEnrolStatement(enrolment, approver, clock, 'payments')
         const finish = await exchange(
           signOne,
           enrolFinishRequest(statement, label, clock()),

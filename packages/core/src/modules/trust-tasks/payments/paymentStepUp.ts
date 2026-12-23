@@ -26,6 +26,7 @@ import { checkShownStepUp, StepUpRefused, type ShownStepUp } from '../vtcApprove
 import { strictFetch } from '../vtcApprover/strictFetch'
 
 import { groupShowRequest, mineRequest, PAYMENT_TYPE, statusRequest, type Place } from './paymentDocuments'
+import { listPaymentApprovers } from './paymentEnrol'
 import { paymentCodeOf, PaymentStepUpRefused, type PaymentStepUpRefusal } from './paymentCode'
 import { paymentMemberAt, type PaymentMember } from './paymentMember'
 
@@ -58,6 +59,21 @@ const PAY_MEMBERS = ['cardId', 'groupId', 'maxAmount', 'reference', 'target']
 /** The operation's type with any `#…` variant removed: `requests/show` returns it as received (§3.5 step 4). */
 const withoutVariant = (type: string) => type.replace(/#.*$/, '')
 
+/**
+ * Whether the seller can be shown as it is: printable ASCII only (a look-alike host never reaches the screen, and a
+ * real international one comes in its xn-- form), and a website with no user info before its host to hide behind.
+ */
+export function isShowableTarget(target: string): boolean {
+  if (!/^[\x21-\x7e]+$/.test(target)) return false
+  if (!target.startsWith('https://')) return true
+  try {
+    const url = new URL(target)
+    return !url.username && !url.password && url.host.length > 0
+  } catch {
+    return false
+  }
+}
+
 function payOf(shown: ShownStepUp): Omit<PaymentShown, 'shown' | 'member' | 'cardLabel' | 'groupName'> {
   const { type, payload } = shown.operation
   if (withoutVariant(type) !== PAYMENT_TYPE.pay) {
@@ -73,6 +89,7 @@ function payOf(shown: ShownStepUp): Omit<PaymentShown, 'shown' | 'member' | 'car
     throw new PaymentStepUpRefused('doesntMatch')
   }
   if (typeof target !== 'string' || !/^(https:\/\/|did:)/.test(target)) throw new PaymentStepUpRefused('doesntMatch')
+  if (!isShowableTarget(target)) throw new PaymentStepUpRefused('doesntMatch')
   if (!isObject(maxAmount) || Object.keys(maxAmount).sort().join() !== 'amount,currency') {
     throw new PaymentStepUpRefused('doesntMatch')
   }
@@ -213,7 +230,7 @@ export async function readPaymentStepUp(link: string, reading: PaymentReading): 
   }
   const receivedAt = clock()
   const reply = await readRequest(community, communityDid, handle, communities, clock)
-  const approverDid = await keys.enrolledAt({ communityDid, identityDid: member.did })
+  const approverDid = await keys.enrolledAt({ communityDid, identityDid: member.did }, 'payments')
   let shown: ShownStepUp
   try {
     shown = await checkShownStepUp(reply, {
@@ -275,7 +292,13 @@ export async function approvePayment(
   if (checked.kind === 'approved') return { kind: 'approved' }
   if (checked.kind === 'notAccepted') {
     const result = answerOfCode(checked.code)
-    if (result.kind === 'cantApprove') await keys.end(shown.approverDid, 'revoked').catch(() => undefined)
+    // The key is ended only once the community's own list confirms it is gone; an unread list keeps it.
+    if (result.kind === 'cantApprove') {
+      const listed = await listPaymentApprovers({ agent, member, keys, communities, clock }).catch(() => undefined)
+      if (listed && !listed.some((row) => row.approverDid === shown.approverDid)) {
+        await keys.end(shown.approverDid, 'revoked').catch(() => undefined)
+      }
+    }
     return result
   }
   return { kind: 'mayHaveGone' }

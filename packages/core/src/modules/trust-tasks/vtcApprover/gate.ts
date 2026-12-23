@@ -52,7 +52,8 @@ export async function assertStillAllowed(about: MadeAbout, keys: ApproverKeys, c
   const { communityDid, identityDid, approver, vtaDid, expiresAt, locks, holds } = about
   // The real ones: nothing shaped like them answers for them.
   if (!(keys instanceof ApproverKeys)) throw new TypeError('the gate asks the phone’s own approver keys')
-  if (approver && identityDid) await keys.assertUsable({ communityDid, identityDid }, approver.did, approver.use)
+  if (approver && identityDid)
+    await keys.assertUsable({ communityDid, identityDid }, approver.did, approver.use, about.use)
   if (!approverKeysAvailable()) throw new NotAllowed('notAvailable')
   if (expiresAt !== undefined && clock() >= expiresAt) throw new NotAllowed('expired')
   if (lockCount() !== locks) throw new NotAllowed('locked')

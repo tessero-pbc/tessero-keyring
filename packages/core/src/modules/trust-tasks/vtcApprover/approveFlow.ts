@@ -74,8 +74,8 @@ export async function approveStepUp(shown: ShownStepUp, answering: Answering, pr
   await before(shown, answering)
   return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock, gatedBy: use }, async (signOne) => {
     const place = { communityDid: shown.communityDid, identityDid: shown.subject }
-    const approver = await keys.signer(place, shown.approverDid, 'stepUp', prompt)
-    const statement = await signStepUpStatement(shown, approver, clock)
+    const approver = await keys.signer(place, shown.approverDid, 'stepUp', prompt, use)
+    const statement = await signStepUpStatement(shown, approver, clock, use)
     const signed = await signOne(approvedAnswer(shown, statement, clock(), use))
     const sent = sentOf('approved', signed)
     return { answer: await sendToTheCommunity(signed, { communities, keys, clock }), sent }

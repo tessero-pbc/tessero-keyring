@@ -11,6 +11,7 @@ import {
 } from '../payments/agentPaymentsSwitch'
 import { decimalsOf, formatMinorUnits } from '../payments/currency'
 import { isPaymentCode, paymentCodeOf, PaymentStepUpRefused } from '../payments/paymentCode'
+import { isShowableTarget } from '../payments/paymentStepUp'
 import { sellerOf } from '../payments/screens/ApprovePayment'
 import { failureWords } from '../payments/screens/paymentsWiring'
 import { ApproverKeyError } from '../vtcApprover/approverKey'
@@ -109,13 +110,23 @@ describe('the seller', () => {
     expect(sellerOf('https://shop.example/')).toEqual({ strong: 'shop.example', rest: '' })
   })
 
-  test('a DID by its host-like label, or as given when it has none', () => {
-    expect(sellerOf('did:web:shop.example')).toEqual({ strong: 'shop.example', rest: '' })
-    expect(sellerOf('did:webvh:QmScid:shop.example%3A8443')).toEqual({ strong: 'shop.example:8443', rest: '' })
-    expect(sellerOf('did:key:z6MkhFW8WzNCPQufPR5beXJ9')).toEqual({
-      strong: '',
-      rest: 'did:key:z6MkhFW8WzNCPQufPR5beXJ9',
-    })
+  test('from the parsed address only: lower-cased, user info never shown, the fragment dropped', () => {
+    expect(sellerOf('https://Shop.Example:8443/A#x')).toEqual({ strong: 'shop.example:8443', rest: '/A' })
+    expect(sellerOf('https://shop.example@evil.example/a')).toEqual({ strong: '', rest: '' })
+  })
+
+  test('a payment whose seller cannot be shown as it is is refused: look-alike, user info, spaces', () => {
+    expect(isShowableTarget('https://shop.example/a')).toBe(true)
+    expect(isShowableTarget('https://xn--shp-9cd.example/a')).toBe(true)
+    expect(isShowableTarget('did:web:shop.example')).toBe(true)
+    expect(isShowableTarget('https://sh\u03bfp.example/a')).toBe(false)
+    expect(isShowableTarget('https://shop.example@evil.example/a')).toBe(false)
+    expect(isShowableTarget('https://shop.example/a b')).toBe(false)
+  })
+
+  test('a DID whole, as plain text: two sellers under one host never look the same', () => {
+    expect(sellerOf('did:web:shop.example:users:a')).toEqual({ strong: '', rest: 'did:web:shop.example:users:a' })
+    expect(sellerOf('did:web:shop.example%2Fevil')).toEqual({ strong: '', rest: 'did:web:shop.example%2Fevil' })
   })
 })
 

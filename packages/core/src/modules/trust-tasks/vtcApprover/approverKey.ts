@@ -125,9 +125,12 @@ export class ApproverKeys {
     return record
   }
 
-  /** This phone's approver for an identity at a community, once the community has bound it. */
-  async enrolledAt(place: Place): Promise<string | undefined> {
-    return (await this.store.list()).find((r) => isAt(r, place) && r.state === 'enrolled')?.did
+  /**
+   * This phone's approver for an identity at a community, once the community has bound it, of the kind asked: a
+   * payments key (`madeFor: 'payments'`) or an administrator's invitation's (absent). One is never used as the other.
+   */
+  async enrolledAt(place: Place, madeFor?: 'payments'): Promise<string | undefined> {
+    return (await this.store.list()).find((r) => isAt(r, place) && r.state === 'enrolled' && r.madeFor === madeFor)?.did
   }
 
   /** Every record this phone keeps, with no secret in it: what the payments screens show. */
@@ -183,11 +186,17 @@ export class ApproverKeys {
    * A key as the signer of a statement for one place. To approve, only a bound one; to enrol, only one marked as sent,
    * so that a key whose statement may have left the phone is never given up. Signing asks for Face ID.
    */
-  async signer(place: Place, did: string, use: 'stepUp' | 'enrol', prompt: string): Promise<Approver> {
+  async signer(
+    place: Place,
+    did: string,
+    use: 'stepUp' | 'enrol',
+    prompt: string,
+    madeFor?: 'payments'
+  ): Promise<Approver> {
     // Noted before Face ID: a hold that starts while it is up stops the signature, even once it is over.
     const holds = holdCount()
     const usable = async () => {
-      await this.assertUsable(place, did, use)
+      await this.assertUsable(place, did, use, madeFor)
       if (holdCount() !== holds) throw new ApproverKeyError('held')
     }
     await usable()
@@ -217,10 +226,12 @@ export class ApproverKeys {
   }
 
   /** Throws when a key may not be used for this, now: the same question signing asks. */
-  async assertUsable(place: Place, did: string, use: 'stepUp' | 'enrol'): Promise<void> {
+  async assertUsable(place: Place, did: string, use: 'stepUp' | 'enrol', madeFor?: 'payments'): Promise<void> {
     if (!approverKeysAvailable()) throw new ApproverKeyError('notAvailable')
     const record = await this.find(did)
     if (algOf(record) !== APPROVER_ALG) throw new ApproverKeyError('unsupportedKeyType')
+    // A payments key never signs for the administrators' flow, nor theirs for payments.
+    if (record.madeFor !== madeFor) throw new ApproverKeyError('notUsable')
     if (!isAt(record, place) || record.state !== (use === 'stepUp' ? 'enrolled' : 'sent')) {
       throw new ApproverKeyError('notUsable')
     }

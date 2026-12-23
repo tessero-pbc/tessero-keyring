@@ -1378,7 +1378,9 @@ const Developer: React.FC = () => {
           <Switch
             trackColor={{ false: ColorPalette.grayscale.lightGrey, true: ColorPalette.brand.primaryDisabled }}
             thumbColor={
-              enableAgentPayments && !agentPaymentsKilled ? ColorPalette.brand.primary : ColorPalette.grayscale.mediumGrey
+              enableAgentPayments && !agentPaymentsKilled
+                ? ColorPalette.brand.primary
+                : ColorPalette.grayscale.mediumGrey
             }
             ios_backgroundColor={ColorPalette.grayscale.lightGrey}
             onValueChange={toggleEnableAgentPaymentsSwitch}
