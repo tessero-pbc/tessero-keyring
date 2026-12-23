@@ -38,7 +38,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
     return (
       <ConfirmAction
         asking={asking}
-        agentId={agent.id}
+        agent={agent}
         origin={state.connection?.origin}
         onDone={() => setAsking(undefined)}
       />
@@ -62,6 +62,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
         </View>
       ) : null}
       <ThemedText style={styles.heading}>{`${agent.stepId} ${agent.stepTitle}`.trim()}</ThemedText>
+      <ThemedText style={styles.muted}>{agent.id}</ThemedText>
       <ThemedText style={styles.word}>{t(wordKey(agent.word))}</ThemedText>
       {line(t('ControlRoom.Doing'), t(phaseKey(agent.phase)))}
       {line(

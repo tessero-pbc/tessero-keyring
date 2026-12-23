@@ -3,7 +3,7 @@
  *
  * @module control-room/screens/AgentsList
  */
-import React from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native'
 
@@ -28,6 +28,7 @@ interface Props {
 const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen }) => {
   const { t } = useTranslation()
   const { status, unreachable, refreshing, connection } = state
+  const [notOpened, setNotOpened] = useState(false)
 
   const card = (agent: ControlRoomAgent) => {
     const step = `${agent.stepId} ${agent.stepTitle}`.trim()
@@ -116,11 +117,12 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen })
         <View style={styles.card} testID={testIdWithKey('ControlRoomDecisions')}>
           <ThemedText style={styles.word}>{t('ControlRoom.AcceptDecisions')}</ThemedText>
           <ThemedText style={styles.text}>{t('ControlRoom.DecisionsOnBoard')}</ThemedText>
+          {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
           <Button
             title={t('ControlRoom.OpenOnBoard')}
             accessibilityLabel={t('ControlRoom.OpenOnBoard')}
             buttonType={ButtonType.Secondary}
-            onPress={() => openBoard(connection?.origin)}
+            onPress={() => void openBoard(connection?.origin, '/queue').then((opened) => setNotOpened(!opened))}
             testID={testIdWithKey('ControlRoomDecisionsOnBoard')}
           />
         </View>

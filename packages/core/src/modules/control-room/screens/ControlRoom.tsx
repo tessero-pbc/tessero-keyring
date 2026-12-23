@@ -31,8 +31,14 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
   const [leaving, setLeaving] = useState(false)
   const { step, pending, notice, connection, loaded } = state
 
-  // Leaving drops a half-made connection: nothing is stored until it is complete.
-  useEffect(() => () => controlRoom.cancelConnect(), [])
+  // Leaving drops a half-made connection (nothing is stored until it is complete) and ends the visit.
+  useEffect(
+    () => () => {
+      controlRoom.cancelConnect()
+      controlRoom.endVisit()
+    },
+    []
+  )
 
   const onCode = useCallback((code: string) => {
     setScanning(false)
@@ -122,6 +128,10 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
         <ThemedText style={styles.heading}>
           {t('ControlRoom.ConnectTo', { origin: displayOrigin(pending.service.origin) })}
         </ThemedText>
+        {/* A `did:web` with a path shares its host: the whole DID tells one tenant from another. */}
+        {pending.service.serviceDid.split(':').length > 3 ? (
+          <ThemedText style={styles.muted}>{pending.service.serviceDid}</ThemedText>
+        ) : null}
         <ThemedText style={styles.text}>{t('ControlRoom.YoullSee')}</ThemedText>
         <ThemedText style={styles.label}>{t('ControlRoom.SignInAs')}</ThemedText>
         {pending.identities.map((identity) => (
@@ -192,6 +202,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
 
 const NOTICES = {
   cancelled: 'ControlRoom.Cancelled',
+  notConfirmed: 'ControlRoom.NotConfirmed',
   noDeviceLock: 'ControlRoom.NoDeviceLock',
   notSigned: 'ControlRoom.NotSigned',
   unreachable: 'ControlRoom.CantReach',

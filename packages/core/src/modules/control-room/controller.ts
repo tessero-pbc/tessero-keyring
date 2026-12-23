@@ -21,6 +21,7 @@ import {
   refreshSession,
 } from './client'
 import { ControlRoomService, FetchLike, resolveControlRoom } from './code'
+import { CONTROL_ROOM_TYPE_AUTHORITY } from './constants'
 import { isControlRoomEnabled } from './controlRoomFlag'
 import {
   AgentAction,
@@ -28,6 +29,7 @@ import {
   getRequest,
   REQUEST_LIFE_MS,
   RequestOutcome,
+  RunnerResult,
   sendRequest,
   signRequest,
 } from './requests'
@@ -63,9 +65,15 @@ export interface ControlRoomPorts {
 }
 
 export type ConnectStep = 'start' | 'checking' | 'confirm' | 'connecting' | 'cantVerify' | 'notOnRoster' | 'noIdentity'
-/** Why a request came to nothing. */
+/** Why a request came to nothing, or why nothing more can be said of it. */
 export type RequestNotice =
-  | { kind: 'cancelled' | 'noDeviceLock' | 'notSigned' | 'unreachable' | 'expired' }
+  | { kind: 'cancelled' | 'notConfirmed' | 'noDeviceLock' | 'notSigned' | 'expired' }
+  /** `maybeSent`: the request left the phone and no reply was had. */
+  | { kind: 'unreachable'; maybeSent?: boolean }
+  /** The runner did not take it up. */
+  | { kind: 'noEffect' }
+  /** The request's time ran out: with no answer from the runner, or with one the board does not show. */
+  | { kind: 'noAnswer' | 'notShown' }
   | { kind: 'refused'; message: string }
   | { kind: 'already'; by?: string; at?: string }
 
@@ -76,10 +84,11 @@ export interface AgentRequest {
   stage: 'asking' | 'sending' | 'received' | 'failed'
   id?: string
   until?: number
+  result?: RunnerResult
   notice?: RequestNotice
 }
 
-export type ConnectNotice = 'cancelled' | 'noDeviceLock' | 'notSigned' | 'unreachable'
+export type ConnectNotice = 'cancelled' | 'notConfirmed' | 'noDeviceLock' | 'notSigned' | 'unreachable'
 
 export interface ControlRoomState {
   loaded: boolean
@@ -112,6 +121,13 @@ const EARLY_MS = 60 * 1000
 
 const sessionKeyFrom = (secret: string) => newThrowawayKey(TypedArrayEncoder.fromBase58(secret))
 
+const notConfirmed = (owner: OwnerConfirmation) =>
+  owner.reason === 'unavailable' ? 'noDeviceLock' : owner.reason === 'failed' ? 'notConfirmed' : 'cancelled'
+
+/** The runner's answer says the agent was not touched and is not where the request would have put it. */
+const notTakenUp = (action: AgentAction, result: RunnerResult) =>
+  !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : ['working']).includes(result.state)
+
 export class ControlRoomController {
   private state: ControlRoomState = INITIAL
   private listeners = new Set<() => void>()
@@ -125,6 +141,10 @@ export class ControlRoomController {
   private writes: Promise<unknown> = Promise.resolve()
   /** A re-sign-in that failed, or whose new session was refused, is not tried again until "Try again". */
   private signInStopped = false
+  /** A sign-in prompt the person did not ask for has been shown since the visit began, or since "Try again". */
+  private prompted = false
+  /** One `confirmOwner` prompt at a time. */
+  private prompts: Promise<unknown> = Promise.resolve()
 
   public getState = (): ControlRoomState => this.state
 
@@ -144,6 +164,7 @@ export class ControlRoomController {
     this.session = undefined
     this.reading = undefined
     this.signInStopped = false
+    this.prompted = false
     this.connectRun++
     this.epoch++
     this.state = INITIAL
@@ -160,6 +181,19 @@ export class ControlRoomController {
     await this.queueWrite(async () => store?.clear())
     this.reset()
     this.set({ loaded: true })
+  }
+
+  /** The person has left the control room. */
+  public endVisit() {
+    this.prompted = false
+  }
+
+  /** The app's owner check, after any other prompt has been answered. */
+  private confirmOwner(reason: string): Promise<OwnerConfirmation> {
+    const ports = this.ports as ControlRoomPorts
+    const answer = this.prompts.then(() => ports.confirmOwner(reason))
+    this.prompts = answer.catch(() => undefined)
+    return answer
   }
 
   /** Store writes one at a time, in the order asked. */
@@ -246,10 +280,9 @@ export class ControlRoomController {
     if (!ports || !pending || step !== 'confirm' || !isControlRoomEnabled()) return
     const run = ++this.connectRun
     this.set({ step: 'connecting', notice: undefined })
-    const owner = await ports.confirmOwner(reason)
+    const owner = await this.confirmOwner(reason)
     if (run !== this.connectRun) return
-    if (!owner.ok)
-      return this.set({ step: 'confirm', notice: owner.reason === 'unavailable' ? 'noDeviceLock' : 'cancelled' })
+    if (!owner.ok) return this.set({ step: 'confirm', notice: notConfirmed(owner) })
     const secret = ed25519.utils.randomSecretKey()
     try {
       const session = await authenticate(
@@ -269,6 +302,7 @@ export class ControlRoomController {
       }
       this.session = session
       this.signInStopped = false
+      this.prompted = false
       const epoch = this.epoch
       await this.persist(this.stored, epoch)
       if (epoch !== this.epoch) return
@@ -291,13 +325,17 @@ export class ControlRoomController {
 
   // Reading (F1)
 
-  /** `GET /agents`, renewing or re-making the session as needed. One read at a time. */
+  /** `GET /agents`, renewing or re-making the session as needed. One read at a time, and none under a step-up. */
   public refresh(reason: string, asked = false): Promise<void> {
+    if (Object.values(this.state.requests ?? {}).some((r) => r.stage === 'asking')) return Promise.resolve()
     if (asked) {
+      this.prompted = false
       this.signInStopped = false
       // The role may have changed: read it again.
       this.set({ role: undefined })
     }
+    // With the sign-in stopped nothing is read, and a request still runs out.
+    if (this.signInStopped) this.expireRequests()
     if (!this.stored || this.signInStopped || !isControlRoomEnabled()) return Promise.resolve()
     if (!this.reading) {
       this.set({ refreshing: true })
@@ -348,6 +386,8 @@ export class ControlRoomController {
       if (error instanceof ControlRoomError && error.kind === 'notOnRoster')
         return this.set({ step: 'notOnRoster', refusedDid: stored.personaDid, status: undefined, unreachable: false })
       this.set({ unreachable: true })
+      // A request runs out whether or not the room can be reached.
+      this.expireRequests()
     }
   }
 
@@ -379,6 +419,7 @@ export class ControlRoomController {
     const stored = this.stored
     const busy = this.state.requests?.[agentId]
     if (!ports || !stored || !isControlRoomEnabled() || (busy && busy.stage !== 'failed')) return
+    if (!CONTROL_ROOM_TYPE_AUTHORITY) return
     if (!this.state.status?.agents.some((a) => a.id === agentId)) return
     const epoch = this.epoch
     const gone = () => epoch !== this.epoch || !isControlRoomEnabled()
@@ -388,19 +429,27 @@ export class ControlRoomController {
     this.setRequest(agentId, { action, stage: 'asking' })
     try {
       if (action === 'resume') {
-        const owner = await ports.confirmOwner(reason)
+        const owner = await this.confirmOwner(reason)
         if (gone()) return this.abandon(agentId, epoch)
-        if (!owner.ok) return fail({ kind: owner.reason === 'unavailable' ? 'noDeviceLock' : 'cancelled' })
+        if (!owner.ok) return fail({ kind: notConfirmed(owner) })
       }
       this.setRequest(agentId, { action, stage: 'sending' })
       const document = agentRequest(action, agentId, stored.personaDid, stored, this.deps.now())
       const signed = await signRequest(document, stored, ports.signer(stored.personaDid), gone)
       if (gone()) return this.abandon(agentId, epoch)
       if (signed === 'expired') return fail({ kind: 'expired' })
-      const outcome = await sendRequest(this.deps, stored, signed)
+      const id = document.id as string
+      let outcome: RequestOutcome
+      try {
+        outcome = await sendRequest(this.deps, stored, signed)
+      } catch {
+        // The reply was lost, and the request may not have been: ask once.
+        const known = await this.askAbout(id, agentId)
+        if (!known) return fail({ kind: 'unreachable', maybeSent: true })
+        outcome = known.kind === 'received' ? { kind: 'received' } : known
+      }
       if (epoch !== this.epoch) return
       if (outcome.kind !== 'received') return fail(outcome)
-      const id = document.id as string
       this.setRequest(agentId, { action, stage: 'received', id, until: this.deps.now() + REQUEST_LIFE_MS })
       await this.followRequest(agentId, epoch)
     } catch (error) {
@@ -414,26 +463,47 @@ export class ControlRoomController {
     if (epoch === this.epoch) this.setRequest(agentId, undefined)
   }
 
-  /** A request can be refused after it is received (no such run): ask once what became of it. */
-  private async followRequest(agentId: string, epoch: number) {
-    const sent = this.state.requests?.[agentId]
-    if (sent?.stage !== 'received' || !sent.id || !this.stored || !this.session) return
-    const outcome: RequestOutcome = await getRequest(this.deps, this.stored, this.session.accessToken, sent.id).catch(
-      () => ({ kind: 'received' }) as const
-    )
-    if (epoch !== this.epoch || this.state.requests?.[agentId]?.id !== sent.id || outcome.kind === 'received') return
-    this.setRequest(agentId, { action: sent.action, stage: 'failed', notice: outcome })
+  private async askAbout(id: string, agentId: string): Promise<RequestOutcome | undefined> {
+    if (!this.stored || !this.session) return undefined
+    return getRequest(this.deps, this.stored, this.session.accessToken, id, agentId).catch(() => undefined)
   }
 
-  /** A received request is done with when the status shows its result, the agent has gone or it has run out. */
+  /** A request can be refused after it is received (no such run), and only the runner knows what became of it. */
+  private async followRequest(agentId: string, epoch: number) {
+    const sent = this.state.requests?.[agentId]
+    // The runner's first answer stands: there is nothing more to ask for.
+    if (sent?.stage !== 'received' || !sent.id || sent.result) return
+    const outcome = await this.askAbout(sent.id, agentId)
+    if (epoch !== this.epoch || this.state.requests?.[agentId]?.id !== sent.id || !outcome) return
+    const { action } = sent
+    if (outcome.kind !== 'received') return this.setRequest(agentId, { action, stage: 'failed', notice: outcome })
+    const { result } = outcome
+    if (!result) return
+    if (notTakenUp(action, result))
+      return this.setRequest(agentId, { action, stage: 'failed', notice: { kind: 'noEffect' } })
+    this.setRequest(agentId, { ...sent, result })
+  }
+
+  /** A received request is done with when the status shows its result or the agent has gone. */
   private async settleRequests(status: ControlRoomStatus, epoch: number) {
     for (const [agentId, sent] of Object.entries(this.state.requests ?? {})) {
       if (epoch !== this.epoch) return
       if (sent.stage !== 'received') continue
       const agent = status.agents.find((a) => a.id === agentId)
       const done = !!agent && (agent.word === 'Paused') === (sent.action === 'pause')
-      if (!agent || done || (sent.until as number) <= this.deps.now()) this.setRequest(agentId, undefined)
+      if (!agent || done) this.setRequest(agentId, undefined)
       else await this.followRequest(agentId, epoch)
+    }
+    if (epoch === this.epoch) this.expireRequests()
+  }
+
+  /** Past its time a request is said to be so, never dropped. A pause the runner is carrying out is kept. */
+  private expireRequests() {
+    for (const [agentId, sent] of Object.entries(this.state.requests ?? {})) {
+      const { action, stage, result, until } = sent
+      if (stage !== 'received' || (until as number) > this.deps.now()) continue
+      if (action === 'pause' && result?.state === 'pausing') continue
+      this.setRequest(agentId, { action, stage: 'failed', notice: { kind: result ? 'notShown' : 'noAnswer' } })
     }
   }
 
@@ -451,7 +521,10 @@ export class ControlRoomController {
       if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded' || gone()) throw error
       this.session = undefined
       try {
-        if (!(await ports.confirmOwner(reason)).ok || gone()) throw error
+        // A service can end each session it gives: one unasked-for prompt, then "Try again".
+        if (this.prompted) throw error
+        this.prompted = true
+        if (!(await this.confirmOwner(reason)).ok || gone()) throw error
         session = await authenticate(this.deps, stored, stored.personaDid, key, ports.signer(stored.personaDid), gone)
         signedIn = true
       } catch (failure) {

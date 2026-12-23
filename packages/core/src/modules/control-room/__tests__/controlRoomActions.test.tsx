@@ -85,6 +85,8 @@ const word = (agentId: string, value: string) => {
 
 describe('pause (J1)', () => {
   it('signs a pause of the one run shown, with no step-up, and follows it to Paused', async () => {
+    // "Pausing" is the runner's to say: give its answer.
+    service.runnerResult = { state: 'pausing', changed: true }
     const tree = await openAgent('agent-5')
     await press(tree, 'ControlRoomPause')
     expect(tree.getByText('ControlRoom.PauseAsk')).toBeTruthy()
@@ -300,7 +302,7 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     expect(tree.getByText('ControlRoom.RevokeAsk')).toBeTruthy()
     expect(tree.getByText('ControlRoom.DoneOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomActionConfirm')
-    expect(openURL).toHaveBeenCalledWith(ORIGIN)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/agents`)
     nothingSent()
   })
 
@@ -308,7 +310,7 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     const tree = await openAgent('agent-3')
     expect(tree.getByText('ControlRoom.QuestionOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomAcceptOnBoard')
-    expect(openURL).toHaveBeenCalledWith(ORIGIN)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/agents`)
     nothingSent()
   })
 
@@ -338,7 +340,7 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     await act(async () => {
       fireEvent.press(maintainer.getByTestId(id('ControlRoomDecisionsOnBoard')))
     })
-    expect(openURL).toHaveBeenCalledWith(ORIGIN)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/queue`)
     nothingSent()
   })
 })

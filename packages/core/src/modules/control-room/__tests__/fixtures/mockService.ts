@@ -85,6 +85,13 @@ export class MockControlRoom {
   /** What `POST /requests` refuses with, and what `GET /requests/:id` then says. */
   public refusal?: { code: string; message: string }
   public outcome?: { state: 'done' | 'refused'; payload: unknown }
+  /**
+   * What the runner said of each run, as `GET /requests/:id` would carry it. The service at 7.21 does not send this
+   * (`undefined`, the default); `null` is "not answered yet".
+   */
+  public runnerResult?: { state: string; changed: boolean } | null
+  /** `POST /requests` takes the request and the reply is lost. */
+  public loseReply = false
   /** Every request: the URL, and the document posted. */
   public requests: { url: string; document?: any }[] = []
   private challenges = new Map<string, string>()
@@ -125,8 +132,20 @@ export class MockControlRoom {
     if (url.startsWith(`${ORIGIN}/api/v1/requests/`)) {
       if (!this.accessTokens.has(bearer)) return json(url, {}, 401)
       const id = decodeURIComponent(url.slice(url.lastIndexOf('/') + 1))
+      const taken = this.signed.map((text) => JSON.parse(text)).find((d) => d.id === id)
+      if (!this.outcome && !taken) return json(url, {}, 404)
       const state = this.outcome?.state ?? 'done'
-      return json(url, { id, state, response: { payload: this.outcome?.payload ?? { runs: [{ changed: true }] } } })
+      const runIds: string[] = taken?.payload.target.runIds ?? []
+      // 7.21: the queueing answer says `changed: true` of each run before any runner has acted.
+      const queued = { runs: runIds.map((runId) => ({ runId, state: 'working', changed: true })) }
+      return json(url, {
+        id,
+        state,
+        response: { payload: this.outcome?.payload ?? queued },
+        ...(this.runnerResult !== undefined
+          ? { runs: runIds.map((runId) => ({ runId, result: this.runnerResult })) }
+          : {}),
+      })
     }
     return json(url, {}, 404)
   }
@@ -163,6 +182,7 @@ export class MockControlRoom {
     )
       return error('proofInvalid', 'badProof')
     this.signed.push(text)
+    if (this.loseReply) throw new TypeError('Network request failed')
     return json(url, { state: 'received', id }, 202)
   }
 

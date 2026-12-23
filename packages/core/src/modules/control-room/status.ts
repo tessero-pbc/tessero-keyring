@@ -27,7 +27,7 @@ const PHASE_KEYS: Record<string, string> = {
   'writing-handoff': 'WritingHandoff',
   'waiting-person': 'WaitingForPerson',
   paused: 'Paused',
-  limited: 'Paused',
+  limited: 'UsageLimit',
 }
 
 /** A phase this build does not know is "Working", as an adapter that reports none is (§3.18). */

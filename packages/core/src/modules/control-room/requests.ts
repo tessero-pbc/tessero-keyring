@@ -19,9 +19,15 @@ export const REQUEST_LIFE_MS = 5 * 60 * 1000
 /** A VTA that has not signed by now: the request counts as expired and is not sent. */
 export const SIGN_TIMEOUT_MS = 30 * 1000
 
+/** The runner's own answer for the run: the only thing that says what became of the agent. */
+export interface RunnerResult {
+  state: string
+  changed: boolean
+}
+
 export type RequestOutcome =
-  /** Accepted; the runner has still to act. */
-  | { kind: 'received' }
+  /** Accepted by the service. Without a `result` the runner has not been heard from. */
+  | { kind: 'received'; result?: RunnerResult }
   | { kind: 'refused'; code: string; message: string }
   | { kind: 'expired' }
   /** Nothing changed: somebody had done it. */
@@ -48,7 +54,7 @@ export function agentRequest(
 
 /**
  * The VTA's signature over exactly `document`. Gives `expired` when the VTA takes more than 30 s, and tells the signer
- * to stop, so that nothing is signed or sent afterwards.
+ * to stop. A task that has already left the phone may still be signed by the VTA; that signature is never sent.
  */
 export async function signRequest(
   document: Record<string, unknown>,
@@ -115,23 +121,37 @@ export async function sendRequest(
   throw new ControlRoomError('unreachable', `${status}`)
 }
 
-/** What became of a request that was received. `received` while there is nothing more to say. */
+function resultOf(runs: unknown, runId: string): RunnerResult | undefined {
+  const result = Array.isArray(runs) ? runs.find((r: any) => r?.runId === runId)?.result : undefined
+  return typeof result?.state === 'string' && typeof result.changed === 'boolean'
+    ? { state: result.state, changed: result.changed }
+    : undefined
+}
+
+/**
+ * What became of a request for one run, or undefined when the service does not tell (it does not know the request).
+ *
+ * The runner's answer is read from `runs: [{runId, result}]` beside `response`. The service at step 7.21 does not send
+ * it, so there a request stays `received` with no `result`. Its `response.payload.runs[].changed` is written when the
+ * request is queued, before any runner has acted: it is never read as an effect.
+ */
 export async function getRequest(
   deps: Deps,
   service: ControlRoomService,
   accessToken: string,
-  id: string
-): Promise<RequestOutcome> {
+  id: string,
+  runId: string
+): Promise<RequestOutcome | undefined> {
   const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/requests/${encodeURIComponent(id)}`, {
     headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
   })
   const body: any = response.ok ? await response.json() : undefined
-  if (body?.id !== id) return { kind: 'received' }
+  if (body?.id !== id) return undefined
   const payload = body.response?.payload
   if (body.state === 'refused') return refusalOf(payload)
   const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
   const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
   return unchanged
     ? { kind: 'already', by: shortText(payload.by) || undefined, at: shortText(payload.at) || undefined }
-    : { kind: 'received' }
+    : { kind: 'received', result: resultOf(body.runs, runId) }
 }

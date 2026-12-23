@@ -4,7 +4,7 @@
  *
  * @module control-room/screens/AgentActions
  */
-import React from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, View } from 'react-native'
 
@@ -26,33 +26,54 @@ export const actionButton = (title: string, onPress: () => void, id: string, typ
   <Button title={title} accessibilityLabel={title} buttonType={type} onPress={onPress} testID={testIdWithKey(id)} />
 )
 
+const stepOf = (agent: ControlRoomAgent) => `${agent.stepId} ${agent.stepTitle}`.trim()
+
 interface ConfirmProps {
   asking: Asking
-  agentId: string
+  agent: ControlRoomAgent
   origin?: string
   onDone: () => void
 }
 
 /** The sheet before an action: what the person reads here is what is then signed. */
-export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agentId, origin, onDone }) => {
+export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, onDone }) => {
   const { t } = useTranslation()
+  const [notOpened, setNotOpened] = useState(false)
+  const step = stepOf(agent)
   const keys = {
     pause: { ask: 'ControlRoom.PauseAsk', will: 'ControlRoom.PauseWill', go: 'ControlRoom.Pause' },
     resume: { ask: 'ControlRoom.ResumeAsk', will: 'ControlRoom.ResumeWill', go: 'ControlRoom.Resume' },
     revoke: { ask: 'ControlRoom.RevokeAsk', will: 'ControlRoom.RevokeWill', go: 'ControlRoom.OpenOnBoard' },
   }[asking]
 
-  const go = () => {
+  const go = async () => {
+    if (asking === 'revoke') {
+      if (await openBoard(origin, '/agents')) return onDone()
+      return setNotOpened(true)
+    }
     onDone()
-    if (asking === 'revoke') return openBoard(origin)
-    void controlRoom.request(asking, agentId, t('ControlRoom.ResumePrompt', { agent: agentId }))
+    void controlRoom.request(asking, agent.id, t('ControlRoom.ResumePrompt', { agent: agent.id, step }))
   }
 
   return (
     <View style={styles.body} testID={testIdWithKey('ControlRoomConfirmAction')}>
-      <ThemedText style={styles.heading}>{t(keys.ask, { agent: agentId })}</ThemedText>
+      <ThemedText style={styles.heading}>{t(keys.ask, { agent: agent.id })}</ThemedText>
+      <ThemedText style={styles.text}>{step}</ThemedText>
+      <ThemedText style={styles.muted}>
+        {t('ControlRoom.Where', { developer: agent.developer, machine: agent.machine })}
+      </ThemedText>
       <ThemedText style={styles.text}>{t(keys.will)}</ThemedText>
-      {asking === 'revoke' ? <ThemedText style={styles.muted}>{t('ControlRoom.DoneOnBoard')}</ThemedText> : null}
+      {asking === 'revoke' ? (
+        <>
+          <ThemedText style={styles.muted}>{t('ControlRoom.DoneOnBoard')}</ThemedText>
+          <ThemedText style={styles.muted}>{t('ControlRoom.RevokeNotYet')}</ThemedText>
+        </>
+      ) : null}
+      {notOpened ? (
+        <ThemedText style={styles.text} accessibilityRole="alert">
+          {t('ControlRoom.CantOpenBoard')}
+        </ThemedText>
+      ) : null}
       {actionButton(t(keys.go), go, 'ControlRoomActionConfirm')}
       {actionButton(t('ControlRoom.Cancel'), onDone, 'ControlRoomActionCancel', ButtonType.Secondary)}
     </View>
@@ -72,11 +93,22 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const maintainer = state.role === 'maintainer'
   const paused = agent.word === 'Paused'
   const origin = state.connection?.origin
+  const [notOpened, setNotOpened] = useState(false)
+  // Resume does nothing for an agent stopped by a usage limit: it is not offered, and no step-up is asked for.
+  const limited = agent.phase === 'limited'
 
   const notice = (why: RequestNotice, action: AgentAction) => {
     switch (why.kind) {
       case 'cancelled':
         return t('ControlRoom.Cancelled')
+      case 'notConfirmed':
+        return t('ControlRoom.NotConfirmed')
+      case 'noEffect':
+        return t(action === 'pause' ? 'ControlRoom.CantPause' : 'ControlRoom.CantResume')
+      case 'noAnswer':
+        return t(action === 'pause' ? 'ControlRoom.NoAnswerPause' : 'ControlRoom.NoAnswerResume')
+      case 'notShown':
+        return t('ControlRoom.NotShownYet')
       case 'noDeviceLock':
         return t('ControlRoom.NoDeviceLock')
       case 'notSigned':
@@ -102,10 +134,20 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const progress = () => {
     if (!request || request.stage === 'failed') return null
     if (request.stage !== 'received') return <ActivityIndicator testID={testIdWithKey('ControlRoomSending')} />
+    const { action, result } = request
+    const lines = !result
+      ? ['ControlRoom.AwaitingRunner', 'ControlRoom.HandStarted']
+      : action === 'pause' && result.state === 'pausing'
+        ? ['ControlRoom.Pausing']
+        : ['ControlRoom.RunnerAnswered']
     return (
       <View style={styles.card} accessibilityRole="alert" testID={testIdWithKey('ControlRoomReceived')}>
-        <ThemedText style={styles.word}>{t('ControlRoom.Received')}</ThemedText>
-        {request.action === 'pause' ? <ThemedText style={styles.text}>{t('ControlRoom.Pausing')}</ThemedText> : null}
+        <ThemedText style={styles.word}>{t(result ? 'ControlRoom.Received' : 'ControlRoom.Sent')}</ThemedText>
+        {lines.map((key) => (
+          <ThemedText key={key} style={styles.text}>
+            {t(key)}
+          </ThemedText>
+        ))}
       </View>
     )
   }
@@ -123,6 +165,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
           testID={testIdWithKey('ControlRoomRequestNotice')}
         >
           <ThemedText style={styles.text}>{notice(request.notice, request.action)}</ThemedText>
+          {request.notice.kind === 'unreachable' && request.notice.maybeSent ? (
+            <ThemedText style={styles.text}>{t('ControlRoom.MayHaveArrived')}</ThemedText>
+          ) : null}
         </Pressable>
       ) : null}
       {agent.word === 'Waiting for you' ? (
@@ -132,9 +177,11 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
           <ThemedText style={styles.text}>
             {maintainer || mine ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
           </ThemedText>
+          {maintainer || mine ? <ThemedText style={styles.muted}>{t('ControlRoom.AcceptNotYet')}</ThemedText> : null}
+          {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
           {actionButton(
             t('ControlRoom.OpenOnBoard'),
-            () => openBoard(origin),
+            () => void openBoard(origin, '/agents').then((opened) => setNotOpened(!opened)),
             'ControlRoomAcceptOnBoard',
             ButtonType.Secondary
           )}
@@ -143,7 +190,7 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
       {progress()}
       {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
       {/* A developer resumes their own agents only. */}
-      {signs && paused && (maintainer || mine)
+      {signs && paused && !limited && (maintainer || mine)
         ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')
         : null}
       {idle && maintainer
