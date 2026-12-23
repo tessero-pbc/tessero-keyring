@@ -791,7 +791,7 @@ every commit as its author signed it, sign-off included, and the feature branch'
 history shows one merge per step. **Privacy:** a PR whose commits carry something
 that must stay out of the history (a security detail not yet shipped, or text the
 PR removes for that reason) is squashed, and the PR says so, naming who decided
-it. Every merge commit carries one `Co-authored-by:` line for each human
+it. Every merge or squash commit carries one `Co-authored-by:` line for each human
 contributor other than its own author, never an agent line, with
 `Signed-off-by:` last. A force-push needs the word of every person whose
 commits it would rewrite, each named, every time ("Collaborative plan branches"), so the default
