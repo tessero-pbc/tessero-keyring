@@ -4597,6 +4597,8 @@
     "NotSigned": "Your agent didn't sign. Try again.",
     "SignInAs": "Sign in as",
     "Disconnect": "Disconnect",
+    "DisconnectAsk": "Disconnect from the control room?",
+    "DisconnectNeedsCode": "To connect again, you'll need the code.",
     "CantVerify": "Keyring can't verify this control room.",
     "CheckTheCode": "Check the code on the board's More page, or ask a maintainer.",
     "ScanAgain": "Scan again",

@@ -115,8 +115,20 @@ describe('connecting (US-31)', () => {
   it('disconnects from the list', async () => {
     const tree = await connect()
     fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectConfirm')))
     await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
     expect(mockPhone.store.value).toBeUndefined()
+  })
+
+  it('asks before disconnecting, and Cancel keeps the connection', async () => {
+    const tree = await connect()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    expect(tree.getByText('ControlRoom.DisconnectNeedsCode')).toBeTruthy()
+    expect(mockPhone.store.value).toBeDefined()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectCancel')))
+    expect(tree.getByTestId(id('ControlRoomDisconnect'))).toBeTruthy()
+    expect(tree.queryByText('ControlRoom.DisconnectNeedsCode')).toBeNull()
+    expect(mockPhone.store.value).toBeDefined()
   })
 
   it('disconnects from "not on a roster"', async () => {
@@ -126,6 +138,7 @@ describe('connecting (US-31)', () => {
     const tree = render(list())
     await waitFor(() => tree.getByText('ControlRoom.NotOnRoster'))
     fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectConfirm')))
     await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
     expect(mockPhone.store.value).toBeUndefined()
   })

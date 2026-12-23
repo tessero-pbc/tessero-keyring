@@ -4480,6 +4480,8 @@
     "NotSigned": "Seu agente não assinou. Tente novamente.",
     "SignInAs": "Entrar como",
     "Disconnect": "Desconectar",
+    "DisconnectAsk": "Desconectar da sala de controle?",
+    "DisconnectNeedsCode": "Para conectar de novo, você vai precisar do código.",
     "CantVerify": "O Keyring não consegue verificar esta sala de controle.",
     "CheckTheCode": "Confira o código na página More do quadro ou pergunte a um mantenedor.",
     "ScanAgain": "Escanear novamente",

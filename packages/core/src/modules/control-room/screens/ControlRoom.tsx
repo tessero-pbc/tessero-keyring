@@ -28,6 +28,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
   const { t } = useTranslation()
   const { state, enabled, refresh } = useControlRoomPolling()
   const [scanning, setScanning] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const { step, pending, notice, connection, loaded } = state
 
   // Leaving drops a half-made connection: nothing is stored until it is complete.
@@ -47,7 +48,11 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
   if (!enabled) return null
 
   // A Keychain that cannot be cleared leaves the connection shown, to be tried again.
-  const disconnect = () => void controlRoom.disconnect().catch(() => undefined)
+  const disconnect = () => {
+    setLeaving(false)
+    void controlRoom.disconnect().catch(() => undefined)
+  }
+  const askToDisconnect = () => setLeaving(true)
 
   const button = (title: string, onPress: () => void, id: string, primary = true) => (
     <Button
@@ -63,6 +68,17 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
       {children}
     </ScrollView>
   )
+
+  if (leaving)
+    return page(
+      'ControlRoomDisconnectAsk',
+      <>
+        <ThemedText style={styles.heading}>{t('ControlRoom.DisconnectAsk')}</ThemedText>
+        <ThemedText style={styles.text}>{t('ControlRoom.DisconnectNeedsCode')}</ThemedText>
+        {button(t('ControlRoom.Disconnect'), disconnect, 'ControlRoomDisconnectConfirm')}
+        {button(t('ControlRoom.Cancel'), () => setLeaving(false), 'ControlRoomDisconnectCancel', false)}
+      </>
+    )
 
   if (!loaded || step === 'checking')
     return page('ControlRoomChecking', <ActivityIndicator testID={testIdWithKey('ControlRoomLoading')} />)
@@ -92,7 +108,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
               false
             )
           : null}
-        {button(t('ControlRoom.Disconnect'), disconnect, 'ControlRoomDisconnect', false)}
+        {button(t('ControlRoom.Disconnect'), askToDisconnect, 'ControlRoomDisconnect', false)}
       </>
     )
 
@@ -152,7 +168,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
       <AgentsList
         state={state}
         onRefresh={refresh}
-        onDisconnect={disconnect}
+        onDisconnect={askToDisconnect}
         onOpen={(agent) => navigation.navigate(Screens.ControlRoomAgent, { agentId: agent.id })}
       />
     )

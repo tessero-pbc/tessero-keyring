@@ -4565,6 +4565,8 @@
     "NotSigned": "Votre agent n'a pas signé. Réessayez.",
     "SignInAs": "Se connecter en tant que",
     "Disconnect": "Se déconnecter",
+    "DisconnectAsk": "Se déconnecter de la salle de contrôle ?",
+    "DisconnectNeedsCode": "Pour vous reconnecter, il vous faudra de nouveau le code.",
     "CantVerify": "Keyring ne peut pas vérifier cette salle de contrôle.",
     "CheckTheCode": "Vérifiez le code sur la page More du tableau, ou demandez à un mainteneur.",
     "ScanAgain": "Scanner à nouveau",
