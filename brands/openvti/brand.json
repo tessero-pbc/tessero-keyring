@@ -12,6 +12,7 @@
     "helpUrl": null,
     "privacyUrl": null,
     "termsUrl": null,
+    "controlRoomTypeAuthority": null,
     "storeUrls": {
       "ios": null,
       "android": null

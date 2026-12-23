@@ -157,3 +157,8 @@ test("iOS: the store archive's release.xcconfig signs every target with the pack
   assert.equal(line('PROVISIONING_PROFILE_SPECIFIER'), 'ASML Wallet App Store')
   assert.equal(brand.native.ios.teamId, PUBLISHED.ios.teamId)
 })
+
+test('control room: the Type URI authority is the one the service accepts', () => {
+  // The service drops a signed request of any other authority (vti-agent-control-room, src/ns.ts).
+  assert.equal(brand.links.controlRoomTypeAuthority, 'https://tessero.network')
+})

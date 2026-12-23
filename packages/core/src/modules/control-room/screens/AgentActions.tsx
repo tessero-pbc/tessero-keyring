@@ -12,6 +12,7 @@ import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
 import type { ControlRoomAgent } from '../client'
+import { CONTROL_ROOM_TYPE_AUTHORITY } from '../constants'
 import { controlRoom, ControlRoomState, RequestNotice } from '../controller'
 import type { AgentAction } from '../requests'
 import { ageOf } from '../status'
@@ -110,6 +111,7 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   }
 
   const idle = !request || request.stage === 'failed'
+  const signs = idle && !!CONTROL_ROOM_TYPE_AUTHORITY
 
   return (
     <>
@@ -139,9 +141,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
         </View>
       ) : null}
       {progress()}
-      {idle && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
+      {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
       {/* A developer resumes their own agents only. */}
-      {idle && paused && (maintainer || mine)
+      {signs && paused && (maintainer || mine)
         ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')
         : null}
       {idle && maintainer

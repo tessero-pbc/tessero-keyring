@@ -97,7 +97,7 @@ describe('pause (J1)', () => {
     expect(sent()).toHaveLength(1)
     const [request] = sent()
     expect(request).toMatchObject({
-      type: 'https://tessero.network/spec/agent-runs/pause/0.1',
+      type: 'https://types.example.org/spec/agent-runs/pause/0.1',
       issuer: PERSONA,
       recipient: SERVICE_DID,
       payload: { target: { runIds: ['agent-5'] } },
@@ -145,7 +145,7 @@ describe('resume (J2)', () => {
     await confirm(tree, 'Resume')
     await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
     expect(order).toEqual(['step-up', 'sign'])
-    expect(sent()[0].type).toBe('https://tessero.network/spec/agent-runs/resume/0.1')
+    expect(sent()[0].type).toBe('https://types.example.org/spec/agent-runs/resume/0.1')
     expect(sent()[0].payload).toEqual({ target: { runIds: ['agent-9'] } })
     expect(tree.queryByText('ControlRoom.Pausing')).toBeNull()
 

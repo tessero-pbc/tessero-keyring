@@ -148,7 +148,7 @@ export class MockControlRoom {
       new TextEncoder().encode(text).length <= 6 * 1024 &&
       Object.keys(more).length === 0 &&
       /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) &&
-      /^https:\/\/tessero\.network\/spec\/agent-runs\/(pause|resume)\/0\.1$/.test(type) &&
+      /^https:\/\/types\.example\.org\/spec\/agent-runs\/(pause|resume)\/0\.1$/.test(type) &&
       Object.keys(payload).join() === 'target' &&
       Object.keys(payload.target).join() === 'runIds' &&
       expires > issued &&

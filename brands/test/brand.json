@@ -11,6 +11,7 @@
     "helpUrl": "https://example.org/help",
     "privacyUrl": "https://example.org/privacy",
     "termsUrl": "https://example.org/terms",
+    "controlRoomTypeAuthority": "https://types.example.org",
     "storeUrls": {
       "ios": "https://apps.example.org/ios",
       "android": "https://apps.example.org/android"

@@ -1,8 +1,10 @@
+import { brand } from '@keyring/brand'
+
 /**
- * The authority of the private Type URIs the service accepts (plan §3.4). The service's build uses this one for now
- * (`src/ns.ts` there); a later change of authority changes this line and that one together.
+ * The authority of the private Type URIs the product's service accepts (plan §3.4), from the brand pack. `null`: the
+ * product runs no control room, and no signed request is offered.
  */
-export const CONTROL_ROOM_TYPE_AUTHORITY = 'https://tessero.network'
+export const CONTROL_ROOM_TYPE_AUTHORITY = brand.links.controlRoomTypeAuthority
 
 /** The only signed requests sent from the phone: neither is high-risk (plan §3.5). */
 export const AGENT_PAUSE_TYPE = `${CONTROL_ROOM_TYPE_AUTHORITY}/spec/agent-runs/pause/0.1`
