@@ -25,6 +25,7 @@ export const PaymentsIds = {
   approveScreen: 'ApprovePayment',
   checking: 'ApprovePaymentChecking',
   refused: 'ApprovePaymentRefused',
+  tryAgain: 'ApprovePaymentTryAgain',
   amount: 'ApprovePaymentAmount',
   seller: 'ApprovePaymentSeller',
   card: 'ApprovePaymentCard',

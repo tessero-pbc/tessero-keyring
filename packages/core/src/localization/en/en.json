@@ -4651,6 +4651,7 @@
     "BiometricUnavailable": "{{biometric}} isn't available right now. Nothing was approved. Try again in a moment.",
     "CantApprove": "This phone can't approve at {{community}} any more: it was removed there, or you are no longer a member. Nothing was paid. If you are still a member, add it again, then press \"I approved it — continue\" on the website.",
     "Invalid": "{{community}} didn't accept this approval. Nothing was paid. Go back to the website and press \"I approved it — continue\" to get a new code.",
+    "ReadFailed": "This payment couldn't be opened. Nothing was approved. Try again.",
     "Approved": "Approved. Go back to the website and press \"I approved it — continue\" within 5 minutes. {{community}} pays if your group still allows it.",
     "MayHaveGone": "If the website shows a new code, approve that one.",
     "Waiting": "Waiting for {{community}} to pay…",

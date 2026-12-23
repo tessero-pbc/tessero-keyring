@@ -4619,6 +4619,7 @@
     "BiometricUnavailable": "{{biometric}} n’est pas disponible pour le moment. Rien n’a été approuvé. Réessayez dans un instant.",
     "CantApprove": "Ce téléphone ne peut plus approuver dans {{community}} : il y a été supprimé, ou vous n’êtes plus membre. Rien n’a été payé. Si vous êtes toujours membre, ajoutez-le à nouveau, puis appuyez sur \"I approved it — continue\" sur le site.",
     "Invalid": "{{community}} n’a pas accepté cette approbation. Rien n’a été payé. Retournez sur le site et appuyez sur \"I approved it — continue\" pour obtenir un nouveau code.",
+    "ReadFailed": "Ce paiement n’a pas pu être ouvert. Rien n’a été approuvé. Réessayez.",
     "Approved": "Approuvé. Retournez sur le site et appuyez sur \"I approved it — continue\" dans les 5 minutes. {{community}} paie si votre groupe l’autorise toujours.",
     "MayHaveGone": "Si le site affiche un nouveau code, approuvez celui-là.",
     "Waiting": "En attente du paiement par {{community}}…",

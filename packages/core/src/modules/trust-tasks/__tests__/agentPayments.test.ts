@@ -159,7 +159,8 @@ describe('the seller', () => {
 })
 
 describe('failure words', () => {
-  const words = (error: unknown, at: 'add' | 'approve' | 'remove') => failureWords(error, at, t, 'Lab', 'Face ID')
+  const words = (error: unknown, at: 'add' | 'read' | 'approve' | 'remove') =>
+    failureWords(error, at, t, 'Lab', 'Face ID')
 
   test('a device that cannot hold the key says so, whichever flow', () => {
     expect(words(new ApproverKeyError('notAvailable'), 'add')).toContain('AgentPayments.CantKeepKey')
@@ -186,5 +187,15 @@ describe('failure words', () => {
     expect(words(new Error('?'), 'add')).toContain('AgentPayments.NotAdded')
     expect(words(new Error('?'), 'approve')).toContain('AgentPayments.Invalid')
     expect(words(new Error('?'), 'remove')).toContain('AgentPayments.NotRemoved')
+  })
+
+  test('a payment that could not be read never says the community refused an approval', () => {
+    expect(words(new NotAllowed('held'), 'read')).toContain('AgentPayments.ReadFailed')
+    expect(words(new Error('?'), 'read')).toContain('AgentPayments.ReadFailed')
+    // Control: once an approval was put to the community, a refusal is the community's.
+    expect(words(new NotAllowed('held'), 'approve')).toContain('AgentPayments.Invalid')
+    // Reading takes approving's words where they are true.
+    const refused = Object.assign(new Error('x'), { name: 'IdentitySignError', reason: 'agentRefused' })
+    expect(words(refused, 'read')).toContain('AgentPayments.AgentGoneApprove')
   })
 })

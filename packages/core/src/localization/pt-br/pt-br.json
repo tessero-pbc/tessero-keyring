@@ -4534,6 +4534,7 @@
     "BiometricUnavailable": "{{biometric}} não está disponível no momento. Nada foi aprovado. Tente novamente em instantes.",
     "CantApprove": "Este telefone não pode mais aprovar em {{community}}: ele foi removido lá, ou você não é mais membro. Nada foi pago. Se você ainda for membro, adicione-o novamente e depois pressione \"I approved it — continue\" no site.",
     "Invalid": "{{community}} não aceitou esta aprovação. Nada foi pago. Volte ao site e pressione \"I approved it — continue\" para obter um novo código.",
+    "ReadFailed": "Não foi possível abrir este pagamento. Nada foi aprovado. Tente de novo.",
     "Approved": "Aprovado. Volte ao site e pressione \"I approved it — continue\" em até 5 minutos. {{community}} paga se o seu grupo ainda permitir.",
     "MayHaveGone": "Se o site mostrar um novo código, aprove esse.",
     "Waiting": "Aguardando {{community}} pagar…",

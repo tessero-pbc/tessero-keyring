@@ -392,6 +392,7 @@
     "ApprovePaymentSending": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "ApprovePaymentStatus": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "ApprovePaymentTimeLeft": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
+    "ApprovePaymentTryAgain": ["src/modules/trust-tasks/payments/screens/Payments.ids.ts"],
     "ApproveRequest": ["src/modules/trust-tasks/vtcApprover/screens/ApproveRequestView.tsx"],
     "ApproverAlreadyApproves": ["src/modules/trust-tasks/screens/ApproverAskRow.tsx"],
     "ApproverApproved": ["src/modules/trust-tasks/screens/ApproverWaitNote.tsx"],
@@ -3212,6 +3213,9 @@
     },
     {
       "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.timeLeft"
+    },
+    {
+      "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.tryAgain"
     },
     {
       "src/modules/trust-tasks/payments/screens/ApprovePayment.tsx": "PaymentsIds.warning"

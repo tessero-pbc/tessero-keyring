@@ -70,8 +70,11 @@ function identitySignFailure(error: unknown): string | undefined {
   return typeof reason === 'string' ? reason : 'agentUnreachable'
 }
 
-/** Which way a failure reads: adding this phone, approving, or removing one. */
-export type FailureContext = 'add' | 'approve' | 'remove'
+/**
+ * Which way a failure reads: adding this phone, reading a payment before anything is asked, approving, or removing one.
+ * Reading takes approving's words, except that nothing was sent to the community to be refused.
+ */
+export type FailureContext = 'add' | 'read' | 'approve' | 'remove'
 
 /** A failure in a frame's words. `community` is the community's name as this phone shows it. */
 export function failureWords(
@@ -82,7 +85,10 @@ export function failureWords(
   biometric: string
 ): string {
   const say = (add: string, approve: string, remove = 'AgentPayments.NotRemoved') =>
-    t(at === 'add' ? add : at === 'approve' ? approve : remove, { community, biometric })
+    t(at === 'add' ? add : at === 'remove' ? remove : approve, { community, biometric })
+  // Nothing was put to the community while reading: "didn't accept this approval" would be untrue.
+  const unaccepted = () =>
+    at === 'read' ? t('AgentPayments.ReadFailed') : say('AgentPayments.NotAdded', 'AgentPayments.Invalid')
   if (error instanceof ApproverKeyError) {
     if (error.reason === 'notAvailable') return t('AgentPayments.CantKeepKey', { community })
     if (error.reason === 'lost') return t('AgentPayments.KeyEnded', { community })
@@ -108,7 +114,7 @@ export function failureWords(
     if (error.reason === 'agentGone' || error.reason === 'agentLeaving')
       return say('AgentPayments.AgentGoneAdd', 'AgentPayments.AgentGoneApprove', 'AgentPayments.NothingRemovedAgent')
     if (error.reason === 'off') return t('AgentPayments.Killed')
-    return say('AgentPayments.NotAdded', 'AgentPayments.Invalid')
+    return unaccepted()
   }
   if (error instanceof NotSent)
     return say('AgentPayments.CommunityUnreachableAdd', 'AgentPayments.CommunityUnreachableApprove')
@@ -119,5 +125,5 @@ export function failureWords(
       'AgentPayments.AgentUnreachableApprove',
       'AgentPayments.NothingRemovedAgent'
     )
-  return say('AgentPayments.NotAdded', 'AgentPayments.Invalid')
+  return unaccepted()
 }

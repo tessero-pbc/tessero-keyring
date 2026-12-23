@@ -23,6 +23,7 @@ import { communityLabelOf } from '../../screens/communityName'
 import { ApproverKeyError } from '../../vtcApprover/approverKey'
 import { isAgentPaymentsOn } from '../agentPaymentsSwitch'
 import { formatMinorUnits, spokenMinorUnits } from '../currency'
+import { PaymentLinksUnread } from '../paymentEnrol'
 import {
   approvePayment,
   declinePayment,
@@ -44,7 +45,7 @@ import { failureWords, useBiometricName, usePaymentsWiring } from './paymentsWir
 type Stage =
   | { kind: 'paste' }
   | { kind: 'checking' }
-  | { kind: 'refused'; words: string; addHere?: string }
+  | { kind: 'refused'; words: string; addHere?: string; retry?: string }
   | { kind: 'show'; paying: PaymentShown }
   | { kind: 'sending'; paying: PaymentShown }
   | { kind: 'answered'; paying?: PaymentShown; words: string; ok: boolean; approved?: boolean; addHere?: string }
@@ -137,11 +138,15 @@ const ApprovePayment: React.FC = () => {
         const reason = error instanceof PaymentStepUpRefused ? error.reason : undefined
         const words = reason
           ? t(REFUSAL_WORDS[reason], { community })
-          : failureWords(error, 'approve', t, community, biometric)
+          : failureWords(error, 'read', t, community, biometric)
+        // Read again on "Try again" only where the plan says to (§3.5 step 3): the community could not be reached, or
+        // the links were unread and nothing was sent.
+        const retry = error instanceof PaymentLinksUnread || reason === 'unreachable' ? link : undefined
         setStage({
           kind: 'refused',
           words,
           ...(reason === 'notSetUp' ? { addHere: paymentCodeOf(link).communityDid } : {}),
+          ...(retry ? { retry } : {}),
         })
       } finally {
         busy.current = false
@@ -323,6 +328,19 @@ const ApprovePayment: React.FC = () => {
             >
               {stage.words}
             </ThemedText>
+            {stage.retry ? (
+              <Button
+                title={t('AgentPayments.TryAgain')}
+                buttonType={ButtonType.Secondary}
+                testID={testIdWithKey(PaymentsIds.tryAgain)}
+                accessibilityLabel={t('AgentPayments.TryAgain')}
+                onPress={() => {
+                  const link = stage.retry
+                  read.current = undefined
+                  if (link) void open(link)
+                }}
+              />
+            ) : null}
             {addHereButton(stage.addHere)}
             {doneButton}
           </>
