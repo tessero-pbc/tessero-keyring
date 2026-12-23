@@ -25,7 +25,6 @@ import { isCheckedStepUp, type ShownStepUp } from './shownStepUp'
  */
 export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.1'
 export const PAYMENTS_ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2'
-const attestTypeFor = (use?: About['use']) => (use === 'payments' ? PAYMENTS_ATTEST_TYPE : ATTEST_TYPE)
 /** The approval version every identity answers with now: see `approvalVersion.ts`. */
 export const APPROVE_RESPONSE_TYPE = APPROVAL_0_7.responseType
 
@@ -108,7 +107,14 @@ async function signStatement(
 
   const payload = { purpose, subject, audience, challenge, boundTo }
   return signWithSigner(
-    envelope(attestTypeFor(use), approver.did, audience, payload, now),
+    envelope(
+      // version-pinned: one version per use: payment enrolment takes only 0.2, and the administrators' flow stays on the 0.1 its communities are known to take
+      use === 'payments' ? PAYMENTS_ATTEST_TYPE : ATTEST_TYPE,
+      approver.did,
+      audience,
+      payload,
+      now
+    ),
     async (bytes) => {
       const signature = await approver.sign(bytes)
       if (!isSignatureBy(publicKey, signature, bytes)) throw new StatementError('badSignature')
