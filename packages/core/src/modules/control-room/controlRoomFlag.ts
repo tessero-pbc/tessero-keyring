@@ -1,6 +1,6 @@
 /**
  * The developer switch for the Control room screens (docs/plans/agent-control-room-plan.md §3.20). Off by default, in
- * every build. While it is off Tessero Keyring shows no Control room row or screen and sends the service nothing.
+ * every build. While it is off the wallet shows no Control room row or screen and sends the service nothing.
  * Turning it off keeps the stored connection.
  *
  * A module-level switch, like `d63Flag`, with listeners so a screen already mounted follows it without a restart.

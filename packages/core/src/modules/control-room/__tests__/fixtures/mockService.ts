@@ -1,5 +1,5 @@
 /**
- * The wire shapes follow the service built at step 7.2 (tessero-pbc/vti-agent-control-room, `src/auth/trust-tasks.ts`).
+ * The wire shapes follow the service built at step 7.2 (the vti-agent-control-room repository, `src/auth/trust-tasks.ts`).
  *
  * A mocked control room service, the person's VTA and the phone's ports. The service is a `fetch`: the DID document,
  * the `TrustTaskHTTPS` endpoint (it verifies every proof it is sent) and `GET /api/v1/agents`.

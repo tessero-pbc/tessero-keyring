@@ -1,5 +1,5 @@
 /**
- * The control room service, as Tessero Keyring speaks to it at step 7.22 (plan §3.20, §3.22): `auth/challenge` 0.1 and
+ * The control room service, as the wallet speaks to it at step 7.22 (plan §3.20, §3.22): `auth/challenge` 0.1 and
  * `auth/authenticate` 0.5 signed by the person's VTA, `auth/refresh` 0.2 signed by the session key `K_k`, and
  * `GET /agents` with the access token.
  *
