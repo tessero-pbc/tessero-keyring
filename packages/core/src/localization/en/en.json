@@ -4600,7 +4600,6 @@
     "AddExplain": "An approval device is a phone you choose to say yes to your payments.",
     "AddBody": "You'll approve payments you start on {{community}}'s website with this phone and {{biometric}}. Nothing is ever paid from this phone.",
     "Adding": "Adding this phone…",
-    "ApproveWith": "Approve with {{biometric}}",
     "PromptStep": "Adding this phone · {{step}} of 2",
     "Added": "This phone now approves your {{community}} payments.",
     "AddedFromScan": "This phone now approves your {{community}} payments. Go back to the website and press \"I approved it — continue\" to get a new code.",

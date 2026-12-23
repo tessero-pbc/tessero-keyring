@@ -295,7 +295,7 @@ export function vtaScreens(
           <Stack.Screen
             name={Screens.AddPaymentPhone}
             component={AddPaymentPhone as React.FC}
-            options={{ title: title('AgentPayments.AddThisPhone'), ...options[Screens.AddPaymentPhone] }}
+            options={{ title: title('AgentPayments.ApprovalDevices'), ...options[Screens.AddPaymentPhone] }}
           />
           <Stack.Screen
             name={Screens.ApprovePayment}

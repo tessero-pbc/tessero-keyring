@@ -111,13 +111,7 @@ const AddPaymentPhone: React.FC = () => {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         {stage.kind === 'ask' ? (
           <>
-            <ThemedText variant="headingThree" accessibilityRole="header" testID={testIdWithKey(PaymentsIds.addTitle)}>
-              {t('AgentPayments.AddTitle', { community })}
-            </ThemedText>
-            <ThemedText>{t('AgentPayments.AddExplain')}</ThemedText>
-            <ThemedText testID={testIdWithKey(PaymentsIds.addBody)}>
-              {t('AgentPayments.AddBody', { community, biometric })}
-            </ThemedText>
+            {/* The warning first (K3a, US-20): before anything else on the frame. */}
             <View
               style={{
                 padding: 12,
@@ -130,11 +124,18 @@ const AddPaymentPhone: React.FC = () => {
                 {t('AgentPayments.Warning')}
               </ThemedText>
             </View>
+            <ThemedText variant="headingThree" accessibilityRole="header" testID={testIdWithKey(PaymentsIds.addTitle)}>
+              {t('AgentPayments.AddTitle', { community })}
+            </ThemedText>
+            <ThemedText>{t('AgentPayments.AddExplain')}</ThemedText>
+            <ThemedText testID={testIdWithKey(PaymentsIds.addBody)}>
+              {t('AgentPayments.AddBody', { community, biometric })}
+            </ThemedText>
             <Button
-              title={t('AgentPayments.ApproveWith', { biometric })}
+              title={t('AgentPayments.AddThisPhone')}
               buttonType={ButtonType.Primary}
               testID={testIdWithKey(PaymentsIds.addApprove)}
-              accessibilityLabel={t('AgentPayments.ApproveWith', { biometric })}
+              accessibilityLabel={t('AgentPayments.AddThisPhone')}
               onPress={add}
             />
             <Button

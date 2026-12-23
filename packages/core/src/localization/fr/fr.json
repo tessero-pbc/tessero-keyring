@@ -4568,7 +4568,6 @@
     "AddExplain": "Un appareil d’approbation est un téléphone que vous choisissez pour dire oui à vos paiements.",
     "AddBody": "Vous approuverez les paiements que vous lancez sur le site de {{community}} avec ce téléphone et {{biometric}}. Aucun paiement n’est jamais effectué depuis ce téléphone.",
     "Adding": "Ajout de ce téléphone…",
-    "ApproveWith": "Approuver avec {{biometric}}",
     "PromptStep": "Ajout de ce téléphone · {{step}} sur 2",
     "Added": "Ce téléphone approuve désormais vos paiements {{community}}.",
     "AddedFromScan": "Ce téléphone approuve désormais vos paiements {{community}}. Retournez sur le site et appuyez sur \"I approved it — continue\" pour obtenir un nouveau code.",

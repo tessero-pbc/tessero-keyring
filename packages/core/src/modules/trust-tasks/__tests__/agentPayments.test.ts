@@ -115,6 +115,31 @@ describe('the seller', () => {
     expect(sellerOf('https://shop.example@evil.example/a')).toEqual({ strong: '', rest: '' })
   })
 
+  test('a parser that ends the path with "/" adds none the address does not have (the phone’s URL did)', () => {
+    const Real = global.URL
+    class SlashURL extends Real {
+      get pathname() {
+        const path = super.pathname
+        return path.endsWith('/') ? path : `${path}/`
+      }
+    }
+    global.URL = SlashURL as typeof URL
+    try {
+      expect(sellerOf('https://sportshop.example/kit/ball-5')).toEqual({
+        strong: 'sportshop.example',
+        rest: '/kit/ball-5',
+      })
+      expect(sellerOf('https://sportshop.example/kit/ball-5?size=4')).toEqual({
+        strong: 'sportshop.example',
+        rest: '/kit/ball-5?size=4',
+      })
+      // Control: an address that has it keeps it.
+      expect(sellerOf('https://sportshop.example/kit/')).toEqual({ strong: 'sportshop.example', rest: '/kit/' })
+    } finally {
+      global.URL = Real
+    }
+  })
+
   test('a payment whose seller cannot be shown as it is is refused: look-alike, user info, spaces', () => {
     expect(isShowableTarget('https://shop.example/a')).toBe(true)
     expect(isShowableTarget('https://xn--shp-9cd.example/a')).toBe(true)

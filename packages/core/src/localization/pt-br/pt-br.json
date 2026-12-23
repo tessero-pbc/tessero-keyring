@@ -4483,7 +4483,6 @@
     "AddExplain": "Um dispositivo de aprovação é um telefone que você escolhe para dizer sim aos seus pagamentos.",
     "AddBody": "Você vai aprovar os pagamentos que iniciar no site de {{community}} com este telefone e {{biometric}}. Nada é pago a partir deste telefone.",
     "Adding": "Adicionando este telefone…",
-    "ApproveWith": "Aprovar com {{biometric}}",
     "PromptStep": "Adicionando este telefone · {{step}} de 2",
     "Added": "Este telefone agora aprova seus pagamentos de {{community}}.",
     "AddedFromScan": "Este telefone agora aprova seus pagamentos de {{community}}. Volte ao site e pressione \"I approved it — continue\" para obter um novo código.",

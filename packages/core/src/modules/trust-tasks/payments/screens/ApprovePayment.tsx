@@ -81,7 +81,10 @@ export function sellerOf(target: string): { strong: string; rest: string } {
     try {
       const url = new URL(target)
       if (url.username || url.password) return { strong: '', rest: '' }
-      const rest = `${url.pathname === '/' ? '' : url.pathname}${url.search}`
+      // A parser may end the path with a "/" the seller's address does not have: it is shown only when the address has it.
+      const path = url.pathname === '/' ? '' : url.pathname
+      const written = target.slice('https://'.length).split(/[?#]/)[0]
+      const rest = `${path.endsWith('/') && !written.endsWith('/') ? path.slice(0, -1) : path}${url.search}`
       return { strong: url.host.toLowerCase(), rest }
     } catch {
       return { strong: '', rest: '' }
@@ -372,12 +375,12 @@ const ApprovePayment: React.FC = () => {
               </View>
             ) : null}
             <Button
-              title={t('AgentPayments.ApproveWith', { biometric })}
+              title={t('AgentPayments.Approve')}
               buttonType={ButtonType.Primary}
               disabled={sending || left <= 0}
               busy={sending}
               testID={testIdWithKey(PaymentsIds.approve)}
-              accessibilityLabel={t('AgentPayments.ApproveWith', { biometric })}
+              accessibilityLabel={t('AgentPayments.Approve')}
               onPress={() => void approve(paying)}
             />
             <Button
