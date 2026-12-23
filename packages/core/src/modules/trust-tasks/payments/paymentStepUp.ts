@@ -22,11 +22,12 @@ import { OutcomeUnknown, sendToTheCommunity, type CommunityReader } from '../vtc
 import { isObject, readCommunityReply } from '../vtcApprover/communityReply'
 import { readExactJson } from '../vtcApprover/exactJson'
 import { withIdentityAgent } from '../vtcApprover/identitySignature'
+import { readHolds } from '../vtcApprover/linkReads'
 import { checkShownStepUp, StepUpRefused, type ShownStepUp } from '../vtcApprover/shownStepUp'
 import { strictFetch } from '../vtcApprover/strictFetch'
 
 import { groupShowRequest, mineRequest, PAYMENT_TYPE, statusRequest, type Place } from './paymentDocuments'
-import { listPaymentApprovers } from './paymentEnrol'
+import { listPaymentApprovers, PaymentLinksUnread } from './paymentEnrol'
 import { paymentCodeOf, PaymentStepUpRefused, type PaymentStepUpRefusal } from './paymentCode'
 import { paymentMemberAt, type PaymentMember } from './paymentMember'
 
@@ -230,6 +231,9 @@ export async function readPaymentStepUp(link: string, reading: PaymentReading): 
   } catch {
     throw new PaymentStepUpRefused('unreachable')
   }
+  // The stored links, before the handle is spent: until they are read once after a launch, every agent's keys are held
+  // and the card and group reads below would be refused (holds).
+  if (!(await readHolds(agent, keys))) throw new PaymentLinksUnread()
   const receivedAt = clock()
   const reply = await readRequest(community, communityDid, handle, communities, clock)
   const approverDid = await keys.enrolledAt({ communityDid, identityDid: member.did }, 'payments')
