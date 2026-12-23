@@ -40,9 +40,10 @@ import { printSuccess, printFailure } from "../lib/banner.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // The active brand's pack (brands/active.json): its link scheme and app name, so this script names no product.
 const REPO_ROOT = path.resolve(here, "../..");
-const BRAND = JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", "active.json"), "utf8")).brand, "brand.json"), "utf8"));
-const APP_SCHEME = process.env.APP_SCHEME || BRAND.links.urlScheme;
-const APP_NAME = process.env.APP_NAME || BRAND.identity.appName;
+// Read only when an override is missing, so APP_SCHEME and APP_NAME work without a brands/ folder.
+const brandPack = () => JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", JSON.parse(readFileSync(path.join(REPO_ROOT, "brands", "active.json"), "utf8")).brand, "brand.json"), "utf8"));
+const APP_SCHEME = process.env.APP_SCHEME || brandPack().links.urlScheme;
+const APP_NAME = process.env.APP_NAME || brandPack().identity.appName;
 const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const LAB_ADMIN = process.env.LAB_ADMIN || path.join(here, "lab", "lab-admin.mjs");
 const ENROL_MANAGER = process.env.ENROL_MANAGER || path.resolve(here, "../../scripts/openvtc/local-vti-stack/enrol-manager.sh");

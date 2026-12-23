@@ -404,6 +404,11 @@ sync_mini() {
     || rsync -a "$STACK/stack.env" "$STACK/pnm-member" "$MINI:$MINI_DIR/stack/"
   rsync -a "$LAB/bin/pnm" "$MINI:$MINI_DIR/bin/pnm"
   rsync -a --delete --exclude node_modules "$repo/e2e/" "$MINI:$MINI_DIR/repo/e2e/"
+  # The active brand's pack, at the same path: the runner reads its link scheme and app name there.
+  local brand; brand=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['brand'])" "$repo/brands/active.json")
+  ssh "$MINI" "mkdir -p $MINI_DIR/repo/brands/$brand"
+  rsync -a "$repo/brands/active.json" "$MINI:$MINI_DIR/repo/brands/"
+  rsync -a "$repo/brands/$brand/brand.json" "$MINI:$MINI_DIR/repo/brands/$brand/"
   rsync -a "$repo/scripts/openvtc/local-vti-stack/enrol-manager.sh" "$MINI:$MINI_DIR/repo/scripts/openvtc/local-vti-stack/"
   ssh "$MINI" "cd $MINI_DIR/repo/e2e && [ -d node_modules ] || cp -c -R \$HOME/keyring/e2e/node_modules node_modules"
   # The app is shipped on its own (one build at a time): no zips here.
