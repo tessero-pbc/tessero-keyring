@@ -1107,7 +1107,7 @@ export const EXTRA: Mockup[] = [
       const b = s.primaryButton('Continue', NOTAB_BOTTOM - 56)
       s.secondaryButton('No thanks', b + 12)
     },
-    omits: { tabBar: VTA_TABS },
+    omits: { tabBar: 'Opened from a link over the tabs (existing VtaAsk.tsx, Flow A).' },
     notes: [VTA_NOTE.replace('unchanged by this plan', 'with one line added'), 'Screen 30 when the code came from "Open in Keyring" on the same phone (A1o), not a scan: the added line says so. Nothing is sent before "Continue".', CHANGES_NOTE],
   },
   {

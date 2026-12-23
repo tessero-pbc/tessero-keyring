@@ -7,13 +7,13 @@
   "height": 1752,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "1610ff548373b6dcac5722e92b953892cd3657b1e666631c4786eb1f9eac1e33"
+    "sha256": "20d732a9e8a720589c07b0be4d771060133e6b76e94c6a75ef92f4c4e3599b11"
   },
   "svgs": {
     "01-review-request.svg": "c2c1572f43d7eec316d9d169bfe4d4aa2ce77638d030c493b2bc84ecccc6f253",
     "02-request-not-yet.svg": "953ac356c4dfd9a57b65a4099066642fb0468937c1b99dff3eb4c3c0a8fdb7ce",
     "03-category-entries.svg": "bf2d56526166a9b98665835e848041fcbecd9b654bfe16eb997ab28c06f7fd77",
-    "04-which-vta-from-link.svg": "9d5b55ab453a5f3f77956e064b0929cc119998872dcd7916b8438d414dceed32",
+    "04-which-vta-from-link.svg": "697d8066342f44136c5a5aad2300be649c10fe77137fd2b11f49e40a0e3d8fa9",
     "05-approve-no-registration.svg": "a58efb949dcb61c6e6c37370a319d15e18b5c9598da7e8292f1a22ad3b67fb53"
   }
 }
