@@ -317,11 +317,15 @@ export const keyEnded = (error: unknown): boolean => error instanceof ApproverKe
 export type PaymentState = 'waiting' | 'paid' | 'notPaid' | 'governor' | 'unknown'
 
 /**
- * A state the community has settled (B4p, B4n, B4g): it takes K6's place with Done only, and nothing is read again.
- * Waiting or no answer keeps K6's words, since the member still presses "I approved it — continue" (B4w).
+ * A state the community has settled (B4p, B4n, B4g): it takes K6's place with Done only, and a later read never
+ * replaces it. Waiting or no answer keeps K6's words, since the member still presses "I approved it — continue" (B4w).
  */
 export const isSettledState = (state: PaymentState | undefined): boolean =>
   state === 'paid' || state === 'notPaid' || state === 'governor'
+
+/** The state to show after a read: a settled one stays, whatever a later read says (a failed one included). */
+export const nextPaymentState = (shown: PaymentState | undefined, read: PaymentState): PaymentState =>
+  shown && isSettledState(shown) ? shown : read
 
 const STATE: Record<string, PaymentState> = {
   captured: 'paid',

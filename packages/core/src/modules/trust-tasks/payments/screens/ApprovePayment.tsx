@@ -30,6 +30,7 @@ import {
   isPaymentCode,
   isSettledState,
   keyEnded,
+  nextPaymentState,
   paymentCodeOf,
   PaymentStepUpRefused,
   readPaymentState,
@@ -130,6 +131,8 @@ const ApprovePayment: React.FC = () => {
       }
       read.current = link
       busy.current = true
+      // A new payment starts with no state: one settled for an earlier payment on this screen never carries over.
+      setState(undefined)
       setStage({ kind: 'checking' })
       const community = communityOf(link)
       try {
@@ -173,9 +176,10 @@ const ApprovePayment: React.FC = () => {
     async (paying: PaymentShown) => {
       if (!wiring) return
       try {
-        setState(await readPaymentState(paying, wiring))
+        const read = await readPaymentState(paying, wiring)
+        setState((shown) => nextPaymentState(shown, read))
       } catch {
-        setState('unknown')
+        setState((shown) => nextPaymentState(shown, 'unknown'))
       }
     },
     [wiring]

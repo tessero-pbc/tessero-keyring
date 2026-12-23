@@ -11,7 +11,7 @@ import {
 } from '../payments/agentPaymentsSwitch'
 import { decimalsOf, formatMinorUnits } from '../payments/currency'
 import { isPaymentCode, paymentCodeOf, PaymentStepUpRefused } from '../payments/paymentCode'
-import { isSettledState, isShowableTarget } from '../payments/paymentStepUp'
+import { isSettledState, isShowableTarget, nextPaymentState } from '../payments/paymentStepUp'
 import { sellerOf } from '../payments/screens/ApprovePayment'
 import { failureWords } from '../payments/screens/paymentsWiring'
 import { ApproverKeyError } from '../vtcApprover/approverKey'
@@ -211,5 +211,17 @@ describe('a payment the community has settled', () => {
       false,
       false,
     ])
+  })
+
+  it('stays once settled: a later read that fails or says waiting does not take "Paid." back', () => {
+    expect(nextPaymentState('paid', 'unknown')).toBe('paid')
+    expect(nextPaymentState('notPaid', 'waiting')).toBe('notPaid')
+    expect(nextPaymentState('governor', 'paid')).toBe('governor')
+  })
+
+  it('control: until it is settled, each read is shown', () => {
+    expect(nextPaymentState(undefined, 'waiting')).toBe('waiting')
+    expect(nextPaymentState('waiting', 'paid')).toBe('paid')
+    expect(nextPaymentState('unknown', 'notPaid')).toBe('notPaid')
   })
 })
