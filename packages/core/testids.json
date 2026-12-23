@@ -801,6 +801,18 @@
     "ContinuityRequestCard": ["src/modules/vrc/components/ContinuityRequestCard.tsx"],
     "ContinuityRequestConfirm": ["src/modules/vrc/components/ContinuityRequestCard.tsx"],
     "ContinuityRequestNotNow": ["src/modules/vrc/components/ContinuityRequestCard.tsx"],
+    "ControlRoomAgentPage": ["src/modules/control-room/screens/ControlRoomAgent.tsx"],
+    "ControlRoomAgents": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomConnecting": ["src/modules/control-room/screens/ControlRoom.tsx"],
+    "ControlRoomLoading": [
+      "src/modules/control-room/screens/AgentsList.tsx",
+      "src/modules/control-room/screens/ControlRoom.tsx"
+    ],
+    "ControlRoomNotice": ["src/modules/control-room/screens/ControlRoom.tsx"],
+    "ControlRoomRow": ["src/modules/control-room/ControlRoomRow.tsx"],
+    "ControlRoomTryAgain": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomTryingAgain": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomUnreachable": ["src/modules/control-room/screens/AgentsList.tsx"],
     "CopyToClipboard": ["src/screens/JSONDetails.tsx"],
     "CreateIdentityButton": ["src/modules/trust-tasks/screens/MyAgent.ids.ts"],
     "CreatePIN": ["src/screens/PINCreate.tsx"],
@@ -2422,6 +2434,8 @@
     "AskMeSwitch_": ["src/modules/trust-tasks/screens/VtaAskMe.tsx"],
     "AskMeTurnOnAgain_": ["src/modules/trust-tasks/screens/VtaAskMe.tsx"],
     "AutoLockTime": ["src/screens/Settings.tsx"],
+    "ControlRoomAgent-": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomIdentity-": ["src/modules/control-room/screens/ControlRoom.tsx"],
     "DeleteProfile-": ["src/modules/vrc/screens/MyProfiles.tsx"],
     "DenyConsentButton_": ["src/modules/trust-tasks/screens/RequestCard.tsx"],
     "DirectoryCardField_": ["src/modules/directory/screens/CommunityCard.tsx"],
@@ -2716,6 +2730,9 @@
     },
     {
       "src/modules/connected-agents/screens/AgentPrerequisiteView.tsx": "TEST_IDS[kind]"
+    },
+    {
+      "src/modules/control-room/screens/ControlRoom.tsx": "id"
     },
     {
       "src/modules/directory/components/CommunityDirectorySection.tsx": "key"

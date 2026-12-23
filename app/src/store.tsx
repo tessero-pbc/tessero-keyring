@@ -43,6 +43,8 @@ export interface Developer {
   enableSharedConnectInvite: boolean
   /** D63 pairing, sign-in style with a number check: bifold's setD63PairingEnabled. Off by default. */
   enableD63Pairing: boolean
+  /** The Control room screens (agent-control-room plan §3.20): bifold's setControlRoomEnabled. Off by default. */
+  enableControlRoom: boolean
   /** OpenID offers and presentation requests (OID4VCI, OID4VP): bifold's setOpenIdLinksEnabled. Off by default. */
   enableOpenIdLinks: boolean
   /** Room names: the member sends their own name into a room. bifold's setRoomNameWritingEnabled. Off by default. */
@@ -96,6 +98,7 @@ enum DeveloperDispatchAction {
   TOGGLE_SHARED_CONNECT = 'developer/toggleSharedConnect',
   TOGGLE_SHARED_CONNECT_INVITE = 'developer/toggleSharedConnectInvite',
   TOGGLE_D63_PAIRING = 'developer/toggleD63Pairing',
+  TOGGLE_CONTROL_ROOM = 'developer/toggleControlRoom',
   TOGGLE_OPENID_LINKS = 'developer/toggleOpenIdLinks',
   TOGGLE_ROOM_NAME_WRITING = 'developer/toggleRoomNameWriting',
   TOGGLE_TRUSTED_APPROVERS = 'developer/toggleTrustedApprovers',
@@ -181,6 +184,7 @@ const developerState: Developer = {
   // bifold's SHARED_CONNECT_REMOTE_OFF.invite, which beats a saved "on"; changing this default cannot.
   enableSharedConnectInvite: true,
   enableD63Pairing: false,
+  enableControlRoom: false,
   // Off by default: the OpenID screens have never run in Tessero Keyring and call out to whatever a link names.
   enableOpenIdLinks: false,
   enableRoomNameWriting: false,
@@ -218,6 +222,7 @@ export enum BCLocalStorageKeys {
   EnableSharedConnect = 'EnableSharedConnect',
   EnableSharedConnectInvite = 'EnableSharedConnectInvite',
   EnableD63Pairing = 'EnableD63Pairing',
+  EnableControlRoom = 'EnableControlRoom',
   EnableOpenIdLinks = 'EnableOpenIdLinks',
   EnableRoomNameWriting = 'EnableRoomNameWriting',
   // Agent connect, its rooms and HCP were Developer switches until 2026-12-02 and are on for everyone now
@@ -344,6 +349,13 @@ const bcReducer = (state: BCState, action: ReducerAction<BCDispatchAction>): BCS
         developer.enableSharedConnectInvite
       )
 
+      return { ...state, developer }
+    }
+    case DeveloperDispatchAction.TOGGLE_CONTROL_ROOM: {
+      const enableControlRoom: boolean = (action?.payload || []).pop() || false
+      const developer = { ...state.developer, enableControlRoom }
+
+      PersistentStorage.storeValueForKey<boolean>(BCLocalStorageKeys.EnableControlRoom, developer.enableControlRoom)
       return { ...state, developer }
     }
     case DeveloperDispatchAction.TOGGLE_D63_PAIRING: {

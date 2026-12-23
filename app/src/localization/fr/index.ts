@@ -186,6 +186,8 @@ const translation = {
     "EnableV2Mailbox": "Boîte aux lettres DIDComm v2 (invitations v2)",
     "EnableSharedConnect": "Se connecter avec un code partagé (expérimental)",
     "EnableSharedConnectInvite": "Afficher un code à scanner par d'autres (expérimental ; nécessite l'option ci-dessus)",
+    "EnableControlRoom": "Salle de contrôle",
+    "ControlRoomLine": "État du plan et commandes des agents (pour les développeurs)",
     "EnableD63Pairing": "Associer des agents avec un numéro du terminal (expérimental)",
     "EnableOpenIdLinks": "Ouvrir les offres d'attestation et les demandes de présentation OpenID (expérimental)",
     "EnableRoomNameWriting": "Me donner un nom dans les salons (expérimental)",

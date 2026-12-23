@@ -1,0 +1,115 @@
+/**
+ * F1, F1e: every running agent of the team, "Yours" first, under the last status when the room cannot be reached.
+ *
+ * @module control-room/screens/AgentsList
+ */
+import React from 'react'
+import { useTranslation } from 'react-i18next'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native'
+
+import { ThemedText } from '../../../components/texts/ThemedText'
+import { testIdWithKey } from '../../../utils/testable'
+import type { ControlRoomAgent } from '../client'
+import { displayOrigin } from '../code'
+import type { ControlRoomState } from '../controller'
+import { ageOf, clockTime, groupAgents, wordKey } from '../status'
+
+import { styles } from './styles'
+
+interface Props {
+  state: ControlRoomState
+  onRefresh: () => void
+  onOpen: (agent: ControlRoomAgent) => void
+}
+
+const AgentsList: React.FC<Props> = ({ state, onRefresh, onOpen }) => {
+  const { t } = useTranslation()
+  const { status, unreachable, refreshing, connection } = state
+
+  const card = (agent: ControlRoomAgent) => {
+    const step = `${agent.stepId} ${agent.stepTitle}`.trim()
+    const age = ageOf(agent.lastPush, Date.now())
+    const where = [
+      t('ControlRoom.Where', { developer: agent.developer, machine: agent.machine }),
+      age && t('ControlRoom.LastPush', { age: t(age.key, age.values) }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const word = t(wordKey(agent.word)) as string
+    return (
+      <Pressable
+        key={agent.id}
+        style={styles.card}
+        onPress={() => onOpen(agent)}
+        accessibilityRole="button"
+        accessibilityLabel={`${agent.id}, ${step}, ${where}`}
+        accessibilityValue={{ text: word }}
+        testID={testIdWithKey(`ControlRoomAgent-${agent.id}`)}
+      >
+        <View style={styles.cardTop}>
+          <ThemedText style={styles.name}>{agent.id}</ThemedText>
+          <ThemedText style={styles.word}>{word}</ThemedText>
+        </View>
+        <ThemedText style={styles.text}>{step}</ThemedText>
+        <ThemedText style={styles.muted}>{where}</ThemedText>
+      </Pressable>
+    )
+  }
+
+  const group = (title: string, agents: ControlRoomAgent[]) =>
+    agents.length ? (
+      <>
+        <ThemedText style={styles.label} accessibilityRole="header">
+          {title}
+        </ThemedText>
+        {agents.map(card)}
+      </>
+    ) : null
+
+  const groups = status && groupAgents(status)
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.body}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
+      testID={testIdWithKey('ControlRoomAgents')}
+    >
+      {unreachable ? (
+        <View style={styles.banner} accessibilityRole="alert" testID={testIdWithKey('ControlRoomUnreachable')}>
+          <ThemedText style={styles.text}>
+            {status ? t('ControlRoom.CantReachSince', { time: clockTime(status.at) }) : t('ControlRoom.CantReach')}
+          </ThemedText>
+          <TouchableOpacity
+            style={styles.bannerAction}
+            onPress={onRefresh}
+            disabled={refreshing}
+            accessibilityRole="button"
+            accessibilityLabel={t('ControlRoom.TryAgain')}
+            testID={testIdWithKey('ControlRoomTryAgain')}
+          >
+            {refreshing ? (
+              <ActivityIndicator testID={testIdWithKey('ControlRoomTryingAgain')} />
+            ) : (
+              <ThemedText style={styles.word}>{t('ControlRoom.TryAgain')}</ThemedText>
+            )}
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      {status && connection ? (
+        <ThemedText style={styles.heading}>{status.teamName ?? displayOrigin(connection.origin)}</ThemedText>
+      ) : null}
+      {!status && !unreachable ? <ActivityIndicator testID={testIdWithKey('ControlRoomLoading')} /> : null}
+      {status && !status.agents.length ? (
+        <ThemedText style={styles.text}>{t('ControlRoom.NoAgents')}</ThemedText>
+      ) : null}
+      {groups ? (
+        <>
+          {group(t('ControlRoom.Yours'), groups.yours)}
+          {group(t('ControlRoom.Team'), groups.team)}
+        </>
+      ) : null}
+    </ScrollView>
+  )
+}
+
+export default AgentsList

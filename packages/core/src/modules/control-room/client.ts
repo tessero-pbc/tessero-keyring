@@ -1,0 +1,240 @@
+/**
+ * The control room service, as Tessero Keyring speaks to it at step 7.22 (plan §3.20, §3.22): `auth/challenge` 0.1 and
+ * `auth/authenticate` 0.5 signed by the person's VTA, `auth/refresh` 0.2 signed by the session key `K_k`, and
+ * `GET /agents` with the access token.
+ *
+ * @module control-room/client
+ */
+import { jcsCanonicalize, wireTimestamp } from '@bifold/trust-tasks'
+import { v4 as uuid } from 'uuid'
+
+import type { ThrowawayKey } from '../trust-tasks/module/oobSignIn'
+
+import { ControlRoomService, FetchLike, fetchWithTimeout } from './code'
+import { AUTH_AUTHENTICATE_TYPE, AUTH_CHALLENGE_TYPE, AUTH_REFRESH_TYPE } from './constants'
+
+export type ControlRoomErrorKind =
+  /** No answer, or one that is not the service's protocol: keep the last status and say the room cannot be reached. */
+  | 'unreachable'
+  /** The DID is on no roster entry. */
+  | 'notOnRoster'
+  /** The session cannot be renewed: sign in again. */
+  | 'sessionEnded'
+  /** The person's VTA did not sign the document asked for. */
+  | 'notSigned'
+
+export class ControlRoomError extends Error {
+  public constructor(
+    public readonly kind: ControlRoomErrorKind,
+    message: string = kind
+  ) {
+    super(message)
+    this.name = 'ControlRoomError'
+  }
+}
+
+/**
+ * The person's VTA signing `document` as `personaDid` (`keys/sign-document/0.1`, `authentication`), with `domain` in the
+ * proof.
+ */
+export type DocumentSigner = (document: Record<string, unknown>, domain: string) => Promise<Record<string, unknown>>
+
+export interface ControlRoomSession {
+  accessToken: string
+  refreshToken: string
+  accessExpiresAt: number
+}
+
+export type AgentWord = 'Working' | 'Waiting for you' | 'Paused'
+
+export interface ControlRoomAgent {
+  id: string
+  developer: string
+  machine: string
+  stepId: string
+  stepTitle: string
+  phase: string
+  word: AgentWord
+  lastPush?: string
+}
+
+export interface ControlRoomStatus {
+  teamName?: string
+  /** The viewer's own roster name: rows whose `developer` equals it are "Yours". */
+  viewer: string
+  agents: ControlRoomAgent[]
+}
+
+interface Deps {
+  fetch: FetchLike
+  now: () => number
+}
+
+/** How long a signed auth document is good for. */
+const DOCUMENT_LIFE_MS = 5 * 60 * 1000
+
+function envelope(
+  type: string,
+  payload: Record<string, unknown>,
+  issuer: string,
+  service: ControlRoomService,
+  now: number
+): Record<string, unknown> {
+  return {
+    id: `urn:uuid:${uuid()}`,
+    type,
+    issuer,
+    recipient: service.serviceDid,
+    issuedAt: wireTimestamp(new Date(now)),
+    expiresAt: wireTimestamp(new Date(now + DOCUMENT_LIFE_MS)),
+    payload,
+  }
+}
+
+const SESSION_ENDED = /^auth\/refresh:|proofInvalid|permissionDenied/
+
+async function post(
+  deps: Deps,
+  service: ControlRoomService,
+  document: Record<string, unknown>
+): Promise<Record<string, any>> {
+  let answer: any
+  try {
+    const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/trust-tasks`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(document),
+    })
+    answer = await response.json()
+  } catch {
+    throw new ControlRoomError('unreachable')
+  }
+  if (typeof answer?.type === 'string' && answer.type.includes('/trust-task-error/')) {
+    const code = String(answer.payload?.code ?? '')
+    if (document.type === AUTH_REFRESH_TYPE && SESSION_ENDED.test(code))
+      throw new ControlRoomError('sessionEnded', code)
+    if (code === 'permissionDenied') throw new ControlRoomError('notOnRoster', code)
+    throw new ControlRoomError('unreachable', code)
+  }
+  if (
+    answer?.type !== `${document.type}#response` ||
+    answer.threadId !== document.id ||
+    answer.issuer !== service.serviceDid ||
+    !answer.payload
+  )
+    throw new ControlRoomError('unreachable', 'not an answer to what was sent')
+  return answer.payload
+}
+
+function sessionFrom(tokens: any, now: number): ControlRoomSession {
+  if (typeof tokens?.accessToken !== 'string' || typeof tokens.refreshToken !== 'string')
+    throw new ControlRoomError('unreachable', 'no tokens')
+  return {
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    accessExpiresAt: now + Number(tokens.expiresIn ?? 0) * 1000,
+  }
+}
+
+/** What the VTA must give back: the document asked for, unchanged, with its persona's `authentication` proof. */
+export function checkSignedDocument(
+  asked: Record<string, unknown>,
+  signed: unknown,
+  domain: string
+): Record<string, unknown> {
+  const { proof, ...rest } = (signed ?? {}) as Record<string, any>
+  if (
+    !proof ||
+    proof.proofPurpose !== 'authentication' ||
+    proof.domain !== domain ||
+    !String(proof.verificationMethod).startsWith(`${asked.issuer}#`) ||
+    jcsCanonicalize(rest) !== jcsCanonicalize(asked)
+  )
+    throw new ControlRoomError('notSigned')
+  return signed as Record<string, unknown>
+}
+
+/** Challenge, the VTA's signature, and a session bound to `K_k`. */
+export async function authenticate(
+  deps: Deps,
+  service: ControlRoomService,
+  personaDid: string,
+  sessionKey: ThrowawayKey,
+  sign: DocumentSigner
+): Promise<ControlRoomSession> {
+  const challenge = await post(
+    deps,
+    service,
+    envelope(AUTH_CHALLENGE_TYPE, { subject: personaDid, purpose: 'login' }, personaDid, service, deps.now())
+  )
+  if (typeof challenge.challenge !== 'string' || typeof challenge.sessionId !== 'string')
+    throw new ControlRoomError('unreachable', 'no challenge')
+  const document = envelope(
+    AUTH_AUTHENTICATE_TYPE,
+    { challenge: challenge.challenge, sessionId: challenge.sessionId, sessionKey: sessionKey.did },
+    personaDid,
+    service,
+    deps.now()
+  )
+  let signed: Record<string, unknown>
+  try {
+    // The signed proof names the service twice: `recipient`, and the origin its DID document proves as `proof.domain`.
+    signed = checkSignedDocument(document, await sign(document, service.origin), service.origin)
+  } catch {
+    throw new ControlRoomError('notSigned')
+  }
+  const answer = await post(deps, service, signed)
+  // A session that did not bind `K_k` could be refreshed by whoever holds the token alone.
+  if (answer.session?.subject !== personaDid || answer.session?.sessionKey !== sessionKey.did)
+    throw new ControlRoomError('unreachable', 'the session is not the one asked for')
+  return sessionFrom(answer.tokens, deps.now())
+}
+
+export async function refreshSession(
+  deps: Deps,
+  service: ControlRoomService,
+  personaDid: string,
+  sessionKey: ThrowawayKey,
+  refreshToken: string
+): Promise<ControlRoomSession> {
+  const document = envelope(AUTH_REFRESH_TYPE, { refreshToken }, personaDid, service, deps.now())
+  const answer = await post(deps, service, sessionKey.sign(document, 'authentication'))
+  return sessionFrom(answer.tokens, deps.now())
+}
+
+const WORDS: readonly string[] = ['Working', 'Waiting for you', 'Paused']
+const text = (value: unknown) => (typeof value === 'string' ? value : '')
+
+export async function getAgents(
+  deps: Deps,
+  service: ControlRoomService,
+  accessToken: string
+): Promise<ControlRoomStatus> {
+  let response: Response
+  let body: any
+  try {
+    response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/agents`, {
+      headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
+    })
+    body = response.ok ? await response.json() : undefined
+  } catch {
+    throw new ControlRoomError('unreachable')
+  }
+  if (response.status === 401) throw new ControlRoomError('sessionEnded')
+  if (response.status === 403) throw new ControlRoomError('notOnRoster')
+  if (!response.ok || !Array.isArray(body?.agents)) throw new ControlRoomError('unreachable', `${response.status}`)
+  return {
+    teamName: text(body.name) || undefined,
+    viewer: text(body.viewer),
+    agents: body.agents.map((a: any) => ({
+      id: text(a?.id),
+      developer: text(a?.developer),
+      machine: text(a?.machine),
+      stepId: text(a?.stepId),
+      stepTitle: text(a?.stepTitle),
+      phase: text(a?.phase),
+      word: (WORDS.includes(a?.word) ? a.word : 'Working') as AgentWord,
+      lastPush: text(a?.lastPush) || undefined,
+    })),
+  }
+}

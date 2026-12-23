@@ -16,6 +16,7 @@ import {
   setSharedConnectEnabled,
   setSharedConnectInviteEnabled,
   setD63PairingEnabled,
+  setControlRoomEnabled,
   setOpenIdLinksEnabled,
   setRoomNameWritingEnabled,
   setTrustedApproversEnabled,
@@ -135,6 +136,7 @@ const Developer: React.FC = () => {
     !!store.developer.enableSharedConnectInvite
   )
   const [enableD63Pairing, setEnableD63Pairing] = useState(!!store.developer.enableD63Pairing)
+  const [enableControlRoom, setEnableControlRoom] = useState(!!store.developer.enableControlRoom)
   const [enableOpenIdLinks, setEnableOpenIdLinks] = useState(!!store.developer.enableOpenIdLinks)
   const [enableRoomNameWriting, setEnableRoomNameWriting] = useState(!!store.developer.enableRoomNameWriting)
   const [enableTrustedApprovers, setEnableTrustedApprovers] = useState(!!store.developer.enableTrustedApprovers)
@@ -529,6 +531,16 @@ const Developer: React.FC = () => {
     // Read live: the QR sheet offers "Show a code" from the next time it opens, no restart.
     setSharedConnectInviteEnabled(next)
     setEnableSharedConnectInvite(next)
+  }
+
+  const toggleEnableControlRoomSwitch = () => {
+    const next = !enableControlRoom
+    dispatch({
+      type: BCDispatchAction.TOGGLE_CONTROL_ROOM,
+      payload: [next],
+    })
+    setControlRoomEnabled(next)
+    setEnableControlRoom(next)
   }
 
   const toggleEnableD63PairingSwitch = () => {
@@ -1302,6 +1314,24 @@ const Developer: React.FC = () => {
             ios_backgroundColor={ColorPalette.grayscale.lightGrey}
             onValueChange={toggleEnableD63PairingSwitch}
             value={enableD63Pairing}
+          />
+        </SectionRow>
+        <SectionRow
+          title={t('Developer.EnableControlRoom')}
+          accessibilityLabel={t('Developer.EnableControlRoom')}
+          hint={t('Developer.ControlRoomLine')}
+          testID={testIdWithKey('ToggleEnableControlRoom')}
+          showRowSeparator
+          // The row toggles too, as the rows above (iOS hides the Switch from automation).
+          onPress={toggleEnableControlRoomSwitch}
+          switchOn={enableControlRoom}
+        >
+          <Switch
+            trackColor={{ false: ColorPalette.grayscale.lightGrey, true: ColorPalette.brand.primaryDisabled }}
+            thumbColor={enableControlRoom ? ColorPalette.brand.primary : ColorPalette.grayscale.mediumGrey}
+            ios_backgroundColor={ColorPalette.grayscale.lightGrey}
+            onValueChange={toggleEnableControlRoomSwitch}
+            value={enableControlRoom}
           />
         </SectionRow>
         <SectionRow

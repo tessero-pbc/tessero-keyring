@@ -11,6 +11,9 @@ import { hcpLanguageOf } from '../modules/connected-agents/hcp/screens/useHcpCop
 import { hcpWhatItSawText } from '../modules/connected-agents/hcp/whatItSaw/view'
 import AgentDetailsScreen from '../screens/agents/AgentDetailsScreen'
 import AgentMemoriesScreen from '../screens/agents/AgentMemoriesScreen'
+import ControlRoom from '../modules/control-room/screens/ControlRoom'
+import ControlRoomAgent from '../modules/control-room/screens/ControlRoomAgent'
+import { useControlRoomEnabled } from '../modules/control-room/useControlRoom'
 import AiAgentsWithRequests from '../screens/agents/AiAgentsWithRequests'
 import MemoryItemsScreen from '../screens/agents/MemoryItemsScreen'
 import ConnectAgentScreen from '../screens/agents/ConnectAgentScreen'
@@ -95,6 +98,9 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
   // HcpWhatItSaw, HcpAgentDetails and YourProfile are not registered, so the stack is as it was before the HCP lane had
   // a route.
   const [hcp] = useState(isHcpEnabled)
+  // The Control room's Developer switch (agent-control-room plan §3.20), followed live: its row and screens come and go
+  // without a restart, and with it off the stack is as it was.
+  const controlRoom = useControlRoomEnabled()
 
   if (!agentConnect)
     return (
@@ -196,6 +202,23 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
         options={{ title: t('Screens.VtaRequests'), ...ScreenOptionsDictionary[Screens.VtaRequests] }}
       />
       {roomScreens(Stack, { t, options: ScreenOptionsDictionary })}
+      {controlRoom ? (
+        <>
+          <Stack.Screen
+            name={Screens.ControlRoom}
+            component={ControlRoom}
+            options={{ title: t('ControlRoom.Title'), ...ScreenOptionsDictionary[Screens.ControlRoom] }}
+          />
+          <Stack.Screen
+            name={Screens.ControlRoomAgent}
+            component={ControlRoomAgent}
+            options={({ route }) => ({
+              title: route.params.agentId,
+              ...ScreenOptionsDictionary[Screens.ControlRoomAgent],
+            })}
+          />
+        </>
+      ) : null}
     </Stack.Navigator>
   )
 }

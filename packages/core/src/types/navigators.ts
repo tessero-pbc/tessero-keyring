@@ -119,6 +119,8 @@ export enum Screens {
   CommunityMemberCard = 'Member card',
   // Agent connect (docs/plans/agent-connect-plan.md §6), registered only with its developer switch on.
   AiAgents = 'AI agents',
+  ControlRoom = 'Control room',
+  ControlRoomAgent = 'Control room agent',
   AgentDetails = 'Agent details',
   ConnectAgent = 'Connect an agent',
   HcpConnect = 'Connect an agent (HCP)',
@@ -249,6 +251,8 @@ export type MyAgentStackParams = {
   [Screens.RoomsHome]: undefined
   // Agent connect (developer switch on only): the owner's AI agents, one of them, connecting one, and the memories.
   [Screens.AiAgents]: undefined
+  [Screens.ControlRoom]: undefined
+  [Screens.ControlRoomAgent]: { agentId: string }
   [Screens.AgentDetails]: { agentId: string; name: string }
   // `againFrom`: "Connect again", from an expired or revoked agent's id.
   [Screens.ConnectAgent]: { againFrom?: string; actingAs?: string; link?: string } | undefined

@@ -304,6 +304,7 @@ export { EnforcementCheckCard, EnforcementCheckIds } from './modules/trust-tasks
 export const setAgentConnectEnabled = (enabled: boolean): void => setAgentConnectFlag(enabled)
 export { setHcpEnabled } from './modules/connected-agents/hcp/hcpFlag'
 export { isD63PairingEnabled, setD63PairingEnabled } from './modules/connected-agents/d63Flag'
+export { isControlRoomEnabled, setControlRoomEnabled } from './modules/control-room/controlRoomFlag'
 export { isOpenIdLinksEnabled, OPENID_LINKS_OFF, setOpenIdLinksEnabled } from './modules/openid/openIdLinksFlag'
 export { isRoomNameWritingOn, setRoomNameWritingEnabled } from './modules/rooms/roomNameWritingSwitch'
 // P1's rooms switch, for the Developer screen's "Agents in rooms (P1)" row and the start-up apply (backlog 3, B3-Z).

@@ -34,6 +34,7 @@ import {
   setTrustTestStateEnabled,
   setStateCardEnabled,
   setD63PairingEnabled,
+  setControlRoomEnabled,
   setOpenIdLinksEnabled,
   setRoomNameWritingEnabled,
   setDemoStateHost,
@@ -435,6 +436,7 @@ export class AppContainer implements Container {
         enableTrustTestState,
         enableStateCard,
         enableD63Pairing,
+        enableControlRoom,
         enableOpenIdLinks,
         enableRoomNameWriting,
         demoStateHost,
@@ -485,6 +487,7 @@ export class AppContainer implements Container {
         loadSwitch(BCLocalStorageKeys.EnableStateCard, (val) => (enableStateCard = val)),
         // D63 pairing: saved by its Developer toggle, so read back here like the switches above.
         loadSwitch(BCLocalStorageKeys.EnableD63Pairing, (val) => (enableD63Pairing = val)),
+        loadSwitch(BCLocalStorageKeys.EnableControlRoom, (val) => (enableControlRoom = val)),
         // OpenID links: saved by their Developer toggle, read back the same way.
         loadSwitch(BCLocalStorageKeys.EnableOpenIdLinks, (val) => (enableOpenIdLinks = val)),
         // As above: isRoomNameWritingOn() (with ROOMS_NAME_WRITING.remoteOff) is the only kill path.
@@ -537,6 +540,7 @@ export class AppContainer implements Container {
           enableTrustTestState,
           enableStateCard,
           enableD63Pairing,
+          enableControlRoom,
           enableOpenIdLinks,
           enableRoomNameWriting,
           demoStateHost,
@@ -559,6 +563,8 @@ export class AppContainer implements Container {
       setStateCardEnabled(state.developer.enableStateCard)
       // Before a scanned agent link is routed: triggerLink picks the D63 flow while this is on.
       setD63PairingEnabled(state.developer.enableD63Pairing)
+      // The Control room screens: off unless this developer switch is on.
+      setControlRoomEnabled(state.developer.enableControlRoom)
       // Before an OpenID link is opened: the OpenID screen stops before Credo while this is off.
       setOpenIdLinksEnabled(state.developer.enableOpenIdLinks)
       // Before a room's sheet first opens: it offers a room name only while this (or the release's switch) is on.
