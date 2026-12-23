@@ -26,8 +26,8 @@ export type SentDocument = { replyType: string; id: string; threadId?: string }
 export type CommunityReply =
   /** A signed success: its payload. */
   | { kind: 'response'; payload: Record<string, unknown> }
-  /** A signed refusal: its message, if it gave one. */
-  | { kind: 'error'; message?: string }
+  /** A signed refusal: its message and its code, if it gave them. */
+  | { kind: 'error'; message?: string; code?: string }
   /** Nothing that can be checked. */
   | { kind: 'unknown' }
 
@@ -60,7 +60,8 @@ export async function readCommunityReply(
     if (!(await signedByCommunity(reply, communityDid, communities))) return UNKNOWN
     if (!isObject(reply.payload)) return UNKNOWN
     if (typeof reply.type === 'string' && reply.type.startsWith(ERROR_TYPE_PREFIX)) {
-      return { kind: 'error', message: text(reply.payload.message) }
+      const code = text(reply.payload.code)
+      return { kind: 'error', message: text(reply.payload.message), ...(code ? { code } : {}) }
     }
     if (reply.type !== sent.replyType) return UNKNOWN
     return { kind: 'response', payload: reply.payload }

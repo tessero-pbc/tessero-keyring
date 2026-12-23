@@ -11,6 +11,8 @@ import { approverKeysAvailable } from './availability'
 import { holdCount, isHeld } from './holds'
 import { lockCount } from './lockCount'
 import type { MadeAbout } from './outgoing'
+import { isAgentPaymentsOn } from '../payments/agentPaymentsSwitch'
+
 import { isVtcApproverEnabled } from './vtcApproverFlag'
 
 export type NotAllowedReason =
@@ -60,5 +62,9 @@ export async function assertStillAllowed(about: MadeAbout, keys: ApproverKeys, c
     if (isHeld(vtaDid)) throw new NotAllowed('held')
     if (!vtaAgent.hasAgent(vtaDid)) throw new NotAllowed('agentGone')
   }
-  if (!isVtcApproverEnabled()) throw new NotAllowed('off')
+  if (!isUseOn(about.use)) throw new NotAllowed('off')
 }
+
+/** The switch of the use a document is for: payments, or the administrators' step-up approver. */
+export const isUseOn = (use: 'payments' | undefined): boolean =>
+  use === 'payments' ? isAgentPaymentsOn() : isVtcApproverEnabled()

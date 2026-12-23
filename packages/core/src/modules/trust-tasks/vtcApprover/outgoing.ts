@@ -23,6 +23,11 @@ export type About = {
   approver?: { did: string; use: 'stepUp' | 'enrol' }
   /** The agent that signed it as the identity. */
   vtaDid?: string
+  /**
+   * Which use made it: agent payments (`payments`), or a community administrator's step-up (absent). Each is gated by
+   * its own switch (agent-payments-plan.md §3.1).
+   */
+  use?: 'payments'
 }
 
 /** What a document is for, and how often the wallet had been locked, and holds started, when it was made. */

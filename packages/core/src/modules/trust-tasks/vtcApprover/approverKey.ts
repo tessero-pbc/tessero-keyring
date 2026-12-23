@@ -15,7 +15,7 @@ import * as Keychain from 'react-native-keychain'
 import { ed25519DidKey } from '../module/uvKey'
 
 import { approverKeysAvailable } from './availability'
-import type { ApproverEnd, ApproverRecord, ApproverRecordStore } from './approverRecords'
+import { algOf, APPROVER_ALG, type ApproverEnd, type ApproverRecord, type ApproverRecordStore } from './approverRecords'
 import type { Approver } from './approverStatement'
 import { holdCount, isHeld } from './holds'
 
@@ -33,6 +33,8 @@ export type ApproverKeyFailure =
   | 'unavailable'
   /** Its agent is held (holds), or was since signing began. */
   | 'held'
+  /** Made by a newer version as a key type this one does not know: kept, never used (§3.3). */
+  | 'unsupportedKeyType'
 
 export class ApproverKeyError extends Error {
   constructor(readonly reason: ApproverKeyFailure) {
@@ -128,24 +130,41 @@ export class ApproverKeys {
     return (await this.store.list()).find((r) => isAt(r, place) && r.state === 'enrolled')?.did
   }
 
+  /** Every record this phone keeps, with no secret in it: what the payments screens show. */
+  async records(): Promise<ApproverRecord[]> {
+    return this.store.list()
+  }
+
   /**
    * The key to enrol. One left from an enrolment that did not finish is used again, since the community may have
    * bound it; a key in use is not replaced (`exists`).
    */
-  async toEnrol(place: Place & { vtaDid: string }): Promise<string> {
+  async toEnrol(place: Place & { vtaDid: string; madeFor?: 'payments' }): Promise<string> {
     if (!approverKeysAvailable()) throw new ApproverKeyError('notAvailable')
     return oneAtATime(async () => {
       const here = (await this.store.list()).filter((r) => isAt(r, place) && r.state !== 'ended')
       await this.follow(here, place.vtaDid)
       if (here.some((r) => r.state === 'enrolled')) throw new ApproverKeyError('exists')
-      if (here[0]) return here[0].did
+      // A key one enrolment left is used again only by the same kind of enrolment, and only if this version knows it.
+      const left = here.find((r) => r.madeFor === place.madeFor)
+      if (left && algOf(left) !== APPROVER_ALG) throw new ApproverKeyError('unsupportedKeyType')
+      if (left) return left.did
+      if (here.length) throw new ApproverKeyError('exists')
 
       const secret = ed25519.utils.randomSecretKey()
       try {
         const did = ed25519DidKey(ed25519.getPublicKey(secret))
-        const { communityDid, identityDid, vtaDid } = place
+        const { communityDid, identityDid, vtaDid, madeFor } = place
         // The record first: a key with no record would be one nobody can find to delete.
-        await this.store.put({ did, communityDid, identityDid, vtaDid, state: 'made' })
+        await this.store.put({
+          did,
+          communityDid,
+          identityDid,
+          vtaDid,
+          state: 'made',
+          alg: APPROVER_ALG,
+          ...(madeFor ? { madeFor } : {}),
+        })
         try {
           await storeSecret(did, secret)
         } catch (error) {
@@ -201,6 +220,7 @@ export class ApproverKeys {
   async assertUsable(place: Place, did: string, use: 'stepUp' | 'enrol'): Promise<void> {
     if (!approverKeysAvailable()) throw new ApproverKeyError('notAvailable')
     const record = await this.find(did)
+    if (algOf(record) !== APPROVER_ALG) throw new ApproverKeyError('unsupportedKeyType')
     if (!isAt(record, place) || record.state !== (use === 'stepUp' ? 'enrolled' : 'sent')) {
       throw new ApproverKeyError('notUsable')
     }

@@ -14,12 +14,17 @@ import { ed25519 } from '@noble/curves/ed25519.js'
 import { wireTimestamp } from '../documentProof'
 import { signWithSigner } from '../module/oobSignIn'
 
+import { APPROVAL_0_7 } from './approvalVersion'
 import { frozen, outgoing, type About, type Outgoing } from './outgoing'
 import { isCheckedStepUp, type ShownStepUp } from './shownStepUp'
 
-export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.1'
-/** The one version a community answers (VTI 97fda9813, `step_up_response_tasks.rs`). */
-export const APPROVE_RESPONSE_TYPE = 'https://trusttasks.org/spec/auth/step-up/approve-response/0.7'
+/**
+ * The approver statement's version. 0.2 for `enrol` and `stepUp` alike: payment enrolment requires it, and a community
+ * takes 0.1 and 0.2 for a step-up (`acl/approver.rs`), so 0.2 serves both (agent-payments-plan.md §3.4).
+ */
+export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2'
+/** The approval version every identity answers with now: see `approvalVersion.ts`. */
+export const APPROVE_RESPONSE_TYPE = APPROVAL_0_7.responseType
 
 /** What a refusal says when the person gave no words of their own: `deniedReason` is required then. */
 export const DECLINED_REASON = 'Declined on this phone'
@@ -198,7 +203,8 @@ function answer(
   shown: ShownStepUp,
   rest: Record<string, unknown>,
   now: number,
-  approver?: About['approver']
+  approver?: About['approver'],
+  use?: About['use']
 ): Outgoing {
   if (!isCheckedStepUp(shown)) throw new StatementError('notChecked')
   const payload = { subject: shown.subject, challenge: shown.challenge, ...rest }
@@ -209,15 +215,21 @@ function answer(
     identityDid: shown.subject,
     expiresAt: shown.expiresAt,
     ...(approver ? { approver } : {}),
+    ...(use ? { use } : {}),
   })
 }
 
 /** The yes, unsigned: the identity's agent signs it. Only with the statement signed for this step-up, once. */
-export function approvedAnswer(shown: ShownStepUp, statement: Record<string, unknown>, now: number = Date.now()) {
+export function approvedAnswer(
+  shown: ShownStepUp,
+  statement: Record<string, unknown>,
+  now: number = Date.now(),
+  use?: About['use']
+) {
   if (SIGNED_FOR.get(statement) !== shown) throw new StatementError('otherStatement')
   SIGNED_FOR.delete(statement)
   const evidence = { kind: 'approverSigned', statement }
-  return answer(shown, { decision: 'approved', evidence }, now, { did: shown.approverDid, use: 'stepUp' })
+  return answer(shown, { decision: 'approved', evidence }, now, { did: shown.approverDid, use: 'stepUp' }, use)
 }
 
 /** The no, unsigned: the identity's own signature is all a refusal carries, and it ends the request. */

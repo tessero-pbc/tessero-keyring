@@ -25,7 +25,7 @@ export type CheckedAnswer =
   /** The community took the decline. */
   | { kind: 'declined' }
   /** The community refused the approval. `theirWords` is its reason or error message, if it gave one. */
-  | { kind: 'notAccepted'; theirWords?: string }
+  | { kind: 'notAccepted'; theirWords?: string; code?: string }
   /** Nothing Tessero Keyring can check: it may or may not have gone through. */
   | { kind: 'mayHaveGone' }
 
@@ -47,7 +47,7 @@ export async function checkAnswer(
     communities
   )
   // A signed refusal: nothing was recorded, whichever answer was sent.
-  if (read.kind === 'error') return { kind: 'notAccepted', theirWords: read.message }
+  if (read.kind === 'error') return { kind: 'notAccepted', theirWords: read.message, ...(read.code ? { code: read.code } : {}) }
   if (read.kind !== 'response') return MAY_HAVE_GONE
   const { payload } = read
   if (payload.status === 'recorded') {
