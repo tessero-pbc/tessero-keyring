@@ -116,14 +116,15 @@ describe('the seller', () => {
   })
 
   test('a parser that ends the path with "/" adds none the address does not have (the phone’s URL did)', () => {
-    const Real = global.URL
-    class SlashURL extends Real {
-      get pathname() {
-        const path = super.pathname
-        return path.endsWith('/') ? path : `${path}/`
-      }
+    const Real = URL
+    const put = (value: unknown) =>
+      Object.defineProperty(globalThis, 'URL', { value, configurable: true, writable: true })
+    // The parsed parts the seller is read from, with the path ended by "/".
+    function SlashURL(input: string) {
+      const { host, username, password, search, hash, pathname } = new Real(input)
+      return { host, username, password, search, hash, pathname: pathname.endsWith('/') ? pathname : `${pathname}/` }
     }
-    global.URL = SlashURL as typeof URL
+    put(SlashURL)
     try {
       expect(sellerOf('https://sportshop.example/kit/ball-5')).toEqual({
         strong: 'sportshop.example',
@@ -136,7 +137,7 @@ describe('the seller', () => {
       // Control: an address that has it keeps it.
       expect(sellerOf('https://sportshop.example/kit/')).toEqual({ strong: 'sportshop.example', rest: '/kit/' })
     } finally {
-      global.URL = Real
+      put(Real)
     }
   })
 
