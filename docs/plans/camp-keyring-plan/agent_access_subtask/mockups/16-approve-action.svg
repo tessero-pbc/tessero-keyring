@@ -29,16 +29,18 @@
     <text x="350" y="757" font-size="11.4" fill="#B4A897" text-anchor="middle">Settings</text>
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="170">Who is asking</tspan></text>
     <text font-size="18" fill="#75695B"><tspan x="36" y="196">&lt;client&gt;, run by &lt;operator&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="236">What it will do</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="262">&lt;action&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="302">Sent to</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="328">&lt;recipient&gt;, as the tool states it. Not</tspan><tspan x="36" dy="24">checked.</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="392">What it sends</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="418">&lt;items&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="458">When</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="484">Once, within 10 minutes</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="524">Answer by &lt;time&gt;</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="556">Approving lets this tool do this once.</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="216">The tool's own name. Not checked.</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="248">What it will do</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="274">&lt;action&gt;</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="314">Sent to</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="340">&lt;recipient&gt;, as the tool states it. Not</tspan><tspan x="36" dy="24">checked.</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="404">What it sends</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="430">&lt;items&gt;</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="470">When</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="496">Once, within 10 minutes</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="532">Answer by &lt;time&gt;</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="558">Approving lets this tool do this once.</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="574">Keyring can't stop a tool that acts without asking.</tspan></text>
     <rect x="36" y="595" width="328" height="48" rx="10" fill="#1E1A16" fill-opacity="0.15" filter="url(#kr-button-shadow)"/>
     <rect x="36" y="591" width="328" height="48" rx="10" fill="#1E1A16"/>
     <text x="200" y="621.3" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Approve</text>
@@ -48,6 +50,6 @@
   </g>
   <rect x="20" y="20" width="360" height="780" rx="36" fill="none" stroke="#9A9A9A" stroke-width="2"/>
   <line x1="392" y1="40" x2="392" y2="780" stroke="#E0E0E0" stroke-width="1"/>
-  <text font-family="system-ui, sans-serif" font-size="13" fill="#8A8A8A"><tspan x="404" y="56">In the My Agent tab</tspan><tspan x="404" dy="18">(MyAgentStack.tsx), as the</tspan><tspan x="404" dy="18">existing HCP screens are; the</tspan><tspan x="404" dy="18">tab reads &quot;AI agents&quot; when</tspan><tspan x="404" dy="18">agent connect is on (§6).</tspan><tspan x="404" dy="18"> </tspan><tspan x="404" dy="18">The action variant (§3.2,</tspan><tspan x="404" dy="18">§6.2), on the VTA's consent</tspan><tspan x="404" dy="18">request for the grant. &quot;Sent</tspan><tspan x="404" dy="18">to&quot; is split from a trailing</tspan><tspan x="404" dy="18">&quot;Sent to:&quot; line of the purpose</tspan><tspan x="404" dy="18">and is the tool's own</tspan><tspan x="404" dy="18">statement, so it always reads</tspan><tspan x="404" dy="18">&quot;as the tool states it. Not</tspan><tspan x="404" dy="18">checked.&quot;; with none it reads</tspan><tspan x="404" dy="18">&quot;Not stated by the tool&quot;</tspan><tspan x="404" dy="18">(screen 37). &quot;Answer by</tspan><tspan x="404" dy="18">&lt;time&gt;&quot; is the consent</tspan><tspan x="404" dy="18">request's expiry.</tspan><tspan x="404" dy="18"> </tspan><tspan x="404" dy="18">Approve asks for the phone</tspan><tspan x="404" dy="18">lock first. Sending, declined,</tspan><tspan x="404" dy="18">expired and not-sent are</tspan><tspan x="404" dy="18">screens 2 to 6 with these</tspan><tspan x="404" dy="18">rows.</tspan><tspan x="404" dy="18"> </tspan></text>
+  <text font-family="system-ui, sans-serif" font-size="13" fill="#8A8A8A"><tspan x="404" y="56">In the My Agent tab</tspan><tspan x="404" dy="18">(MyAgentStack.tsx), as the</tspan><tspan x="404" dy="18">existing HCP screens are; the</tspan><tspan x="404" dy="18">tab reads &quot;AI agents&quot; when</tspan><tspan x="404" dy="18">agent connect is on (§6).</tspan><tspan x="404" dy="18"> </tspan><tspan x="404" dy="18">The action variant (§3.2,</tspan><tspan x="404" dy="18">§6.2). &quot;Sent to&quot; is the tool's</tspan><tspan x="404" dy="18">own statement, split from a</tspan><tspan x="404" dy="18">trailing &quot;Sent to:&quot; line of the</tspan><tspan x="404" dy="18">purpose; with none it reads</tspan><tspan x="404" dy="18">&quot;Not stated by the tool&quot;</tspan><tspan x="404" dy="18">(screen 37).</tspan><tspan x="404" dy="18"> </tspan><tspan x="404" dy="18">Phone lock first; other states</tspan><tspan x="404" dy="18">are screens 2 to 6 with these</tspan><tspan x="404" dy="18">rows.</tspan><tspan x="404" dy="18"> </tspan><tspan x="404" dy="18">Last line: approving cannot</tspan><tspan x="404" dy="18">block a tool that acts without</tspan><tspan x="404" dy="18">asking (proposal 6); Agreed</tspan><tspan x="404" dy="18">22 Dec (2026-12-22-al.md);</tspan><tspan x="404" dy="18">draft words.</tspan><tspan x="404" dy="18"> </tspan></text>
   <text font-family="system-ui, sans-serif" font-size="13" fill="#A0A0A0"><tspan x="404" y="556">Theme: light (Tessero</tspan><tspan x="404" dy="18">   Keyring's only theme).</tspan><tspan x="404" dy="18">Drawn with:</tspan><tspan x="404" dy="18">· Header (GradientHeader</tspan><tspan x="404" dy="18">   Background, HeaderTitle)</tspan><tspan x="404" dy="18">· Tab bar (TabStack,</tspan><tspan x="404" dy="18">   TabTheme)</tspan><tspan x="404" dy="18">· RelationshipLayers (day</tspan><tspan x="404" dy="18">   row)</tspan><tspan x="404" dy="18">· ThemedText normal</tspan><tspan x="404" dy="18">· Button</tspan><tspan x="404" dy="18">   (ButtonType.Primary)</tspan><tspan x="404" dy="18">· Button</tspan><tspan x="404" dy="18">   (ButtonType.Secondary)</tspan></text>
 </svg>

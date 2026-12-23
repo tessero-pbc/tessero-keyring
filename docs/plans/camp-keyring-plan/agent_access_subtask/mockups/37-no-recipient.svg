@@ -29,16 +29,18 @@
     <text x="350" y="757" font-size="11.4" fill="#B4A897" text-anchor="middle">Settings</text>
     <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="170">Who is asking</tspan></text>
     <text font-size="18" fill="#75695B"><tspan x="36" y="196">&lt;client&gt;, run by &lt;operator&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="236">What it will do</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="262">&lt;action&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="302">Sent to</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="328">Not stated by the tool</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="368">What it sends</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="394">&lt;items&gt;</tspan></text>
-    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="434">When</tspan></text>
-    <text font-size="18" fill="#75695B"><tspan x="36" y="460">Once, within 10 minutes</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="500">Answer by &lt;time&gt;</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="532">Approving lets this tool do this once.</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="216">The tool's own name. Not checked.</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="248">What it will do</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="274">&lt;action&gt;</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="314">Sent to</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="340">Not stated by the tool</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="380">What it sends</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="406">&lt;items&gt;</tspan></text>
+    <text font-size="18" font-weight="600" fill="#1E1A16"><tspan x="36" y="446">When</tspan></text>
+    <text font-size="18" fill="#75695B"><tspan x="36" y="472">Once, within 10 minutes</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="512">Answer by &lt;time&gt;</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="544">Approving lets this tool do this once.</tspan></text>
+    <text font-size="14" fill="#75695B"><tspan x="36" y="560">Keyring can't stop a tool that acts without asking.</tspan></text>
     <rect x="36" y="595" width="328" height="48" rx="10" fill="#1E1A16" fill-opacity="0.15" filter="url(#kr-button-shadow)"/>
     <rect x="36" y="591" width="328" height="48" rx="10" fill="#1E1A16"/>
     <text x="200" y="621.3" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Approve</text>

@@ -82,7 +82,7 @@ The First Person Cooperative's capabilities sheet is planned in [`fpc-keyring-pl
 | Question | Recommendation | Who decides | By when, or what it blocks |
 |---|---|---|---|
 | Does CAMP accept an action approval framed as a one-use HCP grant, instead of an "approve an outside action" Trust Task? | Yes: it reaches any HCP client with no new message, and the screen shows everything CAMP asks for (what, to whom, what it sends, why); the Trust Task can be added later at the same screen (§5) | Glenn | The claim for CAMP step 6; access plan step 7.2 is built either way |
-| Show CAMP step 7 with a second demo page, or with a real coding-tool client from the agent-connect work? | The second demo page (it is ours and already planned); the coding-tool client is not in this plan, and can replace the second page in the walk if Glenn asks for it (§5) | Keyring maintainers | Nothing in this plan |
+| Show CAMP step 7 with a research assistant page, or with a real coding-tool client from the agent-connect work? | The research assistant page (it is ours and already planned); the coding-tool client is not in this plan, and can replace the second page in the walk if Glenn asks for it (§5) | Keyring maintainers | Nothing in this plan |
 | How does the draft get into the web space Collection in CAMP's story (steps 3 and 7)? | **(A) Seeded by the host or placed by the demo page.** Nothing in CAMP then depends on the sheet plan's steps, and the web space track, which the CAMP plan calls a supporting track, can slip without blocking the eight steps. Option (B), put there from the phone: "add a file" alone moves out of the sheet plan's web space files step into a new small step of the web space plan, and the sheet plan keeps search, delete and deleting the space. Pros of (B): the person's own phone puts the draft there, closer to the story. Cons of (B): a new step and a dependency on the host's write route. The plans assume (A) meanwhile (§5) | Glenn and the host team | The web space plan's reference-host journey (7.5) only |
 
 **Decisions made**
@@ -123,7 +123,7 @@ Step ids in this plan are the subtask plans' own and are stable (agent_access_su
 - Copying a draft from the web space into a group room: web space plan step 7.6.
 - The key view (which keys the VTA holds and who uses each): access plan step 7.11.
 - The extension contract stubs X-1 to X-4 (VTI-Q61, VTI-Q62, VTI-Q63, VTI-Q65): access plan step 7.21.
-- A coding-tool HCP client from the agent-connect work in place of the second demo page at CAMP step 7; it can be swapped into the walk if Glenn asks.
+- A coding-tool HCP client from the agent-connect work in place of the research assistant page at CAMP step 7; it can be swapped into the walk if Glenn asks.
 
 Unscheduled; all are written up in the [Appendix](#appendix--not-in-this-plan) and in the subtask plans' appendices.
 
@@ -270,7 +270,7 @@ The CAMP plan, "What people will see": the eight steps and the web space track, 
 
 1. **Two top-level plans, one per stakeholder set** (Decisions made). Rejected: one plan for both, which hides which steps CAMP needs; and a separate subtask set per stakeholder, which would duplicate the grant layer.
 2. **The action approval as a one-use HCP grant** (open decision). Pros: works with any HCP client and needs no new message; the screen carries what CAMP asks to show. Cons: it reshapes CAMP's step and needs Glenn's agreement. Recommendation: keep it; an "approve an outside action" Trust Task can later feed the same screen through extension point 3.9.3 of agent_access_subtask §3.9.
-3. **The second tool for step 7** (open decision). Pros of the second demo page: ours, already in the access plan's whole journey (7.13). Pros of a coding-tool client: closer to CAMP's story. Cons: it is outside these plans. Recommendation: the demo page; the coding-tool client, which is not in this plan, can replace the second page in the walk if Glenn asks for it, recorded in a dated companion when run.
+3. **The second tool for step 7** (open decision). Pros of our own second page, a research assistant with its own job and look over the same notes, so that step 7 shows the context moving to a different app (Brendan and Alberto, 2026-12-22): ours, already in the access plan's whole journey (7.13). Pros of a coding-tool client: closer to CAMP's story. Cons: it is outside these plans. Recommendation: the demo page; the coding-tool client, which is not in this plan, can replace the second page in the walk if Glenn asks for it, recorded in a dated companion when run.
 4. **Rejected: releases mapped to CAMP's stage gates.** The stages are CAMP's to schedule; this plan has one release gate and says what a reviewer can try as each flow is built (§7.0).
 5. **How the draft reaches the web space Collection** (open decision). Recommendation (A): the host seeds it or the demo page places it, so the web space track, which the CAMP plan calls a supporting track, can slip without blocking the eight steps and nothing in CAMP depends on a sheet plan step. Option (B): the phone puts it there; then only "add a file" moves out of the sheet plan's web space files step (fpc-keyring-plan 7.3) into a new small step of the web space plan, and the sheet plan keeps search, delete and deleting the space. Pros of (A): no new step; the eight steps stand alone. Cons of (A): the draft does not come from the person's phone. Pros of (B): closer to the story. Cons of (B): a new step and a dependency on the host's write route. **Assumption:** (A) until Glenn and the host team decide; fallback if (B) is chosen: the new web space plan step, with its own fallback of the demo page placing the file.
 
@@ -378,7 +378,7 @@ The rows below are this plan's own steps; each subtask plan's steps are stacks o
 
 **Tryouts, freeze and release gate.** Each flow is tried without blocking as it becomes usable; development ends with a freeze, after which only fixes land; the release candidate then goes through the one release gate. Details in §8.4.
 
-**Joint runs and swaps.** The CAMP walk in a shared test environment run by the CAMP plan, when one exists, is a joint run (§8.4). Step 7 with a coding-tool HCP client from the agent-connect work in place of the second demo page is not in this plan (§1); it is recorded in a dated companion if run.
+**Joint runs and swaps.** The CAMP walk in a shared test environment run by the CAMP plan, when one exists, is a joint run (§8.4). Step 7 with a coding-tool HCP client from the agent-connect work in place of the research assistant page is not in this plan (§1); it is recorded in a dated companion if run.
 
 ### 7.1 The CAMP walk on our stack
 
@@ -386,7 +386,7 @@ The rows below are this plan's own steps; each subtask plan's steps are stacks o
 
 **Visible:** nothing visible as new screens, because it builds nothing; a person watching the run sees the CAMP steps Keyring serves, in order, on one phone.
 
-Builds nothing. Runs, in one session against one lab VTA with one phone, the CAMP steps Keyring serves in CAMP order: sign in through the lab VTC (step 1); the demo page asks for context with a purpose and a time (step 2); approve, then "Set what tools may do" and one simple-limits example (step 3); approve a folder grant of the web space (track); approve a one-use action (step 6); a second demo page instance and a second grantee use the same context and folder under the same directive (step 7); revoke the first client and the first grantee (step 8). Acceptance: the first client's and the first grantee's next requests are refused; a sub-agent of each is swept; the second client and the second grantee keep working; Activity shows the context reads with sub-agent lineage and the web space approvals and revokes, and its log check passes; three passes in a row, recorded in a dated companion of this plan with the build, the VTA version, the host and its commit, and logs. The record names the CAMP steps the walk does not show (4, 5, and the agent authority part of 7) and their owners.
+Builds nothing. Runs, in one session against one lab VTA with one phone, the CAMP steps Keyring serves in CAMP order: sign in through the lab VTC (step 1); the demo page asks for context with a purpose and a time (step 2); approve, then "Set what tools may do" and one simple-limits example (step 3); approve a folder grant of the web space (track); approve a one-use action (step 6); a research assistant page instance and a second grantee use the same context and folder under the same directive (step 7); revoke the first client and the first grantee (step 8). Acceptance: the first client's and the first grantee's next requests are refused; a sub-agent of each is swept; the second client and the second grantee keep working; Activity shows the context reads with sub-agent lineage and the web space approvals and revokes, and its log check passes; three passes in a row, recorded in a dated companion of this plan with the build, the VTA version, the host and its commit, and logs. The record names the CAMP steps the walk does not show (4, 5, and the agent authority part of 7) and their owners.
 
 **Fallback:** if the reference host cannot be run, the web space part uses web space plan 7.5's fallback (our fixture host on a separate machine), recorded as a fixture run, not as interoperability.
 
@@ -648,13 +648,14 @@ Owner: the PWS draft's editors; the reference host's maintainers.
 | Question | Blocks | Position | Gate |
 |---|---|---|---|
 | Does CAMP accept an action approval framed as a one-use grant? | the claim for CAMP step 6; access plan 7.2 | **Assumption:** yes (§5). Fallback: the screen stays and the step is claimed as an approval of one use, not of an outside action | assumption (Glenn to confirm) |
-| Second tool in step 7: second demo page or a coding-tool client? | 7.1 | **Assumption:** the second demo page (§5); the client is a swap candidate outside this plan. Fallback: the second demo page needs no outside client, so the step does not wait for the answer | assumption (Keyring maintainers to confirm) |
+| Second tool in step 7: research assistant page or a coding-tool client? | 7.1 | **Assumption:** the research assistant page (§5); the client is a swap candidate outside this plan. Fallback: the research assistant page needs no outside client, so the step does not wait for the answer | assumption (Keyring maintainers to confirm) |
 | How does the draft reach the web space? | web space plan 7.5 | **Assumption:** the host seeds it or the demo page places it (§5). Fallback: "add a file" from the phone as a new step | assumption (Glenn and the host team to confirm) |
 
 ## 12. Reviews
 
 | Rev | Companion |
 |---|---|
+| 5 | [`2026-12-23-al.md`](./camp-keyring-plan/2026-12-23-al.md): the second tool at CAMP step 7 is the research assistant page, a different app of ours over the same notes (Brendan and Alberto, 2026-12-22) |
 | 4 | [`2026-12-22-al.md`](./camp-keyring-plan/2026-12-22-al.md): Alberto's answers of 2026-12-22 (board D33) that touch this plan: the web space revoke words in the walk, "Revoke is one tap from the list, then a confirmation." in this plan's §3.3, and this plan's §5 items in order; the subtask plans' frames this plan cites re-checked |
 | 3 | [`2026-12-22-bam.md`](./camp-keyring-plan/2026-12-22-bam.md): straight to completion with no intermediate releases, one release gate, non-blocking tryouts, screens and logic in parallel; what is valuable but not requested is unscheduled and kept in the appendices |
 | 2 | [`2026-12-16-bam.md`](./camp-keyring-plan/2026-12-16-bam.md): building in parallel with layered testing: the planning gate, the implementation graphs, review by area, and the setup work items |
@@ -697,7 +698,7 @@ In the order of preference they were listed in: notes a tool adds, copying a dra
 
 ### The coding-tool client at CAMP step 7
 
-A real coding-tool HCP client from the agent-connect work in place of the second demo page, as a swap in the walk if Glenn asks for it, recorded in a dated companion when run. Pros: closer to CAMP's story. Cons: it is outside these plans (§5 item 3).
+A real coding-tool HCP client from the agent-connect work in place of the research assistant page, as a swap in the walk if Glenn asks for it, recorded in a dated companion when run. Pros: closer to CAMP's story. Cons: it is outside these plans (§5 item 3).
 
 ### Upstream asks
 

@@ -22,15 +22,34 @@ const NO_ACTION = 'a read-only timeline with no action (§6.6).'
 const UNSCHEDULED_NOTE = "Not in this plan: unscheduled; drawn so the design is ready (the plan's Appendix)."
 const SELECTED = tok('color.primary') as string
 const APPROVE_NOTICE = 'Approving lets this tool read what is listed, for this purpose. What it does with what it reads is up to the tool, including which AI company it sends it to.'
+const NAME_NOT_CHECKED = "The tool's own name. Not checked."
+const SITE_NOT_CHECKED = "The site's own name. Not checked."
+const CANT_STOP = "Keyring can't stop a tool that acts without asking."
+const CHANGES_NOTE = 'Agreed 22 Dec (2026-12-22-al.md); draft words.'
 const CHECK_AGAIN = 'Tap "Check again" to see whether your VTA has it.'
 
 type S = Parameters<Mockup['draw']>[0]
 
-const approveRows = (s: S, y: number, long = 'Once, within 10 minutes'): number => {
+/** "Who is asking", with the not-checked line when the name is the tool's own (proposal 5). */
+const whoIsAsking = (s: S, y: number): number => {
   y = s.layerRow('Who is asking', y, { muted: '<client>, run by <operator>' })
+  return s.text(NAME_NOT_CHECKED, y - 8, { size: 14, color: tok('color.mediumGrey') as string, lineHeight: 18 }) + 2
+}
+/** One category of "What it can read": its name and the VTA's description, opening its entries (proposal 4). */
+const categoryRow = (s: S, y: number): number => {
+  const muted = tok('color.mediumGrey') as string
+  let yy = s.text('<category>', y + 2, { lineHeight: 24, width: CONTENT_W - 24 })
+  yy = s.text("<the VTA's description of it>", yy - 4, { size: 14, color: muted, lineHeight: 18, width: CONTENT_W - 24 }) + 2
+  s.parts.push(`<path d="M${CONTENT_X + CONTENT_W - 8} ${(y + yy) / 2 - 4} l6 6 l-6 6" fill="none" stroke="${muted}" stroke-width="2" stroke-linecap="round"/>`)
+  s.parts.push(`<line x1="${CONTENT_X}" y1="${yy}" x2="${CONTENT_X + CONTENT_W}" y2="${yy}" stroke="${tok('color.lightGrey')}" stroke-width="1"/>`)
+  return yy
+}
+const approveRows = (s: S, y: number, long = 'Once, within 10 minutes'): number => {
+  y = whoIsAsking(s, y)
   y = s.layerRow('What for', y, { muted: '<purpose>' })
-  y = s.layerRow('What it can read', y, { muted: '<categories>' })
-  return s.layerRow('For how long', y, { muted: long })
+  y = s.label('What it can read', y + 4)
+  y = categoryRow(s, y - 2)
+  return s.layerRow('For how long', y + 2, { muted: long })
 }
 
 const activityRows = (s: S, y: number): number => {
@@ -65,7 +84,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, '"For how long" reads "For <n> hours" (timed) or "Once, within 10 minutes" (one use) (§6.2). "Answer by <time>" is the request\'s own expiry; silence after it counts as no.', 'No providers row: the notice covers it.', 'Approve asks for the phone lock first. A screen reader reads each row as "label, value".'],
+    notes: ['"For how long" reads "For <n> hours" or "Once, within 10 minutes" (§6.2). Silence after "Answer by" counts as no.', 'The not-checked line shows when the name is the tool\'s own, not the VTA\'s registration. One row per category with the VTA\'s description; a row opens its entries (extra 03).', 'Approve asks for the phone lock first.', CHANGES_NOTE],
   },
   {
     file: '02-approve-sending.svg',
@@ -255,18 +274,15 @@ export const MOCKUPS: Mockup[] = [
     draw: (s) => {
       s.header('Approve a request')
       s.tabBar('myAgent')
-      let y = s.layerRow('Who is asking', TOP, { muted: '<client>, run by <operator>' })
-      y = s.layerRow('What it will do', y, { muted: '<action>' })
-      y = s.layerRow('Sent to', y, { muted: '<recipient>, as the tool states it. Not checked.' })
-      y = s.layerRow('What it sends', y, { muted: '<items>' })
-      y = s.layerRow('When', y, { muted: 'Once, within 10 minutes' })
-      y = s.body('Answer by <time>', y + 8)
-      s.body('Approving lets this tool do this once.', y + 8)
+      let y = actionRows(s, TOP, '<recipient>, as the tool states it. Not checked.')
+      y = s.body('Answer by <time>', y + 4)
+      y = s.body('Approving lets this tool do this once.', y + 2)
+      s.text(CANT_STOP, y - 4, { size: 14, color: MUTED, lineHeight: 17, width: CONTENT_W + 8 })
       const b = s.primaryButton('Approve', BOTTOM - 56)
       s.secondaryButton('Decline', b + 12)
     },
     omits: {},
-    notes: [TAB_NOTE, 'The action variant (§3.2, §6.2), on the VTA\'s consent request for the grant. "Sent to" is split from a trailing "Sent to:" line of the purpose and is the tool\'s own statement, so it always reads "as the tool states it. Not checked."; with none it reads "Not stated by the tool" (screen 37). "Answer by <time>" is the consent request\'s expiry.', 'Approve asks for the phone lock first. Sending, declined, expired and not-sent are screens 2 to 6 with these rows.'],
+    notes: [TAB_NOTE, 'The action variant (§3.2, §6.2). "Sent to" is the tool\'s own statement, split from a trailing "Sent to:" line of the purpose; with none it reads "Not stated by the tool" (screen 37).', 'Phone lock first; other states are screens 2 to 6 with these rows.', 'Last line: approving cannot block a tool that acts without asking (proposal 6); ' + CHANGES_NOTE],
   },
   {
     file: '17-approved-set-limits.svg',
@@ -475,7 +491,7 @@ const NOT_REACHED = 'Your VTA could not be reached. Nothing is shown until it an
 const SPIN = 'The spinner stands for the existing spinner (§6); the plan does not draw loading states.'
 
 const actionRows = (s: S, y: number, sentTo: string): number => {
-  y = s.layerRow('Who is asking', y, { muted: '<client>, run by <operator>' })
+  y = whoIsAsking(s, y)
   y = s.layerRow('What it will do', y, { muted: '<action>' })
   y = s.layerRow('Sent to', y, { muted: sentTo })
   y = s.layerRow('What it sends', y, { muted: '<items>' })
@@ -567,20 +583,21 @@ const FRAMES: Frame[] = [
   { n: 30, slug: 'which-vta', frame: 'A2', what: '"Which VTA?"', draw: (s) => {
     vtaAsk(s)
     let y = s.heading('Let “<site>” send you a request?', TOP)
+    y = s.text(SITE_NOT_CHECKED, y + 2, { size: 14, color: MUTED, lineHeight: 18 })
     y = s.body("It only gets your VTA's address. It can't see anything until you approve.", y + 10)
     const b = s.primaryButton('Continue', NOTAB_BOTTOM - 56)
     s.secondaryButton('No thanks', b + 12)
-  }, omits: { tabBar: VTA_TABS }, notes: [VTA_NOTE, '"Continue" makes a fresh did:peer on the client\'s mediator and sends one message carrying the VTA\'s DID; nothing can reply (§3.2). "No thanks" sends nothing and closes the screen.'] },
+  }, omits: { tabBar: VTA_TABS }, notes: [VTA_NOTE, '"Continue" makes a fresh did:peer on the client\'s mediator and sends one message carrying the VTA\'s DID; nothing can reply (§3.2). "No thanks" sends nothing and closes the screen.', 'The site names itself; the not-checked line says so, as "Sent to" does on screen 16 (proposal 5). ' + CHANGES_NOTE] },
   { n: 31, slug: 'sending-address', frame: 'A2w', what: '"Which VTA?": sending', draw: (s) => {
     vtaAsk(s)
     s.body("Sending your VTA's address…", TOP)
     spinner(s, CONTENT_X + CONTENT_W / 2, TOP + 90)
   }, omits: { tabBar: VTA_TABS, primary: 'nothing to tap while the one message is sent (A2w).' }, notes: [VTA_NOTE, SPIN] },
-  { n: 32, slug: 'address-sent', frame: 'A2s', what: '"Which VTA?": sent', draw: (s) => {
+  { n: 32, slug: 'address-sent', frame: 'A2s', what: '"Which VTA?": sent, waiting for the request', draw: (s) => {
     vtaAsk(s)
-    s.body('Sent. Go back to the site for the next step.', TOP)
-    s.primaryButton('Done', NOTAB_BOTTOM)
-  }, omits: { tabBar: VTA_TABS }, notes: [VTA_NOTE, 'The page then sends hcp/grants/request to the VTA, which holds it pending. The request waits under "Requests" on the "Your agent" home (screens 39 and 40); it never opens a screen by itself.'] },
+    const y = s.body("Sent. Waiting for the site's request…", TOP)
+    spinner(s, CONTENT_X + CONTENT_W / 2, y + 60)
+  }, omits: { tabBar: VTA_TABS, primary: 'nothing to tap while Keyring waits for the request; back leaves it to arrive under "Requests".' }, notes: [VTA_NOTE, 'Keyring stays here while the page sends hcp/grants/request to the VTA (proposal 3). When the request arrives it offers "Review request" (extra screen 01); nothing opens by itself. On a timeout, or after back, the request waits under "Requests" (extra screen 02; screens 39 and 40).', CHANGES_NOTE] },
   { n: 33, slug: 'address-not-sent', frame: 'A2e', what: '"Which VTA?": not sent', draw: (s) => {
     vtaAsk(s)
     s.errorNotice("Your VTA's address could not be sent. Check your connection, then scan the code again.", TOP)
@@ -611,7 +628,8 @@ const FRAMES: Frame[] = [
     s.header('Approve a request'); s.tabBar('myAgent')
     let y = actionRows(s, TOP, 'Not stated by the tool')
     y = s.body('Answer by <time>', y + 8)
-    s.body('Approving lets this tool do this once.', y + 8)
+    y = s.body('Approving lets this tool do this once.', y + 8)
+    s.text(CANT_STOP, y - 4, { size: 14, color: MUTED, lineHeight: 17, width: CONTENT_W + 8 })
     const b = s.primaryButton('Approve', BOTTOM - 56)
     s.secondaryButton('Decline', b + 12)
   }, notes: [TAB_NOTE, 'Screen 16 when the purpose carries no trailing "Sent to:" line (§3.2 fallback): the person decides on the purpose text alone.'] },
@@ -1034,6 +1052,46 @@ MOCKUPS.push(...FRAMES.map((f): Mockup => ({
   omits: f.omits ?? {},
 })))
 
+// ---------------------------------------------------------------- ../extra/mockups: frames added by the changes agreed on 22 December
+// (the numbers 01 to 98 are all taken here). Written by this file too, into their own mockups/ folder with its own sheet.
+const EXTRA_OUT = path.join(OUT, '..', 'extra', 'mockups')
+export const EXTRA: Mockup[] = [
+  {
+    file: '01-review-request.svg',
+    title: `"Which VTA?": the request has arrived (${PLAN} §6.1, frame A2s)`,
+    draw: (s) => {
+      vtaAsk(s)
+      s.body('“<site>” sent its request.', TOP)
+      s.primaryButton('Review request', NOTAB_BOTTOM)
+    },
+    omits: { tabBar: VTA_TABS },
+    notes: [VTA_NOTE.replace('unchanged by this plan', 'with the wait of screen 32'), 'The request reached the VTA while Keyring waited (proposal 3). Nothing opens by itself: "Review request" opens "Approve a request" (screen 01).', CHANGES_NOTE],
+  },
+  {
+    file: '02-request-not-yet.svg',
+    title: `"Which VTA?": no request yet (${PLAN} §6.1, frame A2s timeout)`,
+    draw: (s) => {
+      vtaAsk(s)
+      s.body('No request yet. When “<site>” sends it, it waits under "Requests".', TOP)
+      s.primaryButton('Done', NOTAB_BOTTOM)
+    },
+    omits: { tabBar: VTA_TABS },
+    notes: [VTA_NOTE.replace('unchanged by this plan', 'with the wait of screen 32'), 'The timeout of the wait (proposal 3): the request, if it comes, waits under "Requests" (screens 39 and 40), as before.', CHANGES_NOTE],
+  },
+  {
+    file: '03-category-entries.svg',
+    title: `What a category holds (${PLAN} §6.2)`,
+    draw: (s) => {
+      s.header('<category>', { placeholder: '<category>' })
+      s.tabBar('myAgent')
+      let y = s.label("<the VTA's description of it>", TOP)
+      for (let i = 0; i < 3; i++) { y = row(s, '<entry>', ['Added <date>'], y + 2); rule(s, y) }
+    },
+    omits: { primary: 'a read-only list: nothing here changes the request.' },
+    notes: [TAB_NOTE, 'Opened from a category on "Approve a request" (screen 01; proposal 4, second step). Read-only. Assumed: that the VTA\'s entries query can filter by category; if not, the approve screen shows the description only.', CHANGES_NOTE],
+  },
+]
+
 // ---------------------------------------------------------------- the web pages (the demo assistant page, the community's member portal)
 const WW = 1440, WH = 900, WACC = '#3E63DD', WINK = '#1F2328', WMUTE = '#6B7280', WLINE = '#E5E7EB'
 const wwrap = (s: string, max: number, size: number): string[] => {
@@ -1079,20 +1137,59 @@ const page = (title: string, url: string, site: string, body: (w: Web) => void):
     ...w.parts.map((p) => `  ${p}`), '</svg>', ''].join('\n')
 }
 const DEMO = 'Demo assistant', DURL = 'localhost:<port>/assistant'
+// The demo page as a small chat (proposals 1, 2 and 7): one thread, the composer at the foot, the connect card and
+// the request's states inside the thread. Lines in angle brackets are the assistant's and the person's own words.
+type Line = ['me' | 'bot', string] | ['card', (w: Web, y: number) => number]
+const bubble = (w: Web, who: 'me' | 'bot', s: string, y: number): number => {
+  const lines = wwrap(s, 600, 16), h = lines.length * 23 + 20
+  const width = Math.min(640, Math.max(...lines.map((l) => l.length)) * 8.6 + 40)
+  const x = who === 'me' ? 1320 - width : 120
+  w.box(x, y, width, h, who === 'me' ? WACC : WLINE, who === 'me' ? WACC : '#F1F2F4')
+  w.text(s, x + 18, y + 9, { size: 16, color: who === 'me' ? '#FFFFFF' : WINK, width: 600 })
+  return y + h + 14
+}
+const chat = (w: Web, lines: Line[], o: { signedIn?: boolean } = {}): void => {
+  w.text(o.signedIn ? 'Signed in as <member>, a member of <community>' : 'Sign in with your community (optional)', o.signedIn ? 900 : 1010, 82, { size: 15, color: o.signedIn ? WMUTE : WACC })
+  let y = 140
+  for (const l of lines) y = l[0] === 'card' ? l[1](w, y) + 14 : bubble(w, l[0], l[1], y)
+  w.box(120, 680, 1080, 48, WLINE)
+  w.text('Message the assistant', 140, 692, { size: 16, color: WMUTE })
+  w.button('Send', 1214, 686)
+}
+const HELLO: Line = ['bot', '<the assistant greets her and asks what she is working on>']
+const ASK: Line = ['me', '<her message>']
+const NEEDS: Line = ['bot', '<the assistant says it needs her context for this, and asks her to connect>']
+const connectCard = (w: Web, y: number): number => {
+  w.box(120, y, 900, 214)
+  w.qr(140, y + 22)
+  w.parts.push(`<rect x="140" y="${y + 22}" width="170" height="170" rx="8" fill="none" stroke="${WINK}"/>`)
+  let yy = w.text('Connect Tessero Keyring', 340, y + 22, { size: 18, bold: true })
+  yy = w.text('Scan this code with Tessero Keyring. Tessero Keyring gives this page only your VTA\'s address; your VTA then asks you to approve what this page may read.', 340, yy, { size: 15, width: 640 })
+  w.button('Open in Keyring', 340, yy + 2)
+  w.text('On this phone? Open it directly.', 520, yy + 10, { size: 14, color: WMUTE })
+  w.text('Asks for: <categories> · For: <purpose> · For <n> hours', 340, yy + 52, { size: 14, color: WMUTE, width: 640 })
+  return y + 214
+}
+const waitingCard = (w: Web, y: number): number => {
+  w.box(120, y, 760, 78)
+  w.parts.push(`<circle cx="156" cy="${y + 39}" r="16" fill="none" stroke="${WLINE}" stroke-width="5"/><path d="M156 ${y + 23} a16 16 0 0 1 16 16" fill="none" stroke="${WACC}" stroke-width="5"/>`)
+  w.text('Waiting for your approval on your phone', 190, y + 14, { size: 17, bold: true })
+  w.text('We asked your VTA for <categories>, for <purpose>, for <n> hours.', 190, y + 42, { size: 14, color: WMUTE })
+  return y + 78
+}
+const notice = (s: string, stroke: string, fill: string, color: string) => (w: Web, y: number): number => {
+  w.box(120, y, 1080, 44, stroke, fill)
+  w.text(s, 140, y + 11, { size: 15, color, width: 1040 })
+  return y + 44
+}
 const WEB: { file: string; svg: string }[] = [
-  { file: '01-demo-page-code.svg', svg: page(`web 01: the demo assistant page shows the code Keyring scans (${PLAN} §6.1, frame A1)`, DURL, DEMO, (w) => {
-    let y = w.text('Use your own context', 120, 160, { size: 28, bold: true })
-    y = w.text('Scan this code with Tessero Keyring. Tessero Keyring gives this page only your VTA\'s address; your VTA then asks you to approve what this page may read.', 120, y + 6, { size: 17, width: 760 })
-    w.qr(120, y + 16)
-    w.text('Asks for: <categories> · For: <purpose> · For <n> hours', 120, y + 206, { size: 16, color: WMUTE })
-    w.note('The entry of the one-scan start (A1, step 7.5, US-2). The request line repeats the rows Keyring shows on screen 01.', 760)
+  { file: '01-demo-page-code.svg', svg: page(`web 01: the demo chat asks her to connect when it first needs her context (${PLAN} §6.1, frame A1)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK, NEEDS, ['card', connectCard]])
+    w.note('Proposals 1 and 2: the code shows in the chat only when her context is first needed. "Open in Keyring" opens the same code on this phone. The request line repeats screen 01\'s rows. Draft words.', 760)
   }) },
-  { file: '02-demo-page-waiting.svg', svg: page(`web 02: the demo page waits for the person's answer (${PLAN} §6.1, frames A2s to A3)`, DURL, DEMO, (w) => {
-    let y = w.text('Waiting for your approval', 120, 160, { size: 28, bold: true })
-    y = w.text('We asked your VTA for <categories>, for <purpose>, for <n> hours. Approve or decline it in Tessero Keyring.', 120, y + 6, { size: 17, width: 760 })
-    w.parts.push(`<circle cx="150" cy="${y + 50}" r="20" fill="none" stroke="${WLINE}" stroke-width="5"/><path d="M150 ${y + 30} a20 20 0 0 1 20 20" fill="none" stroke="${WACC}" stroke-width="5"/>`)
-    w.text('Declined or expired: nothing was shared.', 120, y + 96, { size: 16, color: WMUTE })
-    w.note('Between A2s ("Go back to the site for the next step") and the person\'s answer, which waits under "Requests" in Keyring (screen 40). The page learns the answer from the VTA, never from Keyring (§1.5).', 760)
+  { file: '02-demo-page-waiting.svg', svg: page(`web 02: the demo chat waits for her answer (${PLAN} §6.1, frames A2s to A3)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK, NEEDS, ['card', waitingCard]])
+    w.note('While Keyring waits for the request ("Sent", screen 32) and she answers it. The page learns the answer from the VTA, never from Keyring (§1.5). Declined, expired: web 11 and 12. Draft words.', 760)
   }) },
   { file: '03-refused-after-revoke.svg', svg: page(`web 03: two instances of the demo page after one is revoked (${PLAN} §6.1, frame D3)`, DURL, DEMO, (w) => {
     w.box(80, 150, 620, 560); w.box(740, 150, 620, 560)
@@ -1128,12 +1225,9 @@ const WEB: { file: string; svg: string }[] = [
     w.text('Back to Demo assistant after you approve.', 120, y + 200, { size: 15, color: WMUTE })
     w.note('US-20. The VTC\'s member portal, not Keyring and not the page, is the relying party (§3.8); its words are the portal\'s own. "42" stands for the two-digit number F3 asks for (screen 67).', 760)
   }) },
-  { file: '07-signed-in-member.svg', svg: page(`web 07: the demo page shows the member the community reports (${PLAN} §6.1, frame F5)`, DURL, DEMO, (w) => {
-    w.text('Signed in as <member>, a member of <community>', 900, 82, { size: 15, color: WMUTE })
-    let y = w.text('Welcome back, <member>', 120, 160, { size: 28, bold: true })
-    y = w.text('<community> told this page who you are. Tessero Keyring sent this page nothing.', 120, y + 6, { size: 17, width: 760 })
-    w.button('Use my context', 120, y + 14)
-    w.note('Step 7.6, US-20: the page shows the member the VTC reports (memberProof(), /v1/member/me). Under the fallback it shows the VTA that answered its grant instead.', 760)
+  { file: '07-signed-in-member.svg', svg: page(`web 07: the demo chat with the member the community reports (${PLAN} §6.1, frame F5)`, DURL, DEMO, (w) => {
+    chat(w, [['bot', 'Welcome back, <member>. <the assistant asks what she is working on>']], { signedIn: true })
+    w.note('Proposal 7: sign-in is optional; the chat runs the same without it (web 09) while VTI-Q67 is open. Step 7.6, US-20: the page shows the member the VTC reports. Tessero Keyring sent this page nothing.', 760)
   }) },
   { file: '08-action-refused-at-use.svg', svg: page(`web 08: an approved action revoked before use, refused at its use (${PLAN} §6.1, frames B1s to D3)`, DURL, DEMO, (w) => {
     let y = w.text('Submit the form to <recipient>', 120, 160, { size: 28, bold: true })
@@ -1142,10 +1236,42 @@ const WEB: { file: string; svg: string }[] = [
     w.text('VTA answer: invalid-token. Nothing was read and nothing was sent.', 144, y + 74, { size: 15, color: WMUTE, width: 840 })
     w.note('Step 7.4, US-12: the lab connect journey\'s action leg revokes one approved action before use and records the refusal. Activity shows the approval and the revoke with no read (screen 64).', 760)
   }) },
+  { file: '09-chat-start.svg', svg: page(`web 09: the demo chat before any connect, sign-in optional (${PLAN} §6.1, before frame A1)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK])
+    w.note('Proposals 1, 2 and 7: a small chat that works before she connects or signs in. Nothing is asked of her VTA until the assistant needs her context (web 01). Draft words.', 760)
+  }) },
+  { file: '10-chat-answered.svg', svg: page(`web 10: the demo chat answers from what it read (${PLAN} §6.1, frame A4)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK, NEEDS, ['bot', '<the assistant\'s answer, from what it read>'], ['card', (ww, y) => ww.text('Read from your VTA: <categories>, until <time>', 120, y, { size: 14, color: WMUTE }) - 10]])
+    w.note('After she approves (screen 03): the page reads under the grant and answers in the thread. Draft words.', 760)
+  }) },
+  { file: '11-chat-declined.svg', svg: page(`web 11: the demo chat after she declines (${PLAN} §6.1, after screen 04)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK, NEEDS, ['card', notice('You declined. Nothing was shared.', WLINE, '#F7F7F8', WINK)], ['bot', '<the assistant carries on without her context>']])
+    w.note('Proposal 2: the chat\'s own declined state, after "Decline" (screen 04). Draft words.', 760)
+  }) },
+  { file: '12-chat-expired.svg', svg: page(`web 12: the demo chat after the request expires (${PLAN} §6.1, after screen 05)`, DURL, DEMO, (w) => {
+    chat(w, [HELLO, ASK, NEEDS, ['card', notice('The request expired. Nothing was shared.', WLINE, '#F7F7F8', WINK)], ['card', (ww, y) => { ww.button('Ask again', 120, y); return y + 36 }]])
+    w.note('Proposal 2: the chat\'s own expired state (screen 05). "Ask again" shows a new code. Draft words.', 760)
+  }) },
+  { file: '13-chat-revoked.svg', svg: page(`web 13: the demo chat after she revokes (${PLAN} §6.1, frame D3)`, DURL, DEMO, (w) => {
+    chat(w, [ASK, ['bot', '<the assistant\'s answer, from what it read>'], ['card', notice('Access ended. Revocation notice received at <time>. This site says it deleted what it read.', '#C7D4FB', '#F0F4FF', '#1E3A8A')], ['me', '<her next message>'], ['card', notice('Your VTA refused this request: access was revoked.', '#F04438', '#FEF3F2', '#B42318')]])
+    w.note('Proposal 2: the chat\'s revoked state (step 7.5). The page logs the notice; Keyring cannot confirm what the site deleted, so the page says only what it says it did. Draft words.', 760)
+  }) },
+  { file: '14-research-assistant.svg', svg: page(`web 14: the second tool as a different app (parent plan §5, step 7.13)`, 'localhost:<port>/research', 'Research assistant', (w) => {
+    w.parts.push(`<rect x="0" y="117" width="340" height="${WH - 117}" fill="#ECF6F2"/>`)
+    let y = w.text('Sources', 40, 140, { size: 15, bold: true, color: '#0E7C66' })
+    for (const s of ['<source>', '<source>', '<source>']) y = w.text(`• ${s}`, 40, y + 4, { size: 15 })
+    y = w.text('Ask a research question', 400, 140, { size: 26, bold: true })
+    y = w.text('<her question>', 400, y + 8, { size: 17, color: WMUTE })
+    w.box(400, y + 10, 900, 150, '#0E7C66', '#FFFFFF')
+    w.text('<the findings, with what it read from her VTA>', 420, y + 30, { size: 16, color: WMUTE })
+    w.note('Proposal 8 (low priority): the second tool is our own page with a different job and look, reading the same notes under its own grant. Revoking the writing assistant leaves this one reading (US-9, US-21). Draft words.', 760)
+  }) },
 ]
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const f of writeMockups(OUT, MOCKUPS)) console.log(f)
+  fs.mkdirSync(EXTRA_OUT, { recursive: true })
+  for (const f of writeMockups(EXTRA_OUT, EXTRA)) console.log(f)
   fs.mkdirSync(WEB_OUT, { recursive: true })
   for (const w of WEB) {
     if (/<style|<script|foreignObject|href/.test(w.svg)) throw new Error(`${w.file}: outside the SVG 1.1 presentation subset`)
