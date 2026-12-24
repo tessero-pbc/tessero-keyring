@@ -219,7 +219,7 @@ describe('the agents (US-30)', () => {
     expect(tree.getByText('control.example.org')).toBeTruthy()
   })
 
-  it("the agent's page is read only", async () => {
+  it("the agent's page shows the step, and a developer is offered Pause and nothing else", async () => {
     await connect().then((tree) => tree.unmount())
     const tree = render(
       <BasicAppContext>
@@ -228,7 +228,7 @@ describe('the agents (US-30)', () => {
     )
     await waitFor(() => tree.getByText('7.8 Dispatcher'))
     expect(tree.getByText('ControlRoom.Phase.ApplyingFixes')).toBeTruthy()
-    expect(tree.queryAllByRole('button')).toHaveLength(0)
+    expect(tree.queryAllByRole('button').map((b) => b.props.testID)).toEqual([id('ControlRoomPause')])
   })
 })
 

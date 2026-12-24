@@ -37,6 +37,11 @@ export interface BrandLinks {
   helpUrl: string | null
   privacyUrl: string | null
   termsUrl: string | null
+  /**
+   * The authority of the private Type URIs that the product's control room service accepts, such as
+   * `https://types.example`. Without one the control room screens offer no signed action.
+   */
+  controlRoomTypeAuthority: string | null
   storeUrls: { ios: string | null; android: string | null }
 }
 

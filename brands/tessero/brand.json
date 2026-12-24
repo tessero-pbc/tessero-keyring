@@ -12,6 +12,7 @@
     "helpUrl": "https://keyring.tessero.network/help",
     "privacyUrl": null,
     "termsUrl": null,
+    "controlRoomTypeAuthority": "https://tessero.network",
     "storeUrls": {
       "ios": "https://apps.apple.com/ca/app/keyring-wallet/id1587380443",
       "android": "https://play.google.com/store/apps/details?id=network.tessero.openvti.keyring"

@@ -803,14 +803,21 @@
     "ContinuityRequestNotNow": ["src/modules/vrc/components/ContinuityRequestCard.tsx"],
     "ControlRoomAgentPage": ["src/modules/control-room/screens/ControlRoomAgent.tsx"],
     "ControlRoomAgents": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomConfirmAction": ["src/modules/control-room/screens/AgentActions.tsx"],
     "ControlRoomConnecting": ["src/modules/control-room/screens/ControlRoom.tsx"],
+    "ControlRoomDecisions": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomDecisionsOnBoard": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomDisconnect": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomLoading": [
       "src/modules/control-room/screens/AgentsList.tsx",
       "src/modules/control-room/screens/ControlRoom.tsx"
     ],
     "ControlRoomNotice": ["src/modules/control-room/screens/ControlRoom.tsx"],
+    "ControlRoomQuestion": ["src/modules/control-room/screens/AgentActions.tsx"],
+    "ControlRoomReceived": ["src/modules/control-room/screens/AgentActions.tsx"],
+    "ControlRoomRequestNotice": ["src/modules/control-room/screens/AgentActions.tsx"],
     "ControlRoomRow": ["src/modules/control-room/ControlRoomRow.tsx"],
+    "ControlRoomSending": ["src/modules/control-room/screens/AgentActions.tsx"],
     "ControlRoomTryAgain": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomTryingAgain": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomUnreachable": ["src/modules/control-room/screens/AgentsList.tsx"],
@@ -2731,6 +2738,9 @@
     },
     {
       "src/modules/connected-agents/screens/AgentPrerequisiteView.tsx": "TEST_IDS[kind]"
+    },
+    {
+      "src/modules/control-room/screens/AgentActions.tsx": "id"
     },
     {
       "src/modules/control-room/screens/ControlRoom.tsx": "id"
