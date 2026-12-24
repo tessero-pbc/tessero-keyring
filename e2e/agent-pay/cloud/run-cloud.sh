@@ -75,11 +75,15 @@ app() {
   ./gradlew assembleDebug --write-locks -PreactNativeArchitectures=x86_64 --console=plain
   unzip -l "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" | grep assets/index.android.bundle
 }
-e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund; command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }; }
+e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund;
+  # ffmpeg is not on the image, and a job has no root: a pinned static build, checked against its known digest.
+  cd "$LAB"; npm pack --silent @ffmpeg-installer/linux-x64@4.1.0; echo "6390568462d4fd6a508ce02b3488170f7cf99b1c5d57c738d42f94d799ec139c85f2d55c74219eb79ccfb39672dd36ba6d4ee1686a48cebcaeb6a086400fd6f0  ffmpeg-installer-linux-x64-4.1.0.tgz" | sha512sum -c -
+  tar -xzf ffmpeg-installer-linux-x64-4.1.0.tgz package/ffmpeg; install -m 755 package/ffmpeg "$LAB/bin/ffmpeg"; "$LAB/bin/ffmpeg" -hide_banner -encoders | grep libx264
+}
 # The emulator's own recordings are ~1.3 MB a second. The large original goes only once its small copy plays.
 videos() {
   local f o; for f in "$LOGS"/run/*.webm; do [ -e "$f" ] || continue; o=${f%.webm}.mp4
-    ffmpeg -nostdin -v error -y -i "$f" -vf 'fps=15,scale=540:-2' -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart "$o" && ffprobe -v error "$o" && rm "$f"
+    ffmpeg -nostdin -v error -y -i "$f" -vf 'fps=15,scale=540:-2' -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart "$o" && ffmpeg -nostdin -v error -i "$o" -f null - && rm "$f"
   done; ls -la "$LOGS/run"
 }
 boot() {
