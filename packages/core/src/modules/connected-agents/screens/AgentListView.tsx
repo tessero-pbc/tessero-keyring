@@ -16,6 +16,7 @@ import {
 } from '../../../utils/localDay'
 import { testIdWithKey } from '../../../utils/testable'
 import { AgentAvatar } from '../components/AgentMark'
+import { ControlRoomRow } from '../../control-room/ControlRoomRow'
 import { AgentStatus, AgentStatusChip, AgentStatusChipProps } from '../components/AgentStatusChip'
 import AgentActionNotice, { AgentActionLine } from '../components/AgentActionNotice'
 import { AGENT_COLORS } from '../components/agentStyle'
@@ -323,6 +324,7 @@ const AgentListView: React.FC<AgentListViewProps> = ({
               <ThemedText style={styles.actionText}>{t('ConnectedAgents.TryAgain')}</ThemedText>
             </TouchableOpacity>
           ) : null}
+          <ControlRoomRow />
         </View>
       ) : rowsShown === 0 && reading ? (
         <ActivityIndicator style={{ marginTop: 32 }} testID={testIdWithKey('AgentListLoading')} />
@@ -485,6 +487,7 @@ const AgentListView: React.FC<AgentListViewProps> = ({
               </View>
             )
           })}
+          <ControlRoomRow />
         </ScrollView>
       )}
     </>

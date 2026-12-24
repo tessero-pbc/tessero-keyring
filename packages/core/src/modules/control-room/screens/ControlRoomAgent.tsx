@@ -1,0 +1,64 @@
+/**
+ * F2: one agent, read-only at this step. It is refreshed with the list.
+ *
+ * @module control-room/screens/ControlRoomAgent
+ */
+import type { StackScreenProps } from '@react-navigation/stack'
+import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ScrollView, View } from 'react-native'
+
+import { ThemedText } from '../../../components/texts/ThemedText'
+import { MyAgentStackParams, Screens } from '../../../types/navigators'
+import { testIdWithKey } from '../../../utils/testable'
+import { ageOf, clockTime, phaseKey, wordKey } from '../status'
+import { useControlRoomPolling } from '../useControlRoom'
+
+import { styles } from './styles'
+
+const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.ControlRoomAgent>> = ({
+  navigation,
+  route,
+}) => {
+  const { t } = useTranslation()
+  const { state, enabled } = useControlRoomPolling()
+  const agent = state.status?.agents.find((a) => a.id === route.params.agentId)
+  // An agent that stopped is no longer listed, and a person taken off the roster sees no status: back to the list.
+  const gone = !enabled || state.step === 'notOnRoster' || (!!state.status && !agent)
+
+  useEffect(() => {
+    if (gone && navigation.canGoBack()) navigation.goBack()
+  }, [gone, navigation])
+
+  if (gone || !agent) return null
+
+  const age = ageOf(agent.lastPush, Date.now())
+  const line = (label: string, value: string) => (
+    <View accessible accessibilityLabel={`${label}, ${value}`}>
+      <ThemedText style={styles.label}>{label}</ThemedText>
+      <ThemedText style={styles.text}>{value}</ThemedText>
+    </View>
+  )
+
+  return (
+    <ScrollView contentContainerStyle={styles.body} testID={testIdWithKey('ControlRoomAgentPage')}>
+      {state.unreachable && state.status ? (
+        <View style={styles.banner} accessibilityRole="alert">
+          <ThemedText style={styles.text}>
+            {t('ControlRoom.CantReachSince', { time: clockTime(state.status.at) })}
+          </ThemedText>
+        </View>
+      ) : null}
+      <ThemedText style={styles.heading}>{`${agent.stepId} ${agent.stepTitle}`.trim()}</ThemedText>
+      <ThemedText style={styles.word}>{t(wordKey(agent.word))}</ThemedText>
+      {line(t('ControlRoom.Doing'), t(phaseKey(agent.phase)))}
+      {line(
+        t('ControlRoom.WhereLabel'),
+        t('ControlRoom.Where', { developer: agent.developer, machine: agent.machine })
+      )}
+      {age ? line(t('ControlRoom.LastPushLabel'), t(age.key, age.values)) : null}
+    </ScrollView>
+  )
+}
+
+export default ControlRoomAgent

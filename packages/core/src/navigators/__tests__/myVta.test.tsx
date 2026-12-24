@@ -35,6 +35,7 @@ import { testIdWithKey } from '../../utils/testable'
 import MyAgentStack from '../MyAgentStack'
 import SettingStack from '../SettingStack'
 import VtaStack from '../VtaStack'
+import { setControlRoomEnabled } from '../../modules/control-room/controlRoomFlag'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('react-native-keychain', () => ({ ACCESS_CONTROL: {}, ACCESSIBLE: {}, STORAGE_TYPE: {} }))
@@ -191,6 +192,15 @@ describe('the My Agent tab', () => {
     expect(initial).toBe(Screens.AiAgents)
     expect(names).toEqual([...AGENTS, ...ROOMS])
     for (const name of MOVED) expect(names).not.toContain(name)
+  })
+
+  it("registers the Control room's screens last, and only while its Developer switch is on", () => {
+    setAgentConnectEnabled(true)
+    setControlRoomEnabled(true)
+    const { initial, names } = stackOf(<MyAgentStack />)
+    expect(initial).toBe(Screens.AiAgents)
+    expect(names).toEqual([...AGENTS, ...ROOMS, Screens.ControlRoom, Screens.ControlRoomAgent])
+    setControlRoomEnabled(false)
   })
 })
 

@@ -4,11 +4,20 @@ import type { Agent } from '@credo-ts/core'
 import RNFS from 'react-native-fs'
 
 import { chatMediaRoot } from '../modules/chat/history'
+import { controlRoom } from '../modules/control-room/controller'
+import { keychainControlRoomStore } from '../modules/control-room/store'
 import { resetUvKey } from '../modules/trust-tasks/module/uvKey'
 import { closeWalletMailbox } from '../modules/trust-tasks/module/walletMailbox'
 import { wipeAllWalletSecrets } from '../services/keychain'
 
-export type WipeStep = 'mailboxSession' | 'hardwareKey' | 'approvalKey' | 'chatMedia' | 'walletStore' | 'keychain' | 'settings'
+export type WipeStep =
+  | 'mailboxSession'
+  | 'hardwareKey'
+  | 'approvalKey'
+  | 'chatMedia'
+  | 'walletStore'
+  | 'keychain'
+  | 'settings'
 
 export interface WipeResult {
   /** True when the wallet store and the local settings are gone: the app is back at first run on its next start. */
@@ -58,6 +67,7 @@ export async function wipeThisPhone(agent: Agent): Promise<WipeResult> {
     if (await RNFS.exists(root)) await RNFS.unlink(root)
   })
   await attempt('keychain', () => wipeAllWalletSecrets())
+  await attempt('keychain', () => controlRoom.disconnect(keychainControlRoomStore))
   const cleared = await attempt('settings', () => AsyncStorage.clear())
   return { done: cleared, failed }
 }

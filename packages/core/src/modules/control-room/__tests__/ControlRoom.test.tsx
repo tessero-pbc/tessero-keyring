@@ -1,0 +1,287 @@
+/**
+ * US-30 and US-31 against a mocked service, and the states of §6.3 at this step.
+ */
+import Clipboard from '@react-native-clipboard/clipboard'
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
+import React from 'react'
+import { TextInput } from 'react-native'
+
+import { BasicAppContext } from '../../../../__tests__/helpers/app'
+import en from '../../../localization/en/en.json'
+import fr from '../../../localization/fr/fr.json'
+import ptBr from '../../../localization/pt-br/pt-br.json'
+import { testIdWithKey } from '../../../utils/testable'
+import { setControlRoomEnabled } from '../controlRoomFlag'
+import { controlRoom } from '../controller'
+import { ControlRoomRow } from '../ControlRoomRow'
+import ControlRoom from '../screens/ControlRoom'
+import ControlRoomAgent from '../screens/ControlRoomAgent'
+import { POLL_MS } from '../useControlRoom'
+
+import { MockControlRoom, mockPorts, PERSONA, SERVICE_DID } from './fixtures/mockService'
+
+jest.mock('@bifold/credo-tsp-adapter', () => ({}))
+jest.mock('@bifold/react-hooks', () => ({ useAgent: () => ({ agent: mockAgent }) }))
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('../../../../__mocks__/@react-navigation/native'),
+  useIsFocused: () => true,
+}))
+jest.mock('../ports', () => ({ controlRoomPorts: () => mockPhone }))
+jest.mock('../../../screens/agents/ConnectAgentScreen', () => ({ AgentScanCamera: () => null }))
+
+const mockAgent = {}
+let mockPhone: ReturnType<typeof mockPorts>
+let service: MockControlRoom
+
+const id = (key: string) => testIdWithKey(key)
+const navigation = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true }
+const list = () => (
+  <BasicAppContext>
+    <ControlRoom navigation={navigation as never} route={{} as never} />
+  </BasicAppContext>
+)
+
+beforeEach(() => {
+  service = new MockControlRoom()
+  mockPhone = mockPorts(service)
+  controlRoom.reset()
+  navigation.navigate.mockClear()
+  navigation.goBack.mockClear()
+  setControlRoomEnabled(true)
+})
+afterEach(() => {
+  setControlRoomEnabled(false)
+  jest.useRealTimers()
+})
+
+async function paste(code = SERVICE_DID) {
+  const tree = render(list())
+  jest.spyOn(Clipboard, 'getString').mockResolvedValue(code)
+  await waitFor(() => tree.getByTestId(id('ControlRoomPaste')))
+  fireEvent.press(tree.getByTestId(id('ControlRoomPaste')))
+  return tree
+}
+
+async function connect() {
+  const tree = await paste()
+  await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+  fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
+  await waitFor(() => tree.getByTestId(id('ControlRoomAgent-agent-3')))
+  return tree
+}
+
+describe('connecting (US-31)', () => {
+  it('offers scan and paste and no field for an address', async () => {
+    const tree = render(list())
+    await waitFor(() => tree.getByTestId(id('ControlRoomScan')))
+    expect(tree.getByText('ControlRoom.ScanTheCode')).toBeTruthy()
+    expect(tree.getByTestId(id('ControlRoomPaste'))).toBeTruthy()
+    expect(tree.UNSAFE_queryAllByType(TextInput)).toHaveLength(0)
+    expect(service.requests).toHaveLength(0)
+  })
+
+  it('confirms the origin, then lists the agents', async () => {
+    const tree = await paste()
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    expect(tree.getByText('ControlRoom.ConnectTo')).toBeTruthy()
+    expect(mockPhone.sign).not.toHaveBeenCalled()
+    fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
+    await waitFor(() => tree.getByText('Example team'))
+  })
+
+  it("shows Can't verify for a code that is not one, and scans again", async () => {
+    const tree = await paste('https://control.example.org')
+    await waitFor(() => tree.getByText('ControlRoom.CantVerify'))
+    fireEvent.press(tree.getByTestId(id('ControlRoomScanAgain')))
+    expect(tree.getByText('ControlRoom.ScanTheCode')).toBeTruthy()
+  })
+
+  it('shows the not-on-roster message and offers the DID to give a maintainer', async () => {
+    service.roster.clear()
+    const tree = await paste()
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
+    await waitFor(() => tree.getByText('ControlRoom.NotOnRoster'))
+    expect(tree.getByTestId(id('ControlRoomCopyMyId'))).toBeTruthy()
+  })
+
+  it('shows who it will sign in as, with the whole DID, when there is one identity', async () => {
+    const tree = await paste()
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    expect(tree.getByText('ControlRoom.SignInAs')).toBeTruthy()
+    expect(tree.getByText(PERSONA)).toBeTruthy()
+  })
+
+  it('disconnects from the list', async () => {
+    const tree = await connect()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectConfirm')))
+    await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
+    expect(mockPhone.store.value).toBeUndefined()
+  })
+
+  it('asks before disconnecting, and Cancel keeps the connection', async () => {
+    const tree = await connect()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    expect(tree.getByText('ControlRoom.DisconnectNeedsCode')).toBeTruthy()
+    expect(mockPhone.store.value).toBeDefined()
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectCancel')))
+    expect(tree.getByTestId(id('ControlRoomDisconnect'))).toBeTruthy()
+    expect(tree.queryByText('ControlRoom.DisconnectNeedsCode')).toBeNull()
+    expect(mockPhone.store.value).toBeDefined()
+  })
+
+  it('disconnects from "not on a roster"', async () => {
+    await connect().then((tree) => tree.unmount())
+    service.roster.clear()
+    service.endSessions()
+    const tree = render(list())
+    await waitFor(() => tree.getByText('ControlRoom.NotOnRoster'))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomDisconnectConfirm')))
+    await waitFor(() => tree.getByText('ControlRoom.ScanTheCode'))
+    expect(mockPhone.store.value).toBeUndefined()
+  })
+
+  it('keeps "Cancelled" until dismissed', async () => {
+    mockPhone.confirmOwner.mockResolvedValueOnce({ ok: false, reason: 'cancelled' })
+    const tree = await paste()
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
+    await waitFor(() => tree.getByText('ControlRoom.Cancelled'))
+    fireEvent.press(tree.getByTestId(id('ControlRoomNotice')))
+    expect(tree.queryByText('ControlRoom.Cancelled')).toBeNull()
+  })
+})
+
+describe('the agents (US-30)', () => {
+  it('lists the viewer\'s under "Yours", then the team\'s, each with its step and one word', async () => {
+    const tree = await connect()
+    const order = tree.UNSAFE_root.findAll(
+      (n) => typeof n.type === 'string' && typeof n.props.children === 'string'
+    ).map((n) => n.props.children as string)
+    const at = (text: string) => order.indexOf(text)
+    expect(at('ControlRoom.Yours')).toBeLessThan(at('agent-3'))
+    expect(at('agent-9')).toBeLessThan(at('ControlRoom.Team'))
+    expect(at('ControlRoom.Team')).toBeLessThan(at('agent-7'))
+    expect(tree.getByText('7.8 Dispatcher')).toBeTruthy()
+    expect(tree.getByText('ControlRoom.Word.WaitingForYou')).toBeTruthy()
+    expect(tree.getByText('ControlRoom.Word.Paused')).toBeTruthy()
+    expect(tree.getAllByText('ControlRoom.Word.Working')).toHaveLength(2)
+    fireEvent.press(tree.getByTestId(id('ControlRoomAgent-agent-5')))
+    expect(navigation.navigate).toHaveBeenCalledWith('Control room agent', { agentId: 'agent-5' })
+  })
+
+  it('reads again every 15 s while open, and stops when closed', async () => {
+    jest.useFakeTimers()
+    const tree = await connect()
+    const reads = () => service.requests.filter((r) => r.url.endsWith('/agents')).length
+    const first = reads()
+    await act(async () => jest.advanceTimersByTime(POLL_MS))
+    expect(reads()).toBe(first + 1)
+    service.agents = [{ ...service.agents[0], id: 'agent-11' }]
+    await act(async () => jest.advanceTimersByTime(POLL_MS))
+    await waitFor(() => tree.getByText('agent-11'))
+    tree.unmount()
+    const last = reads()
+    await act(async () => jest.advanceTimersByTime(4 * POLL_MS))
+    expect(reads()).toBe(last)
+  })
+
+  it('keeps the last status under the banner when the service cannot be reached', async () => {
+    jest.useFakeTimers()
+    const tree = await connect()
+    service.down = true
+    await act(async () => jest.advanceTimersByTime(POLL_MS))
+    await waitFor(() => tree.getByText('ControlRoom.CantReachSince'))
+    expect(tree.getByText('agent-3')).toBeTruthy()
+    service.down = false
+    fireEvent.press(tree.getByTestId(id('ControlRoomTryAgain')))
+    await waitFor(() => expect(tree.queryByTestId(id('ControlRoomUnreachable'))).toBeNull())
+  })
+
+  it('never reached: the banner alone, not "No agents are running."', async () => {
+    await connect().then((tree) => tree.unmount())
+    controlRoom.reset()
+    service.down = true
+    const tree = render(list())
+    await waitFor(() => tree.getByText('ControlRoom.CantReach'))
+    expect(tree.queryByText('ControlRoom.NoAgents')).toBeNull()
+  })
+
+  it('says when no agents are running, and shows the origin until a name is published', async () => {
+    const tree = await paste()
+    service.agents = []
+    service.teamName = undefined
+    await waitFor(() => tree.getByTestId(id('ControlRoomConnect')))
+    fireEvent.press(tree.getByTestId(id('ControlRoomConnect')))
+    await waitFor(() => tree.getByText('ControlRoom.NoAgents'))
+    expect(tree.getByText('control.example.org')).toBeTruthy()
+  })
+
+  it("the agent's page is read only", async () => {
+    await connect().then((tree) => tree.unmount())
+    const tree = render(
+      <BasicAppContext>
+        <ControlRoomAgent navigation={navigation as never} route={{ params: { agentId: 'agent-5' } } as never} />
+      </BasicAppContext>
+    )
+    await waitFor(() => tree.getByText('7.8 Dispatcher'))
+    expect(tree.getByText('ControlRoom.Phase.ApplyingFixes')).toBeTruthy()
+    expect(tree.queryAllByRole('button')).toHaveLength(0)
+  })
+})
+
+describe('the AI agents row', () => {
+  const row = () => (
+    <BasicAppContext>
+      <ControlRoomRow />
+    </BasicAppContext>
+  )
+
+  it('is not there while the switch is off, and appears without a remount when it is turned on', async () => {
+    setControlRoomEnabled(false)
+    const tree = render(row())
+    expect(tree.queryByTestId(id('ControlRoomRow'))).toBeNull()
+    act(() => setControlRoomEnabled(true))
+    await waitFor(() => tree.getByText('ControlRoom.RowConnect'))
+    act(() => setControlRoomEnabled(false))
+    expect(tree.queryByTestId(id('ControlRoomRow'))).toBeNull()
+    expect(service.requests).toHaveLength(0)
+  })
+
+  it("shows the team's name and count once connected", async () => {
+    await connect().then((tree) => tree.unmount())
+    const tree = render(row())
+    expect(tree.getByText('Example team')).toBeTruthy()
+    expect(tree.getByText('ControlRoom.AgentCount')).toBeTruthy()
+  })
+})
+
+describe('the words', () => {
+  const keys = (o: object, prefix = ''): string[] =>
+    Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [prefix + k] : keys(v, `${prefix}${k}.`)))
+
+  it('are in every locale', () => {
+    expect(keys(fr.ControlRoom)).toEqual(keys(en.ControlRoom))
+    expect(keys(ptBr.ControlRoom)).toEqual(keys(en.ControlRoom))
+  })
+
+  it('show no Markdown backticks, which the screens would print as they are', () => {
+    for (const words of [en, fr, ptBr]) expect(JSON.stringify(words.ControlRoom)).not.toContain('`')
+  })
+
+  it('cover every key the module asks for', () => {
+    const fs = jest.requireActual('fs')
+    const path = jest.requireActual('path')
+    const root = path.join(__dirname, '..')
+    const source = fs
+      .readdirSync(root, { recursive: true })
+      .filter((f: string) => /\.tsx?$/.test(f) && !f.includes('__tests__'))
+      .map((f: string) => fs.readFileSync(path.join(root, f), 'utf8'))
+      .join('\n')
+    const asked = [...source.matchAll(/'ControlRoom\.([A-Za-z.]+)'/g)].map((m) => m[1])
+    expect(asked.length).toBeGreaterThan(30)
+    expect(asked.filter((k) => !keys(en.ControlRoom).includes(k))).toEqual([])
+  })
+})
