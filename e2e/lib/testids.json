@@ -807,7 +807,12 @@
     "ControlRoomConnecting": ["src/modules/control-room/screens/ControlRoom.tsx"],
     "ControlRoomDecisions": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomDecisionsOnBoard": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomDeclined": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomDisconnect": ["src/modules/control-room/screens/AgentsList.tsx"],
+    "ControlRoomInvitation": ["src/modules/control-room/screens/InvitationLimits.tsx"],
+    "ControlRoomInviteApproving": ["src/modules/control-room/screens/InviteAgent.tsx"],
+    "ControlRoomInviteMerge": ["src/modules/control-room/screens/InviteAgent.tsx"],
+    "ControlRoomInviteRow": ["src/modules/control-room/screens/AgentsList.tsx"],
     "ControlRoomLoading": [
       "src/modules/control-room/screens/AgentsList.tsx",
       "src/modules/control-room/screens/ControlRoom.tsx"
@@ -2744,6 +2749,12 @@
     },
     {
       "src/modules/control-room/screens/ControlRoom.tsx": "id"
+    },
+    {
+      "src/modules/control-room/screens/InviteAgent.tsx": "id"
+    },
+    {
+      "src/modules/control-room/screens/InviteAgent.tsx": "key"
     },
     {
       "src/modules/directory/components/CommunityDirectorySection.tsx": "key"

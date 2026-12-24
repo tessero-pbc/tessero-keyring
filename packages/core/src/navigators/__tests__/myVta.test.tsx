@@ -199,7 +199,13 @@ describe('the My Agent tab', () => {
     setControlRoomEnabled(true)
     const { initial, names } = stackOf(<MyAgentStack />)
     expect(initial).toBe(Screens.AiAgents)
-    expect(names).toEqual([...AGENTS, ...ROOMS, Screens.ControlRoom, Screens.ControlRoomAgent])
+    expect(names).toEqual([
+      ...AGENTS,
+      ...ROOMS,
+      Screens.ControlRoom,
+      Screens.ControlRoomAgent,
+      Screens.ControlRoomInvite,
+    ])
     setControlRoomEnabled(false)
   })
 })
