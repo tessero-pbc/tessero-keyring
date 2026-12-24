@@ -68,6 +68,8 @@ export type ConnectStep = 'start' | 'checking' | 'confirm' | 'connecting' | 'can
 /** Why a request came to nothing, or why nothing more can be said of it. */
 export type RequestNotice =
   | { kind: 'cancelled' | 'notConfirmed' | 'noDeviceLock' | 'notSigned' | 'expired' }
+  /** The service says the request ran out with no answer from the runner. */
+  | { kind: 'ranOut' }
   /** `maybeSent`: the request left the phone and no reply was had. */
   | { kind: 'unreachable'; maybeSent?: boolean }
   /** The runner did not take it up. */
