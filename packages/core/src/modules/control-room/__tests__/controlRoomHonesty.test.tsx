@@ -6,6 +6,9 @@ import React from 'react'
 import { Linking } from 'react-native'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
+import en from '../../../localization/en/en.json'
+import fr from '../../../localization/fr/fr.json'
+import ptBr from '../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../utils/testable'
 import { setControlRoomEnabled } from '../controlRoomFlag'
 import { controlRoom } from '../controller'
@@ -206,6 +209,90 @@ describe('a request is only sent until its runner answers', () => {
     await confirm(tree, 'Pause')
     await advance(AFTER_UNTIL)
     shows(tree, 'ControlRoom.NotShownYet')
+  })
+})
+
+describe('a request the service says ran out (runs[].expired)', () => {
+  it.each([
+    ['Pause' as const, RUN, 'ControlRoom.RanOutPause'],
+    ['Resume' as const, 'agent-9', 'ControlRoom.RanOutResume'],
+  ])('says so of a %s at once, and lets it be sent again', async (action, agentId, line) => {
+    service.runnerResult = null
+    const tree = await openAgent(agentId)
+    await confirm(tree, action)
+    await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
+    service.ranOut = true
+    await reread()
+    shows(tree, line)
+    expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
+    expect(tree.getByTestId(id(`ControlRoom${action}`))).toBeTruthy()
+  })
+
+  it('keeps the answer of a runner that did answer', async () => {
+    service.runnerResult = { state: 'pausing', changed: true }
+    service.ranOut = true
+    const tree = await openAgent(RUN)
+    await confirm(tree, 'Pause')
+    shows(tree, 'ControlRoom.Pausing')
+    lacks(tree, 'ControlRoom.RanOutPause')
+  })
+
+  it('says a hand-started agent cannot be reached, not that the request ran out', async () => {
+    service.handStarted = true
+    service.ranOut = true
+    const tree = await openAgent(RUN)
+    await confirm(tree, 'Pause')
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    shows(tree, 'ControlRoom.HandStartedCannot')
+    lacks(tree, 'ControlRoom.RanOutPause')
+  })
+
+  it('says so when the reply to the request was lost', async () => {
+    service.loseReply = true
+    service.ranOut = true
+    const tree = await openAgent(RUN)
+    await confirm(tree, 'Pause')
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    shows(tree, 'ControlRoom.RanOutPause')
+  })
+})
+
+describe('the words for each reply', () => {
+  const REPLIES = [
+    'Sent',
+    'Received',
+    'AwaitingRunner',
+    'RunnerAnswered',
+    'Pausing',
+    'Cancelled',
+    'NotConfirmed',
+    'NoDeviceLock',
+    'NotSigned',
+    'CantReach',
+    'MayHaveArrived',
+    'Expired',
+    'Refused',
+    'AlreadyDone',
+    'AlreadyDoneBy',
+    'AlreadyDoneByAt',
+    'HandStartedCannot',
+    'CantPause',
+    'CantResume',
+    'NoAnswerPause',
+    'NoAnswerResume',
+    'RanOutPause',
+    'RanOutResume',
+    'NotShownYet',
+  ] as const
+
+  it.each([
+    ['en', en],
+    ['fr', fr],
+    ['pt-br', ptBr],
+  ])('are there and differ from each other in %s', (_, { ControlRoom: words }) => {
+    const lines = REPLIES.map((key) => words[key])
+    expect(lines.filter(Boolean)).toHaveLength(REPLIES.length)
+    expect(new Set(lines).size).toBe(REPLIES.length)
   })
 })
 

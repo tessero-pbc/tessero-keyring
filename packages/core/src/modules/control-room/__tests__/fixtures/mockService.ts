@@ -93,6 +93,8 @@ export class MockControlRoom {
   public runnerResult?: { state: string; changed: boolean } | null
   /** The runs are of a hand-started agent: the queueing answer and `runs` as the service sends them. */
   public handStarted = false
+  /** The request ran out: `runs[].expired`, as the service says of a run whose runner never answered. */
+  public ranOut = false
   /** `POST /requests` takes the request and the reply is lost. */
   public loseReply = false
   /** Every request: the URL, and the document posted. */
@@ -145,12 +147,12 @@ export class MockControlRoom {
         id,
         state,
         response: { payload: this.outcome?.payload ?? queued },
-        ...(this.runnerResult !== undefined || this.handStarted
+        ...(this.runnerResult !== undefined || this.handStarted || this.ranOut
           ? {
               runs: runIds.map((runId) => ({
                 runId,
                 ignored: this.handStarted ? 'hand-started' : null,
-                expired: false,
+                expired: this.ranOut && !this.runnerResult,
                 result: this.runnerResult ?? null,
               })),
             }
