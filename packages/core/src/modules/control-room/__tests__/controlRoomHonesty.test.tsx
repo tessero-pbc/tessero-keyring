@@ -376,12 +376,13 @@ describe('the board', () => {
     shows(tree, 'ControlRoom.CantOpenBoard')
   })
 
-  it('sends Revoke to the board, and does not promise an acceptance', async () => {
+  it('sends Revoke to the board, and says neither it nor accepting is unavailable', async () => {
     service.role = 'maintainer'
     const waiting = await openAgent('agent-3')
-    shows(waiting, 'ControlRoom.AcceptNotYet')
+    expect(waiting.queryByText('ControlRoom.AcceptNotYet')).toBeNull()
     await press(waiting, 'ControlRoomRevoke')
     shows(waiting, 'ControlRoom.DoneOnBoard')
+    expect(waiting.queryByText('ControlRoom.RevokeNotYet')).toBeNull()
   })
 })
 

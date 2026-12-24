@@ -4650,7 +4650,6 @@
     "MayHaveArrived": "It may have arrived.",
     "NotConfirmed": "The screen lock check didn't pass. Nothing was sent.",
     "CantOpenBoard": "Couldn't open the board.",
-    "AcceptNotYet": "Accepting isn't available on the board yet.",
     "Where": "{{developer}}'s {{machine}}",
     "WhereLabel": "Where",
     "LastPush": "last push {{age}}",
