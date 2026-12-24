@@ -182,11 +182,10 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
           <ThemedText style={styles.text}>
             {maintainer || mine ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
           </ThemedText>
-          {maintainer || mine ? <ThemedText style={styles.muted}>{t('ControlRoom.AcceptNotYet')}</ThemedText> : null}
           {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
           {actionButton(
             t('ControlRoom.OpenOnBoard'),
-            () => void openBoard(origin, '/agents').then((opened) => setNotOpened(!opened)),
+            () => void openBoard(origin, '/now').then((opened) => setNotOpened(!opened)),
             'ControlRoomAcceptOnBoard',
             ButtonType.Secondary
           )}
