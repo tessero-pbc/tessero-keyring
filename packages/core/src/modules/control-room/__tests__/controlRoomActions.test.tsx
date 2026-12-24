@@ -320,7 +320,7 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     const tree = await openAgent('agent-3')
     expect(tree.getByText('ControlRoom.QuestionOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomAcceptOnBoard')
-    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/agents`)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now`)
     nothingSent()
   })
 
