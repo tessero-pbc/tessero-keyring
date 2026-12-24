@@ -73,7 +73,10 @@ app() {
   sed -i 's/^react {$/react {\n    debuggableVariants = []/' app/android/app/build.gradle; grep -q 'debuggableVariants = \[\]' app/android/app/build.gradle
   cd app/android
   ./gradlew generateCodegenArtifactsFromSchema -PreactNativeArchitectures=x86_64 --console=plain -q
-  ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --console=plain
+  # --write-locks, as the app's own Android setup does: a strict build stops, because the committed lock lacks
+  # commons-compress 1.27.1 (seen 2026-12-24). What this build adds or changes is kept in locks.diff.
+  ./gradlew assembleDebug --write-locks -PreactNativeArchitectures=x86_64 --console=plain
+  git diff -- '*.lockfile' > "$LOGS/locks.diff"; git diff --stat -- '*.lockfile'
   unzip -l "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" | grep assets/index.android.bundle
 }
 e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund;
