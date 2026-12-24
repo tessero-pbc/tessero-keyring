@@ -68,6 +68,8 @@ export type ConnectStep = 'start' | 'checking' | 'confirm' | 'connecting' | 'can
 /** Why a request came to nothing, or why nothing more can be said of it. */
 export type RequestNotice =
   | { kind: 'cancelled' | 'notConfirmed' | 'noDeviceLock' | 'notSigned' | 'expired' }
+  /** The service says the request ran out with no answer from the runner. */
+  | { kind: 'ranOut' }
   /** `maybeSent`: the request left the phone and no reply was had. */
   | { kind: 'unreachable'; maybeSent?: boolean }
   /** The runner did not take it up. */
@@ -129,6 +131,9 @@ const notConfirmed = (owner: OwnerConfirmation) =>
 /** The runner's answer says the agent was not touched and is not where the request would have put it. */
 const notTakenUp = (action: AgentAction, result: RunnerResult) =>
   !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : ['working']).includes(result.state)
+
+/** What is said when nothing certain is known of the effect: the status may still come to show it. */
+const UNCERTAIN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown']
 
 export class ControlRoomController {
   private state: ControlRoomState = INITIAL
@@ -486,11 +491,17 @@ export class ControlRoomController {
     this.setRequest(agentId, { ...sent, result })
   }
 
-  /** A received request is done with when the status shows its result or the agent has gone. */
+  /**
+   * A received request is done with when the status shows its result or the agent has gone. So is one that ran out: the
+   * runner may have acted and its answer been lost or late, and "may still be running" must not stand beside "Paused".
+   */
   private async settleRequests(status: ControlRoomStatus, epoch: number) {
     for (const [agentId, sent] of Object.entries(this.state.requests ?? {})) {
       if (epoch !== this.epoch) return
-      if (sent.stage !== 'received') continue
+      // Changed while another was being asked about, such as sent again: left to the next read.
+      if (this.state.requests?.[agentId] !== sent) continue
+      const uncertain = !!sent.notice && UNCERTAIN.includes(sent.notice.kind)
+      if (sent.stage !== 'received' && !uncertain) continue
       const agent = status.agents.find((a) => a.id === agentId)
       const done = !!agent && (agent.word === 'Paused') === (sent.action === 'pause')
       if (!agent || done) this.setRequest(agentId, undefined)

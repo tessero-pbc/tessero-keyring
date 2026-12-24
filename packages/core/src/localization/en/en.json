@@ -4644,6 +4644,8 @@
     "CantResume": "This agent did not restart. Resuming only cancels a pause that is still in progress; an agent that has already paused does not restart.",
     "NoAnswerPause": "No answer from its runner in time. It may still be running.",
     "NoAnswerResume": "No answer from its runner in time. It may still be paused.",
+    "RanOutPause": "The request ran out with no answer from the agent's runner. The agent may still be running. Try again.",
+    "RanOutResume": "The request ran out with no answer from the agent's runner. The agent may still be paused. Try again.",
     "NotShownYet": "Its runner answered, but the status doesn't show the change. Check the agent before relying on it.",
     "MayHaveArrived": "It may have arrived.",
     "NotConfirmed": "The screen lock check didn't pass. Nothing was sent.",

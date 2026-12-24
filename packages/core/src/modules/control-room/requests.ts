@@ -34,6 +34,8 @@ export type RequestOutcome =
   | { kind: 'handStarted' }
   /** A resume of an agent that has already paused: it does not restart. */
   | { kind: 'noEffect' }
+  /** The service says the request ran out with no answer from the runner: it is not delivered again. */
+  | { kind: 'ranOut' }
   /** Nothing changed: somebody had done it. */
   | { kind: 'already'; by?: string; at?: string }
 
@@ -135,8 +137,9 @@ function resultOf(runs: unknown, runId: string): RunnerResult | undefined {
 /**
  * What became of a request for one run, or undefined when the service does not tell (it does not know the request).
  *
- * The runner's answer is read from `runs: [{runId, ignored, result}]` beside `response`. A service that does not send it
- * leaves a request `received` with no `result`. `ignored: 'hand-started'` settles it at once. `response.payload.runs[]`
+ * The runner's answer is read from `runs: [{runId, ignored, expired, result}]` beside `response`. A service that does
+ * not send it leaves a request `received` with no `result`. `ignored: 'hand-started'` settles it at once, and so does
+ * `expired: true` with no `result`. `response.payload.runs[]`
  * is written when the request is queued, before any runner has acted: it is never read as an effect, only as none
  * (`changed: false`).
  */
@@ -161,7 +164,10 @@ export async function getRequest(
   if (action === 'resume' && queued?.state === 'paused' && queued.changed === false) return { kind: 'noEffect' }
   const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
   const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
-  return unchanged
-    ? { kind: 'already', by: shortText(payload.by) || undefined, at: shortText(payload.at) || undefined }
-    : { kind: 'received', result: resultOf(body.runs, runId) }
+  if (unchanged)
+    return { kind: 'already', by: shortText(payload.by) || undefined, at: shortText(payload.at) || undefined }
+  const result = resultOf(body.runs, runId)
+  // An answer that was had stands, whatever is said of the request's time.
+  if (!result && ofRun(body.runs)?.expired === true) return { kind: 'ranOut' }
+  return { kind: 'received', result }
 }
