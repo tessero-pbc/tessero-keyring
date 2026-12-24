@@ -94,8 +94,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const paused = agent.word === 'Paused'
   const origin = state.connection?.origin
   const [notOpened, setNotOpened] = useState(false)
-  // Resume does nothing for an agent stopped by a usage limit: it is not offered, and no step-up is asked for.
-  const limited = agent.phase === 'limited'
+  // Resume is offered only where it can start the agent again, so that no step-up is asked for nothing: today it only
+  // cancels a pause still in progress, so no service says so yet. Never for an agent stopped by a usage limit.
+  const resumable = agent.resumable === true && agent.phase !== 'limited'
 
   const notice = (why: RequestNotice, action: AgentAction) => {
     switch (why.kind) {
@@ -191,7 +192,7 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
       {progress()}
       {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
       {/* A developer resumes their own agents only. */}
-      {signs && paused && !limited && (maintainer || mine)
+      {signs && paused && resumable && (maintainer || mine)
         ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')
         : null}
       {idle && maintainer
