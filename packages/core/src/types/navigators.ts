@@ -121,6 +121,7 @@ export enum Screens {
   AiAgents = 'AI agents',
   ControlRoom = 'Control room',
   ControlRoomAgent = 'Control room agent',
+  ControlRoomInvite = 'Control room invite',
   AgentDetails = 'Agent details',
   ConnectAgent = 'Connect an agent',
   HcpConnect = 'Connect an agent (HCP)',
@@ -253,6 +254,7 @@ export type MyAgentStackParams = {
   [Screens.AiAgents]: undefined
   [Screens.ControlRoom]: undefined
   [Screens.ControlRoomAgent]: { agentId: string }
+  [Screens.ControlRoomInvite]: undefined
   [Screens.AgentDetails]: { agentId: string; name: string }
   // `againFrom`: "Connect again", from an expired or revoked agent's id.
   [Screens.ConnectAgent]: { againFrom?: string; actingAs?: string; link?: string } | undefined

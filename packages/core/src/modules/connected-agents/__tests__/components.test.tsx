@@ -290,6 +290,21 @@ describe('ConnectedAgents words', () => {
       'index.ts -> d63Flag',
       'index.ts -> hcp/hcpFlag',
       'index.ts -> hcp/hcpServed',
+      // The control room's invite flow (step 7.24, behind its own switch): the VDC, the HCP consent request and the
+      // grant tasks. Logic and types only, no words.
+      'modules/control-room/invite/consent.ts -> hcp/approvals',
+      'modules/control-room/invite/consent.ts -> hcp/matchNumber',
+      'modules/control-room/invite/consent.ts -> hcp/types',
+      'modules/control-room/invite/flow.ts -> hcp/approvals',
+      'modules/control-room/invite/flow.ts -> hcp/vtaPort',
+      'modules/control-room/invite/flow.ts -> vdc',
+      'modules/control-room/invite/ports.ts -> hcp/approvals',
+      'modules/control-room/invite/ports.ts -> hcp/types',
+      'modules/control-room/invite/ports.ts -> hcp/vtaPort',
+      'modules/control-room/invite/ports.ts -> vdc',
+      'modules/control-room/invite/vdc.ts -> vdc',
+      'modules/control-room/screens/AgentActions.tsx -> hcp/types',
+      'modules/control-room/screens/AgentActions.tsx -> hcp/vtaPort',
       // T1's add flow (backlog 3, Section B): fb's room hooks in, the views out; mounted by RoomInfo behind the switch.
       'modules/rooms/components/AddAgentFlow.tsx -> rooms/hooks',
       'modules/rooms/components/AddAgentFlow.tsx -> screens/WhatItRemembersSheet',

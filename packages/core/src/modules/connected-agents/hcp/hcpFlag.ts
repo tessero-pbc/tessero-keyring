@@ -3,6 +3,9 @@
  * only together with agent connect: `isHcpEnabled()` needs both. With both required, the release gate that watches
  * the agent-connect setter (`../__tests__/releaseGate.test.ts`) protects the HCP code with no change.
  *
+ * One exception: the control room's invite flow (`control-room/invite/`) reads and answers its own consent request and
+ * sends `hcp/grants/elect` and `hcp/grants/revoke` behind the control room's switch alone, through a port of its own.
+ *
  * Every other file in `hcp/` checks `isHcpEnabled()`, never `isHcpFlagOn()`. Nothing outside the tests calls
  * `setHcpEnabled`.
  *

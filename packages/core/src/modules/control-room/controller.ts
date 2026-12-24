@@ -108,6 +108,8 @@ export interface ControlRoomState {
   refreshing: boolean
   /** The viewer's roster role, once read. Unknown is treated as no maintainer. */
   role?: string
+  /** An invitation the person declined (§6.3, Approve). */
+  listNotice?: 'declined'
   /** By agent id. Absent until the first one. */
   requests?: Record<string, AgentRequest>
 }
@@ -176,6 +178,29 @@ export class ControlRoomController {
     this.epoch++
     this.state = INITIAL
     this.listeners.forEach((listener) => listener())
+  }
+
+  /**
+   * The service, a session and the persona, for a screen that makes its own calls. The session is renewed by the same
+   * single read as the status, so two renewals never rotate one token.
+   */
+  public async access(reason: string) {
+    await this.refresh(reason)
+    const stored = this.stored
+    const session = this.session
+    if (!stored || !session || !isControlRoomEnabled() || session.accessExpiresAt <= this.deps.now())
+      throw new ControlRoomError('unreachable')
+    return { deps: this.deps, service: stored, accessToken: session.accessToken, personaDid: stored.personaDid }
+  }
+
+  /** The app's owner check for such a screen, never over another prompt of the control room's. */
+  public ownerCheck(reason: string): Promise<OwnerConfirmation> {
+    return this.ports ? this.confirmOwner(reason) : Promise.resolve({ ok: false, reason: 'unavailable' })
+  }
+
+  /** A line for the agents list, kept until dismissed. */
+  public say(listNotice: ControlRoomState['listNotice']) {
+    this.set({ listNotice })
   }
 
   /** "Disconnect", and a wipe of the wallet: the Keychain item and everything in memory. Sends nothing. */

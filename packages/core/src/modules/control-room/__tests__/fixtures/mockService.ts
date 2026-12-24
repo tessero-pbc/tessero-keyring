@@ -63,6 +63,20 @@ export function signAsPersona(document: Record<string, unknown>, domain: string)
   return { ...document, proof: { ...proof, proofValue: `z${TypedArrayEncoder.toBase58(signature)}` } }
 }
 
+/** What `keys/sign-document/0.1` does with a credential: the persona's `assertionMethod` proof. */
+export function signCredential<T extends object>(credential: T): T & { proof: unknown } {
+  const proof = {
+    type: 'DataIntegrityProof',
+    cryptosuite: 'eddsa-jcs-2022',
+    proofPurpose: 'assertionMethod',
+    verificationMethod: `${PERSONA}#key-0`,
+  }
+  const signature = ed25519.sign(signingInput(proof, credential), personaSecret)
+  return { ...credential, proof: { ...proof, proofValue: `z${TypedArrayEncoder.toBase58(signature)}` } }
+}
+
+export const personaSigned = (document: unknown) => verifies(document, ed25519.getPublicKey(personaSecret))
+
 /** The Ed25519 key a `did:key` names (after its two multicodec bytes). */
 const didKeyBytes = (did: string) => TypedArrayEncoder.fromBase58(did.slice('did:key:z'.length)).slice(2)
 

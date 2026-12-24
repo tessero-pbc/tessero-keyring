@@ -180,6 +180,7 @@ const ControlRoom: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
         onRefresh={refresh}
         onDisconnect={askToDisconnect}
         onOpen={(agent) => navigation.navigate(Screens.ControlRoomAgent, { agentId: agent.id })}
+        onInvite={() => navigation.navigate(Screens.ControlRoomInvite)}
       />
     )
 
