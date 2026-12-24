@@ -4466,7 +4466,7 @@
     "AgentCount": "{{n}} agentes",
     "OneAgent": "1 agente",
     "ScanTheCode": "Escaneie o código que a sala de controle da sua equipe mostra.",
-    "WhereTheCodeIs": "O quadro o mostra em More → Connect Keyring, ou execute `crctl keyring code`.",
+    "WhereTheCodeIs": "O quadro o mostra em More → Connect Keyring, ou execute crctl keyring code.",
     "ScanCode": "Escanear código",
     "PasteCode": "Colar código",
     "ConnectTo": "Conectar a {{origin}}?",

@@ -267,6 +267,10 @@ describe('the words', () => {
     expect(keys(ptBr.ControlRoom)).toEqual(keys(en.ControlRoom))
   })
 
+  it('show no Markdown backticks, which the screens would print as they are', () => {
+    for (const words of [en, fr, ptBr]) expect(JSON.stringify(words.ControlRoom)).not.toContain('`')
+  })
+
   it('cover every key the module asks for', () => {
     const fs = jest.requireActual('fs')
     const path = jest.requireActual('path')
