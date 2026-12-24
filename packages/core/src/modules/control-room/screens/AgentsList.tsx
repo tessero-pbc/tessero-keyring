@@ -12,7 +12,7 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
 import type { ControlRoomAgent } from '../client'
 import { displayOrigin } from '../code'
-import type { ControlRoomState } from '../controller'
+import { controlRoom, ControlRoomState } from '../controller'
 import { ageOf, clockTime, groupAgents, wordKey } from '../status'
 
 import { openBoard } from './openBoard'
@@ -23,9 +23,10 @@ interface Props {
   onRefresh: () => void
   onDisconnect: () => void
   onOpen: (agent: ControlRoomAgent) => void
+  onInvite: () => void
 }
 
-const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen }) => {
+const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, onInvite }) => {
   const { t } = useTranslation()
   const { status, unreachable, refreshing, connection } = state
   const [notOpened, setNotOpened] = useState(false)
@@ -99,6 +100,16 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen })
           </TouchableOpacity>
         </View>
       ) : null}
+      {state.listNotice === 'declined' ? (
+        <Pressable
+          style={styles.banner}
+          onPress={() => controlRoom.say(undefined)}
+          accessibilityRole="alert"
+          testID={testIdWithKey('ControlRoomDeclined')}
+        >
+          <ThemedText style={styles.text}>{t('ControlRoom.Invite.Declined')}</ThemedText>
+        </Pressable>
+      ) : null}
       {status && connection ? (
         <ThemedText style={styles.heading}>{status.teamName ?? displayOrigin(connection.origin)}</ThemedText>
       ) : null}
@@ -126,6 +137,18 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen })
             testID={testIdWithKey('ControlRoomDecisionsOnBoard')}
           />
         </View>
+      ) : null}
+      {/* The last row of the list, for maintainers (§6.3). */}
+      {status && state.role === 'maintainer' ? (
+        <Pressable
+          style={styles.card}
+          onPress={onInvite}
+          accessibilityRole="button"
+          accessibilityLabel={t('ControlRoom.Invite.Title')}
+          testID={testIdWithKey('ControlRoomInviteRow')}
+        >
+          <ThemedText style={styles.name}>{t('ControlRoom.Invite.Title')}</ThemedText>
+        </Pressable>
       ) : null}
       <Button
         title={t('ControlRoom.Disconnect')}

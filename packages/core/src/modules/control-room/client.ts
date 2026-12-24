@@ -62,6 +62,8 @@ export interface ControlRoomAgent {
   phase: string
   word: AgentWord
   lastPush?: string
+  /** The agent's `did:key`, when the service gives it: an invited agent is looked up by it. */
+  agentDid?: string
   /** The service says a resume can start this agent again. Absent means it cannot. */
   resumable?: boolean
 }
@@ -218,6 +220,8 @@ export async function refreshSession(
 
 const WORDS: readonly string[] = ['Working', 'Waiting for you', 'Paused']
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
+/** It goes into a URL's path: nothing but a `did:key`. */
+const AGENT_DID = /^did:key:z[1-9A-HJ-NP-Za-km-z]{1,64}$/
 
 /** The viewer's role on the roster (`GET /me`). Only what is shown depends on it: the service decides. */
 export async function getRole(
@@ -262,6 +266,7 @@ export async function getAgents(
       word: (WORDS.includes(a?.word) ? a.word : 'Working') as AgentWord,
       lastPush: text(a?.lastPush) || undefined,
       resumable: a?.resumable === true,
+      agentDid: AGENT_DID.test(text(a?.agent)) ? a.agent : undefined,
     })),
   }
 }

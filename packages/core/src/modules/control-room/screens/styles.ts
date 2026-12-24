@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   name: { flex: 1, fontFamily: BrandFonts.semiBold, fontSize: 17, color: BrandColors.text },
   word: { fontFamily: BrandFonts.semiBold, fontSize: 15, color: BrandColors.text },
+  revoked: { fontFamily: BrandFonts.semiBold, fontSize: 15, color: '#B3261E' },
   chosen: { borderWidth: 2, borderColor: BrandColors.primary },
   banner: { backgroundColor: '#FDF0D5', borderRadius: 14, padding: 14, gap: 8 },
   bannerAction: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },

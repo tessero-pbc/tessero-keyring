@@ -1,0 +1,151 @@
+/**
+ * What the invite flow believes: the code (made here by the service's own `makeCode`), the consent request and the
+ * agent's acceptance.
+ */
+import { jcsCanonicalize, taskDigestMultibase } from '@bifold/trust-tasks'
+import { TypedArrayEncoder } from '@credo-ts/core'
+import { ed25519 } from '@noble/curves/ed25519.js'
+
+import { buildVdcAcceptance } from '../../connected-agents/vdc'
+import { newThrowawayKey } from '../../trust-tasks/module/oobSignIn'
+import en from '../../../localization/en/en.json'
+import fr from '../../../localization/fr/fr.json'
+import ptBr from '../../../localization/pt-br/pt-br.json'
+import { CODE_LIFETIME_MS, readInvitationCode } from '../invite/code'
+import { findInvitationConsent, readInvitationConsent } from '../invite/consent'
+import { stepRanges, untilChoices } from '../invite/flow'
+import { acceptanceOf, invitationVdc, scopesFor } from '../invite/vdc'
+
+import { CLIENT, consentEffects, consentRequest, INVITE, MADE_AT, NOW, THREAD, VTA } from './fixtures/mockInvites'
+import { PERSONA, signCredential } from './fixtures/mockService'
+
+jest.mock('@bifold/credo-tsp-adapter', () => ({}))
+
+const decoded = () =>
+  JSON.parse(TypedArrayEncoder.toUtf8String(TypedArrayEncoder.fromBase64(INVITE.code.slice('crctl-invite:'.length))))
+const encoded = (document: unknown) => `crctl-invite:${Buffer.from(jcsCanonicalize(document)).toString('base64url')}`
+
+describe('the invitation code', () => {
+  it("reads the service's own code", () => {
+    expect(readInvitationCode(` ${INVITE.code}\n`, NOW)).toEqual({
+      agent: INVITE.agent,
+      runner: INVITE.runner,
+      developer: INVITE.developer,
+      createdAt: INVITE.createdAt,
+    })
+  })
+
+  it('is refused 24 hours after it was made (US-29)', () => {
+    expect(readInvitationCode(INVITE.code, MADE_AT + CODE_LIFETIME_MS - 1)).toHaveProperty('agent')
+    expect(readInvitationCode(INVITE.code, MADE_AT + CODE_LIFETIME_MS)).toEqual({ problem: 'expired' })
+  })
+
+  it.each([
+    ['another developer', (d: any) => ({ ...d, developer: { ...d.developer, email: 'eve@example.com' } })],
+    ['another time', (d: any) => ({ ...d, createdAt: '2030-04-01T10:00:00.000Z' })],
+    ['an added member', (d: any) => ({ ...d, merge: true })],
+    ['no agent proof', ({ agentProof: _, ...d }: any) => d],
+    ['another agent', (d: any) => ({ ...d, agent: INVITE.runner })],
+  ])('is refused with %s', (_, change) => {
+    expect(readInvitationCode(encoded(change(decoded())), NOW)).toEqual({ problem: 'badCode' })
+  })
+
+  it('is refused when the runner signs for an agent that did not', () => {
+    const runner = newThrowawayKey(ed25519.utils.randomSecretKey())
+    const { proof: _, ...document } = decoded()
+    const forged = runner.sign({ ...document, issuer: runner.did }, 'assertionMethod')
+    expect(readInvitationCode(encoded(forged), NOW)).toEqual({ problem: 'badCode' })
+  })
+
+  it.each(['', 'did:web:control.example.org', 'crctl-invite:', 'crctl-invite:!!!'])('is not %p', (code) => {
+    expect(readInvitationCode(code, NOW)).toEqual({ problem: 'badCode' })
+  })
+})
+
+describe('the limits', () => {
+  const build = (over = {}) =>
+    invitationVdc({
+      personaDid: PERSONA,
+      agent: INVITE.agent,
+      plan: 'p',
+      nodes: ['p:7.18', 'p:7.20'],
+      merge: false,
+      until: NOW + 30 * 24 * 3600_000,
+      now: NOW,
+      ...over,
+    })
+
+  it('names each step exactly, merging only when asked, and lasts 7 days at most', () => {
+    const vdc = build()
+    expect(vdc.credentialSubject).toEqual({
+      id: INVITE.agent,
+      delegation: { scope: ['control-room.plan:p', 'control-room.claim:p:7.18', 'control-room.claim:p:7.20'] },
+    })
+    expect(Date.parse(vdc.validUntil) - Date.parse(vdc.validFrom)).toBe(7 * 24 * 3600_000)
+    expect(scopesFor('p', ['p:7.18'], true)).toContain('control-room.merge:p')
+  })
+
+  it.each([[[]], [['q:7.18']], [['p:7.*']]])('refuses the steps %p', (nodes) => {
+    expect(() => build({ nodes })).toThrow()
+  })
+
+  it('says whether the agent took them', () => {
+    const agent = newThrowawayKey(ed25519.utils.randomSecretKey())
+    const grant = signCredential(build({ agent: agent.did }))
+    const theirs = buildVdcAcceptance(grant, NOW)
+    const accepted = agent.sign(theirs as never, 'assertionMethod')
+    expect(acceptanceOf(accepted, grant, agent.did)).toBe('accepted')
+    expect(acceptanceOf(null, grant, agent.did)).toBe('notYet')
+    const other = signCredential(build({ agent: agent.did, merge: true }))
+    expect(acceptanceOf(accepted, other, agent.did)).toBe('doesNotVerify')
+    expect(acceptanceOf(signCredential(theirs), grant, agent.did)).toBe('doesNotVerify')
+    expect(taskDigestMultibase(grant as never)).toBe(theirs.credentialSubject.delegation.accepts)
+  })
+
+  it('reads steps as ranges of neighbours, and offers ends within 7 days', () => {
+    const plan = { id: 'p', name: 'P', steps: ['7.18', '7.19', '7.20', '7.21', '7.22'].map((step) => ({ step })) }
+    expect(stepRanges(plan as never, ['7.18', '7.19', '7.20', '7.22'])).toBe('7.18–7.20, 7.22')
+    expect(stepRanges(plan as never, ['7.21', '7.22'])).toBe('7.21, 7.22')
+    const choices = untilChoices(NOW)
+    expect(Math.max(...choices)).toBeLessThanOrEqual(NOW + 7 * 24 * 3600_000)
+    expect(Math.min(...choices)).toBeGreaterThan(NOW)
+  })
+})
+
+describe('the consent request', () => {
+  const grant = { state: 'asked' as const, client: CLIENT, vta: VTA, thread: THREAD, number: INVITE.number }
+  const found = (over = {}, changed: object = {}) =>
+    findInvitationConsent([consentRequest(NOW, over)], { ...grant, ...changed }, NOW)
+  const read = (effects: unknown[]) => readInvitationConsent(consentRequest(NOW, { effects } as never), grant, NOW)
+
+  it('is matched by client, thread and number', () => {
+    expect(found()).toBeDefined()
+    expect(found({ requester: 'did:key:zOther' })).toBeUndefined()
+    expect(found({ parentThreadId: 'urn:uuid:other' })).toBeUndefined()
+    expect(found({ status: 'approved' })).toBeUndefined()
+    expect(found({}, { number: '0000' })).toBeUndefined()
+    expect(found({ forAgent: { agentDid: 'did:key:zX', asker: 'x' } })).toBeUndefined()
+  })
+
+  const base = consentEffects(NOW + 3600_000) as any[]
+  const swap = (kind: string, detail: object) =>
+    base.map((e) => (e.kind === kind ? { ...e, detail: { ...e.detail, ...detail } } : e))
+
+  it('is approved only when it asks for the empty category and nothing else', () => {
+    expect(read(base)).toMatchObject({ id: 'consent-1', persistenceOffered: true })
+    expect(read(swap('hcpCategory', { category: 'https://hcp.example/category/contacts' }))).toBeUndefined()
+    expect(read(swap('hcpCategory', { actions: ['read', 'write'] }))).toBeUndefined()
+    expect(read(swap('hcpPurpose', { purpose: 'https://hcp.example/purpose/other' }))).toBeUndefined()
+    expect(read([...base, { kind: 'hcpOnwardSharing', summary: 'x', detail: {} }])).toBeUndefined()
+    expect(read([...base, { kind: 'hcpCategory', summary: 'x', detail: {} }])).toBeUndefined()
+    expect(read(swap('hcpGrantTerm', { persistence: 'persistent' }))).toBeUndefined()
+    expect(read(swap('hcpGrantTerm', { expiresAt: new Date(NOW + 48 * 3600_000).toISOString() }))).toBeUndefined()
+  })
+})
+
+it('has the invite words in French and Portuguese, with the same placeholders', () => {
+  const holes = (words: Record<string, string>) =>
+    Object.fromEntries(Object.entries(words).map(([k, v]) => [k, (v.match(/\{\{\w+\}\}/g) ?? []).sort()]))
+  expect(holes(fr.ControlRoom.Invite)).toEqual(holes(en.ControlRoom.Invite))
+  expect(holes(ptBr.ControlRoom.Invite)).toEqual(holes(en.ControlRoom.Invite))
+})

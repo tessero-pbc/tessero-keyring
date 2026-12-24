@@ -13,6 +13,7 @@ import AgentDetailsScreen from '../screens/agents/AgentDetailsScreen'
 import AgentMemoriesScreen from '../screens/agents/AgentMemoriesScreen'
 import ControlRoom from '../modules/control-room/screens/ControlRoom'
 import ControlRoomAgent from '../modules/control-room/screens/ControlRoomAgent'
+import InviteAgent from '../modules/control-room/screens/InviteAgent'
 import { useControlRoomEnabled } from '../modules/control-room/useControlRoom'
 import AiAgentsWithRequests from '../screens/agents/AiAgentsWithRequests'
 import MemoryItemsScreen from '../screens/agents/MemoryItemsScreen'
@@ -216,6 +217,11 @@ const MyAgentStack: React.FC<MyAgentStackProps> = ({ route, navigation }) => {
               title: route.params.agentId,
               ...ScreenOptionsDictionary[Screens.ControlRoomAgent],
             })}
+          />
+          <Stack.Screen
+            name={Screens.ControlRoomInvite}
+            component={InviteAgent}
+            options={{ title: t('ControlRoom.Invite.Title'), ...ScreenOptionsDictionary[Screens.ControlRoomInvite] }}
           />
         </>
       ) : null}

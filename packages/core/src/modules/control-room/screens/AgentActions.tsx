@@ -4,6 +4,7 @@
  *
  * @module control-room/screens/AgentActions
  */
+import { useAgent } from '@bifold/react-hooks'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, View } from 'react-native'
@@ -11,9 +12,13 @@ import { ActivityIndicator, Pressable, View } from 'react-native'
 import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
+import { HCP_GRANTS_REVOKE } from '../../connected-agents/hcp/types'
+import { callHcp } from '../../connected-agents/hcp/vtaPort'
 import type { ControlRoomAgent } from '../client'
 import { CONTROL_ROOM_TYPE_AUTHORITY } from '../constants'
 import { controlRoom, ControlRoomState, RequestNotice } from '../controller'
+import type { KeptInvitation } from '../invite/api'
+import { controlRoomVtaPort } from '../invite/ports'
 import type { AgentAction } from '../requests'
 import { ageOf } from '../status'
 
@@ -32,13 +37,17 @@ interface ConfirmProps {
   asking: Asking
   agent: ControlRoomAgent
   origin?: string
+  /** Of an invited agent: revoking it also ends its permission at the person's VTA. */
+  invitation?: KeptInvitation
   onDone: () => void
 }
 
 /** The sheet before an action: what the person reads here is what is then signed. */
-export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, onDone }) => {
+export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, invitation, onDone }) => {
   const { t } = useTranslation()
+  const { agent: wallet } = useAgent()
   const [notOpened, setNotOpened] = useState(false)
+  const [permission, setPermission] = useState<'ending' | 'ended' | 'notEnded' | 'notConfirmed'>()
   const step = stepOf(agent)
   const keys = {
     pause: { ask: 'ControlRoom.PauseAsk', will: 'ControlRoom.PauseWill', go: 'ControlRoom.Pause' },
@@ -46,10 +55,29 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, o
     revoke: { ask: 'ControlRoom.RevokeAsk', will: 'ControlRoom.RevokeWill', go: 'ControlRoom.OpenOnBoard' },
   }[asking]
 
+  // The grant this phone approved, still standing at the person's VTA.
+  const grant = invitation?.hcp && invitation.hcp.state !== 'ended' && invitation.hcp.grantId ? invitation.hcp : null
+
+  /** At once, ahead of the board's own Revoke (§3.16 step 5). False when the person did not pass the check. */
+  const endPermission = async (): Promise<boolean> => {
+    if (!grant || !wallet || permission === 'ended' || permission === 'notEnded') return true
+    setPermission('ending')
+    const owner = await controlRoom.ownerCheck(t('ControlRoom.Invite.RevokePrompt', { agent: agent.id }))
+    if (!owner.ok) {
+      setPermission('notConfirmed')
+      return false
+    }
+    const outcome = await callHcp(controlRoomVtaPort(wallet, grant.vta), HCP_GRANTS_REVOKE, { grantId: grant.grantId })
+    setPermission(outcome.ok ? 'ended' : 'notEnded')
+    return true
+  }
+
   const go = async () => {
     if (asking === 'revoke') {
-      if (await openBoard(origin, '/agents')) return onDone()
-      return setNotOpened(true)
+      if (permission === 'ending' || !(await endPermission())) return
+      // With a grant to end, the sheet stays to say what became of it.
+      if (!(await openBoard(origin, '/agents'))) return setNotOpened(true)
+      return grant ? undefined : onDone()
     }
     onDone()
     void controlRoom.request(asking, agent.id, t('ControlRoom.ResumePrompt', { agent: agent.id, step }))
@@ -65,9 +93,15 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, o
       <ThemedText style={styles.text}>{t(keys.will)}</ThemedText>
       {asking === 'revoke' ? (
         <>
+          {invitation ? <ThemedText style={styles.text}>{t('ControlRoom.Invite.PermissionEnds')}</ThemedText> : null}
           <ThemedText style={styles.muted}>{t('ControlRoom.DoneOnBoard')}</ThemedText>
           <ThemedText style={styles.muted}>{t('ControlRoom.RevokeNotYet')}</ThemedText>
         </>
+      ) : null}
+      {permission && permission !== 'ending' ? (
+        <ThemedText style={styles.text} accessibilityRole="alert">
+          {t(PERMISSION_WORDS[permission])}
+        </ThemedText>
       ) : null}
       {notOpened ? (
         <ThemedText style={styles.text} accessibilityRole="alert">
@@ -78,6 +112,12 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, o
       {actionButton(t('ControlRoom.Cancel'), onDone, 'ControlRoomActionCancel', ButtonType.Secondary)}
     </View>
   )
+}
+
+const PERMISSION_WORDS = {
+  ended: 'ControlRoom.Invite.PermissionRevoked',
+  notEnded: 'ControlRoom.Invite.PermissionNotRevoked',
+  notConfirmed: 'ControlRoom.NotConfirmed',
 }
 
 interface Props {

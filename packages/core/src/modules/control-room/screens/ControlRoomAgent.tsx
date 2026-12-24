@@ -15,7 +15,9 @@ import { ageOf, clockTime, phaseKey, wordKey } from '../status'
 import { useControlRoomPolling } from '../useControlRoom'
 
 import { AgentActions, Asking, ConfirmAction } from './AgentActions'
+import { InvitationLimits, REVOKED } from './InvitationLimits'
 import { styles } from './styles'
+import { useInvitation } from './useInvitation'
 
 const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.ControlRoomAgent>> = ({
   navigation,
@@ -25,6 +27,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
   const { state, enabled } = useControlRoomPolling()
   const agent = state.status?.agents.find((a) => a.id === route.params.agentId)
   const [asking, setAsking] = useState<Asking>()
+  const invitation = useInvitation(agent?.agentDid, state.role)
   // An agent that stopped is no longer listed, and a person taken off the roster sees no status: back to the list.
   const gone = !enabled || state.step === 'notOnRoster' || (!!state.status && !agent)
 
@@ -40,6 +43,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
         asking={asking}
         agent={agent}
         origin={state.connection?.origin}
+        invitation={invitation}
         onDone={() => setAsking(undefined)}
       />
     )
@@ -70,7 +74,8 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
         t('ControlRoom.Where', { developer: agent.developer, machine: agent.machine })
       )}
       {age ? line(t('ControlRoom.LastPushLabel'), t(age.key, age.values)) : null}
-      <AgentActions agent={agent} state={state} onAsk={setAsking} />
+      {invitation ? <InvitationLimits invitation={invitation} /> : null}
+      {invitation?.problem === REVOKED ? null : <AgentActions agent={agent} state={state} onAsk={setAsking} />}
     </ScrollView>
   )
 }
