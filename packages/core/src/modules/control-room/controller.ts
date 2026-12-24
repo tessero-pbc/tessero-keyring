@@ -72,6 +72,8 @@ export type RequestNotice =
   | { kind: 'unreachable'; maybeSent?: boolean }
   /** The runner did not take it up. */
   | { kind: 'noEffect' }
+  /** The agent was started by hand: it cannot be paused or resumed from here. */
+  | { kind: 'handStarted' }
   /** The request's time ran out: with no answer from the runner, or with one the board does not show. */
   | { kind: 'noAnswer' | 'notShown' }
   | { kind: 'refused'; message: string }
@@ -444,7 +446,7 @@ export class ControlRoomController {
         outcome = await sendRequest(this.deps, stored, signed)
       } catch {
         // The reply was lost, and the request may not have been: ask once.
-        const known = await this.askAbout(id, agentId)
+        const known = await this.askAbout(id, agentId, action)
         if (!known) return fail({ kind: 'unreachable', maybeSent: true })
         outcome = known.kind === 'received' ? { kind: 'received' } : known
       }
@@ -463,9 +465,9 @@ export class ControlRoomController {
     if (epoch === this.epoch) this.setRequest(agentId, undefined)
   }
 
-  private async askAbout(id: string, agentId: string): Promise<RequestOutcome | undefined> {
+  private async askAbout(id: string, agentId: string, action: AgentAction): Promise<RequestOutcome | undefined> {
     if (!this.stored || !this.session) return undefined
-    return getRequest(this.deps, this.stored, this.session.accessToken, id, agentId).catch(() => undefined)
+    return getRequest(this.deps, this.stored, this.session.accessToken, id, agentId, action).catch(() => undefined)
   }
 
   /** A request can be refused after it is received (no such run), and only the runner knows what became of it. */
@@ -473,7 +475,7 @@ export class ControlRoomController {
     const sent = this.state.requests?.[agentId]
     // The runner's first answer stands: there is nothing more to ask for.
     if (sent?.stage !== 'received' || !sent.id || sent.result) return
-    const outcome = await this.askAbout(sent.id, agentId)
+    const outcome = await this.askAbout(sent.id, agentId, sent.action)
     if (epoch !== this.epoch || this.state.requests?.[agentId]?.id !== sent.id || !outcome) return
     const { action } = sent
     if (outcome.kind !== 'received') return this.setRequest(agentId, { action, stage: 'failed', notice: outcome })

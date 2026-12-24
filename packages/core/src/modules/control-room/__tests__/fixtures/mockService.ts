@@ -90,6 +90,8 @@ export class MockControlRoom {
    * (`undefined`, the default); `null` is "not answered yet".
    */
   public runnerResult?: { state: string; changed: boolean } | null
+  /** The runs are of a hand-started agent: the queueing answer and `runs` as the service sends them. */
+  public handStarted = false
   /** `POST /requests` takes the request and the reply is lost. */
   public loseReply = false
   /** Every request: the URL, and the document posted. */
@@ -137,13 +139,20 @@ export class MockControlRoom {
       const state = this.outcome?.state ?? 'done'
       const runIds: string[] = taken?.payload.target.runIds ?? []
       // 7.21: the queueing answer says `changed: true` of each run before any runner has acted.
-      const queued = { runs: runIds.map((runId) => ({ runId, state: 'working', changed: true })) }
+      const queued = { runs: runIds.map((runId) => ({ runId, state: 'working', changed: !this.handStarted })) }
       return json(url, {
         id,
         state,
         response: { payload: this.outcome?.payload ?? queued },
-        ...(this.runnerResult !== undefined
-          ? { runs: runIds.map((runId) => ({ runId, result: this.runnerResult })) }
+        ...(this.runnerResult !== undefined || this.handStarted
+          ? {
+              runs: runIds.map((runId) => ({
+                runId,
+                ignored: this.handStarted ? 'hand-started' : null,
+                expired: false,
+                result: this.runnerResult ?? null,
+              })),
+            }
           : {}),
       })
     }

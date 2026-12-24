@@ -30,6 +30,10 @@ export type RequestOutcome =
   | { kind: 'received'; result?: RunnerResult }
   | { kind: 'refused'; code: string; message: string }
   | { kind: 'expired' }
+  /** A hand-started agent: it cannot be paused or resumed from here, whatever is answered for it. */
+  | { kind: 'handStarted' }
+  /** A resume of an agent that has already paused: it does not restart. */
+  | { kind: 'noEffect' }
   /** Nothing changed: somebody had done it. */
   | { kind: 'already'; by?: string; at?: string }
 
@@ -131,16 +135,18 @@ function resultOf(runs: unknown, runId: string): RunnerResult | undefined {
 /**
  * What became of a request for one run, or undefined when the service does not tell (it does not know the request).
  *
- * The runner's answer is read from `runs: [{runId, result}]` beside `response`. The service at step 7.21 does not send
- * it, so there a request stays `received` with no `result`. Its `response.payload.runs[].changed` is written when the
- * request is queued, before any runner has acted: it is never read as an effect.
+ * The runner's answer is read from `runs: [{runId, ignored, result}]` beside `response`. A service that does not send it
+ * leaves a request `received` with no `result`. `ignored: 'hand-started'` settles it at once. `response.payload.runs[]`
+ * is written when the request is queued, before any runner has acted: it is never read as an effect, only as none
+ * (`changed: false`).
  */
 export async function getRequest(
   deps: Deps,
   service: ControlRoomService,
   accessToken: string,
   id: string,
-  runId: string
+  runId: string,
+  action?: AgentAction
 ): Promise<RequestOutcome | undefined> {
   const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/requests/${encodeURIComponent(id)}`, {
     headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
@@ -149,6 +155,10 @@ export async function getRequest(
   if (body?.id !== id) return undefined
   const payload = body.response?.payload
   if (body.state === 'refused') return refusalOf(payload)
+  const ofRun = (list: unknown) => (Array.isArray(list) ? list.find((r: any) => r?.runId === runId) : undefined)
+  if (ofRun(body.runs)?.ignored === 'hand-started') return { kind: 'handStarted' }
+  const queued = ofRun(payload?.runs)
+  if (action === 'resume' && queued?.state === 'paused' && queued.changed === false) return { kind: 'noEffect' }
   const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
   const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
   return unchanged

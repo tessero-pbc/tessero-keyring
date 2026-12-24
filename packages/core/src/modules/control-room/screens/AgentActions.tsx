@@ -105,6 +105,8 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
         return t('ControlRoom.NotConfirmed')
       case 'noEffect':
         return t(action === 'pause' ? 'ControlRoom.CantPause' : 'ControlRoom.CantResume')
+      case 'handStarted':
+        return t('ControlRoom.HandStartedCannot')
       case 'noAnswer':
         return t(action === 'pause' ? 'ControlRoom.NoAnswerPause' : 'ControlRoom.NoAnswerResume')
       case 'notShown':

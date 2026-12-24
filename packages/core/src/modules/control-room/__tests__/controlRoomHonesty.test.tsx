@@ -143,6 +143,32 @@ describe('a request is only sent until its runner answers', () => {
   })
 
   it.each([
+    ['Pause' as const, RUN, null],
+    ['Pause' as const, RUN, { state: 'working', changed: false }],
+    ['Resume' as const, 'agent-9', null],
+  ])('says a hand-started agent cannot be reached by a %s', async (action, agentId, result) => {
+    service.handStarted = true
+    service.runnerResult = result
+    const tree = await openAgent(agentId)
+    await confirm(tree, action)
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    shows(tree, 'ControlRoom.HandStartedCannot')
+    lacks(tree, 'ControlRoom.AlreadyDone ControlRoom.Pause')
+    expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
+  })
+
+  it('says a resume of an agent that has already paused does not restart it, before any runner answers', async () => {
+    service.outcome = {
+      state: 'done',
+      payload: { runs: [{ runId: 'agent-9', state: 'paused', changed: false }] },
+    }
+    const tree = await openAgent('agent-9')
+    await confirm(tree, 'Resume')
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    shows(tree, 'ControlRoom.CantResume')
+  })
+
+  it.each([
     ['Pause' as const, RUN, 'ControlRoom.NoAnswerPause'],
     ['Resume' as const, 'agent-9', 'ControlRoom.NoAnswerResume'],
   ])('says so when a %s is not answered in time', async (action, agentId, line) => {
