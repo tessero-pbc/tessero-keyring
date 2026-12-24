@@ -48,6 +48,11 @@ vti() {
 }
 messaging() {
   at mediator affinidi/affinidi-messaging-mediator "$MED_SHA"; cd "$SRC/mediator"
+  # LAB ONLY: a phone's did:peer names the mediator's host 7 times over, and a quick tunnel's long random host takes it
+  # past the resolver's default 1000 bytes (1123 measured; ngrok's 27-character host gives 974). The VTA allows more too.
+  local cfg=crates/affinidi-messaging-mediator/src/common/config/mod.rs
+  sed -i 's/^    let mut config = DIDCacheConfigBuilder::default()$/&\n        .with_max_did_size_in_bytes(4096)/' "$cfg"
+  [ "$(grep -c 'with_max_did_size_in_bytes(4096)' "$cfg")" = 1 ]
   cargo build --locked -p affinidi-messaging-mediator
   cargo build --locked -p affinidi-messaging-mediator-setup --no-default-features
   cp target/debug/{mediator,mediator-setup} crates/affinidi-messaging-mediator/conf/atm-functions.lua "$LAB/bin/"
@@ -70,7 +75,13 @@ app() {
   ./gradlew assembleDebug --write-locks -PreactNativeArchitectures=x86_64 --console=plain
   unzip -l "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" | grep assets/index.android.bundle
 }
-e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund; }
+e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund; command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }; }
+# The emulator's own recordings are ~1.3 MB a second. The large original goes only once its small copy plays.
+videos() {
+  local f o; for f in "$LOGS"/run/*.webm; do [ -e "$f" ] || continue; o=${f%.webm}.mp4
+    ffmpeg -nostdin -v error -y -i "$f" -vf 'fps=15,scale=540:-2' -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart "$o" && ffprobe -v error "$o" && rm "$f"
+  done; ls -la "$LOGS/run"
+}
 boot() {
   nohup emulator -avd Pixel_8_API_33 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -dns-server 8.8.8.8,1.1.1.1 > "$LOGS/emulator.log" 2>&1 &
   timeout 300 adb -s emulator-5554 wait-for-device
@@ -98,4 +109,5 @@ node agent-pay/run-agent-pay.mjs 2>&1 | tee "$LOGS/runner.log" || rc=$?
 echo "[time] cases: $((SECONDS - s)) s (exit $rc)"
 adb -s emulator-5554 logcat -d > "$LOGS/logcat.txt" 2>/dev/null || true
 cp -r "$STACK/logs" "$LOGS/stack" || true
+step videos videos || true
 exit $rc

@@ -338,7 +338,11 @@ const CASE = {
       await cont.click();
       await handleBiometricConfirmIfPresent(driver, { appearWithin: 6000 });
     }
-    await waitForTestId(driver, "InvitedShare", 240000);
+    // The app says so on the same page when it could not make the identity: no reason to wait out the four minutes.
+    for (const until = Date.now() + 240000; !(await existsTestId(driver, "InvitedShare", 2000)); ) {
+      if (await existsTestId(driver, "InvitedErrorCard", 300)) throw new Error(`the app could not make the identity: "${await textOf("InvitedError").catch(() => "")}"`);
+      if (Date.now() > until) throw new Error("no identity to share after 240 s");
+    }
     await (await scrollToTestId(driver, "InvitedDetailsToggle", 6)).click();
     await scrollToTestId(driver, "InvitedPersonaDid", 4).catch(() => undefined);
     const persona = await textOf("InvitedPersonaDid");
