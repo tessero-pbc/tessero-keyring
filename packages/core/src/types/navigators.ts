@@ -117,7 +117,7 @@ export enum Screens {
   CommunityMembers = 'Community members',
   CommunityCard = 'Your community card',
   CommunityMemberCard = 'Member card',
-  // Agent payments (docs/plans/agent-payments-plan.md §6), reached only with its developer switch on.
+  // Agent payments (agent-payments-plan.md §6), reached only with its developer switch on.
   ApprovalDevices = 'Payments',
   AddPaymentPhone = 'Add payment phone',
   ApprovePayment = 'Approve a payment',

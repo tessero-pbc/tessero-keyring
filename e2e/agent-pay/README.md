@@ -1,6 +1,6 @@
 # Agent payments e2e (iOS simulator, recorded)
 
-Proves `docs/plans/agent-payments-plan.md` §6.1 Flows A, B, C and E on an iOS simulator against a lab built
+Proves `agent-payments-plan.md` §6.1 Flows A, B, C and E on an iOS simulator against a lab built
 from VTI `payments`, with a video of every case. The videos are the results.
 
 - `lab/pay-lab.sh`: the lab. A member's VTA, a community VTA (simulated rail) with its VTC
