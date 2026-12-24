@@ -50,6 +50,7 @@ messaging() {
   at mediator affinidi/affinidi-messaging-mediator "$MED_SHA"; cd "$SRC/mediator"
   # LAB ONLY: a phone's did:peer names the mediator's host 7 times over, and a quick tunnel's long random host takes it
   # past the resolver's default 1000 bytes (1123 measured; ngrok's 27-character host gives 974). The VTA allows more too.
+  # The mediator does this itself from v0.71.0 (its #484, the same 4096): drop these lines when MED_SHA moves there.
   local cfg=crates/affinidi-messaging-mediator/src/common/config/mod.rs
   sed -i 's/^    let mut config = DIDCacheConfigBuilder::default()$/&\n        .with_max_did_size_in_bytes(4096)/' "$cfg"
   [ "$(grep -c 'with_max_did_size_in_bytes(4096)' "$cfg")" = 1 ]
