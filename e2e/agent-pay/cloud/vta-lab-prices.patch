@@ -1,0 +1,35 @@
+diff --git a/vta-service/src/operations/payments.rs b/vta-service/src/operations/payments.rs
+index a84bac4fd..42b480285 100644
+--- a/vta-service/src/operations/payments.rs
++++ b/vta-service/src/operations/payments.rs
+@@ -139,6 +139,30 @@ impl PaymentsState {
+             );
+             let rail = Arc::new(SimulatedRail::new());
+             let seller = Arc::new(SimulatedSeller::new(rail.clone(), crate::clock::now()));
++            // LAB ONLY (Tessero agent-pay e2e lab, not upstream): the simulated seller sells only
++            // what a test priced, and a running daemon has no test. VTA_LAB_SIM_PRICES prices it:
++            // "<https target>|<minor units>|<CUR>|<description>" items joined by ';'.
++            if let Ok(spec) = std::env::var("VTA_LAB_SIM_PRICES") {
++                for item in spec.split(';').filter(|s| !s.trim().is_empty()) {
++                    let parts: Vec<&str> = item.splitn(4, '|').collect();
++                    if let [target, amount, cur, desc] = parts.as_slice() {
++                        match (
++                            amount.trim().parse::<u64>(),
++                            vta_payments::money::Currency::new(cur.trim()),
++                        ) {
++                            (Ok(a), Ok(c)) => {
++                                seller.set_price(
++                                    target.trim(),
++                                    vta_payments::money::Money::new(a, c),
++                                    desc.trim(),
++                                );
++                                tracing::warn!("[payments] LAB price: {} = {} {}", target.trim(), a, cur.trim());
++                            }
++                            _ => tracing::warn!("[payments] LAB price ignored: {item}"),
++                        }
++                    }
++                }
++            }
+             simulated_seller = Some(seller.clone());
+             // A seller's DID still goes over the seller Trust Tasks.
+             let checkout = ByTarget::new(
