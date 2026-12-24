@@ -20,11 +20,12 @@ import { endOf } from '../screens/inviteWords'
 
 import { CLIENT, consentEffects, consentRequest, INVITE, MADE_AT, NOW, THREAD, VTA } from './fixtures/mockInvites'
 import { PERSONA, signCredential } from './fixtures/mockService'
+import lengths from './fixtures/serviceInvitationCodes.json'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
 const decoded = () =>
-  JSON.parse(TypedArrayEncoder.toUtf8String(TypedArrayEncoder.fromBase64(INVITE.code.slice('crctl-invite:'.length))))
+  JSON.parse(TypedArrayEncoder.toUtf8String(TypedArrayEncoder.fromBase64Url(INVITE.code.slice('crctl-invite:'.length))))
 const encoded = (document: unknown) => `crctl-invite:${Buffer.from(jcsCanonicalize(document)).toString('base64url')}`
 
 describe('the invitation code', () => {
@@ -34,6 +35,19 @@ describe('the invitation code', () => {
       runner: INVITE.runner,
       developer: INVITE.developer,
       createdAt: INVITE.createdAt,
+    })
+  })
+
+  // unpadded base64 is 0, 2 or 3 characters past a multiple of 4, never 1: these are all the lengths a code can have
+  it("has a code of the service's own for every length remainder", () => {
+    expect(lengths.codes.map(({ code }) => code.slice('crctl-invite:'.length).length % 4)).toEqual([0, 2, 3])
+  })
+
+  it.each(lengths.codes)('reads a code whatever its length (remainder $remainder)', ({ code, name }) => {
+    expect(readInvitationCode(code, Date.parse(lengths.createdAt) + 1000)).toMatchObject({
+      agent: lengths.agent,
+      runner: lengths.runner,
+      developer: { name },
     })
   })
 
