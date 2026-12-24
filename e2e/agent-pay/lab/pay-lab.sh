@@ -128,6 +128,18 @@ ngrok_up() {
 }
 down_tunnels() { for f in "$TUN"/*.pid; do [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null && echo "  stopped tunnel $(basename "$f" .pid)"; rm -f "$f"; done; }
 
+wait_named() { # host...: until each fresh quick tunnel's name exists. Asked over HTTPS, not through this machine's
+  # resolver: that one remembers "no such name" for a minute (the zone's negative TTL), and a VTA that looked itself up
+  # too early was then not on its mediator when the lab first needed it.
+  local h; for h in "$@"; do
+    for _ in $(seq 1 90); do
+      curl -s -m 6 -H 'accept: application/dns-json' "https://1.1.1.1/dns-query?name=$h&type=A" 2>/dev/null | grep -q '"Answer"' && continue 2
+      sleep 2
+    done
+    die "$h never got an address"
+  done
+}
+
 wait_public() { # host: a fresh quick tunnel's name takes a little while to resolve and route
   for _ in $(seq 1 60); do
     code=$(curl -s -m 6 -o /dev/null -w '%{http_code}' "https://$1/" 2>/dev/null || true)
@@ -203,6 +215,7 @@ up() {
     MED_HOST=$(tunnel mediator $MED_PORT); DIDS_HOST=$(tunnel dids $DIDS_PORT)
     MEMBER_HOST=$(tunnel member $MEMBER_PORT); COMMUNITY_HOST=$(tunnel community $COMMUNITY_PORT)
     VTC_HOST=$(tunnel vtc $VTC_PORT)
+    wait_named "$MED_HOST" "$DIDS_HOST" "$MEMBER_HOST" "$COMMUNITY_HOST" "$VTC_HOST"
   fi
   echo "  mediator=$MED_HOST dids=$DIDS_HOST member=$MEMBER_HOST community=$COMMUNITY_HOST vtc=$VTC_HOST"
 
@@ -299,8 +312,14 @@ EOF
     "$PNM_BIN" setup continue "$n" --vta-did "$did" > "$STACK/logs/pnm-$n-continue.log" 2>&1 \
       || { tail -20 "$STACK/logs/pnm-$n-continue.log" >&2; die "pnm setup continue $n failed"; }
     # A sealed VTA takes no offline commands: the DID host is registered online, through pnm.
-    "$PNM_BIN" --vta "$n" did-mgmt servers add --id dids --did "$DIDS_DID" --label "pay-lab DID host" \
-      > "$STACK/logs/$n-servers.log" 2>&1 || { tail -8 "$STACK/logs/$n-servers.log" >&2; die "registering the DID host on $n failed"; }
+    # Asked again for up to two minutes: a VTA still connecting to its mediator cannot be reached yet.
+    local ok="" ; for _ in $(seq 1 12); do
+      "$PNM_BIN" --vta "$n" did-mgmt servers add --id dids --did "$DIDS_DID" --label "pay-lab DID host" \
+        > "$STACK/logs/$n-servers.log" 2>&1 && { ok=1; break; }
+      grep -q "would not accept messages" "$STACK/logs/$n-servers.log" || break
+      sleep 10
+    done
+    [ -n "$ok" ] || { tail -8 "$STACK/logs/$n-servers.log" >&2; die "registering the DID host on $n failed"; }
   done
   # LAB SETTING (declared): the app collects its persona's messages itself and does not send
   # vta/collection/claim/0.1 (VTI-NTF-082), so with collection by default on, the member's VTA
