@@ -140,6 +140,25 @@ it('keeps the request waiting when the owner check at Approve does not pass', as
   expect(ports.task).not.toHaveBeenCalled()
 })
 
+it('does not say nothing was sent when the approval was sent and not taken in time', async () => {
+  await atApprove()
+  ports.approvals.decide.mockImplementationOnce(async () => {
+    ports.approvals.fail('consent-1')
+    throw new Error('the VTA did not take the decision within 30 s')
+  })
+  await flow.approve()
+  expect(state()).toEqual({ step: 'failed', why: 'notApproved' })
+  expect(ports.task).not.toHaveBeenCalled()
+})
+
+it('says a grant already given is temporary unless it was kept', async () => {
+  const until = new Date(now + 3600_000).toISOString()
+  service.grant = { ...service.grant, state: 'granted', grantId: 'g', persistent: false, until }
+  await form()
+  await flow.submit('why')
+  expect(state()).toMatchObject({ step: 'done', kept: 'temporary', until: Date.parse(until) })
+})
+
 it('grants nothing on Decline', async () => {
   await atApprove()
   await flow.decline()

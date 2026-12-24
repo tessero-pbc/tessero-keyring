@@ -95,7 +95,6 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, i
         <>
           {invitation ? <ThemedText style={styles.text}>{t('ControlRoom.Invite.PermissionEnds')}</ThemedText> : null}
           <ThemedText style={styles.muted}>{t('ControlRoom.DoneOnBoard')}</ThemedText>
-          <ThemedText style={styles.muted}>{t('ControlRoom.RevokeNotYet')}</ThemedText>
         </>
       ) : null}
       {permission && permission !== 'ending' ? (

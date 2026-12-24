@@ -7,6 +7,7 @@
 import type { Agent } from '@credo-ts/core'
 
 import { vtaAgentApprovalSource } from '../../connected-agents/hcp/approvals'
+import { HCP_GRANTS_REVOKE } from '../../connected-agents/hcp/types'
 import type { HcpVtaPort } from '../../connected-agents/hcp/vtaPort'
 import { vtaVdcSigner } from '../../connected-agents/vdc'
 import { vtaAgent } from '../../trust-tasks/module/vtaAgent'
@@ -14,15 +15,19 @@ import { GenericRecordsIdentityStore } from '../../trust-tasks/module/VtiIdentit
 import { isControlRoomEnabled } from '../controlRoomFlag'
 import { controlRoom } from '../controller'
 
-import type { InvitePorts } from './flow'
+import { HCP_GRANTS_ELECT, InvitePorts } from './flow'
 
 const TASK_TIMEOUT_MS = 30000
+
+/** All this port sends: it works with the HCP developer switch off, so it opens nothing else of HCP. */
+const TASKS: readonly string[] = [HCP_GRANTS_ELECT, HCP_GRANTS_REVOKE]
 
 /** A task this phone sends about its own grants: it never waits for a consent the phone itself would give. */
 export function controlRoomVtaPort(agent: Agent, vtaDid: string): HcpVtaPort {
   return {
     task: async (type, payload) => {
       if (!isControlRoomEnabled()) throw new Error('the control room is switched off')
+      if (!TASKS.includes(type)) throw new Error('not a task of the control room')
       return vtaAgent.withAgentSession(agent, vtaDid, (client) =>
         client.task(type, payload, TASK_TIMEOUT_MS, {}, undefined, { waitForConsent: false })
       )

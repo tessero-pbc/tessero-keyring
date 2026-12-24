@@ -14,7 +14,9 @@ import ptBr from '../../../localization/pt-br/pt-br.json'
 import { CODE_LIFETIME_MS, readInvitationCode } from '../invite/code'
 import { findInvitationConsent, readInvitationConsent } from '../invite/consent'
 import { stepRanges, untilChoices } from '../invite/flow'
-import { acceptanceOf, invitationVdc, scopesFor } from '../invite/vdc'
+import { getInvitation, getPlans } from '../invite/api'
+import { acceptanceOf, invitationVdc, limitsOf, scopesFor } from '../invite/vdc'
+import { endOf } from '../screens/inviteWords'
 
 import { CLIENT, consentEffects, consentRequest, INVITE, MADE_AT, NOW, THREAD, VTA } from './fixtures/mockInvites'
 import { PERSONA, signCredential } from './fixtures/mockService'
@@ -103,12 +105,91 @@ describe('the limits', () => {
   })
 
   it('reads steps as ranges of neighbours, and offers ends within 7 days', () => {
-    const plan = { id: 'p', name: 'P', steps: ['7.18', '7.19', '7.20', '7.21', '7.22'].map((step) => ({ step })) }
+    const plan = { id: 'p', name: 'P', order: ['7.18', '7.19', '7.20', '7.21', '7.22'] }
     expect(stepRanges(plan as never, ['7.18', '7.19', '7.20', '7.22'])).toBe('7.18–7.20, 7.22')
     expect(stepRanges(plan as never, ['7.21', '7.22'])).toBe('7.21, 7.22')
+    // 7.19 is not ticked, so no range spans it
+    expect(stepRanges(plan as never, ['7.18', '7.20', '7.21', '7.22'])).toBe('7.18, 7.20–7.22')
     const choices = untilChoices(NOW)
     expect(Math.max(...choices)).toBeLessThanOrEqual(NOW + 7 * 24 * 3600_000)
     expect(Math.min(...choices)).toBeGreaterThan(NOW)
+  })
+})
+
+describe('what the service says of a plan or an invitation', () => {
+  const service = { endpoint: 'https://control.example.org/api/v1' } as never
+  const answering = (body: unknown) =>
+    ({ fetch: async (url: string) => ({ ok: true, status: 200, url, json: async () => body }) }) as never
+  const row = (step: string, ...nodes: [string, string][]) => ({
+    step,
+    title: step,
+    state: 'Ready',
+    nodes: nodes.map(([id, state]) => ({ id, state })),
+  })
+
+  it('offers only a step whose limits name exactly it, and keeps the others in order', async () => {
+    const steps = [
+      row('7.1', ['p:7.1', 'Ready']),
+      row('7.2', ['p:7.2', 'Merged']),
+      row('7.3', ['p:7.3', 'Ready'], ['p:7.3:port', 'Ready']),
+      row('7.4', ['p:9.9', 'Ready']),
+      row('7.10', ['p:7.10', 'Ready']),
+    ]
+    const [plan] = await getPlans(answering({ plans: [{ id: 'p', name: 'P', areas: [{ steps }] }] }), service, 'token')
+    expect(plan.steps.map((s) => s.step)).toEqual(['7.1', '7.10'])
+    expect(plan.order).toEqual(['7.1', '7.2', '7.3', '7.4', '7.10'])
+    expect(stepRanges(plan, ['7.1', '7.10'])).toBe('7.1, 7.10')
+  })
+
+  const vdc = signCredential(
+    invitationVdc({
+      personaDid: PERSONA,
+      agent: INVITE.agent,
+      plan: 'p',
+      nodes: ['p:7.18'],
+      merge: true,
+      until: NOW + 48 * 3600_000,
+      now: NOW,
+    })
+  )
+  const hcp = { state: 'granted', client: CLIENT, vta: VTA, thread: THREAD, number: INVITE.number, grantId: 'g' }
+  const body = { agent: INVITE.agent, vdc, limits: { plan: 'p', nodes: ['p:1'], merge: false }, acceptance: null, hcp }
+  const read = (over: object) => getInvitation(answering({ ...body, ...over }), service, 'token', INVITE.agent)
+
+  it('shows the limits the credential states, not those the service says', async () => {
+    expect(await read({})).toMatchObject({ plan: 'p', nodes: ['p:7.18'], merge: true, validUntil: vdc.validUntil })
+    const sooner = new Date(NOW + 3600_000).toISOString()
+    const later = new Date(NOW + 99 * 3600_000).toISOString()
+    expect((await read({ limits: { validUntil: sooner } }))?.validUntil).toBe(sooner)
+    expect((await read({ limits: { validUntil: later } }))?.validUntil).toBe(vdc.validUntil)
+    expect(await read({ vdc: { ...vdc, credentialSubject: { ...vdc.credentialSubject, id: INVITE.runner } } })).toBe(
+      undefined
+    )
+  })
+
+  it('is read by another maintainer, who is given no grant to end', async () => {
+    const theirs = await read({ hcp: { ...hcp, thread: null, number: null } })
+    expect(theirs).toMatchObject({ withHcp: true, nodes: ['p:7.18'] })
+    expect(theirs?.hcp).toBeUndefined()
+    expect((await read({}))?.hcp).toMatchObject({ grantId: 'g' })
+    expect(await read({ hcp: false })).toMatchObject({ withHcp: false, hcp: undefined })
+  })
+
+  it('takes no limits from a grant with a scope it does not know', () => {
+    const scoped = (scope: string[]) => ({
+      ...vdc,
+      credentialSubject: { id: INVITE.agent, delegation: { scope } },
+    })
+    const known = ['control-room.plan:p', 'control-room.claim:p:7.18']
+    expect(limitsOf(scoped(known), INVITE.agent)).toMatchObject({ nodes: ['p:7.18'], merge: false })
+    expect(limitsOf(scoped([...known, 'control-room.admin:p']), INVITE.agent)).toBeUndefined()
+    expect(limitsOf(scoped([...known, 'control-room.claim:q:1']), INVITE.agent)).toBeUndefined()
+    expect(limitsOf(scoped(['control-room.plan:p']), INVITE.agent)).toBeUndefined()
+  })
+
+  it('says the time an end falls at, unless it is the end of the day', () => {
+    expect(endOf(new Date(2030, 3, 2, 23, 59, 59).getTime(), 'en')).not.toMatch(/:/)
+    expect(endOf(new Date(2030, 3, 2, 10, 5).getTime(), 'en')).toMatch(/10:05/)
   })
 })
 
@@ -138,6 +219,8 @@ describe('the consent request', () => {
     expect(read(swap('hcpPurpose', { purpose: 'https://hcp.example/purpose/other' }))).toBeUndefined()
     expect(read([...base, { kind: 'hcpOnwardSharing', summary: 'x', detail: {} }])).toBeUndefined()
     expect(read([...base, { kind: 'hcpCategory', summary: 'x', detail: {} }])).toBeUndefined()
+    expect(read([...base, base.find((e) => e.kind === 'hcpPurpose')])).toBeUndefined()
+    expect(read(base.filter((e) => e.kind !== 'hcpPurpose'))).toBeUndefined()
     expect(read(swap('hcpGrantTerm', { persistence: 'persistent' }))).toBeUndefined()
     expect(read(swap('hcpGrantTerm', { expiresAt: new Date(NOW + 48 * 3600_000).toISOString() }))).toBeUndefined()
   })

@@ -143,6 +143,7 @@ describe('inviting (US-27)', () => {
     fireEvent.press(tree.getByTestId(id('ControlRoomInviteApproveButton')))
     await waitFor(() => tree.getByTestId(id('ControlRoomInviteDone')))
     expect(tree.getByText('ControlRoom.Invite.ConfirmOnBoard')).toBeTruthy()
+    expect(tree.queryByText('ControlRoom.Invite.ConfirmNotYet')).toBeNull()
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
     fireEvent.press(tree.getByTestId(id('ControlRoomInviteOpenBoard')))
     expect(open).toHaveBeenCalledWith('https://control.example.org/agents')

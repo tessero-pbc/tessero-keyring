@@ -13,7 +13,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import type { KeptInvitation } from '../invite/api'
 import { acceptanceOf } from '../invite/vdc'
 
-import { dayOf } from './inviteWords'
+import { endOf } from './inviteWords'
 import { styles } from './styles'
 
 /** The service's own word for a revoked agent. */
@@ -27,7 +27,7 @@ const ACCEPTANCE = {
 
 export const InvitationLimits: React.FC<{ invitation: KeptInvitation }> = ({ invitation }) => {
   const { t, i18n } = useTranslation()
-  const { plan, nodes, merge, validUntil, acceptance, vdc, agent, problem, hcp } = invitation
+  const { plan, nodes, merge, validUntil, acceptance, vdc, agent, problem, withHcp } = invitation
   const steps = nodes
     .map((node) => node.slice(plan.length + 1))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
@@ -38,11 +38,11 @@ export const InvitationLimits: React.FC<{ invitation: KeptInvitation }> = ({ inv
       <ThemedText style={styles.text}>
         {t(merge ? 'ControlRoom.Invite.LimitsMerge' : 'ControlRoom.Invite.Limits', {
           steps,
-          date: dayOf(Date.parse(validUntil), i18n?.language),
+          date: endOf(Date.parse(validUntil), i18n?.language),
         })}
       </ThemedText>
       <ThemedText style={styles.muted}>{t(ACCEPTANCE[acceptanceOf(acceptance, vdc, agent)])}</ThemedText>
-      {hcp ? null : <ThemedText style={styles.muted}>{t('ControlRoom.Invite.WithoutHcp')}</ThemedText>}
+      {withHcp ? null : <ThemedText style={styles.muted}>{t('ControlRoom.Invite.WithoutHcp')}</ThemedText>}
     </View>
   )
 }

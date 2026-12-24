@@ -299,6 +299,7 @@ describe('ConnectedAgents words', () => {
       'modules/control-room/invite/flow.ts -> hcp/vtaPort',
       'modules/control-room/invite/flow.ts -> vdc',
       'modules/control-room/invite/ports.ts -> hcp/approvals',
+      'modules/control-room/invite/ports.ts -> hcp/types',
       'modules/control-room/invite/ports.ts -> hcp/vtaPort',
       'modules/control-room/invite/ports.ts -> vdc',
       'modules/control-room/invite/vdc.ts -> vdc',

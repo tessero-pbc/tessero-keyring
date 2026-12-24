@@ -48,8 +48,11 @@ export function readInvitationConsent(approval: VtiApproval, grant: Grant, now: 
     if (effect.kind === 'hcpPurpose') return detail?.purpose === INVITATION_PURPOSE && !detail.choose
     return true
   })
+  // One category and one purpose, no more and no fewer.
+  const one = ['hcpCategory', 'hcpPurpose'].every((kind) => raw.filter((e) => e.kind === kind).length === 1)
   const ends = Date.parse(effects.term.expiresAt) - now
-  if (!harmless || effects.term.persistence !== 'temporary' || !(ends > 0 && ends <= LONGEST_TERM_MS)) return undefined
+  if (!harmless || !one || effects.term.persistence !== 'temporary' || !(ends > 0 && ends <= LONGEST_TERM_MS))
+    return undefined
   const term = raw.find((e) => e.kind === 'hcpGrantTerm')
   return {
     id: approval.id,

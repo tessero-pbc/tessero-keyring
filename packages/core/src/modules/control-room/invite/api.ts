@@ -8,7 +8,7 @@
 import { ControlRoomError } from '../client'
 import { ControlRoomService, FetchLike, fetchWithTimeout } from '../code'
 
-import { nameable } from './vdc'
+import { limitsOf, nameable } from './vdc'
 
 export interface PlanStep {
   step: string
@@ -25,6 +25,8 @@ export interface InvitePlan {
   /** The plan's deadline, `YYYY-MM-DD`. */
   deadline?: string
   steps: PlanStep[]
+  /** Every step id of the plan in order, those not offered too, so that a range never spans one unsaid. */
+  order: string[]
 }
 
 /** What the person's consent request is matched against (the service's `GrantView`). */
@@ -36,6 +38,9 @@ export interface Grant {
   thread: string
   number: string
   grantId?: string
+  /** Once granted: whether it was elected to be kept, and when it ends the invitation. */
+  persistent?: boolean
+  until?: string
 }
 
 export interface KeptInvitation {
@@ -46,7 +51,9 @@ export interface KeptInvitation {
   validUntil: string
   vdc: unknown
   acceptance: unknown
-  /** Absent: invited without HCP. */
+  /** Whether it was made with an HCP grant. */
+  withHcp: boolean
+  /** The grant, only for the person who signed: it stands at their VTA. */
   hcp?: Grant
   /** Why the agent may do nothing now. */
   problem?: string
@@ -70,7 +77,10 @@ async function get(deps: Deps, url: string, accessToken: string): Promise<{ stat
   }
 }
 
-/** The plans with a step left that a credential can name. A step in two areas is one step. */
+/**
+ * The plans with a step left that a credential can name. A step in two areas is one step. The limits name nodes and the
+ * person reads step ids, so a step is offered only when what is left of it is the one node of its own name.
+ */
 export async function getPlans(deps: Deps, service: ControlRoomService, accessToken: string): Promise<InvitePlan[]> {
   const { status, body } = await get(deps, `${service.endpoint}/plans`, accessToken)
   if (status === 401) throw new ControlRoomError('sessionEnded')
@@ -78,28 +88,38 @@ export async function getPlans(deps: Deps, service: ControlRoomService, accessTo
   return body.plans.flatMap((plan: any) => {
     const id = text(plan?.id)
     const steps = new Map<string, PlanStep>()
+    const order = new Set<string>()
+    const unnameable = new Set<string>()
     for (const row of list(plan?.areas).flatMap((area) => list(area?.steps))) {
       const nodes = list(row?.nodes)
         .filter((n) => n?.state !== 'Merged')
         .map((n) => text(n?.id))
-        .filter((n) => nameable(id, n))
-      if (!nodes.length) continue
       const step = text(row?.step)
+      order.add(step)
+      if (!nodes.length) continue
+      if (!nodes.every((n) => n === `${id}:${step}` && nameable(id, n))) {
+        unnameable.add(step)
+        continue
+      }
       const held = steps.get(step)
       if (held) held.nodes.push(...nodes)
       else steps.set(step, { step, title: text(row?.title), state: text(row?.state), nodes })
     }
+    unnameable.forEach((step) => steps.delete(step))
     if (!id || !steps.size) return []
     return [
       {
         id,
         name: text(plan.name) || id,
         deadline: text(plan.deadline?.date) || undefined,
-        steps: [...steps.values()].sort((a, b) => a.step.localeCompare(b.step, undefined, { numeric: true })),
+        steps: [...steps.values()].sort((a, b) => byStep(a.step, b.step)),
+        order: [...order].sort(byStep),
       },
     ]
   })
 }
+
+const byStep = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 
 const STATES = ['asked', 'granted', 'ended']
 
@@ -113,6 +133,8 @@ function grantOf(value: any): Grant | undefined {
     thread: text(value.thread),
     number: text(value.number),
     grantId: text(value.grantId) || undefined,
+    persistent: value.persistent === true,
+    until: text(value.until) || undefined,
   }
   // A grant that cannot be read is not taken as "without HCP".
   if (!STATES.includes(grant.state) || !grant.client || !grant.vta || !grant.thread)
@@ -154,16 +176,21 @@ export async function getInvitation(
   agent: string
 ): Promise<KeptInvitation | undefined> {
   const { body } = await get(deps, `${service.endpoint}/invitations/${agent}`, accessToken)
-  if (body?.agent !== agent || typeof body.limits?.plan !== 'string') return undefined
+  if (body?.agent !== agent) return undefined
+  // What is shown is what the credential says, not what the service says of it. A temporary grant may end it sooner.
+  const limits = limitsOf(body.vdc, agent)
+  if (!limits) return undefined
+  const sooner = Date.parse(text(body.limits?.validUntil))
+  // Another maintainer is not told the thread of the signer's request.
+  const theirs = !!body.hcp && !body.hcp.thread
   return {
     agent,
-    plan: body.limits.plan,
-    nodes: list(body.limits.nodes).filter((n) => typeof n === 'string'),
-    merge: body.limits.merge === true,
-    validUntil: text(body.limits.validUntil),
+    ...limits,
+    validUntil: sooner < Date.parse(limits.validUntil) ? body.limits.validUntil : limits.validUntil,
     vdc: body.vdc,
     acceptance: body.acceptance,
-    hcp: grantOf(body.hcp),
+    withHcp: !!body.hcp,
+    hcp: theirs ? undefined : grantOf(body.hcp),
     problem: text(body.problem) || undefined,
   }
 }

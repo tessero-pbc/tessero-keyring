@@ -33,6 +33,21 @@ export const scopesFor = (plan: string, nodes: string[], merge: boolean): string
   ...(merge ? [`control-room.merge:${plan}`] : []),
 ]
 
+/** The limits a grant to `agent` states, or undefined when it is not one the control room could have taken. */
+export function limitsOf(grant: unknown, agent: string): Limits | undefined {
+  if (vdcShapeProblem(grant, 'grant')) return undefined
+  const { credentialSubject, validUntil } = grant as UnsignedVdc
+  const scope = credentialSubject.delegation.scope as string[]
+  const plan = scope.find((s) => s.startsWith('control-room.plan:'))?.slice('control-room.plan:'.length)
+  if (!plan || credentialSubject.id !== agent) return undefined
+  const claim = `control-room.claim:${plan}:`
+  const nodes = scope.filter((s) => s.startsWith(claim)).map((s) => `${plan}:${s.slice(claim.length)}`)
+  const merge = scope.includes(`control-room.merge:${plan}`)
+  const known = scopesFor(plan, nodes, merge)
+  if (!nodes.length || scope.length !== known.length || !scope.every((s) => known.includes(s))) return undefined
+  return { plan, nodes, merge, validUntil }
+}
+
 /** The VDC to be signed: from `now` until the chosen end, never more than 7 days. */
 export function invitationVdc(options: {
   personaDid: string

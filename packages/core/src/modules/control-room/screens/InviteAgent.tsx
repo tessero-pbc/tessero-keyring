@@ -21,7 +21,7 @@ import { InviteFlow, InviteNotice, InviteState, untilChoices } from '../invite/f
 import { invitePorts } from '../invite/ports'
 import { useControlRoomEnabled, useControlRoomState } from '../useControlRoom'
 
-import { dayOf, shortId } from './inviteWords'
+import { dayOf, endOf, shortId } from './inviteWords'
 import { openBoard } from './openBoard'
 import { styles } from './styles'
 
@@ -34,6 +34,10 @@ const NOTICES: Record<InviteNotice, string> = {
   noSteps: 'ControlRoom.Invite.ChooseSteps',
   tooMany: 'ControlRoom.Invite.TooManySteps',
 }
+
+/** The name is only the service's word for the plan: the id is what is signed. */
+const planLabel = ({ planId, planName }: { planId: string; planName: string }) =>
+  planName === planId ? planId : `${planName} (${planId})`
 
 const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.ControlRoomInvite>> = ({ navigation }) => {
   const { t, i18n } = useTranslation()
@@ -183,7 +187,13 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
         <>
           {heading(t('ControlRoom.Invite.Plan'))}
           {form.plans.map((p) =>
-            choice(`ControlRoomInvitePlan-${p.id}`, p.name, p.id === form.planId, () => flow.choosePlan(p.id), 'radio')
+            choice(
+              `ControlRoomInvitePlan-${p.id}`,
+              planLabel({ planId: p.id, planName: p.name }),
+              p.id === form.planId,
+              () => flow.choosePlan(p.id),
+              'radio'
+            )
           )}
           {heading(t('ControlRoom.Invite.Steps'))}
           {plan.steps.map((s) =>
@@ -216,7 +226,7 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
             .map((at, i) =>
               choice(
                 `ControlRoomInviteUntil-${i}`,
-                dayOf(at, i18n?.language),
+                endOf(at, i18n?.language),
                 at === form.until,
                 () => flow.setUntil(at),
                 'radio'
@@ -262,7 +272,7 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
         'ControlRoomInviteApprove',
         <>
           {text(
-            t('ControlRoom.Invite.LetWork', { agent: shortId(summary.agent), plan: summary.planName }),
+            t('ControlRoom.Invite.LetWork', { agent: shortId(summary.agent), plan: planLabel(summary) }),
             styles.heading
           )}
           {text(t('ControlRoom.Invite.MayBuild', { steps: summary.steps }))}
@@ -271,7 +281,7 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
               ? t('ControlRoom.Invite.MayMerge', { branch: `feat/${summary.planId}` })
               : t('ControlRoom.Invite.MayNotMerge')
           )}
-          {text(t('ControlRoom.Invite.Until', { date: dayOf(summary.until, i18n?.language) }))}
+          {text(t('ControlRoom.Invite.Until', { date: endOf(summary.until, i18n?.language) }))}
           {text(t('ControlRoom.Invite.RunsOn', { developer: summary.developer.name, runner: shortId(summary.runner) }))}
           {text(t('ControlRoom.Invite.CommitsAs', { name: summary.developer.name, email: summary.developer.email }))}
           {text(t('ControlRoom.Invite.CanRevoke'), styles.muted)}
@@ -307,7 +317,6 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
             : null}
           {state.kept === 'withoutHcp' ? text(t('ControlRoom.Invite.WithoutHcp')) : null}
           {text(t('ControlRoom.Invite.ConfirmOnBoard'))}
-          {text(t('ControlRoom.Invite.ConfirmNotYet'), styles.muted)}
           {notOpened ? text(t('ControlRoom.CantOpenBoard')) : null}
           {button(
             t('ControlRoom.OpenOnBoard'),

@@ -95,7 +95,7 @@ export type InviteState =
 export function stepRanges(plan: InvitePlan, ticked: string[]): string {
   const runs: string[][] = []
   let open = false
-  for (const { step } of plan.steps) {
+  for (const step of plan.order) {
     const on = ticked.includes(step)
     if (on && open) runs[runs.length - 1].push(step)
     else if (on) runs.push([step])
@@ -104,14 +104,15 @@ export function stepRanges(plan: InvitePlan, ticked: string[]): string {
   return runs.map((run) => (run.length > 2 ? `${run[0]}–${run[run.length - 1]}` : run.join(', '))).join(', ')
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
 /** The ends offered: the last second of each of the next days, the seventh capped at 7 days from now. */
 export function untilChoices(now: number): number[] {
-  const end = new Date(now)
-  end.setHours(23, 59, 59, 0)
   const last = now + VDC_MAX_VALIDITY_MS
-  const days = Array.from({ length: 8 }, (_, i) => Math.min(end.getTime() + i * DAY_MS, last))
+  const days = Array.from({ length: 8 }, (_, i) => {
+    // By the calendar, not by 24 hours: a day the clocks change is not 24 hours long.
+    const end = new Date(now)
+    end.setDate(end.getDate() + i)
+    return Math.min(end.setHours(23, 59, 59, 0), last)
+  })
   // Today's end is offered only while it is more than an hour away.
   return [...new Set(days)].filter((at) => at - now > 60 * 60 * 1000)
 }
@@ -339,7 +340,13 @@ export class InviteFlow {
     this.grant = grant
     if (!grant) return this.set({ step: 'approve', summary, hcp: false })
     if (grant.state === 'ended') return this.set({ step: 'failed', why: 'grantEnded', detail: grant.reason })
-    if (grant.state === 'granted') return this.set({ step: 'done', summary, kept: 'kept', until: summary.until })
+    if (grant.state === 'granted')
+      return this.set({
+        step: 'done',
+        summary,
+        kept: grant.persistent ? 'kept' : 'temporary',
+        until: Math.min(summary.until, Date.parse(grant.until ?? '') || summary.until),
+      })
     this.waitForConsent(grant, summary, run)
   }
 
@@ -400,8 +407,10 @@ export class InviteFlow {
       if (status() === 'pending')
         await this.ports.approvals.decide(consent.id, 'approve', undefined, { skipHook: true })
     } catch {
-      // The owner check did not pass: nothing was sent, and the request still waits.
-      if (!gone()) this.set({ step: 'approve', summary, hcp, notice: 'notConfirmed' })
+      if (gone()) return
+      // Still waiting: the owner check did not pass and nothing was sent. Otherwise it was sent and not taken in time.
+      if (status() === 'pending') this.set({ step: 'approve', summary, hcp, notice: 'notConfirmed' })
+      else this.set({ step: 'failed', why: 'notApproved' })
       return
     }
     if (status() !== 'approved') return gone() ? undefined : this.set({ step: 'failed', why: 'notApproved' })

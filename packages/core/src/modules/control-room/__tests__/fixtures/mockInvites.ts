@@ -160,6 +160,11 @@ export function mockApprovals() {
       approvals = [...approvals, approval]
       tell()
     },
+    /** A decision that was sent and got no answer in time. */
+    fail: (id: string) => {
+      approvals = approvals.map((a) => (a.id === id ? { ...a, status: 'failed' } : a))
+      tell()
+    },
     listening: () => listeners.size,
   }
 }
