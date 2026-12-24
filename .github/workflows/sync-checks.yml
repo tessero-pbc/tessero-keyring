@@ -1,6 +1,6 @@
 name: Sync checks
 
-# The VTI Keyring sync's path lists and brand-leak check (docs/plans/vti-keyring-sync-plan.md §3.2, §3.5, step 7.1).
+# The VTI Keyring sync's path lists and brand-leak check (docs/plans/tessero/vti-keyring-sync-plan.md §3.2, §3.5, step 7.1).
 # The path lists and the scripts' tests must pass. The brand-leak check is report-only in both modes until step 7.3
 # (added lines) and step 7.4 (whole files): it lists hits in the log and the run summary and never fails the run.
 on:

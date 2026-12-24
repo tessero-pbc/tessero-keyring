@@ -4,7 +4,7 @@
 <!-- plan-format: tiers -->
 **Scope:** How Tessero Keyring (this repository) contributes shared code to VTI Keyring (OpenVTC/openvti-keyring) in large batches, on a nightly schedule, while each repository keeps its own name, colours, endpoints, store identity and legal text.
 **Companions:** [`vti-keyring-sync-plan/`](./vti-keyring-sync-plan/) — review index in §12
-**Parent / related:** [`docs/UPSTREAM_SYNC.md`](../UPSTREAM_SYNC.md) (the sync runbook proposed in #27), OpenVTC/openvti-keyring #1, #2 and #4, Tessero #11, #12, #13, #26 and #32
+**Parent / related:** [`docs/UPSTREAM_SYNC.md`](../../UPSTREAM_SYNC.md) (the sync runbook proposed in #27), OpenVTC/openvti-keyring #1, #2 and #4, Tessero #11, #12, #13, #26 and #32
 
 ## Overview
 <!-- plan-part: human -->
@@ -186,13 +186,20 @@ Two versioned files in this repository, read from the commit being synced:
 - `.sync/shared-paths.txt`: globs that sync. Initially `packages/**`, `app/src/**`
   minus brand-owned folders, `app/__tests__/**`, `app/__mocks__/**`, `e2e/**`,
   `scripts/**` minus store and release tooling, `tsp-reference/**`, and shared docs
-  under `docs/` (not `docs/DEVELOPMENT.md`, which is this repository's own).
+  under `docs/` (not `docs/DEVELOPMENT.md`, which is this repository's own). Plans
+  too: `docs/plans/**`, minus the plans that belong to this product.
 - `.sync/never-sync.txt`: globs that never sync. `brand/**`, app-identity configs,
   native icons and splash, `google-services.json`, `GoogleService-Info.plist`,
   store-build, OTA and push-gateway workflows, store metadata, `CODEOWNERS`,
   `.github/dco.yml`, `README.md` (each repository keeps its own), release notes.
   An entry is added with its path: `brand/**` and `.github/dco.yml` are not listed
-  here until they exist.
+  here until they exist. `docs/plans/tessero/**` holds the plans about Tessero's
+  brand, stores, releases or business; a plan about shared code is shared, even when
+  Tessero builds it first. The agent control room, agent payments and privacy
+  compliance plans belong in that folder and are listed by name until they move there.
+  A plan's generated mockup drawings (`mockups/*.svg`, `sheet.png` and its manifest)
+  never sync either: each repository draws them from the shared `mockups.ts` with its
+  own brand pack.
 
 A never-sync entry wins over a shared one. The validator fails if an entry is
 malformed or matches no file at the commit being read.
@@ -529,3 +536,4 @@ Blocked on people:
 | 1 | [2026-12-15 — research: how branded forks stay in sync](./vti-keyring-sync-plan/2026-12-15-al.md) |
 | 2 | [2026-12-16 — answers to Brendan Miller's review of revision 1](./vti-keyring-sync-plan/2026-12-16-al.md) |
 | 2 | [2026-12-16 — step 7.1 built: the path lists, the leak check, and the divergence count](./vti-keyring-sync-plan/2026-12-16-al-2.md) |
+| 2 | [2026-12-24 — plans become a shared path, with a folder for the ones that stay here](./vti-keyring-sync-plan/2026-12-24-al.md) |

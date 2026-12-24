@@ -1,4 +1,4 @@
-# Paths that never sync to VTI Keyring (docs/plans/vti-keyring-sync-plan.md §3.2). An entry here wins over
+# Paths that never sync to VTI Keyring (docs/plans/tessero/vti-keyring-sync-plan.md §3.2). An entry here wins over
 # shared-paths.txt. Same syntax; every entry must match a file at the commit, so entries for paths this repository
 # does not have yet (brand/**, .github/dco.yml, docs/UPSTREAM_SYNC.md) are added with the paths themselves.
 
@@ -43,3 +43,21 @@ CODEOWNERS
 README.md
 docs/brand/**
 docs/legal/**
+
+# Plans about Tessero's brand, stores, releases or business. The folder means "does not sync", not "private": this
+# repository is public.
+docs/plans/tessero/**
+# Generated mockup drawings: each repository draws them with its own brand pack. The spec that draws them, mockups.ts,
+# is shared.
+docs/plans/**/mockups/*.svg
+docs/plans/**/mockups/sheet.png
+docs/plans/**/mockups/sheet.manifest.json
+# These belong in the folder above and move there once the open pull requests on them have merged. Each entry goes with its
+# plan's move.
+docs/plans/agent-control-room-plan.md
+docs/plans/agent-control-room-plan.graph.json
+docs/plans/agent-control-room-plan/**
+docs/plans/agent-payments-plan.md
+docs/plans/agent-payments-plan/**
+docs/plans/privacy-compliance-plan.md
+docs/plans/privacy-compliance-plan/**

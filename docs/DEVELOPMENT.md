@@ -104,7 +104,7 @@ paired PR and no pin to bump.
 ### Upstream status
 
 Shared code is contributed to VTI Keyring, as the sync plan describes
-([`plans/vti-keyring-sync-plan.md`](./plans/vti-keyring-sync-plan.md), §3.3).
+([`plans/tessero/vti-keyring-sync-plan.md`](./plans/tessero/vti-keyring-sync-plan.md), §3.3).
 Every commit that lands on this repository's release branch and touches a
 shared path (`.sync/shared-paths.txt` minus `.sync/never-sync.txt`) carries an
 `Upstream-Status:` trailer. For a squash-merged PR, it goes in the squash
