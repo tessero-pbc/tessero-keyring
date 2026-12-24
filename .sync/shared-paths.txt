@@ -1,4 +1,4 @@
-# Paths that sync to VTI Keyring (docs/plans/vti-keyring-sync-plan.md §3.2).
+# Paths that sync to VTI Keyring (docs/plans/tessero/vti-keyring-sync-plan.md §3.2).
 #
 # One glob per line, relative to the repository root. `*` and `?` match within one path segment; `**` (a whole
 # segment) matches any number of segments. An entry in never-sync.txt wins over one here. A path in neither list
@@ -35,3 +35,6 @@ docs/COMMUNITY_ADMIN_INVITING.md
 docs/VTI_UPSTREAM_FINDINGS.md
 docs/VTI_CONFORMANCE_INVENTORY.md
 docs/UPSTREAM_ISSUES.md
+
+# Plans. The ones that belong to this product are in never-sync.txt.
+docs/plans/**

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Brand-leak check (docs/plans/vti-keyring-sync-plan.md §3.5): neither product's brand vocabulary may appear on a
-// shared path. The vocabulary of both brands is one list, .sync/brand-denylist.json, which is not on a shared path
-// itself. Shared paths come from .sync/shared-paths.txt minus .sync/never-sync.txt (paths.mjs).
+// Brand-leak check (the sync plan §3.5; .sync/shared-paths.txt gives its path): neither product's brand vocabulary
+// may appear on a shared path. The vocabulary of both brands is one list, .sync/brand-denylist.json, which is not on
+// a shared path itself. Shared paths come from .sync/shared-paths.txt minus .sync/never-sync.txt (paths.mjs).
 //
 //   node scripts/sync/brand-leak.mjs added --base <ref> [--head <ref>] [--report-only]
 //       Only the lines the head adds on shared paths since its merge base with <base>, with renames followed: a file

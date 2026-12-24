@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates .sync/shared-paths.txt and .sync/never-sync.txt at a commit (docs/plans/vti-keyring-sync-plan.md §3.2).
+// Validates .sync/shared-paths.txt and .sync/never-sync.txt at a commit (the sync plan §3.2; they give its path).
 //
 //   node scripts/sync/check-paths.mjs [--rev <commit>]     (default HEAD)
 //
