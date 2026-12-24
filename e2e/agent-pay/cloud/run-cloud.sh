@@ -2,10 +2,10 @@
 # Agent payments on ONE throwaway Linux runner: builds the lab (VTI payments, mediator, DID host, redis) and the
 # Android lab APK, brings the lab up behind Cloudflare quick tunnels (no account, no secret), then runs the recorded
 # Android cases on a local emulator. Everything dies with the machine. From a clean checkout:
-#   cloudrun run --class emulator-pair --timeout 2h --artifact '.ci-logs/**' -- bash e2e/agent-pay/cloud/run-cloud.sh
+#   CI_TIER=dev bash e2e/agent-pay/cloud/run-cloud.sh      (results in .ci-logs/)
 # AP_CASES picks the cases (default switch,setup,a0n). Linux runner only: it edits build.gradle and app/.env in place.
 set -euo pipefail
-[ "$(uname -s)" = Linux ] && [ -n "${CI_TIER:-}" ] || { echo "cloud runner only"; exit 2; }
+[ "$(uname -s)" = Linux ] && [ -n "${CI_TIER:-}" ] || { echo "throwaway Linux machine only (it edits the checkout): set CI_TIER on one"; exit 2; }
 ROOT=$PWD; HERE=$ROOT/e2e/agent-pay; LOGS=$ROOT/.ci-logs; export LAB=$HOME/agent-pay-lab
 SRC=$LAB/src; mkdir -p "$LOGS" "$LAB/bin" "$SRC"; export PATH=$LAB/bin:$PATH
 VTI_SHA=9ad891f89efbe835ac0c3e38937bf578977eda9a
@@ -41,9 +41,9 @@ vti() {
   at vti OpenVTC/verifiable-trust-infrastructure "$VTI_SHA"; cd "$SRC/vti"
   git apply "$HERE/cloud/vta-lab-prices.patch"
   # One package per call: together, the payments features are silently left out.
-  cargo build -p vta-service --features payments,webvh
-  cargo build -p vtc-service --features payments
-  cargo build -p pnm-cli
+  cargo build --locked -p vta-service --features payments,webvh
+  cargo build --locked -p vtc-service --features payments
+  cargo build --locked -p pnm-cli
   cp target/debug/{vta,vtc,pnm} "$LAB/bin/"
 }
 messaging() {
@@ -73,7 +73,7 @@ app() {
   sed -i 's/^react {$/react {\n    debuggableVariants = []/' app/android/app/build.gradle; grep -q 'debuggableVariants = \[\]' app/android/app/build.gradle
   cd app/android
   ./gradlew generateCodegenArtifactsFromSchema -PreactNativeArchitectures=x86_64 --console=plain -q
-  ./gradlew assembleDebug --write-locks -PreactNativeArchitectures=x86_64 --console=plain
+  ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --console=plain
   unzip -l "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" | grep assets/index.android.bundle
 }
 e2e_install() { cd "$ROOT/e2e"; npm ci --no-audit --no-fund;

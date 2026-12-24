@@ -89,3 +89,7 @@ The website by hand: `lab/pay-lab.sh new-payment` (prints `STEP_UP_LINK=` and `R
 - Face ID is the simulator's (`mobile: enrollBiometric`, `sendBiometricMatch`). The simulator does
   not enforce the keychain's biometric access control, so this proves the flow, not the key's
   protection (plan §8).
+
+On one throwaway Linux machine, from the root of a clean checkout: `CI_TIER=dev bash e2e/agent-pay/cloud/run-cloud.sh`. It builds the lab
+and the app, runs `switch,setup,a0n` on an emulator, and leaves the results in `.ci-logs/`. Sources and downloaded
+tools are pinned in the script. The Android SDK, the emulator image and the default Rust toolchain are the machine's.

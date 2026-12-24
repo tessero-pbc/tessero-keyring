@@ -6,7 +6,7 @@ index a84bac4fd..42b480285 100644
              );
              let rail = Arc::new(SimulatedRail::new());
              let seller = Arc::new(SimulatedSeller::new(rail.clone(), crate::clock::now()));
-+            // LAB ONLY (Tessero agent-pay e2e lab, not upstream): the simulated seller sells only
++            // LAB ONLY (this repository's agent-pay e2e lab, not upstream): the simulated seller sells only
 +            // what a test priced, and a running daemon has no test. VTA_LAB_SIM_PRICES prices it:
 +            // "<https target>|<minor units>|<CUR>|<description>" items joined by ';'.
 +            if let Ok(spec) = std::env::var("VTA_LAB_SIM_PRICES") {

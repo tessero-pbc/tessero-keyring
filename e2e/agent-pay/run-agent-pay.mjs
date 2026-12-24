@@ -283,7 +283,11 @@ const CASE = {
     if (!(await existsTestId(driver, "Contacts", 3000))) await onboard();
     // Run alone (no switch case before it): the switch is set the way the switch case sets it, since the
     // iOS row exposes no state for ensureDeveloperToggle to read.
-    if (!switchOn) { await setPaymentsSwitch(); switchOn = true; }
+    if (!switchOn) {
+      // On iOS the switch is tapped blind, which would turn it off in an app that kept its state.
+      if (IOS && keep) throw new Error("on iOS, setup needs a fresh install or the switch case before it");
+      await setPaymentsSwitch(); switchOn = true;
+    }
     await relaunch();
     // Link the member's agent by its address; the lab grants the key the phone shows.
     const link = createLinkPage(driver);
@@ -333,7 +337,7 @@ const CASE = {
       await pasteLinkOnScanScreen(driver, process.env.VTC_DID);
     }
     // Below the profile choice: scrolled into view first (Android sees only what is on screen).
-    const cont = (await existsTestId(driver, "InvitedContinue", 8000)) || !IOS ? await scrollToTestId(driver, "InvitedContinue", 6).catch(() => undefined) : undefined;
+    const cont = (await existsTestId(driver, "InvitedContinue", IOS ? 15000 : 8000)) || !IOS ? await scrollToTestId(driver, "InvitedContinue", 6).catch(() => undefined) : undefined;
     if (cont) {
       await cont.click();
       await handleBiometricConfirmIfPresent(driver, { appearWithin: 6000 });
