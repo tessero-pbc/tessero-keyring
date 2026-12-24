@@ -1,7 +1,7 @@
 import { Linking } from 'react-native'
 
 /** The board's own addresses (service `isBoardPath`). Nothing the service sends goes into the URL. */
-export type BoardPath = '/agents' | '/queue'
+export type BoardPath = '/agents' | '/now' | '/queue'
 
 /**
  * The board, at the origin the service's DID document proves. High-risk requests are made there, with a passkey.

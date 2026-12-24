@@ -4616,7 +4616,6 @@
     "NotConfirmed": "La vérification du verrouillage d’écran a échoué. Rien n’a été envoyé.",
     "CantOpenBoard": "Impossible d’ouvrir le tableau.",
     "RevokeNotYet": "La révocation n’est pas encore possible sur le tableau.",
-    "AcceptNotYet": "L’acceptation n’est pas encore possible sur le tableau.",
     "Where": "{{machine}} de {{developer}}",
     "WhereLabel": "Machine",
     "LastPush": "dernier push {{age}}",

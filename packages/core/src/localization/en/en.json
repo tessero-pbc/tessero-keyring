@@ -4648,7 +4648,6 @@
     "NotConfirmed": "The screen lock check didn't pass. Nothing was sent.",
     "CantOpenBoard": "Couldn't open the board.",
     "RevokeNotYet": "Revoking isn't available on the board yet.",
-    "AcceptNotYet": "Accepting isn't available on the board yet.",
     "Where": "{{developer}}'s {{machine}}",
     "WhereLabel": "Where",
     "LastPush": "last push {{age}}",

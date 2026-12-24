@@ -4531,7 +4531,6 @@
     "NotConfirmed": "A verificação do bloqueio de tela falhou. Nada foi enviado.",
     "CantOpenBoard": "Não foi possível abrir o quadro.",
     "RevokeNotYet": "Revogar ainda não está disponível no quadro.",
-    "AcceptNotYet": "Aceitar ainda não está disponível no quadro.",
     "Where": "{{machine}} de {{developer}}",
     "WhereLabel": "Onde",
     "LastPush": "último push {{age}}",
