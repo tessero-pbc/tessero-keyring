@@ -2,12 +2,12 @@
 // (01 to 42), in the plan's words, D29's, or the accepted answers'. NN-*.svg here: Keyring frames, drawn with
 // scripts/plans/mockup-kit. ../../web/NN-*.svg: the community's website, plain web frames, 1440x900, SVG 1.1
 // presentation subset. Regenerate after any change here, in ../../mockups/mockups.ts (the shared helpers) or to the tokens:
-//   node --experimental-strip-types docs/plans/agent-payments-plan/stories/mockups/stories.ts
-//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/stories/mockups
+//   node --experimental-strip-types docs/plans/tessero/agent-payments-plan/stories/mockups/stories.ts
+//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/tessero/agent-payments-plan/stories/mockups
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, wrap, writeMockups } from '../../../../../scripts/plans/mockup-kit/kit.ts'
+import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, wrap, writeMockups } from '../../../../../../scripts/plans/mockup-kit/kit.ts'
 import {
   A1L, AD, AGENT, ACCENT, androidPrompt, BACK_ONLY, band, BOTTOM, boxRow, chevron, community, deviceRow, dim, dimSecondary,
   destructive, drawN1, ERROR, factRow, FREEZE, HINT, INTRO, iosPrompt, K6, k5a, lostRow, MUTED, NO_TABS, notice,
