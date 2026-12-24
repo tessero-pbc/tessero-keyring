@@ -132,6 +132,9 @@ const notConfirmed = (owner: OwnerConfirmation) =>
 const notTakenUp = (action: AgentAction, result: RunnerResult) =>
   !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : ['working']).includes(result.state)
 
+/** What is said when nothing certain is known of the effect: the status may still come to show it. */
+const UNCERTAIN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown']
+
 export class ControlRoomController {
   private state: ControlRoomState = INITIAL
   private listeners = new Set<() => void>()
@@ -488,11 +491,17 @@ export class ControlRoomController {
     this.setRequest(agentId, { ...sent, result })
   }
 
-  /** A received request is done with when the status shows its result or the agent has gone. */
+  /**
+   * A received request is done with when the status shows its result or the agent has gone. So is one that ran out: the
+   * runner may have acted and its answer been lost or late, and "may still be running" must not stand beside "Paused".
+   */
   private async settleRequests(status: ControlRoomStatus, epoch: number) {
     for (const [agentId, sent] of Object.entries(this.state.requests ?? {})) {
       if (epoch !== this.epoch) return
-      if (sent.stage !== 'received') continue
+      // Changed while another was being asked about, such as sent again: left to the next read.
+      if (this.state.requests?.[agentId] !== sent) continue
+      const uncertain = !!sent.notice && UNCERTAIN.includes(sent.notice.kind)
+      if (sent.stage !== 'received' && !uncertain) continue
       const agent = status.agents.find((a) => a.id === agentId)
       const done = !!agent && (agent.word === 'Paused') === (sent.action === 'pause')
       if (!agent || done) this.setRequest(agentId, undefined)

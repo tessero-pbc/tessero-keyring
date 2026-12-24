@@ -183,6 +183,17 @@ describe('a request is only sent until its runner answers', () => {
     expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
   })
 
+  it('stops saying a pause was not answered once the status shows it took effect', async () => {
+    jest.useFakeTimers()
+    const tree = await openAgent(RUN)
+    await confirm(tree, 'Pause')
+    await advance(AFTER_UNTIL)
+    shows(tree, 'ControlRoom.NoAnswerPause')
+    change(RUN, { word: 'Paused' })
+    await reread()
+    lacks(tree, 'ControlRoom.NoAnswerPause')
+  })
+
   it('says so when it runs out while the control room cannot be reached', async () => {
     jest.useFakeTimers()
     const tree = await openAgent(RUN)
@@ -245,6 +256,21 @@ describe('a request the service says ran out (runs[].expired)', () => {
     await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
     shows(tree, 'ControlRoom.HandStartedCannot')
     lacks(tree, 'ControlRoom.RanOutPause')
+  })
+
+  it.each([
+    ['Pause' as const, RUN, 'ControlRoom.RanOutPause', 'Paused'],
+    ['Resume' as const, 'agent-9', 'ControlRoom.RanOutResume', 'Working'],
+  ])('stops saying so of a %s once the status shows it took effect', async (action, agentId, line, word) => {
+    service.ranOut = true
+    const tree = await openAgent(agentId)
+    await confirm(tree, action)
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    await reread()
+    shows(tree, line)
+    change(agentId, { word })
+    await reread()
+    expect(tree.queryByTestId(id('ControlRoomRequestNotice'))).toBeNull()
   })
 
   it('says so when the reply to the request was lost', async () => {
