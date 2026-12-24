@@ -25,6 +25,9 @@ export interface RunnerResult {
   changed: boolean
 }
 
+/** The states of a run that goes on. A restarted agent is `starting` first. */
+export const RUNNING: readonly string[] = ['starting', 'working', 'waitingForPerson']
+
 export type RequestOutcome =
   /** Accepted by the service. Without a `result` the runner has not been heard from. */
   | { kind: 'received'; result?: RunnerResult }
@@ -32,7 +35,7 @@ export type RequestOutcome =
   | { kind: 'expired' }
   /** A hand-started agent: it cannot be paused or resumed from here, whatever is answered for it. */
   | { kind: 'handStarted' }
-  /** A resume of an agent that has already paused: it does not restart. */
+  /** A resume the service says it did not pass on, of an agent that is not running. */
   | { kind: 'noEffect' }
   /** The service says the request ran out with no answer from the runner: it is not delivered again. */
   | { kind: 'ranOut' }
@@ -161,7 +164,8 @@ export async function getRequest(
   const ofRun = (list: unknown) => (Array.isArray(list) ? list.find((r: any) => r?.runId === runId) : undefined)
   if (ofRun(body.runs)?.ignored === 'hand-started') return { kind: 'handStarted' }
   const queued = ofRun(payload?.runs)
-  if (action === 'resume' && queued?.state === 'paused' && queued.changed === false) return { kind: 'noEffect' }
+  // Never "already done" of an agent that is not running.
+  if (action === 'resume' && queued?.changed === false && !RUNNING.includes(queued.state)) return { kind: 'noEffect' }
   const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
   const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
   if (unchanged)

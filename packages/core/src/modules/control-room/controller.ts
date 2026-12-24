@@ -30,6 +30,7 @@ import {
   REQUEST_LIFE_MS,
   RequestOutcome,
   RunnerResult,
+  RUNNING,
   sendRequest,
   signRequest,
 } from './requests'
@@ -130,15 +131,15 @@ const sessionKeyFrom = (secret: string) => newThrowawayKey(TypedArrayEncoder.fro
 const notConfirmed = (owner: OwnerConfirmation) =>
   owner.reason === 'unavailable' ? 'noDeviceLock' : owner.reason === 'failed' ? 'notConfirmed' : 'cancelled'
 
-/** The states of a run that goes on. A restarted agent is `starting` first, and a resume delivered twice changes nothing. */
-const RUNNING = ['starting', 'working', 'waitingForPerson']
-
-/** The runner's answer says the agent was not touched and is not where the request would have put it. */
+/**
+ * The runner's answer says the agent was not touched and is not where the request would have put it. A resume delivered
+ * twice changes nothing the second time, and the agent runs all the same.
+ */
 const notTakenUp = (action: AgentAction, result: RunnerResult) =>
   !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : RUNNING).includes(result.state)
 
-/** What is said when nothing certain is known of the effect: the status may still come to show it. */
-const UNCERTAIN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown']
+/** What is said until the status shows the effect after all: a late answer, or somebody else's request. */
+const UNTIL_SHOWN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown', 'noEffect']
 
 export class ControlRoomController {
   private state: ControlRoomState = INITIAL
@@ -528,8 +529,8 @@ export class ControlRoomController {
       if (epoch !== this.epoch) return
       // Changed while another was being asked about, such as sent again: left to the next read.
       if (this.state.requests?.[agentId] !== sent) continue
-      const uncertain = !!sent.notice && UNCERTAIN.includes(sent.notice.kind)
-      if (sent.stage !== 'received' && !uncertain) continue
+      const untilShown = !!sent.notice && UNTIL_SHOWN.includes(sent.notice.kind)
+      if (sent.stage !== 'received' && !untilShown) continue
       const agent = status.agents.find((a) => a.id === agentId)
       const done = !!agent && (agent.word === 'Paused') === (sent.action === 'pause')
       if (!agent || done) this.setRequest(agentId, undefined)

@@ -4617,7 +4617,7 @@
     "PauseAsk": "Pause {{agent}}?",
     "PauseWill": "Asks its runner to finish the current change, push it and wait. An agent started by hand can't be paused or resumed from here.",
     "ResumeAsk": "Resume {{agent}}?",
-    "ResumeWill": "A new agent starts on the same step, from what was pushed. Work that was not pushed is not carried over.",
+    "ResumeWill": "Asks its runner to start a new agent on the same step, from what was pushed. Work that was not pushed is not carried over.",
     "ResumePrompt": "Resume {{agent}} ({{step}})",
     "RevokeAsk": "Revoke {{agent}}?",
     "RevokeWill": "It stops now and cannot start again. Its step is freed.",
