@@ -77,8 +77,9 @@ export function readInvitationCode(text: string, now: number): Invitation | { pr
   const code = text.trim()
   if (code.length > 4096 || !code.startsWith(CODE_PREFIX)) return bad
   try {
-    const encoded = code.slice(CODE_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/')
-    const document = JSON.parse(TypedArrayEncoder.toUtf8String(TypedArrayEncoder.fromBase64(encoded)))
+    // base64url without padding, as the service writes it: `fromBase64` needs the padding
+    const encoded = code.slice(CODE_PREFIX.length)
+    const document = JSON.parse(TypedArrayEncoder.toUtf8String(TypedArrayEncoder.fromBase64Url(encoded)))
     const { type, issuer, createdAt, agent, agentProof, developer, proof, ...rest } = document
     const isKey = (did: unknown): did is string => typeof did === 'string' && DID_KEY.test(did)
     if (Object.keys(rest).length || type !== TYPE || !isKey(issuer) || !isKey(agent) || !agentProof || !proof)

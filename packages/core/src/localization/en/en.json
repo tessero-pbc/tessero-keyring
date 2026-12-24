@@ -4583,7 +4583,7 @@
     "AgentCount": "{{n}} agents",
     "OneAgent": "1 agent",
     "ScanTheCode": "Scan the code your team's control room shows.",
-    "WhereTheCodeIs": "The board shows it under More → Connect Keyring, or run `crctl keyring code`.",
+    "WhereTheCodeIs": "The board shows it under More → Connect Keyring, or run crctl keyring code.",
     "ScanCode": "Scan code",
     "PasteCode": "Paste code",
     "ConnectTo": "Connect to {{origin}}?",
