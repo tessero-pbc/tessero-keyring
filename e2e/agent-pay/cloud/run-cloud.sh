@@ -22,13 +22,20 @@ tools() {
   curl -fsSL --retry 3 -o "$LAB/bin/cloudflared" "https://github.com/cloudflare/cloudflared/releases/download/$CFD_VERSION/cloudflared-linux-amd64"
   echo "$CFD_SHA256  $LAB/bin/cloudflared" | sha256sum -c -; chmod +x "$LAB/bin/cloudflared"
   at redis redis/redis "$REDIS_SHA"; make -C "$SRC/redis" -j4 MALLOC=libc redis-server; cp "$SRC/redis/src/redis-server" "$LAB/bin/"
-  # pay-lab.sh asks only "which pid listens on this port" of lsof.
-  command -v lsof || { cat > "$LAB/bin/lsof" <<'SH'
+  # pay-lab.sh asks lsof only "which pid listens on this port". The VTA and VTC harden themselves on Linux
+  # (not dumpable), so neither lsof nor ss may name their pid: then it is read from the lab's own pid file.
+  cat > "$LAB/bin/lsof" <<'SH'
 #!/usr/bin/env bash
 for a in "$@"; do case "$a" in -iTCP:*) p=${a#-iTCP:} ;; esac; done
-ss -Hltnp "sport = :$p" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u
+line=$(ss -Hltnp "sport = :$p"); [ -n "$line" ] || exit 1
+pid=$(printf '%s\n' "$line" | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u | head -1)
+if [ -z "$pid" ]; then
+  case $p in 6391) n=redis ;; 7337) n=mediator ;; 8334) n=dids ;; 8310) n=member ;; 8311) n=community ;; 8320) n=vtc ;; *) exit 1 ;; esac
+  pid=$(cat "$HOME/agent-pay-lab/stack/pids/$n.pid"); kill -0 "$pid" || exit 1
+fi
+echo "$pid"
 SH
-    chmod +x "$LAB/bin/lsof"; }
+  chmod +x "$LAB/bin/lsof"
 }
 vti() {
   at vti OpenVTC/verifiable-trust-infrastructure "$VTI_SHA"; cd "$SRC/vti"
