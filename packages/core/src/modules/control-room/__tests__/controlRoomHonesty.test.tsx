@@ -146,6 +146,23 @@ describe('a request is only sent until its runner answers', () => {
   })
 
   it.each([
+    { state: 'starting', changed: true },
+    // delivered to the runner twice: the second time nothing is changed, and the agent has restarted all the same
+    { state: 'starting', changed: false },
+    { state: 'waitingForPerson', changed: false },
+  ])('follows a resume that restarted the agent (%o)', async (result) => {
+    service.runnerResult = result
+    const tree = await openAgent('agent-9')
+    await confirm(tree, 'Resume')
+    await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
+    expect(tree.queryByTestId(id('ControlRoomRequestNotice'))).toBeNull()
+    change('agent-9', { word: 'Working' })
+    await reread()
+    expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
+    expect(tree.queryByTestId(id('ControlRoomRequestNotice'))).toBeNull()
+  })
+
+  it.each([
     ['Pause' as const, RUN, null],
     ['Pause' as const, RUN, { state: 'working', changed: false }],
     ['Resume' as const, 'agent-9', null],

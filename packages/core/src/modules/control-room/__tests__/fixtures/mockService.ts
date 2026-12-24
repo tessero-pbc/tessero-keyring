@@ -16,7 +16,7 @@ export const ORIGIN = 'https://control.example.org'
 export const PERSONA = 'did:webvh:QmTest:vta.example.org:persona'
 const personaSecret = new Uint8Array(32).fill(7)
 
-/** agent-9 is one a resume can restart, as a service will one day say; the real one says so of none yet. */
+/** agent-9 is paused on an automatic runner, which a resume can restart: the service marks it `resumable`. */
 export const AGENTS = [
   agent('agent-3', 'Ana', 'machine 1', '7.6', 'Room port', 'waiting-person', 'Waiting for you', 25),
   agent('agent-5', 'Ana', 'machine 1', '7.8', 'Dispatcher', 'applying-fixes', 'Working', 12),

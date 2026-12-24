@@ -130,9 +130,12 @@ const sessionKeyFrom = (secret: string) => newThrowawayKey(TypedArrayEncoder.fro
 const notConfirmed = (owner: OwnerConfirmation) =>
   owner.reason === 'unavailable' ? 'noDeviceLock' : owner.reason === 'failed' ? 'notConfirmed' : 'cancelled'
 
+/** The states of a run that goes on. A restarted agent is `starting` first, and a resume delivered twice changes nothing. */
+const RUNNING = ['starting', 'working', 'waitingForPerson']
+
 /** The runner's answer says the agent was not touched and is not where the request would have put it. */
 const notTakenUp = (action: AgentAction, result: RunnerResult) =>
-  !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : ['working']).includes(result.state)
+  !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : RUNNING).includes(result.state)
 
 /** What is said when nothing certain is known of the effect: the status may still come to show it. */
 const UNCERTAIN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown']
