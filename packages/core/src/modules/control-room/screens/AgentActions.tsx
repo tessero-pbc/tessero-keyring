@@ -133,8 +133,8 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const paused = agent.word === 'Paused'
   const origin = state.connection?.origin
   const [notOpened, setNotOpened] = useState(false)
-  // Resume is offered only where it can start the agent again, so that no step-up is asked for nothing: today it only
-  // cancels a pause still in progress, so no service says so yet. Never for an agent stopped by a usage limit.
+  // Resume is offered only where the service says it can start the agent again (never a hand-started one), so that no
+  // step-up is asked for nothing. Never for an agent stopped by a usage limit.
   const resumable = agent.resumable === true && agent.phase !== 'limited'
 
   const notice = (why: RequestNotice, action: AgentAction) => {

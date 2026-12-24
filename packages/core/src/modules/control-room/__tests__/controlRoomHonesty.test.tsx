@@ -143,6 +143,29 @@ describe('a request is only sent until its runner answers', () => {
     await confirm(tree, 'Resume')
     await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
     shows(tree, 'ControlRoom.CantResume')
+    // still so on the next read, and gone once somebody else has restarted it
+    await reread()
+    shows(tree, 'ControlRoom.CantResume')
+    change('agent-9', { word: 'Working' })
+    await reread()
+    lacks(tree, 'ControlRoom.CantResume')
+  })
+
+  it.each([
+    { state: 'starting', changed: true },
+    // delivered to the runner twice: the second time nothing is changed, and the agent has restarted all the same
+    { state: 'starting', changed: false },
+    { state: 'waitingForPerson', changed: false },
+  ])('follows a resume that restarted the agent (%o)', async (result) => {
+    service.runnerResult = result
+    const tree = await openAgent('agent-9')
+    await confirm(tree, 'Resume')
+    await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
+    expect(tree.queryByTestId(id('ControlRoomRequestNotice'))).toBeNull()
+    change('agent-9', { word: 'Working' })
+    await reread()
+    expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
+    expect(tree.queryByTestId(id('ControlRoomRequestNotice'))).toBeNull()
   })
 
   it.each([
@@ -160,10 +183,10 @@ describe('a request is only sent until its runner answers', () => {
     expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
   })
 
-  it('says a resume of an agent that has already paused does not restart it, before any runner answers', async () => {
+  it.each(['paused', 'pausing', 'ended'])('never calls a resume done when the agent is %s', async (state) => {
     service.outcome = {
       state: 'done',
-      payload: { runs: [{ runId: 'agent-9', state: 'paused', changed: false }] },
+      payload: { runs: [{ runId: 'agent-9', state, changed: false }] },
     }
     const tree = await openAgent('agent-9')
     await confirm(tree, 'Resume')
