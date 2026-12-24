@@ -178,9 +178,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
       {agent.word === 'Waiting for you' ? (
         <View style={styles.card} testID={testIdWithKey('ControlRoomQuestion')}>
           <ThemedText style={styles.word}>{t('ControlRoom.AcceptAssumption')}</ThemedText>
-          {/* A developer may accept only for a step of their own (§3.5). */}
+          {/* A maintainer's only for now, on a developer's own agent too (§3.5). */}
           <ThemedText style={styles.text}>
-            {maintainer || mine ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
+            {maintainer ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
           </ThemedText>
           {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
           {actionButton(

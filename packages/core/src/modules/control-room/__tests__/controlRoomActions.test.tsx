@@ -316,12 +316,19 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     nothingSent()
   })
 
-  it('opens the board to accept a waiting agent’s assumption', async () => {
+  it('opens the board for a maintainer to accept a waiting agent’s assumption', async () => {
+    service.role = 'maintainer'
     const tree = await openAgent('agent-3')
     expect(tree.getByText('ControlRoom.QuestionOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomAcceptOnBoard')
     expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now`)
     nothingSent()
+  })
+
+  it('tells a developer that only a maintainer accepts, on their own agent too', async () => {
+    const tree = await openAgent('agent-3')
+    expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
+    expect(tree.queryByText('ControlRoom.QuestionOnBoard')).toBeNull()
   })
 
   it('tells a developer that only a maintainer accepts for another’s agent', async () => {
