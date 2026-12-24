@@ -262,7 +262,7 @@ describe('signAsIdentity', () => {
     assertUsable.mockRejectedValue(new Error('key ended'))
     const approval = outgoing(document(), { ...PLACE, approver: { did: 'did:key:z6MkA', use: 'stepUp' } })
     expect(await notAsked(approval)).toEqual(new Error('key ended'))
-    expect(assertUsable).toHaveBeenCalledWith(PLACE, 'did:key:z6MkA', 'stepUp')
+    expect(assertUsable).toHaveBeenCalledWith(PLACE, 'did:key:z6MkA', 'stepUp', undefined)
   })
 
   test.each([

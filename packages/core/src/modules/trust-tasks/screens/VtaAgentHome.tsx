@@ -50,6 +50,9 @@ import { useRereadOnReturn } from '../../rooms/useRereadOnReturn'
 import { useRoomOffersBadge } from '../../rooms/useRoomOffersCount'
 import { useRoomsService } from '../../rooms/useRoomsService'
 
+import { isAgentPaymentsOn } from '../payments/agentPaymentsSwitch'
+import { PaymentsIds } from '../payments/screens/Payments.ids'
+
 import { DevicesCard } from './DevicesCard'
 import { ErasedNotice, RemovedPhoneCard } from './RemovedPhoneCard'
 import { agentDisplayName, withAgentName } from './agentName'
@@ -1125,6 +1128,26 @@ const VtaAgentHome: React.FC = () => {
 
         <SectionRule />
         <DevicesCard onPress={() => go(Screens.VtaDevices)} />
+
+        {/* Agent payments (agent-payments-plan.md §6.1, K1b): where this phone approves payments. Switch on only. */}
+        {isAgentPaymentsOn() ? (
+          <>
+            <SectionRule />
+            <Pressable
+              style={[styles.row, { paddingHorizontal: 16 }]}
+              onPress={() => go(Screens.ApprovalDevices)}
+              accessibilityRole="button"
+              accessibilityLabel={t('AgentPayments.MyAgentRow')}
+              testID={testIdWithKey(PaymentsIds.myAgentRow)}
+            >
+              <Icon name="credit-card-check-outline" size={24} color={ColorPalette.brand.primary} />
+              <ThemedText variant="bold" style={{ flex: 1 }}>
+                {t('AgentPayments.MyAgentRow')}
+              </ThemedText>
+              <Icon name="chevron-right" size={22} color={ColorPalette.grayscale.mediumGrey} />
+            </Pressable>
+          </>
+        ) : null}
 
         {/* "Your memories" (agent-connect plan §7.16; backlog 4 part 1): the memories are this VTA's contexts, so "My
             VTA" opens their list (VtaStack registers it), as the agent details do. Only with the P1 switch on. */}
