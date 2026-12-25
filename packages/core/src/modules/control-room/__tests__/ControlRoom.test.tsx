@@ -4,7 +4,7 @@
 import Clipboard from '@react-native-clipboard/clipboard'
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import React from 'react'
-import { TextInput } from 'react-native'
+import { RefreshControl, TextInput } from 'react-native'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import en from '../../../localization/en/en.json'
@@ -208,17 +208,71 @@ describe('the agents (US-30)', () => {
     expect(order.indexOf('ControlRoom.Team')).toBeLessThan(order.indexOf('ControlRoom.Word.WaitingForYou'))
   })
 
-  it("counts every waiting agent for a maintainer, a teammate's too", async () => {
+  /** A maintainer, "Ana", with their own agent-3 and a teammate's agent-7 waiting, the teammate's listed first. */
+  async function twoWait() {
     await connect().then((tree) => tree.unmount())
     service.role = 'maintainer'
     waits('agent-7')
+    service.agents = [
+      ...service.agents.filter((a) => a.id === 'agent-7'),
+      ...service.agents.filter((a) => a.id !== 'agent-7'),
+    ]
     await act(async () => controlRoom.refresh('again', true))
+  }
+  const translations = () => {
+    const t = jest.fn((key: string, _values?: Record<string, unknown>) => key)
+    const spy = jest
+      .spyOn(require('react-i18next'), 'useTranslation')
+      .mockReturnValue({ t, i18n: { language: 'en', t } } as never)
+    return { t, restore: () => spy.mockRestore() }
+  }
+  const waitingIds = (tree: ReturnType<typeof render>) => {
+    const order = texts(tree)
+    return order
+      .slice(0, order.indexOf('ControlRoom.Yours'))
+      .filter((text) => text.startsWith('agent-'))
+      .map((text) => text.split(' ')[0])
+  }
+
+  it("counts every waiting agent for a maintainer, a teammate's too, their own first", async () => {
+    await twoWait()
+    const { t, restore } = translations()
     const tree = render(list())
     await waitFor(() => tree.getByText('ControlRoom.SomeWait'))
-    const order = texts(tree)
-    expect(order.lastIndexOf('ControlRoom.Word.WaitingForYou')).toBeLessThan(order.indexOf('ControlRoom.Yours'))
+    expect(t).toHaveBeenCalledWith('ControlRoom.SomeWait', { n: 2 })
+    expect(waitingIds(tree)).toEqual(['agent-3', 'agent-7'])
     // Its only agent moved up, so there is no empty "Team".
-    expect(order).not.toContain('ControlRoom.Team')
+    expect(texts(tree)).not.toContain('ControlRoom.Team')
+    restore()
+  })
+
+  it('keeps the count and the order, and offers nothing more, when a pull or "Try again" fails', async () => {
+    await twoWait()
+    const tree = render(list())
+    await waitFor(() => tree.getByTestId(id('ControlRoomInviteRow')))
+    service.down = true
+    const unchanged = () => {
+      expect(tree.getByText('ControlRoom.SomeWait')).toBeTruthy()
+      expect(waitingIds(tree)).toEqual(['agent-3', 'agent-7'])
+      // What only a maintainer is offered stays gated on the role being read again.
+      expect(controlRoom.getState().role).toBeUndefined()
+      expect(tree.queryByTestId(id('ControlRoomInviteRow'))).toBeNull()
+      expect(tree.queryByTestId(id('ControlRoomDecisions'))).toBeNull()
+    }
+    await act(async () => tree.UNSAFE_getByType(RefreshControl).props.onRefresh())
+    await waitFor(() => tree.getByTestId(id('ControlRoomTryAgain')))
+    unchanged()
+    await act(async () => {
+      fireEvent.press(tree.getByTestId(id('ControlRoomTryAgain')))
+    })
+    unchanged()
+
+    // A role read since then takes its place.
+    service.down = false
+    service.role = 'developer'
+    await act(async () => controlRoom.refresh('again', true))
+    await waitFor(() => tree.getByText('ControlRoom.OneWaits'))
+    expect(waitingIds(tree)).toEqual(['agent-3'])
   })
 
   it('keeps Invite and Disconnect at the foot, Invite for a maintainer only', async () => {

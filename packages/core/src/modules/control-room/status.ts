@@ -11,8 +11,8 @@ export function groupAgents(status: ControlRoomStatus): { yours: ControlRoomAgen
 }
 
 /**
- * The agents this person has to act on, apart from the rest: only a maintainer accepts an assumption (plan §3.5), so a
- * maintainer is waited for by every waiting agent and a developer by their own.
+ * The waiting agents to put first for this person, apart from the rest. Only a maintainer accepts an assumption (plan
+ * §3.5), so a maintainer is shown every waiting agent; a developer is shown their own.
  */
 export function splitWaiting(
   status: ControlRoomStatus,

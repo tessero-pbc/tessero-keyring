@@ -72,7 +72,7 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
       </>
     ) : null
 
-  const split = status && splitWaiting(status, state.role === 'maintainer')
+  const split = status && splitWaiting(status, state.lastRole === 'maintainer')
   const groups = split && groupAgents(split.rest)
   const waiting = split?.waiting ?? []
   const team = status && connection ? (status.teamName ?? displayOrigin(connection.origin)) : undefined

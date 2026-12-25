@@ -350,6 +350,13 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     expect(tree.queryByText('ControlRoom.QuestionOnBoard')).toBeNull()
   })
 
+  it('leaves Pause the filled button for a developer, not "Open on the board"', async () => {
+    const tree = await openAgent('agent-3')
+    const filled = tree.UNSAFE_getAllByType(Button).filter((b) => b.props.buttonType === ButtonType.Primary)
+    expect(filled.map((b) => b.props.testID)).toEqual([id('ControlRoomPause')])
+    expect(tree.getByTestId(id('ControlRoomAcceptOnBoard'))).toBeTruthy()
+  })
+
   it('tells a developer that only a maintainer accepts for another’s agent', async () => {
     word('agent-7', 'Waiting for you')
     await status()
