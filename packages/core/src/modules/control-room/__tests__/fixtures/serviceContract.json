@@ -1391,7 +1391,18 @@
                 }
               ]
             }
-          ]
+          ],
+          "signed": false,
+          "daysLeft": {
+            "middle": 3,
+            "likely": 3
+          },
+          "toSpare": 62,
+          "basis": {
+            "finished": 0,
+            "enough": false,
+            "waits": "assumed"
+          }
         }
       ]
     }
