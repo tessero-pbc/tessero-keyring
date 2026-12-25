@@ -10,6 +10,23 @@ export function groupAgents(status: ControlRoomStatus): { yours: ControlRoomAgen
   return { yours: status.agents.filter(mine), team: status.agents.filter((a) => !mine(a)) }
 }
 
+/**
+ * The waiting agents to put first for this person, apart from the rest. Only a maintainer accepts an assumption (plan
+ * §3.5), so a maintainer is shown every waiting agent; a developer is shown their own.
+ */
+export function splitWaiting(
+  status: ControlRoomStatus,
+  maintainer: boolean
+): { waiting: ControlRoomAgent[]; rest: ControlRoomStatus } {
+  const forMe = (a: ControlRoomAgent) =>
+    a.word === 'Waiting for you' && (maintainer || (!!status.viewer && a.developer === status.viewer))
+  const { yours, team } = groupAgents(status)
+  return {
+    waiting: [...yours, ...team].filter(forMe),
+    rest: { ...status, agents: status.agents.filter((a) => !forMe(a)) },
+  }
+}
+
 const PHASE_KEYS: Record<string, string> = {
   starting: 'Starting',
   reading: 'Reading',

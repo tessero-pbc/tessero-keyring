@@ -4491,6 +4491,8 @@
     "Yours": "Seus",
     "Team": "Equipe",
     "NoAgents": "Nenhum agente em execução.",
+    "OneWaits": "Um agente está aguardando você",
+    "SomeWait": "{{n}} agentes estão aguardando você",
     "CantReach": "Não é possível acessar a sala de controle.",
     "CantReachSince": "Não é possível acessar a sala de controle. Último status às {{time}}.",
     "TryAgain": "Tentar novamente",

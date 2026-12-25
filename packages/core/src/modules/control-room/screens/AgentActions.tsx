@@ -119,6 +119,30 @@ const PERMISSION_WORDS = {
   notConfirmed: 'ControlRoom.NotConfirmed',
 }
 
+/** What a waiting agent waits for. The question is read, and accepted, on the board (J4). */
+export const WaitingQuestion: React.FC<{ state: ControlRoomState }> = ({ state }) => {
+  const { t } = useTranslation()
+  const [notOpened, setNotOpened] = useState(false)
+
+  return (
+    <View style={[styles.card, styles.question]} testID={testIdWithKey('ControlRoomQuestion')}>
+      <ThemedText style={styles.word}>{t('ControlRoom.AcceptAssumption')}</ThemedText>
+      {/* A maintainer's only for now, on a developer's own agent too (§3.5). */}
+      <ThemedText style={styles.text}>
+        {state.role === 'maintainer' ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
+      </ThemedText>
+      {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
+      {actionButton(
+        t('ControlRoom.OpenOnBoard'),
+        () => void openBoard(state.connection?.origin, '/now').then((opened) => setNotOpened(!opened)),
+        'ControlRoomAcceptOnBoard',
+        // Filled only for who can accept there.
+        state.role === 'maintainer' ? ButtonType.Primary : ButtonType.Secondary
+      )}
+    </View>
+  )
+}
+
 interface Props {
   agent: ControlRoomAgent
   state: ControlRoomState
@@ -131,8 +155,8 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const mine = !!state.status?.viewer && agent.developer === state.status.viewer
   const maintainer = state.role === 'maintainer'
   const paused = agent.word === 'Paused'
-  const origin = state.connection?.origin
-  const [notOpened, setNotOpened] = useState(false)
+  // While the agent waits for a maintainer, "Open on the board" above is their one filled button.
+  const quiet = maintainer && agent.word === 'Waiting for you' ? ButtonType.Secondary : ButtonType.Primary
   // Resume is offered only where the service says it can start the agent again (never a hand-started one), so that no
   // step-up is asked for nothing. Never for an agent stopped by a usage limit.
   const resumable = agent.resumable === true && agent.phase !== 'limited'
@@ -214,24 +238,8 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
           ) : null}
         </Pressable>
       ) : null}
-      {agent.word === 'Waiting for you' ? (
-        <View style={styles.card} testID={testIdWithKey('ControlRoomQuestion')}>
-          <ThemedText style={styles.word}>{t('ControlRoom.AcceptAssumption')}</ThemedText>
-          {/* A maintainer's only for now, on a developer's own agent too (§3.5). */}
-          <ThemedText style={styles.text}>
-            {maintainer ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
-          </ThemedText>
-          {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
-          {actionButton(
-            t('ControlRoom.OpenOnBoard'),
-            () => void openBoard(origin, '/now').then((opened) => setNotOpened(!opened)),
-            'ControlRoomAcceptOnBoard',
-            ButtonType.Secondary
-          )}
-        </View>
-      ) : null}
       {progress()}
-      {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause') : null}
+      {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause', quiet) : null}
       {/* A developer resumes their own agents only. */}
       {signs && paused && resumable && (maintainer || mine)
         ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')

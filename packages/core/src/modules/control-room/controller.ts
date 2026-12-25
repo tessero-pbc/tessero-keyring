@@ -109,6 +109,11 @@ export interface ControlRoomState {
   refreshing: boolean
   /** The viewer's roster role, once read. Unknown is treated as no maintainer. */
   role?: string
+  /**
+   * The role last read, kept while it is read again. Only for what is counted as waiting and listed first: never for
+   * what is offered.
+   */
+  lastRole?: string
   /** An invitation the person declined (§6.3, Approve). */
   listNotice?: 'declined'
   /** By agent id. Absent until the first one. */
@@ -347,6 +352,7 @@ export class ControlRoomController {
         pending: undefined,
         status: undefined,
         role: undefined,
+        lastRole: undefined,
         requests: undefined,
         unreachable: false,
         connection: this.connectionOf(this.stored),
@@ -430,7 +436,7 @@ export class ControlRoomController {
   private async readRole(epoch: number) {
     if (this.state.role || !this.stored || !this.session) return
     const role = await getRole(this.deps, this.stored, this.session.accessToken).catch(() => undefined)
-    if (role && epoch === this.epoch) this.set({ role })
+    if (role && epoch === this.epoch) this.set({ role, lastRole: role })
   }
 
   // Pause and resume (J1, J2)

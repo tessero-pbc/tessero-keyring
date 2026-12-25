@@ -4576,6 +4576,8 @@
     "Yours": "Les vôtres",
     "Team": "Équipe",
     "NoAgents": "Aucun agent en cours d'exécution.",
+    "OneWaits": "Un agent vous attend",
+    "SomeWait": "{{n}} agents vous attendent",
     "CantReach": "Impossible de joindre la salle de contrôle.",
     "CantReachSince": "Impossible de joindre la salle de contrôle. Dernier état à {{time}}.",
     "TryAgain": "Réessayer",

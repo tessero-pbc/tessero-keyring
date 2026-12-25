@@ -242,4 +242,16 @@ describe('an invited agent (US-28)', () => {
     await waitFor(() => tree.getByText('ControlRoom.Invite.Revoked'))
     expect(tree.queryByTestId(id('ControlRoomRevoke'))).toBeNull()
   })
+
+  it('shows no question for a revoked agent that still reads "Waiting for you"', async () => {
+    service.agents = service.agents.map((a) => (a.id === 'agent-9' ? { ...a, word: 'Waiting for you' } : a))
+    service.invitation = { ...service.invitation, problem: 'Revoked' }
+    await controlRoom.refresh('why', true)
+    const tree = inApp(
+      <ControlRoomAgent navigation={navigation as never} route={{ params: { agentId: 'agent-9' } } as never} />
+    )
+    await waitFor(() => tree.getByText('ControlRoom.Invite.Revoked'))
+    expect(tree.getByText('ControlRoom.Word.WaitingForYou')).toBeTruthy()
+    expect(tree.queryByTestId(id('ControlRoomQuestion'))).toBeNull()
+  })
 })

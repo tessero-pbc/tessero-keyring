@@ -6,6 +6,7 @@ import React from 'react'
 import { Linking } from 'react-native'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
+import Button, { ButtonType } from '../../../components/buttons/Button'
 import { testIdWithKey } from '../../../utils/testable'
 import { setControlRoomEnabled } from '../controlRoomFlag'
 import { controlRoom } from '../controller'
@@ -325,10 +326,35 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     nothingSent()
   })
 
+  it('puts the question first on the page, with "Open on the board" the one filled button', async () => {
+    service.role = 'maintainer'
+    const tree = await openAgent('agent-3')
+    const order = tree.UNSAFE_root.findAll(
+      (n) => typeof n.type === 'string' && typeof n.props.children === 'string'
+    ).map((n) => n.props.children as string)
+    expect(order.indexOf('ControlRoom.AcceptAssumption')).toBeLessThan(order.indexOf('ControlRoom.Doing'))
+    const filled = tree.UNSAFE_getAllByType(Button).filter((b) => b.props.buttonType === ButtonType.Primary)
+    expect(filled.map((b) => b.props.testID)).toEqual([id('ControlRoomAcceptOnBoard')])
+    expect(tree.getByTestId(id('ControlRoomPause'))).toBeTruthy()
+  })
+
+  it('keeps Pause filled for an agent that is not waiting', async () => {
+    const tree = await openAgent('agent-5')
+    const pause = tree.UNSAFE_getAllByType(Button).find((b) => b.props.testID === id('ControlRoomPause'))
+    expect(pause?.props.buttonType).toBe(ButtonType.Primary)
+  })
+
   it('tells a developer that only a maintainer accepts, on their own agent too', async () => {
     const tree = await openAgent('agent-3')
     expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
     expect(tree.queryByText('ControlRoom.QuestionOnBoard')).toBeNull()
+  })
+
+  it('leaves Pause the filled button for a developer, not "Open on the board"', async () => {
+    const tree = await openAgent('agent-3')
+    const filled = tree.UNSAFE_getAllByType(Button).filter((b) => b.props.buttonType === ButtonType.Primary)
+    expect(filled.map((b) => b.props.testID)).toEqual([id('ControlRoomPause')])
+    expect(tree.getByTestId(id('ControlRoomAcceptOnBoard'))).toBeTruthy()
   })
 
   it('tells a developer that only a maintainer accepts for another’s agent', async () => {

@@ -14,7 +14,7 @@ import { testIdWithKey } from '../../../utils/testable'
 import { ageOf, clockTime, phaseKey, wordKey } from '../status'
 import { useControlRoomPolling } from '../useControlRoom'
 
-import { AgentActions, Asking, ConfirmAction } from './AgentActions'
+import { AgentActions, Asking, ConfirmAction, WaitingQuestion } from './AgentActions'
 import { InvitationLimits, REVOKED } from './InvitationLimits'
 import { styles } from './styles'
 import { useInvitation } from './useInvitation'
@@ -68,6 +68,7 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
       <ThemedText style={styles.heading}>{`${agent.stepId} ${agent.stepTitle}`.trim()}</ThemedText>
       <ThemedText style={styles.muted}>{agent.id}</ThemedText>
       <ThemedText style={styles.word}>{t(wordKey(agent.word))}</ThemedText>
+      {agent.word === 'Waiting for you' && invitation?.problem !== REVOKED ? <WaitingQuestion state={state} /> : null}
       {line(t('ControlRoom.Doing'), t(phaseKey(agent.phase)))}
       {line(
         t('ControlRoom.WhereLabel'),

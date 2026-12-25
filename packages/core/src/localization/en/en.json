@@ -4608,6 +4608,8 @@
     "Yours": "Yours",
     "Team": "Team",
     "NoAgents": "No agents are running.",
+    "OneWaits": "One agent waits for you",
+    "SomeWait": "{{n}} agents wait for you",
     "CantReach": "Can't reach the control room.",
     "CantReachSince": "Can't reach the control room. Last status {{time}}.",
     "TryAgain": "Try again",
