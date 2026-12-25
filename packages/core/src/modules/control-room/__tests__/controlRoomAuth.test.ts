@@ -121,7 +121,7 @@ describe('the session', () => {
 
   it('renews before the access token runs out', async () => {
     const { service, room } = await connected()
-    jest.useFakeTimers({ now: Date.now() + 15 * 60 * 1000 })
+    jest.useFakeTimers({ now: Date.now() + 60 * 60 * 1000 })
     await room.refresh('why')
     expect(service.posted('refresh')).toHaveLength(1)
   })

@@ -1,0 +1,1854 @@
+{
+  "didDocument": {
+    "request": {
+      "method": "GET",
+      "path": "/.well-known/did.json"
+    },
+    "status": 200,
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/did/v1",
+        "https://w3id.org/security/multikey/v1"
+      ],
+      "id": "did:web:cr.example.test",
+      "name": "Example team",
+      "verificationMethod": [
+        {
+          "id": "did:web:cr.example.test#key-0",
+          "type": "Multikey",
+          "controller": "did:web:cr.example.test",
+          "publicKeyMultibase": "zKey-1"
+        }
+      ],
+      "authentication": [
+        "did:web:cr.example.test#key-0"
+      ],
+      "assertionMethod": [
+        "did:web:cr.example.test#key-0"
+      ],
+      "service": [
+        {
+          "id": "did:web:cr.example.test#trust-tasks",
+          "type": "TrustTaskHTTPS",
+          "serviceEndpoint": "https://cr.example.test/api/v1"
+        },
+        {
+          "id": "did:web:cr.example.test#sign-in",
+          "type": "SignInPortal",
+          "serviceEndpoint": "https://cr.example.test"
+        }
+      ]
+    }
+  },
+  "challenge": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000001",
+        "type": "https://trusttasks.org/spec/auth/challenge/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "subject": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "purpose": "login"
+        }
+      }
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000002",
+      "type": "https://trusttasks.org/spec/auth/challenge/0.1#response",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000001",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "sessionId": "00000000-0000-4000-8000-000000000003",
+        "challenge": "challenge-1",
+        "expiresAt": "2030-01-02T09:05:00.000Z"
+      }
+    }
+  },
+  "authenticate": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000004",
+        "type": "https://trusttasks.org/spec/auth/authenticate/0.5",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "challenge": "challenge-1",
+          "sessionId": "00000000-0000-4000-8000-000000000003",
+          "sessionKey": "did:key:z6Mk11111111111111111111111111111111111111111112"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-1"
+        }
+      }
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000005",
+      "type": "https://trusttasks.org/spec/auth/authenticate/0.5#response",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000004",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "session": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "subject": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "issuedAt": "2030-01-02T09:00:00.000Z",
+          "expiresAt": "2030-01-02T21:00:00.000Z",
+          "absoluteExpiresAt": "2030-01-09T09:00:00.000Z",
+          "amr": [
+            "did"
+          ],
+          "acr": "aal1",
+          "sessionKey": "did:key:z6Mk11111111111111111111111111111111111111111112"
+        },
+        "tokens": {
+          "accessToken": "access-token-1",
+          "refreshToken": "refresh-token-1",
+          "tokenType": "Bearer",
+          "expiresIn": 3600,
+          "refreshExpiresIn": 43200
+        }
+      }
+    }
+  },
+  "challengeStranger": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000007",
+        "type": "https://trusttasks.org/spec/auth/challenge/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111113",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "subject": "did:key:z6Mk11111111111111111111111111111111111111111113",
+          "purpose": "login"
+        }
+      }
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000008",
+      "type": "https://trusttasks.org/spec/auth/challenge/0.1#response",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000007",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111113",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "sessionId": "00000000-0000-4000-8000-000000000009",
+        "challenge": "challenge-2",
+        "expiresAt": "2030-01-02T09:05:00.000Z"
+      }
+    }
+  },
+  "notOnRoster": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000010",
+        "type": "https://trusttasks.org/spec/auth/authenticate/0.5",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111113",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "challenge": "challenge-2",
+          "sessionId": "00000000-0000-4000-8000-000000000009",
+          "sessionKey": "did:key:z6Mk11111111111111111111111111111111111111111114"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111113#z6Mk11111111111111111111111111111111111111111113",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-2"
+        }
+      }
+    },
+    "status": 403,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000011",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000010",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111113",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "code": "permissionDenied",
+        "message": "You're not on any plan's roster yet. Ask a maintainer to add you.",
+        "retryable": false
+      }
+    }
+  },
+  "refresh": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000012",
+        "type": "https://trusttasks.org/spec/auth/refresh/0.2",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "refreshToken": "refresh-token-1"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-3"
+        }
+      }
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000013",
+      "type": "https://trusttasks.org/spec/auth/refresh/0.2#response",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000012",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "session": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "subject": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "issuedAt": "2030-01-02T09:00:00.000Z",
+          "expiresAt": "2030-01-02T21:00:00.000Z",
+          "absoluteExpiresAt": "2030-01-09T09:00:00.000Z",
+          "amr": [
+            "did"
+          ],
+          "acr": "aal1",
+          "sessionKey": "did:key:z6Mk11111111111111111111111111111111111111111112"
+        },
+        "tokens": {
+          "accessToken": "access-token-2",
+          "refreshToken": "refresh-token-2",
+          "tokenType": "Bearer",
+          "expiresIn": 3600,
+          "refreshExpiresIn": 43200
+        }
+      }
+    }
+  },
+  "refreshSpent": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000014",
+        "type": "https://trusttasks.org/spec/auth/refresh/0.2",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "refreshToken": "refresh-token-1"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-4"
+        }
+      }
+    },
+    "status": 400,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000015",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000014",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "payload": {
+        "code": "auth/refresh:tokenNotFound",
+        "message": "no such refresh token",
+        "retryable": false
+      }
+    }
+  },
+  "me": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/me"
+    },
+    "status": 200,
+    "body": {
+      "id": "ana",
+      "name": "Ana",
+      "role": "maintainer"
+    }
+  },
+  "agentsSignedOut": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/agents"
+    },
+    "status": 401,
+    "body": {
+      "error": "sign in"
+    }
+  },
+  "agents": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/agents"
+    },
+    "status": 200,
+    "body": {
+      "name": "Example team",
+      "viewer": "Ana",
+      "agents": [
+        {
+          "id": "run-1",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.1",
+          "stepTitle": "Step 7.1",
+          "phase": "writing-code",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111115"
+        },
+        {
+          "id": "run-2",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.2",
+          "stepTitle": "Step 7.2",
+          "phase": "waiting-person",
+          "word": "Waiting for you",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+        },
+        {
+          "id": "run-3",
+          "developer": "Ben",
+          "machine": "laptop",
+          "stepId": "7.3",
+          "stepTitle": "Step 7.3",
+          "phase": "running-checks",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ]
+    }
+  },
+  "pauseReceived": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-5"
+        }
+      }
+    },
+    "status": 202,
+    "body": {
+      "state": "received",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000017",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-6",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      }
+    }
+  },
+  "pauseQueued": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000016"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000017",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-6",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-1",
+          "ignored": null,
+          "expired": false,
+          "result": null
+        }
+      ]
+    }
+  },
+  "pausePausing": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000016"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000017",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-6",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-1",
+          "ignored": null,
+          "expired": false,
+          "result": {
+            "state": "pausing",
+            "changed": true,
+            "pausedAt": "2030-01-02T09:00:00.000Z"
+          }
+        }
+      ]
+    }
+  },
+  "agentsPausing": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/agents"
+    },
+    "status": 200,
+    "body": {
+      "name": "Example team",
+      "viewer": "Ana",
+      "agents": [
+        {
+          "id": "run-1",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.1",
+          "stepTitle": "Step 7.1",
+          "phase": "writing-code",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111115"
+        },
+        {
+          "id": "run-2",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.2",
+          "stepTitle": "Step 7.2",
+          "phase": "waiting-person",
+          "word": "Waiting for you",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+        },
+        {
+          "id": "run-3",
+          "developer": "Ben",
+          "machine": "laptop",
+          "stepId": "7.3",
+          "stepTitle": "Step 7.3",
+          "phase": "running-checks",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ]
+    }
+  },
+  "agentsPaused": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/agents"
+    },
+    "status": 200,
+    "body": {
+      "name": "Example team",
+      "viewer": "Ana",
+      "agents": [
+        {
+          "id": "run-1",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.1",
+          "stepTitle": "Step 7.1",
+          "phase": "paused",
+          "word": "Paused",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111115",
+          "resumable": true
+        },
+        {
+          "id": "run-2",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.2",
+          "stepTitle": "Step 7.2",
+          "phase": "waiting-person",
+          "word": "Waiting for you",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+        },
+        {
+          "id": "run-3",
+          "developer": "Ben",
+          "machine": "laptop",
+          "stepId": "7.3",
+          "stepTitle": "Step 7.3",
+          "phase": "running-checks",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:50:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ]
+    }
+  },
+  "resumeReceived": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000018",
+        "type": "https://tessero.network/spec/agent-runs/resume/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-7"
+        }
+      }
+    },
+    "status": 202,
+    "body": {
+      "state": "received",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000018",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000019",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "paused"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-8",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
+        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+      }
+    }
+  },
+  "resumeQueued": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000018"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000018",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000019",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "paused"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-8",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
+        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-1",
+          "ignored": null,
+          "expired": false,
+          "result": null
+        }
+      ]
+    }
+  },
+  "resumeDone": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000018"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000018",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000019",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-1",
+              "state": "paused"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-8",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
+        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-1",
+          "ignored": null,
+          "expired": false,
+          "result": {
+            "state": "working",
+            "changed": true
+          }
+        }
+      ]
+    }
+  },
+  "refusedUsed": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-5"
+        }
+      }
+    },
+    "status": 409,
+    "body": {
+      "expiresAt": "2030-01-02T09:05:00.000Z",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000020",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+      "payload": {
+        "code": "idConflict",
+        "message": "this request has been used",
+        "retryable": false
+      },
+      "proof": {
+        "created": "2030-01-02T09:00:00.000Z",
+        "cryptosuite": "eddsa-jcs-2022",
+        "proofPurpose": "authentication",
+        "proofValue": "zProof-9",
+        "type": "DataIntegrityProof",
+        "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+      },
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+    }
+  },
+  "refusedNotAllowed": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000021",
+        "type": "https://tessero.network/spec/agent-runs/resume/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111119",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111119#z6Mk11111111111111111111111111111111111111111119",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-10"
+        }
+      }
+    },
+    "status": 403,
+    "body": {
+      "expiresAt": "2030-01-02T09:05:00.000Z",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000022",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+      "payload": {
+        "code": "permissionDenied",
+        "message": "Not allowed: a developer may resume only own agents.",
+        "retryable": false
+      },
+      "proof": {
+        "created": "2030-01-02T09:00:00.000Z",
+        "cryptosuite": "eddsa-jcs-2022",
+        "proofPurpose": "authentication",
+        "proofValue": "zProof-11",
+        "type": "DataIntegrityProof",
+        "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+      },
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111119",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000021",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+    }
+  },
+  "refusedNoSuchRun": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000023",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-none"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-12"
+        }
+      }
+    },
+    "status": 202,
+    "body": {
+      "state": "received",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000023",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000024",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "code": "malformedRequest",
+          "message": "there is no such run",
+          "retryable": false
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-13",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000023",
+        "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+      }
+    }
+  },
+  "noSuchRun": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000023"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000023",
+      "state": "refused",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000024",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "code": "malformedRequest",
+          "message": "there is no such run",
+          "retryable": false
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-13",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000023",
+        "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+      }
+    }
+  },
+  "refusedExpired": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000025",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T08:59:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-14"
+        }
+      }
+    },
+    "status": 403,
+    "body": {
+      "expiresAt": "2030-01-02T09:05:00.000Z",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000026",
+      "issuedAt": "2030-01-02T09:00:00.000Z",
+      "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+      "payload": {
+        "code": "expired",
+        "message": "badExpiry",
+        "retryable": false
+      },
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000025",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+    }
+  },
+  "requestUnknown": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000027"
+    },
+    "status": 404,
+    "body": {
+      "error": "no such request"
+    }
+  },
+  "handStartedReceived": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000028",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-1"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-15"
+        }
+      }
+    },
+    "status": 202,
+    "body": {
+      "state": "received",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000028",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000029",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": false,
+              "runId": "run-1",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-16",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000028",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      }
+    }
+  },
+  "handStarted": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000028"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000028",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000029",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": false,
+              "runId": "run-1",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-16",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000028",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-1",
+          "ignored": "hand-started",
+          "expired": false,
+          "result": null
+        }
+      ]
+    }
+  },
+  "ranOutReceived": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/requests",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000030",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "payload": {
+          "target": {
+            "runIds": [
+              "run-3"
+            ]
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+          "proofPurpose": "authentication",
+          "domain": "https://cr.example.test",
+          "proofValue": "zProof-17"
+        }
+      }
+    },
+    "status": 202,
+    "body": {
+      "state": "received",
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000030",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000031",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-3",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-18",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000030",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      }
+    }
+  },
+  "ranOut": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/requests/urn%3Auuid%3A00000000-0000-4000-8000-000000000030"
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000030",
+      "state": "done",
+      "response": {
+        "expiresAt": "2030-01-02T09:05:00.000Z",
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000031",
+        "issuedAt": "2030-01-02T09:00:00.000Z",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
+        "payload": {
+          "runs": [
+            {
+              "changed": true,
+              "runId": "run-3",
+              "state": "working"
+            }
+          ]
+        },
+        "proof": {
+          "created": "2030-01-02T09:00:00.000Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-18",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
+        },
+        "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-000000000030",
+        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+      },
+      "runs": [
+        {
+          "runId": "run-3",
+          "ignored": null,
+          "expired": true,
+          "result": null
+        }
+      ]
+    }
+  },
+  "plans": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/plans"
+    },
+    "status": 200,
+    "body": {
+      "plans": [
+        {
+          "id": "t",
+          "name": "Example plan",
+          "repo": "o/r",
+          "merged": 0,
+          "total": 3,
+          "built": false,
+          "gatePending": false,
+          "status": "on-track",
+          "forecast": null,
+          "sim": {
+            "p50": "2030-01-07",
+            "p85": "2030-01-07",
+            "shown": true
+          },
+          "deadline": {
+            "date": "2030-04-03",
+            "first": "2030-04-03",
+            "moves": 0,
+            "slipDays": 0,
+            "slackDays": 62,
+            "passed": false,
+            "history": [
+              {
+                "kind": "set",
+                "date": "2030-04-03",
+                "from": null,
+                "person": "ana",
+                "why": "the demonstration",
+                "at": "2030-01-01T00:00:00.000Z",
+                "name": "Ana"
+              }
+            ]
+          },
+          "risk": null,
+          "perDay": 0,
+          "burn": [
+            {
+              "day": "2029-12-20",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-21",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-24",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-25",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-26",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-27",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-28",
+              "merged": 0
+            },
+            {
+              "day": "2029-12-31",
+              "merged": 0
+            },
+            {
+              "day": "2030-01-01",
+              "merged": 0
+            },
+            {
+              "day": "2030-01-02",
+              "merged": 0
+            }
+          ],
+          "agents": 3,
+          "changed": null,
+          "signOff": {
+            "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "url": "https://github.com/o/r/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "areas": [
+            {
+              "area": "contacts",
+              "merged": 0,
+              "total": 3,
+              "agents": [
+                "run-1",
+                "run-2",
+                "run-3"
+              ],
+              "critical": true,
+              "steps": [
+                {
+                  "step": "7.1",
+                  "title": "Step 7.1",
+                  "merged": 0,
+                  "total": 1,
+                  "state": "Claimed by run-1 (Ana)",
+                  "agents": [
+                    "run-1"
+                  ],
+                  "critical": true,
+                  "nodes": [
+                    {
+                      "id": "t:7.1",
+                      "title": "PR of 7.1",
+                      "state": "Claimed by run-1 (Ana)",
+                      "agents": [
+                        "run-1"
+                      ],
+                      "critical": true
+                    }
+                  ]
+                },
+                {
+                  "step": "7.2",
+                  "title": "Step 7.2",
+                  "merged": 0,
+                  "total": 1,
+                  "state": "Claimed by run-2 (Ana)",
+                  "agents": [
+                    "run-2"
+                  ],
+                  "critical": false,
+                  "nodes": [
+                    {
+                      "id": "t:7.2",
+                      "title": "PR of 7.2",
+                      "state": "Claimed by run-2 (Ana)",
+                      "agents": [
+                        "run-2"
+                      ],
+                      "critical": false
+                    }
+                  ]
+                },
+                {
+                  "step": "7.3",
+                  "title": "Step 7.3",
+                  "merged": 0,
+                  "total": 1,
+                  "state": "Claimed by run-3 (Ben)",
+                  "agents": [
+                    "run-3"
+                  ],
+                  "critical": false,
+                  "nodes": [
+                    {
+                      "id": "t:7.3",
+                      "title": "PR of 7.3",
+                      "state": "Claimed by run-3 (Ben)",
+                      "agents": [
+                        "run-3"
+                      ],
+                      "critical": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "invitationWithoutHcp": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/invitations",
+      "body": {
+        "code": "crctl-invite:1",
+        "vdc": {
+          "@context": [
+            "https://www.w3.org/ns/credentials/v2",
+            "https://registry.trustoverip.org/dtg/context/v1"
+          ],
+          "type": [
+            "VerifiableCredential",
+            "DTGCredential",
+            "DelegationCredential"
+          ],
+          "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "issuerScope": "directed",
+          "validFrom": "2030-01-02T09:05:00.000Z",
+          "validUntil": "2030-01-03T09:06:00.000Z",
+          "credentialSubject": {
+            "id": "did:key:z6Mk1111111111111111111111111111111111111111111A",
+            "delegation": {
+              "scope": [
+                "control-room.plan:t",
+                "control-room.claim:t:7.1",
+                "control-room.claim:t:7.2"
+              ]
+            }
+          },
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2030-01-01T00:00:00Z",
+            "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+            "proofPurpose": "assertionMethod",
+            "proofValue": "zProof-19"
+          }
+        }
+      }
+    },
+    "status": 201,
+    "body": {
+      "digest": "zDigest-1",
+      "agent": "did:key:z6Mk1111111111111111111111111111111111111111111A"
+    }
+  },
+  "invitationWaiting": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk1111111111111111111111111111111111111111111A"
+    },
+    "status": 200,
+    "body": {
+      "agent": "did:key:z6Mk1111111111111111111111111111111111111111111A",
+      "runner": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "repo": "o/r",
+      "limits": {
+        "plan": "t",
+        "nodes": [
+          "t:7.1",
+          "t:7.2"
+        ],
+        "merge": false,
+        "validFrom": "2030-01-02T09:05:00.000Z",
+        "validUntil": "2030-01-03T09:06:00.000Z"
+      },
+      "digest": "zDigest-1",
+      "vdc": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://registry.trustoverip.org/dtg/context/v1"
+        ],
+        "credentialSubject": {
+          "delegation": {
+            "scope": [
+              "control-room.plan:t",
+              "control-room.claim:t:7.1",
+              "control-room.claim:t:7.2"
+            ]
+          },
+          "id": "did:key:z6Mk1111111111111111111111111111111111111111111A"
+        },
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "issuerScope": "directed",
+        "proof": {
+          "created": "2030-01-01T00:00:00Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zProof-19",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
+        },
+        "type": [
+          "VerifiableCredential",
+          "DTGCredential",
+          "DelegationCredential"
+        ],
+        "validFrom": "2030-01-02T09:05:00.000Z",
+        "validUntil": "2030-01-03T09:06:00.000Z"
+      },
+      "acceptance": null,
+      "problem": "the invitation is not confirmed",
+      "hcp": false
+    }
+  },
+  "invitationAccepted": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk1111111111111111111111111111111111111111111A"
+    },
+    "status": 200,
+    "body": {
+      "agent": "did:key:z6Mk1111111111111111111111111111111111111111111A",
+      "runner": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "repo": "o/r",
+      "limits": {
+        "plan": "t",
+        "nodes": [
+          "t:7.1",
+          "t:7.2"
+        ],
+        "merge": false,
+        "validFrom": "2030-01-02T09:05:00.000Z",
+        "validUntil": "2030-01-03T09:06:00.000Z"
+      },
+      "digest": "zDigest-1",
+      "vdc": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://registry.trustoverip.org/dtg/context/v1"
+        ],
+        "credentialSubject": {
+          "delegation": {
+            "scope": [
+              "control-room.plan:t",
+              "control-room.claim:t:7.1",
+              "control-room.claim:t:7.2"
+            ]
+          },
+          "id": "did:key:z6Mk1111111111111111111111111111111111111111111A"
+        },
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "issuerScope": "directed",
+        "proof": {
+          "created": "2030-01-01T00:00:00Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zProof-19",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
+        },
+        "type": [
+          "VerifiableCredential",
+          "DTGCredential",
+          "DelegationCredential"
+        ],
+        "validFrom": "2030-01-02T09:05:00.000Z",
+        "validUntil": "2030-01-03T09:06:00.000Z"
+      },
+      "acceptance": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://registry.trustoverip.org/dtg/context/v1"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "DTGCredential",
+          "DelegationCredential"
+        ],
+        "issuer": "did:key:z6Mk1111111111111111111111111111111111111111111A",
+        "issuerScope": "directed",
+        "validFrom": "2030-01-02T09:06:00.000Z",
+        "validUntil": "2030-01-03T09:06:00.000Z",
+        "credentialSubject": {
+          "id": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "delegation": {
+            "accepts": "zAccepts-1"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "created": "2030-01-01T00:00:00Z",
+          "verificationMethod": "did:key:z6Mk1111111111111111111111111111111111111111111A#z6Mk1111111111111111111111111111111111111111111A",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zProof-20"
+        }
+      },
+      "problem": "the invitation is not confirmed",
+      "hcp": false
+    }
+  },
+  "invitationUnknown": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk11111111111111111111111111111111111111111112"
+    },
+    "status": 404,
+    "body": {
+      "error": "the agent is not invited"
+    }
+  },
+  "invitationForDeveloper": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk1111111111111111111111111111111111111111111A"
+    },
+    "status": 403,
+    "body": {
+      "error": "for a maintainer"
+    }
+  },
+  "invitationExpired": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/invitations",
+      "body": {
+        "code": "crctl-invite:2",
+        "vdc": {
+          "@context": [
+            "https://www.w3.org/ns/credentials/v2",
+            "https://registry.trustoverip.org/dtg/context/v1"
+          ],
+          "type": [
+            "VerifiableCredential",
+            "DTGCredential",
+            "DelegationCredential"
+          ],
+          "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "issuerScope": "directed",
+          "validFrom": "2030-01-02T09:05:00.000Z",
+          "validUntil": "2030-01-03T09:06:00.000Z",
+          "credentialSubject": {
+            "id": "did:key:z6Mk11111111111111111111111111111111111111111113",
+            "delegation": {
+              "scope": [
+                "control-room.plan:t",
+                "control-room.claim:t:7.1",
+                "control-room.claim:t:7.2"
+              ]
+            }
+          },
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2030-01-01T00:00:00Z",
+            "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
+            "proofPurpose": "assertionMethod",
+            "proofValue": "zProof-21"
+          }
+        }
+      }
+    },
+    "status": 403,
+    "body": {
+      "error": "This invitation has expired."
+    }
+  },
+  "invitationWithHcp": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/invitations",
+      "body": {
+        "code": "crctl-invite:3",
+        "vdc": {
+          "@context": [
+            "https://www.w3.org/ns/credentials/v2",
+            "https://registry.trustoverip.org/dtg/context/v1"
+          ],
+          "type": [
+            "VerifiableCredential",
+            "DTGCredential",
+            "DelegationCredential"
+          ],
+          "issuer": "did:key:z6Mk11111111111111111111111111111111111111111114",
+          "issuerScope": "directed",
+          "validFrom": "2030-01-02T08:59:00.000Z",
+          "validUntil": "2030-01-03T09:00:00.000Z",
+          "credentialSubject": {
+            "id": "did:key:z6Mk11111111111111111111111111111111111111111115",
+            "delegation": {
+              "scope": [
+                "control-room.plan:t",
+                "control-room.claim:t:7.1",
+                "control-room.claim:t:7.2"
+              ]
+            }
+          },
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2030-01-01T00:00:00Z",
+            "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114",
+            "proofPurpose": "assertionMethod",
+            "proofValue": "zProof-22"
+          }
+        }
+      }
+    },
+    "status": 201,
+    "body": {
+      "digest": "zDigest-2",
+      "agent": "did:key:z6Mk11111111111111111111111111111111111111111115",
+      "hcp": {
+        "state": "asked",
+        "reason": null,
+        "client": "did:key:zControlRoom",
+        "vta": "did:web:vta.example.test",
+        "thread": "urn:uuid:00000000-0000-4000-8000-000000000032",
+        "number": "number-1",
+        "grantId": null,
+        "persistent": null,
+        "until": null
+      }
+    }
+  },
+  "invitationSigner": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk11111111111111111111111111111111111111111115"
+    },
+    "status": 200,
+    "body": {
+      "agent": "did:key:z6Mk11111111111111111111111111111111111111111115",
+      "runner": "did:key:z6Mk11111111111111111111111111111111111111111116",
+      "repo": "o/r",
+      "limits": {
+        "plan": "t",
+        "nodes": [
+          "t:7.1",
+          "t:7.2"
+        ],
+        "merge": false,
+        "validFrom": "2030-01-02T08:59:00.000Z",
+        "validUntil": "2030-01-03T09:00:00.000Z"
+      },
+      "digest": "zDigest-2",
+      "vdc": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://registry.trustoverip.org/dtg/context/v1"
+        ],
+        "credentialSubject": {
+          "delegation": {
+            "scope": [
+              "control-room.plan:t",
+              "control-room.claim:t:7.1",
+              "control-room.claim:t:7.2"
+            ]
+          },
+          "id": "did:key:z6Mk11111111111111111111111111111111111111111115"
+        },
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111114",
+        "issuerScope": "directed",
+        "proof": {
+          "created": "2030-01-01T00:00:00Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zProof-22",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
+        },
+        "type": [
+          "VerifiableCredential",
+          "DTGCredential",
+          "DelegationCredential"
+        ],
+        "validFrom": "2030-01-02T08:59:00.000Z",
+        "validUntil": "2030-01-03T09:00:00.000Z"
+      },
+      "acceptance": null,
+      "problem": "the invitation is not confirmed",
+      "hcp": {
+        "state": "asked",
+        "reason": null,
+        "client": "did:key:zControlRoom",
+        "vta": "did:web:vta.example.test",
+        "thread": "urn:uuid:00000000-0000-4000-8000-000000000032",
+        "number": "number-1",
+        "grantId": null,
+        "persistent": null,
+        "until": null
+      }
+    }
+  },
+  "invitationOtherMaintainer": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/invitations/did:key:z6Mk11111111111111111111111111111111111111111115"
+    },
+    "status": 200,
+    "body": {
+      "agent": "did:key:z6Mk11111111111111111111111111111111111111111115",
+      "runner": "did:key:z6Mk11111111111111111111111111111111111111111116",
+      "repo": "o/r",
+      "limits": {
+        "plan": "t",
+        "nodes": [
+          "t:7.1",
+          "t:7.2"
+        ],
+        "merge": false,
+        "validFrom": "2030-01-02T08:59:00.000Z",
+        "validUntil": "2030-01-03T09:00:00.000Z"
+      },
+      "digest": "zDigest-2",
+      "vdc": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://registry.trustoverip.org/dtg/context/v1"
+        ],
+        "credentialSubject": {
+          "delegation": {
+            "scope": [
+              "control-room.plan:t",
+              "control-room.claim:t:7.1",
+              "control-room.claim:t:7.2"
+            ]
+          },
+          "id": "did:key:z6Mk11111111111111111111111111111111111111111115"
+        },
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111114",
+        "issuerScope": "directed",
+        "proof": {
+          "created": "2030-01-01T00:00:00Z",
+          "cryptosuite": "eddsa-jcs-2022",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zProof-22",
+          "type": "DataIntegrityProof",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
+        },
+        "type": [
+          "VerifiableCredential",
+          "DTGCredential",
+          "DelegationCredential"
+        ],
+        "validFrom": "2030-01-02T08:59:00.000Z",
+        "validUntil": "2030-01-03T09:00:00.000Z"
+      },
+      "acceptance": null,
+      "problem": "the invitation is not confirmed",
+      "hcp": {
+        "state": "asked",
+        "reason": null,
+        "client": "did:key:zControlRoom",
+        "vta": "did:web:vta.example.test",
+        "thread": null,
+        "number": null,
+        "grantId": null,
+        "persistent": null,
+        "until": null
+      }
+    }
+  }
+}
