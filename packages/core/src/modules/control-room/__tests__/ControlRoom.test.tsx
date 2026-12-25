@@ -155,21 +155,87 @@ describe('connecting (US-31)', () => {
 })
 
 describe('the agents (US-30)', () => {
-  it('lists the viewer\'s under "Yours", then the team\'s, each with its step and one word', async () => {
+  it('lists what waits, then "Yours", then the team\'s, each with its step and one word', async () => {
     const tree = await connect()
     const order = tree.UNSAFE_root.findAll(
       (n) => typeof n.type === 'string' && typeof n.props.children === 'string'
     ).map((n) => n.props.children as string)
     const at = (text: string) => order.indexOf(text)
-    expect(at('ControlRoom.Yours')).toBeLessThan(at('agent-3'))
-    expect(at('agent-9')).toBeLessThan(at('ControlRoom.Team'))
-    expect(at('ControlRoom.Team')).toBeLessThan(at('agent-7'))
+    const line = (agentId: string) => order.findIndex((text) => text.startsWith(`${agentId} · `))
+    expect(line('agent-3')).toBeLessThan(at('ControlRoom.Yours'))
+    expect(at('ControlRoom.Yours')).toBeLessThan(line('agent-5'))
+    expect(line('agent-9')).toBeLessThan(at('ControlRoom.Team'))
+    expect(at('ControlRoom.Team')).toBeLessThan(line('agent-7'))
     expect(tree.getByText('7.8 Dispatcher')).toBeTruthy()
     expect(tree.getByText('ControlRoom.Word.WaitingForYou')).toBeTruthy()
     expect(tree.getByText('ControlRoom.Word.Paused')).toBeTruthy()
     expect(tree.getAllByText('ControlRoom.Word.Working')).toHaveLength(2)
     fireEvent.press(tree.getByTestId(id('ControlRoomAgent-agent-5')))
     expect(navigation.navigate).toHaveBeenCalledWith('Control room agent', { agentId: 'agent-5' })
+  })
+
+  const texts = (tree: ReturnType<typeof render>) =>
+    tree.UNSAFE_root.findAll((n) => typeof n.type === 'string' && typeof n.props.children === 'string').map(
+      (n) => n.props.children as string
+    )
+  const waits = (agentId: string) => {
+    service.agents = service.agents.map((a) => (a.id === agentId ? { ...a, word: 'Waiting for you' as const } : a))
+  }
+
+  it('makes what waits for you the heading, above "Yours", with the step before the agent', async () => {
+    const tree = await connect()
+    const order = texts(tree)
+    const at = (text: string) => order.indexOf(text)
+    expect(at('ControlRoom.OneWaits')).toBeGreaterThanOrEqual(0)
+    expect(at('ControlRoom.OneWaits')).toBeLessThan(at('Example team'))
+    // The agent's id is on the second line, never a title of its own.
+    expect(at('agent-3')).toBe(-1)
+    const card = tree.getByTestId(id('ControlRoomAgent-agent-3'))
+    expect(card.props.accessibilityLabel).toMatch(/^7\.6 .*, agent-3 · ControlRoom\.Where/)
+    expect(card.props.accessibilityValue).toEqual({ text: 'ControlRoom.Word.WaitingForYou' })
+    expect(at('ControlRoom.Word.WaitingForYou')).toBeLessThan(at('ControlRoom.Yours'))
+    expect(tree.getAllByTestId(id('ControlRoomAgent-agent-3'))).toHaveLength(1)
+  })
+
+  it("does not tell a developer that a teammate's question waits for them", async () => {
+    await connect().then((tree) => tree.unmount())
+    service.agents = service.agents.map((a) => ({ ...a, word: a.id === 'agent-7' ? 'Waiting for you' : 'Working' }))
+    await act(async () => controlRoom.refresh('again', true))
+    const tree = render(list())
+    await waitFor(() => tree.getByText('ControlRoom.Word.WaitingForYou'))
+    expect(tree.queryByText('ControlRoom.OneWaits')).toBeNull()
+    const order = texts(tree)
+    expect(order.indexOf('ControlRoom.Team')).toBeLessThan(order.indexOf('ControlRoom.Word.WaitingForYou'))
+  })
+
+  it("counts every waiting agent for a maintainer, a teammate's too", async () => {
+    await connect().then((tree) => tree.unmount())
+    service.role = 'maintainer'
+    waits('agent-7')
+    await act(async () => controlRoom.refresh('again', true))
+    const tree = render(list())
+    await waitFor(() => tree.getByText('ControlRoom.SomeWait'))
+    const order = texts(tree)
+    expect(order.lastIndexOf('ControlRoom.Word.WaitingForYou')).toBeLessThan(order.indexOf('ControlRoom.Yours'))
+    // Its only agent moved up, so there is no empty "Team".
+    expect(order).not.toContain('ControlRoom.Team')
+  })
+
+  it('keeps Invite and Disconnect at the foot, Invite for a maintainer only', async () => {
+    const actions = (tree: ReturnType<typeof render>) =>
+      tree.queryAllByRole('button').map((b) => b.props.testID as string)
+    const developer = await connect()
+    expect(actions(developer).at(-1)).toBe(id('ControlRoomDisconnect'))
+    expect(actions(developer)).not.toContain(id('ControlRoomInviteRow'))
+    developer.unmount()
+
+    service.role = 'maintainer'
+    await act(async () => controlRoom.refresh('again', true))
+    const maintainer = render(list())
+    await waitFor(() => maintainer.getByTestId(id('ControlRoomInviteRow')))
+    expect(actions(maintainer).slice(-2)).toEqual([id('ControlRoomInviteRow'), id('ControlRoomDisconnect')])
+    fireEvent.press(maintainer.getByTestId(id('ControlRoomInviteRow')))
+    expect(navigation.navigate).toHaveBeenCalledWith('Control room invite')
   })
 
   it('reads again every 15 s while open, and stops when closed', async () => {
@@ -181,7 +247,7 @@ describe('the agents (US-30)', () => {
     expect(reads()).toBe(first + 1)
     service.agents = [{ ...service.agents[0], id: 'agent-11' }]
     await act(async () => jest.advanceTimersByTime(POLL_MS))
-    await waitFor(() => tree.getByText('agent-11'))
+    await waitFor(() => tree.getByTestId(id('ControlRoomAgent-agent-11')))
     tree.unmount()
     const last = reads()
     await act(async () => jest.advanceTimersByTime(4 * POLL_MS))
@@ -194,7 +260,7 @@ describe('the agents (US-30)', () => {
     service.down = true
     await act(async () => jest.advanceTimersByTime(POLL_MS))
     await waitFor(() => tree.getByText('ControlRoom.CantReachSince'))
-    expect(tree.getByText('agent-3')).toBeTruthy()
+    expect(tree.getByTestId(id('ControlRoomAgent-agent-3'))).toBeTruthy()
     service.down = false
     fireEvent.press(tree.getByTestId(id('ControlRoomTryAgain')))
     await waitFor(() => expect(tree.queryByTestId(id('ControlRoomUnreachable'))).toBeNull())
