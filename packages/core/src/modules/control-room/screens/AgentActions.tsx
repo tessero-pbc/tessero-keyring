@@ -80,7 +80,12 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, i
       return grant ? undefined : onDone()
     }
     onDone()
-    void controlRoom.request(asking, agent.id, t('ControlRoom.ResumePrompt', { agent: agent.id, step }))
+    void controlRoom.request(
+      asking,
+      agent.id,
+      t('ControlRoom.ResumePrompt', { agent: agent.id, step }),
+      t('ControlRoom.SignInPrompt')
+    )
   }
 
   return (

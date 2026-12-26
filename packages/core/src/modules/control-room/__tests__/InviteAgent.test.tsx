@@ -119,8 +119,10 @@ describe('inviting (US-27)', () => {
   it('leaves the screen for a developer', async () => {
     service.role = 'developer'
     await controlRoom.refresh('why', true)
+    const left = jest.spyOn(controlRoom, 'leftByItself')
     const tree = invite()
     await waitFor(() => expect(navigation.goBack).toHaveBeenCalled())
+    expect(left).toHaveBeenCalled()
     expect(tree.toJSON()).toBeNull()
   })
 
@@ -150,9 +152,12 @@ describe('inviting (US-27)', () => {
   })
 
   it('returns to the list on Decline', async () => {
+    const left = jest.spyOn(controlRoom, 'leftByItself')
     const tree = await toApprove()
     fireEvent.press(tree.getByTestId(id('ControlRoomInviteDecline')))
     await waitFor(() => expect(navigation.goBack).toHaveBeenCalled())
+    // The person pressed it: the list's next read is theirs.
+    expect(left).not.toHaveBeenCalled()
     expect(controlRoom.getState().listNotice).toBe('declined')
   })
 

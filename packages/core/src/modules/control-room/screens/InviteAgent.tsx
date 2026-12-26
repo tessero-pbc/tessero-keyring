@@ -57,8 +57,11 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
   useEffect(() => () => flow?.dispose(), [flow])
 
   useEffect(() => {
-    if (gone && navigation.canGoBack()) navigation.goBack()
-  }, [gone, navigation])
+    if (!gone || !navigation.canGoBack()) return
+    // Nobody asked for the list's next read. With the switch off there is none.
+    if (enabled) controlRoom.leftByItself()
+    navigation.goBack()
+  }, [gone, enabled, navigation])
 
   useEffect(() => {
     if (state.step !== 'declined') return

@@ -491,9 +491,10 @@ export class ControlRoomController {
 
   /**
    * "Pause" (no step-up) or "Resume" (after the app's step-up) for the agent on the screen: the VTA signs, the service
-   * takes it. Nothing is sent when the step-up is cancelled or the VTA does not sign in time.
+   * takes it. Nothing is sent when the step-up is cancelled or the VTA does not sign in time. `signInReason` is what a
+   * sign-in says, should the read after a received request find the session ended.
    */
-  public async request(action: AgentAction, agentId: string, reason: string): Promise<void> {
+  public async request(action: AgentAction, agentId: string, reason: string, signInReason = reason): Promise<void> {
     const ports = this.ports
     const stored = this.stored
     const busy = this.state.requests?.[agentId]
@@ -531,6 +532,8 @@ export class ControlRoomController {
       if (outcome.kind !== 'received') return fail(outcome)
       this.setRequest(agentId, { action, stage: 'received', id, until: this.deps.now() + REQUEST_LIFE_MS })
       await this.followRequest(agentId, epoch)
+      // The service counts neither a signed request nor asking after one as use: this read is what says a person is here.
+      await this.refresh(signInReason)
     } catch (error) {
       const kind = error instanceof ControlRoomError && error.kind === 'notSigned' ? 'notSigned' : 'unreachable'
       fail({ kind })

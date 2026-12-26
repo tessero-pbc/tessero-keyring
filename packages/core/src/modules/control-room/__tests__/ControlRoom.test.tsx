@@ -339,6 +339,21 @@ describe('the agents (US-30)', () => {
     left.mockRestore()
   })
 
+  it('does not mark the next opening when the page closes because the switch went off', async () => {
+    await connect().then((tree) => tree.unmount())
+    const left = jest.spyOn(controlRoom, 'leftByItself')
+    setControlRoomEnabled(false)
+    navigation.goBack.mockClear()
+    render(
+      <BasicAppContext>
+        <ControlRoomAgent navigation={navigation as never} route={{ params: { agentId: 'agent-gone' } } as never} />
+      </BasicAppContext>
+    )
+    await waitFor(() => expect(navigation.goBack).toHaveBeenCalled())
+    expect(left).not.toHaveBeenCalled()
+    left.mockRestore()
+  })
+
   it('keeps the last status under the banner when the service cannot be reached', async () => {
     jest.useFakeTimers()
     const tree = await connect()

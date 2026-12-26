@@ -30,13 +30,15 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
   const [asking, setAsking] = useState<Asking>()
   const invitation = useInvitation(agent?.agentDid, state.role)
   // An agent that stopped is no longer listed, and a person taken off the roster sees no status: back to the list.
-  const gone = !enabled || state.step === 'notOnRoster' || (!!state.status && !agent)
+  const stopped = !!state.status && !agent
+  const gone = !enabled || state.step === 'notOnRoster' || stopped
 
   useEffect(() => {
     if (!gone || !navigation.canGoBack()) return
-    controlRoom.leftByItself()
+    // Only then does the list read by itself: otherwise the mark would wait for, and hide, the person's next opening.
+    if (enabled && stopped) controlRoom.leftByItself()
     navigation.goBack()
-  }, [gone, navigation])
+  }, [gone, enabled, stopped, navigation])
 
   if (gone || !agent) return null
 
