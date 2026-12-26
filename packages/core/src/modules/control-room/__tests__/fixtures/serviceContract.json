@@ -368,7 +368,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -418,7 +418,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       }
     }
   },
@@ -455,7 +455,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       },
       "runs": [
         {
@@ -500,7 +500,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       },
       "runs": [
         {
@@ -615,7 +615,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000018",
-        "type": "https://tessero.network/spec/agent-runs/resume/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/resume/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -665,7 +665,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
-        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/resume/0.1#response"
       }
     }
   },
@@ -702,7 +702,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
-        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/resume/0.1#response"
       },
       "runs": [
         {
@@ -747,7 +747,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000018",
-        "type": "https://tessero.network/spec/agent-runs/resume/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/resume/0.1#response"
       },
       "runs": [
         {
@@ -768,7 +768,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000016",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -820,7 +820,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000021",
-        "type": "https://tessero.network/spec/agent-runs/resume/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/resume/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111119",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -872,7 +872,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000023",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -961,7 +961,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000025",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -1015,7 +1015,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000028",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -1065,7 +1065,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000028",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       }
     }
   },
@@ -1102,7 +1102,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000028",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       },
       "runs": [
         {
@@ -1120,7 +1120,7 @@
       "path": "/api/v1/requests",
       "body": {
         "id": "urn:uuid:00000000-0000-4000-8000-000000000030",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1",
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
         "issuedAt": "2030-01-02T09:00:00.000Z",
@@ -1170,7 +1170,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000030",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       }
     }
   },
@@ -1207,7 +1207,7 @@
         },
         "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "threadId": "urn:uuid:00000000-0000-4000-8000-000000000030",
-        "type": "https://tessero.network/spec/agent-runs/pause/0.1#response"
+        "type": "https://tasks.example.test/spec/agent-runs/pause/0.1#response"
       },
       "runs": [
         {

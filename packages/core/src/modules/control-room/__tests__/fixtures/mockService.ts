@@ -125,7 +125,7 @@ export class MockControlRoom {
   public refusal?: { code: string; message: string }
   public outcome?: { state: 'done' | 'refused'; payload: unknown }
   /** What the runner said of each run, as `GET /requests/:id` carries it; `null`, the default, is "not answered yet". */
-  public runnerResult: { state: string; changed: boolean; pausedAt?: string } | null = null
+  public runnerResult: { state: string; changed: boolean; pausedAt?: string } | null | undefined = null
   /** The runs are of a hand-started agent: the queueing answer and `runs` as the service sends them. */
   public handStarted = false
   /** The request ran out: `runs[].expired`, as the service says of a run whose runner never answered. */
