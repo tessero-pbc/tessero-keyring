@@ -1,5 +1,5 @@
 {
-  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/mockups",
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/tessero/agent-payments-plan/mockups",
   "layout": 1,
   "tokens": "fa0c5a2efea7",
   "columns": 3,

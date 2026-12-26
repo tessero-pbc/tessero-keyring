@@ -2,13 +2,13 @@
 // needs (A3s, A3w, A3c, N1, K0, B3s); 07 to 42, the frames §6.1 lists as not drawn, in its words or D29's.
 // The other frames, story by story, are drawn by ../stories/mockups/stories.ts, which also writes ../web/.
 // Drawn with scripts/plans/mockup-kit. Regenerate after any change here or to the tokens:
-//   node --experimental-strip-types docs/plans/agent-payments-plan/mockups/mockups.ts
-//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/agent-payments-plan/mockups
+//   node --experimental-strip-types docs/plans/tessero/agent-payments-plan/mockups/mockups.ts
+//   node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/tessero/agent-payments-plan/mockups
 // This file also exports the drawing helpers stories.ts uses; it writes its SVGs only when run itself.
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, TAB_TOP, textWidth, wrap, writeMockups } from '../../../../scripts/plans/mockup-kit/kit.ts'
-import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
+import { CONTENT_W, CONTENT_X, esc, HEADER_BOTTOM, type Mockup, type Screen, TAB_TOP, textWidth, wrap, writeMockups } from '../../../../../scripts/plans/mockup-kit/kit.ts'
+import { tok } from '../../../../../scripts/plans/mockup-kit/tokens.ts'
 
 // ---------------------------------------------------------------- shared geometry and colours
 export const PX = 20, PY = 20, PW = 360, PH = 780

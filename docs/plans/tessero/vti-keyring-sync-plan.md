@@ -195,8 +195,8 @@ Two versioned files in this repository, read from the commit being synced:
   An entry is added with its path: `brand/**` and `.github/dco.yml` are not listed
   here until they exist. `docs/plans/tessero/**` holds the plans about Tessero's
   brand, stores, releases or business; a plan about shared code is shared, even when
-  Tessero builds it first. The agent control room, agent payments and privacy
-  compliance plans belong in that folder and are listed by name until they move there.
+  Tessero builds it first. The agent control room and privacy compliance
+  plans belong in that folder and are listed by name until they move there.
   A plan's generated mockup drawings (`mockups/*.svg`, `sheet.png` and its manifest)
   never sync either: each repository draws them from the shared `mockups.ts` with its
   own brand pack.

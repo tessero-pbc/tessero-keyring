@@ -57,7 +57,5 @@ docs/plans/**/mockups/sheet.manifest.json
 docs/plans/agent-control-room-plan.md
 docs/plans/agent-control-room-plan.graph.json
 docs/plans/agent-control-room-plan/**
-docs/plans/agent-payments-plan.md
-docs/plans/agent-payments-plan/**
 docs/plans/privacy-compliance-plan.md
 docs/plans/privacy-compliance-plan/**

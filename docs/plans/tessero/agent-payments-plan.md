@@ -5,7 +5,7 @@
 <!-- plan-ui: yes -->
 **Scope:** Tessero Keyring as a member's approval device for community-card payments on the VTI `payments` branch, behind a developer switch; then (D3, settled) Tessero as the owner's app for a card held by their own VTA.
 **Companions:** [`agent-payments-plan/`](./agent-payments-plan/) — review index in §11
-**Parent / related:** [`agent-connect-plan.md`](./agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](./push-notifications-plan.md); depends on the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), branch `feat/android-approver-key`, built and unit-tested and proven on two phones, not yet merged)
+**Parent / related:** [`agent-connect-plan.md`](../agent-connect-plan.md) (a person's own AI agent), [`push-notifications-plan.md`](../push-notifications-plan.md); depends on the pre-plan [`approver-key-android-plan`](https://github.com/tessero-pbc/tessero-keyring/blob/feat/android-approver-key/docs/plans/approver-key-android-plan.md) (open as [draft PR #54](https://github.com/tessero-pbc/tessero-keyring/pull/54), branch `feat/android-approver-key`, built and unit-tested and proven on two phones, not yet merged)
 
 ## Overview
 <!-- plan-part: human -->
@@ -2109,7 +2109,7 @@ no route to this phone; the release says a second phone cannot be added yet.
 
 ## 10. Upstream asks and blocked on whom
 
-Recorded here and in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md), not filed.
+Recorded here and in [`../VTI_UPSTREAM_FINDINGS.md`](../../VTI_UPSTREAM_FINDINGS.md), not filed.
 Brendan's own question to the upstream payments lead covers the asks recorded up to
 2026-12-21, and Alberto sends no separate set (Alberto, 2026-12-21, amending that day's
 decision that he would send them himself). VTI-Q92 to VTI-Q102 were recorded on 2026-12-21 and
