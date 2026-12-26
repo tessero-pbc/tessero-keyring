@@ -14,6 +14,7 @@ import OwnerCheckLine, {
   ownerCheckFailureOf,
 } from '../components/OwnerCheckLine'
 import { HOW_LONG_DEFAULT, HOW_LONG_LABEL_KEY, type HowLongChoice, type HowLongTimed } from '../howLong'
+import { BrandFonts } from '../../../brand-tokens'
 
 export interface HowLongSheetProps {
   /** The agent's name, as the title quotes it. */
@@ -59,10 +60,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#E7E7E9',
   },
-  title: { fontFamily: 'SourceSans3-Bold', fontSize: 21, lineHeight: 27, color: AGENT_COLORS.text },
-  body: { fontFamily: 'SourceSans3-Regular', fontSize: 17, lineHeight: 23, color: AGENT_COLORS.text },
+  title: { fontFamily: BrandFonts.semiBold, fontSize: 21, lineHeight: 27, color: AGENT_COLORS.text },
+  body: { fontFamily: BrandFonts.regular, fontSize: 17, lineHeight: 23, color: AGENT_COLORS.text },
   option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  optionText: { fontFamily: 'SourceSans3-Regular', fontSize: 18, color: AGENT_COLORS.text },
+  optionText: { fontFamily: BrandFonts.regular, fontSize: 18, color: AGENT_COLORS.text },
 })
 
 /**
