@@ -7,7 +7,7 @@
   "height": 13848,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "aecff7505b9bc7929de8e0d45abd5f1d69c04eb037beb7a397098fb4d1536114"
+    "sha256": "c432cf092e5389dfccf29e7c292e151450c2b3952e724f0733e5a6926291b964"
   },
   "svgs": {
     "01-developer-switch.svg": "5f5669b9363574ea890d10fb4ff74b23b4441dfb719de0285379cb20fb45fa78",
@@ -20,7 +20,7 @@
     "14-confirm-connect.svg": "1908bd64794a290b7677c0489b0696d5139b6bd38dac3bcfa1149fbb160ee2c5",
     "15-cant-verify.svg": "6280702ceadceb9234026ad13b57a1c0ca20008b3d9965ef2d8a55ef05deffae",
     "16-pause-one.svg": "921988b09bf9e094750c871f94ea7fe508cfeb16784a0421f149c6f7c89fb6a6",
-    "17-resume.svg": "ae5f1fe456b6daaccb523980eab23de74f94f031275a79d8a64cea524e60deef",
+    "17-resume.svg": "7a81bd14226da63b04536c7156a921ad7c3df43d135077859bb438b6f4b86380",
     "18-f0d-ai-agents-switch-off.svg": "a2503bba39b09af0c1462fe5ae794c2d683fdbf1ebc86e237a9276deb467baaf",
     "19-f0d-ai-agents-row.svg": "7d9d7176b6538757c3ed76b9c8a55f24ce15b9885cb5e384efb7670c590caf47",
     "20-gap-ai-agents-row-connected.svg": "20adab225408422b2069db90beaa5ad4d55bf28996a2ef0c5ebb5c7dfbf5034e",
