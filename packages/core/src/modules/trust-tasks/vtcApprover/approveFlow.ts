@@ -47,8 +47,6 @@ export type Answering = {
   keys: ApproverKeys
   communities: CommunityReader
   clock?: () => number
-  /** Which switch gates it: agent payments, or the administrators' approver (absent). */
-  use?: 'payments'
 }
 
 /** The community's reply, as it came, and what this phone sent, for `checkAnswer` to match the reply to. */
@@ -70,13 +68,13 @@ async function before(shown: ShownStepUp, { agent, identity, keys }: Answering):
 
 /** Approve: Face ID with the words in `prompt`. */
 export async function approveStepUp(shown: ShownStepUp, answering: Answering, prompt: string): Promise<Answered> {
-  const { agent, identity, keys, communities, clock = Date.now, use } = answering
+  const { agent, identity, keys, communities, clock = Date.now } = answering
   await before(shown, answering)
-  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock, gatedBy: use }, async (signOne) => {
+  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock }, async (signOne) => {
     const place = { communityDid: shown.communityDid, identityDid: shown.subject }
-    const approver = await keys.signer(place, shown.approverDid, 'stepUp', prompt, use)
-    const statement = await signStepUpStatement(shown, approver, clock, use)
-    const signed = await signOne(approvedAnswer(shown, statement, clock(), use))
+    const approver = await keys.signer(place, shown.approverDid, 'stepUp', prompt)
+    const statement = await signStepUpStatement(shown, approver, clock)
+    const signed = await signOne(approvedAnswer(shown, statement, clock()))
     const sent = sentOf('approved', signed)
     return { answer: await sendToTheCommunity(signed, { communities, keys, clock }), sent }
   })
@@ -84,10 +82,10 @@ export async function approveStepUp(shown: ShownStepUp, answering: Answering, pr
 
 /** Decline: no Face ID, as nothing is approved. */
 export async function declineStepUp(shown: ShownStepUp, answering: Answering): Promise<Answered> {
-  const { agent, identity, keys, communities, clock = Date.now, use } = answering
+  const { agent, identity, keys, communities, clock = Date.now } = answering
   await before(shown, answering)
-  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock, gatedBy: use }, async (signOne) => {
-    const signed = await signOne(declinedAnswer(shown, clock(), use))
+  return withIdentityAgent(agent, shown.communityDid, identity, { keys, clock }, async (signOne) => {
+    const signed = await signOne(declinedAnswer(shown, clock()))
     const sent = sentOf('declined', signed)
     return { answer: await sendToTheCommunity(signed, { communities, keys, clock }), sent }
   })

@@ -57,11 +57,6 @@ import VtiHiddenVetting from '../modules/trust-tasks/screens/VtiHiddenVetting'
 import VtiInvited from '../modules/trust-tasks/screens/VtiInvited'
 import VtiJoin from '../modules/trust-tasks/screens/VtiJoin'
 import VtiVetting from '../modules/trust-tasks/screens/VtiVetting'
-import { isAgentPaymentsOn } from '../modules/trust-tasks/payments/agentPaymentsSwitch'
-import AddPaymentPhone from '../modules/trust-tasks/payments/screens/AddPaymentPhone'
-import ApprovalDevices from '../modules/trust-tasks/payments/screens/ApprovalDevices'
-import ApprovePayment from '../modules/trust-tasks/payments/screens/ApprovePayment'
-import PaymentPhones from '../modules/trust-tasks/payments/screens/PaymentPhones'
 import EditRCard from '../modules/vrc/screens/EditRCard'
 import AgentMemoriesScreen from '../screens/agents/AgentMemoriesScreen'
 import HcpAgentDetailsScreen from '../screens/agents/HcpAgentDetailsScreen'
@@ -283,33 +278,6 @@ export function vtaScreens(
         component={StateOfficeCodes}
         options={{ title: title('Screens.StateOfficeCodes'), ...options[Screens.StateOfficeCodes] }}
       />
-      {/* Agent payments: registered only with its switch on (read at start, as the switch is), and each screen checks
-          it again itself. */}
-      {isAgentPaymentsOn() ? (
-        <>
-          <Stack.Screen
-            name={Screens.ApprovalDevices}
-            component={ApprovalDevices}
-            options={{ title: title('AgentPayments.PaymentsPage'), ...options[Screens.ApprovalDevices] }}
-          />
-          <Stack.Screen
-            name={Screens.AddPaymentPhone}
-            component={AddPaymentPhone as React.FC}
-            options={{ title: title('AgentPayments.ApprovalDevices'), ...options[Screens.AddPaymentPhone] }}
-          />
-          <Stack.Screen
-            name={Screens.ApprovePayment}
-            component={ApprovePayment as React.FC}
-            getId={({ params }) => params?.scanId}
-            options={{ title: title('AgentPayments.ApproveTitle'), ...options[Screens.ApprovePayment] }}
-          />
-          <Stack.Screen
-            name={Screens.PaymentPhones}
-            component={PaymentPhones as React.FC}
-            options={{ title: title('AgentPayments.ApprovalDevices'), ...options[Screens.PaymentPhones] }}
-          />
-        </>
-      ) : null}
     </>
   )
 }

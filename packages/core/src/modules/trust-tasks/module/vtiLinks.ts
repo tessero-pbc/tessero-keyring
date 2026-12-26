@@ -42,8 +42,6 @@ import {
   triggerLinkSignInEnabled,
   type TriggerUi,
 } from './triggerLink'
-import { isAgentPaymentsOn } from '../payments/agentPaymentsSwitch'
-import { isPaymentCode } from '../payments/paymentCode'
 import { GenericRecordsCommunityStore, isCurrentMembership } from './VtiCommunityStore'
 import { GenericRecordsIdentityStore } from './VtiIdentityStore'
 import { vtaAgent } from './vtaAgent'
@@ -477,7 +475,7 @@ export type MyAgentScreenName =
  * and never shows the first one's code or result.
  */
 export type ScannedCodeDestination = {
-  screen: 'SignIn' | 'VtaClaim' | 'SharedConnect' | 'VtaAsk' | 'GuardianCardReceive' | 'ApprovePayment'
+  screen: 'SignIn' | 'VtaClaim' | 'SharedConnect' | 'VtaAsk' | 'GuardianCardReceive'
   link: string
   scanId: string
 }
@@ -507,8 +505,6 @@ export const MY_AGENT_SCREEN: Record<MyAgentScreenName | ScannedCodeDestination[
   VtaAsk: Screens.VtaAsk,
   // A state office's Guardian card link, behind the SEDI switches (the screen checks them again itself).
   GuardianCardReceive: Screens.GuardianCardReceive,
-  // A payment's step-up code, scanned or pasted in the app with agent payments on.
-  ApprovePayment: Screens.ApprovePayment,
 }
 
 /**
@@ -787,12 +783,6 @@ export async function routeKeyringAgentLink(
       }
       if (vtaAskToOpen(trimmed)) {
         navigate({ screen: 'VtaAsk', link: trimmed, scanId: newScanId() })
-        return
-      }
-      // A payment's step-up code (agent payments on): read on its screen, where the handle is spent once. A link from
-      // another app never reaches here: the deep-link entries refuse it first (B0x).
-      if (isAgentPaymentsOn() && isPaymentCode(trimmed)) {
-        navigate({ screen: 'ApprovePayment', link: trimmed, scanId: newScanId() })
         return
       }
       throw triggerLinkError(trimmed)

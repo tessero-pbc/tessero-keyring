@@ -47,8 +47,6 @@ export interface Developer {
   enableOpenIdLinks: boolean
   /** Room names: the member sends their own name into a room. bifold's setRoomNameWritingEnabled. Off by default. */
   enableRoomNameWriting: boolean
-  /** Agent payments: this phone as a member's approval device for community-card payments. bifold's setAgentPaymentsEnabled. Off by default. */
-  enableAgentPayments: boolean
   /**
    * Trusted approvers (docs/plans/trusted-approver-plan.md): naming someone to approve sensitive actions on this
    * person's agent, and approving for someone else's. bifold's setTrustedApproversEnabled.
@@ -100,7 +98,6 @@ enum DeveloperDispatchAction {
   TOGGLE_D63_PAIRING = 'developer/toggleD63Pairing',
   TOGGLE_OPENID_LINKS = 'developer/toggleOpenIdLinks',
   TOGGLE_ROOM_NAME_WRITING = 'developer/toggleRoomNameWriting',
-  TOGGLE_AGENT_PAYMENTS = 'developer/toggleAgentPayments',
   TOGGLE_TRUSTED_APPROVERS = 'developer/toggleTrustedApprovers',
   TOGGLE_STATE_VERIFIED_APPROVERS = 'developer/toggleStateVerifiedApprovers',
   TOGGLE_TRUST_TEST_STATE = 'developer/toggleTrustTestState',
@@ -187,7 +184,6 @@ const developerState: Developer = {
   // Off by default: the OpenID screens have never run in Tessero Keyring and call out to whatever a link names.
   enableOpenIdLinks: false,
   enableRoomNameWriting: false,
-  enableAgentPayments: false,
   // Off by default. A saved choice wins on load. To turn it off for everyone, whatever was saved, use bifold's
   // TRUSTED_APPROVERS_REMOTE_OFF, which beats a saved "on"; changing this default cannot.
   enableTrustedApprovers: false,
@@ -224,7 +220,6 @@ export enum BCLocalStorageKeys {
   EnableD63Pairing = 'EnableD63Pairing',
   EnableOpenIdLinks = 'EnableOpenIdLinks',
   EnableRoomNameWriting = 'EnableRoomNameWriting',
-  EnableAgentPayments = 'EnableAgentPayments',
   // Agent connect, its rooms and HCP were Developer switches until 2026-12-02 and are on for everyone now
   // (container-imp): what a phone saved under these three keys is left and not read.
   EnableAgentConnect = 'EnableAgentConnect',
@@ -375,14 +370,6 @@ const bcReducer = (state: BCState, action: ReducerAction<BCDispatchAction>): BCS
         BCLocalStorageKeys.EnableRoomNameWriting,
         developer.enableRoomNameWriting
       )
-
-      return { ...state, developer }
-    }
-    case DeveloperDispatchAction.TOGGLE_AGENT_PAYMENTS: {
-      const enableAgentPayments: boolean = (action?.payload || []).pop() || false
-      const developer = { ...state.developer, enableAgentPayments }
-
-      PersistentStorage.storeValueForKey<boolean>(BCLocalStorageKeys.EnableAgentPayments, developer.enableAgentPayments)
 
       return { ...state, developer }
     }

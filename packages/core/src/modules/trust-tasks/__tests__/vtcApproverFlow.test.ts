@@ -227,13 +227,7 @@ describe('approving', () => {
       'session ends',
     ])
     expect(heldAtSend).toBe(false)
-    expect(signer).toHaveBeenCalledWith(
-      { communityDid: VTC, identityDid: PERSONA },
-      APPROVER,
-      'stepUp',
-      'Approve',
-      undefined
-    )
+    expect(signer).toHaveBeenCalledWith({ communityDid: VTC, identityDid: PERSONA }, APPROVER, 'stepUp', 'Approve')
   })
 
   test('the answer it sends is an approval carrying the approver’s statement', async () => {

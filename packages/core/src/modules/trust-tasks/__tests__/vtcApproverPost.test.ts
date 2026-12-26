@@ -286,12 +286,7 @@ describe('what is certainly not sent', () => {
   test('when the key may not be used any more', async () => {
     assertUsable.mockRejectedValue(new Error('key ended'))
     expect(await notSent(byIdentity())).toBe('key ended')
-    expect(assertUsable).toHaveBeenCalledWith(
-      { communityDid: VTC, identityDid: ME },
-      'did:key:z6MkA',
-      'stepUp',
-      undefined
-    )
+    expect(assertUsable).toHaveBeenCalledWith({ communityDid: VTC, identityDid: ME }, 'did:key:z6MkA', 'stepUp')
   })
 
   test.each([
