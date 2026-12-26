@@ -21,7 +21,7 @@ jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
 type Name = keyof typeof contract
 interface Exchange {
-  request: { method: string; path: string; body?: any }
+  request: { method: string; path: string; body?: any; headers?: Record<string, string> }
   status: number
   body: any
 }
@@ -45,6 +45,7 @@ const respond = (url: string, status: number, body: unknown) =>
  */
 function replay(...names: Name[]) {
   const sent: any[] = []
+  const headers: Record<string, string>[] = []
   const fetch: FetchLike = async (url, init) => {
     const name = names.shift() as Name
     const exchange = recorded(name)
@@ -52,6 +53,7 @@ function replay(...names: Name[]) {
     expect(init?.method ?? 'GET').toBe(exchange.request.method)
     const document = init?.body ? JSON.parse(String(init.body)) : undefined
     sent.push(document)
+    headers.push((init?.headers ?? {}) as Record<string, string>)
     let text = JSON.stringify(exchange.body)
     const was = exchange.request.body
     for (const [then, now] of [
@@ -62,7 +64,7 @@ function replay(...names: Name[]) {
       if (then && now) text = text.split(then).join(now)
     return respond(url, exchange.status, JSON.parse(text))
   }
-  return { deps: { fetch, now: () => RECORDED_AT }, sent }
+  return { deps: { fetch, now: () => RECORDED_AT }, sent, headers }
 }
 
 const persona = recorded('authenticate').request.body.issuer as string
@@ -90,6 +92,13 @@ describe('the client reads what the service says', () => {
     const again = await refreshSession(deps, service, persona, sessionKey, session.refreshToken)
     expect(again.refreshToken).not.toBe(session.refreshToken)
     await expect(refreshSession(deps, service, persona, sessionKey, session.refreshToken)).rejects.toMatchObject({
+      kind: 'sessionEnded',
+    })
+  })
+
+  it('reads a renewal after 12 idle hours as the session having ended', async () => {
+    const { deps } = replay('refreshIdle')
+    await expect(refreshSession(deps, service, persona, sessionKey, 'refresh-token', true)).rejects.toMatchObject({
       kind: 'sessionEnded',
     })
   })
@@ -322,6 +331,26 @@ describe('the hand-written service answers as the recorded one does', () => {
 })
 
 describe('the client sends what the service was asked', () => {
+  it('marks a poll, and its renewal, with the header the service reads, and nothing else', async () => {
+    const mark = recorded('agentsWatching').request.headers as Record<string, string>
+    expect(Object.keys(mark)).toHaveLength(1)
+    expect(recorded('refreshWatching').request.headers).toEqual(mark)
+    const [name] = Object.keys(mark)
+
+    const polled = replay('refreshWatching', 'agentsWatching')
+    await refreshSession(polled.deps, service, persona, sessionKey, 'refresh-token', true)
+    await getAgents(polled.deps, service, 'token', true)
+    for (const headers of polled.headers) expect(headers).toMatchObject(mark)
+
+    const asked = replay('challenge', 'authenticate', 'refresh', 'agents', 'me')
+    const session = await authenticate(asked.deps, service, persona, sessionKey, signAsRecorded, () => false)
+    await refreshSession(asked.deps, service, persona, sessionKey, session.refreshToken)
+    await getAgents(asked.deps, service, 'token')
+    await getRole(asked.deps, service, 'token')
+    expect(asked.headers).toHaveLength(5)
+    for (const headers of asked.headers) expect(headers).not.toHaveProperty(name)
+  })
+
   const members = (document: Record<string, unknown>) => {
     const { proof: _, ...rest } = document
     return shape(rest)

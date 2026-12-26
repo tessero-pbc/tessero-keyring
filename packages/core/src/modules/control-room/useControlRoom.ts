@@ -24,7 +24,7 @@ export function useControlRoomState() {
 
 /**
  * While a Control room screen is in front and the app is active: read now, then every 15 s. Answers the pull and "Try
- * again".
+ * again". The timed reads are not use of the session; the others are.
  */
 export function useControlRoomPolling() {
   const { t } = useTranslation()
@@ -44,8 +44,8 @@ export function useControlRoomPolling() {
 
   useEffect(() => {
     if (!enabled || !focused || !active || !connected || stopped) return
-    void controlRoom.refresh(reason)
-    const timer = setInterval(() => void controlRoom.refresh(reason), POLL_MS)
+    void controlRoom.shown(reason)
+    const timer = setInterval(() => void controlRoom.poll(reason), POLL_MS)
     return () => clearInterval(timer)
   }, [enabled, focused, active, connected, stopped, reason])
 

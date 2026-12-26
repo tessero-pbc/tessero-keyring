@@ -1407,6 +1407,112 @@
       ]
     }
   },
+  "refreshWatching": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000032",
+        "type": "https://trusttasks.org/spec/auth/refresh/0.2",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T09:06:00.000Z",
+        "expiresAt": "2030-01-02T09:11:00.000Z",
+        "payload": {
+          "refreshToken": "refresh-token-2"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-19"
+        }
+      },
+      "headers": {
+        "x-cr-watch": "1"
+      }
+    },
+    "status": 200,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000033",
+      "type": "https://trusttasks.org/spec/auth/refresh/0.2#response",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000032",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T09:06:00.000Z",
+      "payload": {
+        "session": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "subject": "did:key:z6Mk11111111111111111111111111111111111111111111",
+          "issuedAt": "2030-01-02T09:00:00.000Z",
+          "expiresAt": "2030-01-02T21:06:00.000Z",
+          "absoluteExpiresAt": "2030-01-09T09:00:00.000Z",
+          "amr": [
+            "did"
+          ],
+          "acr": "aal1",
+          "sessionKey": "did:key:z6Mk11111111111111111111111111111111111111111112"
+        },
+        "tokens": {
+          "accessToken": "access-token-3",
+          "refreshToken": "refresh-token-3",
+          "tokenType": "Bearer",
+          "expiresIn": 3600,
+          "refreshExpiresIn": 43200
+        }
+      }
+    }
+  },
+  "agentsWatching": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/agents",
+      "headers": {
+        "x-cr-watch": "1"
+      }
+    },
+    "status": 200,
+    "body": {
+      "name": "Example team",
+      "viewer": "Ana",
+      "agents": [
+        {
+          "id": "run-1",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.1",
+          "stepTitle": "Step 7.1",
+          "phase": "writing-code",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:56:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111115"
+        },
+        {
+          "id": "run-2",
+          "developer": "Ana",
+          "machine": "laptop",
+          "stepId": "7.2",
+          "stepTitle": "Step 7.2",
+          "phase": "waiting-person",
+          "word": "Waiting for you",
+          "lastPush": "2030-01-02T08:56:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+        },
+        {
+          "id": "run-3",
+          "developer": "Ben",
+          "machine": "laptop",
+          "stepId": "7.3",
+          "stepTitle": "Step 7.3",
+          "phase": "running-checks",
+          "word": "Working",
+          "lastPush": "2030-01-02T08:56:00.000Z",
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ]
+    }
+  },
   "invitationWithoutHcp": {
     "request": {
       "method": "POST",
@@ -1443,7 +1549,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-19"
+            "proofValue": "zProof-20"
           }
         }
       }
@@ -1496,7 +1602,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-19",
+          "proofValue": "zProof-20",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
         },
@@ -1555,7 +1661,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-19",
+          "proofValue": "zProof-20",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
         },
@@ -1593,7 +1699,7 @@
           "created": "2030-01-01T00:00:00Z",
           "verificationMethod": "did:key:z6Mk1111111111111111111111111111111111111111111A#z6Mk1111111111111111111111111111111111111111111A",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-20"
+          "proofValue": "zProof-21"
         }
       },
       "problem": "the invitation is not confirmed",
@@ -1656,7 +1762,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-21"
+            "proofValue": "zProof-22"
           }
         }
       }
@@ -1664,6 +1770,47 @@
     "status": 403,
     "body": {
       "error": "This invitation has expired."
+    }
+  },
+  "refreshIdle": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/trust-tasks",
+      "body": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000034",
+        "type": "https://trusttasks.org/spec/auth/refresh/0.2",
+        "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
+        "recipient": "did:web:cr.example.test",
+        "issuedAt": "2030-01-02T21:06:00.000Z",
+        "expiresAt": "2030-01-02T21:11:00.000Z",
+        "payload": {
+          "refreshToken": "refresh-token-3"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
+          "proofPurpose": "authentication",
+          "proofValue": "zProof-23"
+        }
+      },
+      "headers": {
+        "x-cr-watch": "1"
+      }
+    },
+    "status": 400,
+    "body": {
+      "id": "urn:uuid:00000000-0000-4000-8000-000000000035",
+      "type": "https://trusttasks.org/spec/trust-task-error/0.6",
+      "threadId": "urn:uuid:00000000-0000-4000-8000-000000000034",
+      "issuer": "did:web:cr.example.test",
+      "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
+      "issuedAt": "2030-01-02T21:06:00.000Z",
+      "payload": {
+        "code": "auth/refresh:tokenExpired",
+        "message": "the session ended: sign in again",
+        "retryable": false
+      }
     }
   },
   "invitationWithHcp": {
@@ -1702,7 +1849,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-22"
+            "proofValue": "zProof-24"
           }
         }
       }
@@ -1716,7 +1863,7 @@
         "reason": null,
         "client": "did:key:zControlRoom",
         "vta": "did:web:vta.example.test",
-        "thread": "urn:uuid:00000000-0000-4000-8000-000000000032",
+        "thread": "urn:uuid:00000000-0000-4000-8000-000000000036",
         "number": "number-1",
         "grantId": null,
         "persistent": null,
@@ -1766,7 +1913,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-22",
+          "proofValue": "zProof-24",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
         },
@@ -1785,7 +1932,7 @@
         "reason": null,
         "client": "did:key:zControlRoom",
         "vta": "did:web:vta.example.test",
-        "thread": "urn:uuid:00000000-0000-4000-8000-000000000032",
+        "thread": "urn:uuid:00000000-0000-4000-8000-000000000036",
         "number": "number-1",
         "grantId": null,
         "persistent": null,
@@ -1835,7 +1982,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-22",
+          "proofValue": "zProof-24",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
         },

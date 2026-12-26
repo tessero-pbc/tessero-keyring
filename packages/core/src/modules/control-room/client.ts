@@ -80,6 +80,13 @@ interface Deps {
   now: () => number
 }
 
+/**
+ * Marks a request nobody asked for (the timed poll), which the service does not count as use: without it a phone left
+ * on the agents list never reaches the 12 idle hours. Never sent on anything the person did.
+ */
+export const WATCH_HEADER = 'x-cr-watch'
+const watchHeader = (watching: boolean): Record<string, string> => (watching ? { [WATCH_HEADER]: '1' } : {})
+
 /** How long a signed auth document is good for. */
 const DOCUMENT_LIFE_MS = 5 * 60 * 1000
 
@@ -106,13 +113,14 @@ const SESSION_ENDED = /^auth\/refresh:|proofInvalid|permissionDenied/
 async function post(
   deps: Deps,
   service: ControlRoomService,
-  document: Record<string, unknown>
+  document: Record<string, unknown>,
+  watching = false
 ): Promise<Record<string, any>> {
   let answer: any
   try {
     const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/trust-tasks`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...watchHeader(watching) },
       body: JSON.stringify(document),
     })
     answer = await response.json()
@@ -211,10 +219,11 @@ export async function refreshSession(
   service: ControlRoomService,
   personaDid: string,
   sessionKey: ThrowawayKey,
-  refreshToken: string
+  refreshToken: string,
+  watching = false
 ): Promise<ControlRoomSession> {
   const document = envelope(AUTH_REFRESH_TYPE, { refreshToken }, personaDid, service, deps.now())
-  const answer = await post(deps, service, sessionKey.sign(document, 'authentication'))
+  const answer = await post(deps, service, sessionKey.sign(document, 'authentication'), watching)
   return sessionFrom(answer.tokens, deps.now())
 }
 
@@ -227,10 +236,11 @@ const AGENT_DID = /^did:key:z[1-9A-HJ-NP-Za-km-z]{1,64}$/
 export async function getRole(
   deps: Deps,
   service: ControlRoomService,
-  accessToken: string
+  accessToken: string,
+  watching = false
 ): Promise<string | undefined> {
   const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/me`, {
-    headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
+    headers: { accept: 'application/json', authorization: `Bearer ${accessToken}`, ...watchHeader(watching) },
   })
   return response.ok ? text(((await response.json()) as { role?: unknown })?.role) || undefined : undefined
 }
@@ -238,13 +248,14 @@ export async function getRole(
 export async function getAgents(
   deps: Deps,
   service: ControlRoomService,
-  accessToken: string
+  accessToken: string,
+  watching = false
 ): Promise<ControlRoomStatus> {
   let response: Response
   let body: any
   try {
     response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/agents`, {
-      headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
+      headers: { accept: 'application/json', authorization: `Bearer ${accessToken}`, ...watchHeader(watching) },
     })
     body = response.ok ? await response.json() : undefined
   } catch {

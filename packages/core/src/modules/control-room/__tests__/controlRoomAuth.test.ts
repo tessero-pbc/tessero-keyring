@@ -1,3 +1,4 @@
+import { WATCH_HEADER } from '../client'
 import { setControlRoomEnabled } from '../controlRoomFlag'
 import { ControlRoomController } from '../controller'
 
@@ -342,5 +343,115 @@ describe('stopping', () => {
     const sent = service.requests.length
     await room.refresh('why', true)
     expect(service.requests).toHaveLength(sent)
+  })
+})
+
+describe('what counts as use (the service ends a session after 12 idle hours)', () => {
+  /** The paths asked since `from`, each with whether it was marked as nobody's. */
+  const asked = (ports: ReturnType<typeof mockPorts>, from: number) =>
+    ports.fetch.mock.calls.slice(from).map(([url, init]) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>
+      return [url.slice(url.indexOf('/api/v1/') + 7), headers[WATCH_HEADER] === '1']
+    })
+
+  it('marks the poll, its renewal and its role; not a pull, an opening or a screen’s own read', async () => {
+    const { service, ports, room } = await connected()
+    let from = ports.fetch.mock.calls.length
+    service.expireAccessTokens()
+    await room.poll('why')
+    expect(asked(ports, from)).toEqual([
+      ['/agents', true],
+      ['/trust-tasks', true],
+      ['/agents', true],
+    ])
+
+    for (const read of [() => room.refresh('why', true), () => room.shown('why'), () => room.access('why')]) {
+      service.expireAccessTokens()
+      from = ports.fetch.mock.calls.length
+      await read()
+      expect(asked(ports, from).filter(([, watched]) => watched)).toEqual([])
+      expect(asked(ports, from).map(([path]) => path)).toContain('/trust-tasks')
+    }
+  })
+
+  it('does not mark anything a button sends', async () => {
+    const { ports, room } = await connected()
+    for (const action of ['pause', 'resume'] as const) {
+      const id = action === 'pause' ? 'agent-5' : 'agent-9'
+      const from = ports.fetch.mock.calls.length
+      await room.request(action, id, 'why')
+      expect(asked(ports, from).map(([path]) => path)).toContain('/requests')
+      expect(asked(ports, from).filter(([, watched]) => watched)).toEqual([])
+    }
+  })
+
+  it('marks the role a poll reads', async () => {
+    const { ports, room } = await setUp()
+    await room.connect('why')
+    const from = ports.fetch.mock.calls.length
+    await room.poll('why')
+    expect(asked(ports, from)).toEqual([
+      ['/agents', true],
+      ['/me', true],
+    ])
+  })
+
+  it('reads again for a person who asks while a poll is in flight', async () => {
+    const { ports, room } = await connected()
+    const from = ports.fetch.mock.calls.length
+    const polled = room.poll('why')
+    const pulled = room.refresh('why', true)
+    // one more waits with the pull, and a poll meanwhile adds nothing
+    expect(room.shown('why')).toBe(pulled)
+    expect(room.poll('why')).toBe(pulled)
+    await Promise.all([polled, pulled])
+    expect(asked(ports, from).filter(([path]) => path === '/agents')).toEqual([
+      ['/agents', true],
+      ['/agents', false],
+    ])
+    expect(room.getState().refreshing).toBe(false)
+  })
+
+  it('does not read again for one who disconnects while the poll is in flight', async () => {
+    const { ports, room } = await connected()
+    const polled = room.poll('why')
+    const pulled = room.refresh('why', true)
+    await room.disconnect()
+    const from = ports.fetch.mock.calls.length
+    await Promise.all([polled, pulled])
+    expect(ports.fetch.mock.calls).toHaveLength(from)
+    expect(room.getState().connection).toBeUndefined()
+  })
+
+  it('does not count a screen the app went back to by itself, once', async () => {
+    const { ports, room } = await connected()
+    let from = ports.fetch.mock.calls.length
+    room.leftByItself()
+    await room.shown('why')
+    expect(asked(ports, from)).toEqual([['/agents', true]])
+    from = ports.fetch.mock.calls.length
+    await room.shown('why')
+    expect(asked(ports, from)).toEqual([['/agents', false]])
+  })
+
+  it('a poll that finds the session ended asks once, then says it cannot read until "Try again"', async () => {
+    const { service, ports, room } = await connected()
+    service.endSessions()
+    ports.confirmOwner.mockResolvedValue({ ok: false, reason: 'cancelled' })
+    const from = ports.confirmOwner.mock.calls.length
+    await room.poll('why')
+    expect(ports.confirmOwner.mock.calls).toHaveLength(from + 1)
+    expect(room.getState()).toMatchObject({ unreachable: true, refreshing: false, step: 'start' })
+    expect(room.getState().status?.agents).toHaveLength(4)
+
+    const requests = ports.fetch.mock.calls.length
+    await room.poll('why')
+    await room.shown('why')
+    expect(ports.fetch.mock.calls).toHaveLength(requests)
+    expect(ports.confirmOwner.mock.calls).toHaveLength(from + 1)
+
+    ports.confirmOwner.mockResolvedValue({ ok: true })
+    await room.refresh('why', true)
+    expect(room.getState().unreachable).toBe(false)
   })
 })
