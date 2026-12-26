@@ -214,6 +214,9 @@ describe('an invited agent (US-28)', () => {
   it('shows its limits, and ends its permission at the VTA before opening the board', async () => {
     const tree = await revokeSheet()
     expect(tree.getByText('ControlRoom.Invite.PermissionEnds')).toBeTruthy()
+    // Invited, so its step is freed.
+    expect(tree.getByText('ControlRoom.RevokeWillInvited')).toBeTruthy()
+    expect(tree.queryByText('ControlRoom.RevokeWill')).toBeNull()
     expect(mockInvite.task).not.toHaveBeenCalled()
     fireEvent.press(tree.getByTestId(id('ControlRoomActionConfirm')))
     await waitFor(() => tree.getByText('ControlRoom.Invite.PermissionRevoked'))

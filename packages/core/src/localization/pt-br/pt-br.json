@@ -4505,7 +4505,8 @@
     "ResumeWill": "Pede ao executor que inicie um novo agente na mesma etapa, a partir do que foi enviado. O trabalho não enviado não é aproveitado.",
     "ResumePrompt": "Retomar {{agent}} ({{step}})",
     "RevokeAsk": "Revogar {{agent}}?",
-    "RevokeWill": "Ele para agora e não pode ser iniciado de novo. A etapa dele fica livre.",
+    "RevokeWill": "Ele para agora e não pode ser iniciado de novo. Se ele foi convidado, a etapa dele fica livre. Caso contrário, uma etapa que ele esteja construindo ou corrigindo fica suspensa até que um mantenedor retire a suspensão.",
+    "RevokeWillInvited": "Ele para agora e não pode ser iniciado de novo. A etapa dele fica livre.",
     "DoneOnBoard": "Isso é feito no quadro, com sua chave de acesso.",
     "OpenOnBoard": "Abrir no quadro",
     "Received": "Recebido",
@@ -4632,7 +4633,7 @@
         "NotMaintainer": "Somente um mantenedor pode convidar um agente.",
         "NotInPlan": "Um plano ou uma etapa escolhida não existe mais. Leia o código novamente.",
         "KeysUsed": "Este agente ou sua máquina já foi convidado. Peça um código com novas chaves.",
-        "IdentityUsed": "O login do GitHub ou a chave de commit do código já pertence a alguém.",
+        "IdentityUsed": "O login do GitHub, a chave de commit, o nome ou o endereço de e-mail do código já pertence a alguém.",
         "Revoked": "Este agente foi revogado. Peça um código com novas chaves."
       }
     },

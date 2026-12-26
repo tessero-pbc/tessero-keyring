@@ -59,7 +59,12 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, i
   const keys = {
     pause: { ask: 'ControlRoom.PauseAsk', will: 'ControlRoom.PauseWill', go: 'ControlRoom.Pause' },
     resume: { ask: 'ControlRoom.ResumeAsk', will: 'ControlRoom.ResumeWill', go: 'ControlRoom.Resume' },
-    revoke: { ask: 'ControlRoom.RevokeAsk', will: 'ControlRoom.RevokeWill', go: 'ControlRoom.OpenOnBoard' },
+    revoke: {
+      ask: 'ControlRoom.RevokeAsk',
+      // An invited agent's step is freed. With no invitation read, it may still be one: the words cover both.
+      will: invitation ? 'ControlRoom.RevokeWillInvited' : 'ControlRoom.RevokeWill',
+      go: 'ControlRoom.OpenOnBoard',
+    },
   }[asking]
 
   // The grant this phone approved, still standing at the person's VTA.

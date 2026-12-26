@@ -4622,7 +4622,8 @@
     "ResumeWill": "Asks its runner to start a new agent on the same step, from what was pushed. Work that was not pushed is not carried over.",
     "ResumePrompt": "Resume {{agent}} ({{step}})",
     "RevokeAsk": "Revoke {{agent}}?",
-    "RevokeWill": "It stops now and cannot start again. Its step is freed.",
+    "RevokeWill": "It stops now and cannot start again. If it was invited, its step is freed. Otherwise, a step it is building or fixing is held until a maintainer lifts the hold.",
+    "RevokeWillInvited": "It stops now and cannot start again. Its step is freed.",
     "DoneOnBoard": "This is for the board, with your passkey.",
     "OpenOnBoard": "Open on the board",
     "Received": "Received",
@@ -4749,7 +4750,7 @@
         "NotMaintainer": "Only a maintainer can invite an agent.",
         "NotInPlan": "A plan or step you chose is no longer there. Scan again.",
         "KeysUsed": "This agent or its machine was invited before. Ask for a code with new keys.",
-        "IdentityUsed": "The GitHub login or commit key in the code is already somebody’s.",
+        "IdentityUsed": "The GitHub login, commit key, name or email address in the code is already somebody’s.",
         "Revoked": "This agent was revoked. Ask for a code with new keys."
       }
     },

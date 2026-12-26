@@ -324,6 +324,8 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     const tree = await openAgent('agent-7')
     await press(tree, 'ControlRoomRevoke')
     expect(tree.getByText('ControlRoom.RevokeAsk')).toBeTruthy()
+    // No invitation was read, so the words cover a held step and a freed one.
+    expect(tree.getByText('ControlRoom.RevokeWill')).toBeTruthy()
     expect(tree.getByText('ControlRoom.DoneOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomActionConfirm')
     expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/agents`)

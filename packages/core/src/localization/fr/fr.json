@@ -4590,7 +4590,8 @@
     "ResumeWill": "Demande à son exécuteur de lancer un nouvel agent sur la même étape, à partir de ce qui a été poussé. Le travail non poussé n’est pas repris.",
     "ResumePrompt": "Reprendre {{agent}} ({{step}})",
     "RevokeAsk": "Révoquer {{agent}} ?",
-    "RevokeWill": "Il s'arrête maintenant et ne pourra plus démarrer. Son étape est libérée.",
+    "RevokeWill": "Il s'arrête maintenant et ne pourra plus démarrer. S'il a été invité, son étape est libérée. Sinon, une étape qu'il est en train de construire ou de corriger est suspendue jusqu'à ce qu'un mainteneur lève la suspension.",
+    "RevokeWillInvited": "Il s'arrête maintenant et ne pourra plus démarrer. Son étape est libérée.",
     "DoneOnBoard": "Cela se fait sur le tableau, avec votre clé d’accès.",
     "OpenOnBoard": "Ouvrir sur le tableau",
     "Received": "Reçue",
@@ -4717,7 +4718,7 @@
         "NotMaintainer": "Seul un responsable peut inviter un agent.",
         "NotInPlan": "Un plan ou une étape choisie n’existe plus. Scannez à nouveau.",
         "KeysUsed": "Cet agent ou sa machine a déjà été invité. Demandez un code avec de nouvelles clés.",
-        "IdentityUsed": "L’identifiant GitHub ou la clé de commit du code appartient déjà à quelqu’un.",
+        "IdentityUsed": "L’identifiant GitHub, la clé de commit, le nom ou l’adresse e-mail du code appartient déjà à quelqu’un.",
         "Revoked": "Cet agent a été révoqué. Demandez un code avec de nouvelles clés."
       }
     },
