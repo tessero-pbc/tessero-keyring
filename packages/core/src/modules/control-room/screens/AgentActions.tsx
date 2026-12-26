@@ -128,21 +128,25 @@ const PERMISSION_WORDS = {
 export const WaitingQuestion: React.FC<{ state: ControlRoomState; question: string }> = ({ state, question }) => {
   const { t } = useTranslation()
   const [notOpened, setNotOpened] = useState(false)
+  // While the role is being read again, the last one; until one is known, nothing is said of who may accept.
+  const role = state.role ?? state.lastRole
 
   return (
     <View style={[styles.card, styles.question]} testID={testIdWithKey('ControlRoomQuestion')}>
       <ThemedText style={styles.word}>{t('ControlRoom.AcceptAssumption')}</ThemedText>
       {/* A maintainer's only for now, on a developer's own agent too (§3.5). */}
-      <ThemedText style={styles.text}>
-        {state.role === 'maintainer' ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
-      </ThemedText>
+      {role ? (
+        <ThemedText style={styles.text}>
+          {role === 'maintainer' ? t('ControlRoom.QuestionOnBoard') : t('ControlRoom.OnlyMaintainerAccepts')}
+        </ThemedText>
+      ) : null}
       {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
       {actionButton(
         t('ControlRoom.OpenOnBoard'),
         () => void openBoard(state.connection?.origin, cardPath(question)).then((opened) => setNotOpened(!opened)),
         'ControlRoomAcceptOnBoard',
         // Filled only for who can accept there.
-        state.role === 'maintainer' ? ButtonType.Primary : ButtonType.Secondary
+        role === 'maintainer' ? ButtonType.Primary : ButtonType.Secondary
       )}
     </View>
   )
@@ -162,7 +166,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
   const paused = agent.word === 'Paused'
   // While the agent's question waits for a maintainer, "Open on the board" above is their one filled button.
   const quiet =
-    maintainer && agent.word === 'Waiting for you' && agent.question ? ButtonType.Secondary : ButtonType.Primary
+    (state.role ?? state.lastRole) === 'maintainer' && agent.word === 'Waiting for you' && agent.question
+      ? ButtonType.Secondary
+      : ButtonType.Primary
   // Resume is offered only where the service says it can start the agent again (never a hand-started one), so that no
   // step-up is asked for nothing. Never for an agent stopped by a usage limit.
   const resumable = agent.resumable === true && agent.phase !== 'limited'

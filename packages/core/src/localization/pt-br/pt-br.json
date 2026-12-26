@@ -4515,6 +4515,7 @@
     "AlreadyDone": "Já feito: {{action}}",
     "AlreadyDoneBy": "Já feito por {{person}}: {{action}}",
     "AlreadyDoneByAt": "Já feito por {{person}} {{age}}: {{action}}",
+    "NothingToAccept": "Não há nada a aceitar aqui. Abra no quadro para ver o que é preciso.",
     "Questions": "Perguntas em aberto",
     "Asked": "feita {{age}}",
     "AcceptAssumption": "Aceitar a suposição",

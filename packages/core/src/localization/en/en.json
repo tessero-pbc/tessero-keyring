@@ -4632,6 +4632,7 @@
     "AlreadyDone": "Already done: {{action}}",
     "AlreadyDoneBy": "Already done by {{person}}: {{action}}",
     "AlreadyDoneByAt": "Already done by {{person}} {{age}}: {{action}}",
+    "NothingToAccept": "Nothing to accept here. Open it on the board to see what it needs.",
     "Questions": "Open questions",
     "Asked": "asked {{age}}",
     "AcceptAssumption": "Accept assumption",

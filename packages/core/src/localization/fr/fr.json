@@ -4600,6 +4600,7 @@
     "AlreadyDone": "Déjà fait : {{action}}",
     "AlreadyDoneBy": "Déjà fait par {{person}} : {{action}}",
     "AlreadyDoneByAt": "Déjà fait par {{person}} {{age}} : {{action}}",
+    "NothingToAccept": "Rien à accepter ici. Ouvrez-le sur le tableau pour voir ce qu’il faut faire.",
     "Questions": "Questions en attente",
     "Asked": "posée {{age}}",
     "AcceptAssumption": "Accepter l'hypothèse",

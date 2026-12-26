@@ -404,6 +404,38 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     nothingSent()
   })
 
+  it('says a notice has nothing to accept, not who may accept it', async () => {
+    service.questions = [{ ...service.questions[0], acceptable: false }]
+    await status()
+    const tree = list()
+    await waitFor(() => tree.getByText('ControlRoom.NothingToAccept'))
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+  })
+
+  it('says nothing of who may accept until the role is known, and goes by the last while it is read', async () => {
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    const state = controlRoom.getState()
+    const as = (role?: string, lastRole?: string) =>
+      act(async () => (controlRoom as unknown as { set: (s: object) => void }).set({ ...state, role, lastRole }))
+    await as(undefined, undefined)
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+    await as(undefined, 'maintainer')
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+    await as(undefined, 'developer')
+    expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
+  })
+
+  it('says once that the board could not be opened', async () => {
+    service.role = 'maintainer'
+    await act(async () => controlRoom.refresh('again', true))
+    openURL.mockRejectedValue(new Error('no browser'))
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    await press(tree as never, open)
+    expect(tree.getAllByText('ControlRoom.CantOpenBoard')).toHaveLength(1)
+  })
+
   it('puts nothing of a malformed ref into the board’s address', async () => {
     service.questions = [{ ...service.questions[0], ref: '../auth?x=1' }]
     await status()

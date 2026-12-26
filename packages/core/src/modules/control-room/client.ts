@@ -81,6 +81,8 @@ export interface ControlRoomQuestion {
   stepTitle: string
   developer: string
   maintainerOnly: boolean
+  /** False for a notice with nothing to accept, such as a person's stop: the board says what it needs. */
+  acceptable: boolean
   since?: string
 }
 
@@ -308,6 +310,7 @@ export async function getAgents(
       stepTitle: text(q?.stepTitle),
       developer: text(q?.developer),
       maintainerOnly: q?.maintainerOnly !== false,
+      acceptable: q?.acceptable === true,
       since: text(q?.since) || undefined,
     })),
   }

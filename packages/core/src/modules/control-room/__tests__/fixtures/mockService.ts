@@ -30,6 +30,7 @@ export const QUESTIONS = [
     stepTitle: 'Room port',
     developer: 'Ana',
     maintainerOnly: true,
+    acceptable: true,
     since: new Date(Date.now() - 25 * 60000).toISOString(),
   },
 ]
