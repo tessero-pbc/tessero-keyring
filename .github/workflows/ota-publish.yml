@@ -379,12 +379,10 @@ jobs:
       # the fingerprint must come out as the build's did.
       - name: The checkout is clean before the native settings are written
         if: ${{ !inputs.dry_run }}
-        run: |
-          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
-            git status --porcelain --untracked-files=all
-            echo "::error::the checkout is not clean before the native OTA settings"
-            exit 1
-          fi
+        # On iOS pod install has just rewritten three tracked files, as in the store build; nothing else may differ.
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: node scripts/ota/clean-checkout.mjs --platform "$PLATFORM"
 
       - name: Native OTA settings
         if: ${{ !inputs.dry_run && inputs.channel != 'device-test' && inputs.action == 'publish' }}
@@ -413,8 +411,10 @@ jobs:
           BUILD="${RELEASE%%.*}"
           recorded=()
           [ -n "$RECORDED" ] && recorded=(--recorded-fingerprint "$RECORDED")
+          pods=()
+          [ "$PLATFORM" = ios ] && pods=(--after-pod-install)
           node scripts/ota-deploy.mjs --build "$BUILD" --release "$RELEASE" --channel "$CHANNEL" --platform "$PLATFORM" --scope "$SCOPE" \
-            --after-native-config --expect-fingerprint "$PLATFORM=$EXPECTED" "${recorded[@]}"
+            --after-native-config "${pods[@]}" --expect-fingerprint "$PLATFORM=$EXPECTED" "${recorded[@]}"
 
       # The bundle ids, structured, for post-release.yml and its brake: they no longer depend on reading this job's
       # log, or on the wording of its lines. post-release reads the log only for a platform with no record here.
