@@ -602,7 +602,10 @@ export class ControlRoomController {
         if (!owner.ok) return fail({ kind: notConfirmed(owner) })
       }
       this.setRequest(agentId, { action, stage: 'sending' })
-      const document = agentRequest(action, agentId, stored.personaDid, stored, this.deps.now())
+      // A resume dated ahead of this phone's clock could be held back and undo a later pause: the service's clock may
+      // only move it back. A pause can only halt, so it follows that clock both ways.
+      const at = action === 'resume' ? Math.min(this.now(), (ports.now ?? Date.now)()) : this.now()
+      const document = agentRequest(action, agentId, stored.personaDid, stored, at)
       const signed = await signRequest(document, stored, ports.signer(stored.personaDid), gone)
       if (gone()) return this.abandon(agentId, epoch)
       if (signed === 'expired') return fail({ kind: 'expired' })

@@ -507,6 +507,19 @@ describe('a request the runner has not answered', () => {
     expect(Date.parse(expiresAt) - Date.parse(issuedAt)).toBe(10 * 60_000)
   })
 
+  it('follows a service clock that is ahead for a pause, never for a resume', async () => {
+    const ahead = 10 * 60_000
+    service.date = () => Date.now() + ahead
+    await confirm(await openAgent('agent-5'), 'Pause')
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    await confirm(await openAgent('agent-9'), 'Resume')
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    const [pause, resume] = sent().map((document) => Date.parse(document.issuedAt) - Date.now())
+    expect(Math.abs(pause - ahead)).toBeLessThan(3000)
+    // One dated ahead could be held back, and undo a pause made after it.
+    expect(resume).toBeLessThanOrEqual(0)
+  })
+
   it('tells a phone whose clock is behind why a resume was not taken up', async () => {
     service.runnerResult = { state: 'paused', changed: false, pausedAt: new Date(Date.now() + 60_000).toISOString() }
     const tree = await openAgent('agent-9')
