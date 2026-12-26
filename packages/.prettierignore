@@ -34,3 +34,6 @@ core/scripts/emoji/sources/
 # the generator writes them, so a regeneration reproduces the committed bytes, and the copy in the agent plugin's
 # tests stays the same file. Each proof is over the documents' JCS form, not these bytes, so the layout is not signed.
 core/src/modules/connected-agents/vectors/*.json
+
+# Recorded from the control room service by its own test, and kept byte-identical with its copy there.
+core/src/modules/control-room/__tests__/fixtures/serviceContract.json

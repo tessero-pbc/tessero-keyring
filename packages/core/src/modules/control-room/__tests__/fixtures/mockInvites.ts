@@ -3,8 +3,7 @@
  * consent request, and the phone's invite ports. `serviceInvitation.json` is a code made by the service's own
  * `makeCode`, at the time it names.
  *
- * Two things the service does not do yet are done here (the flow assumes them): it takes the phone's Bearer token on
- * `GET /plans` and `GET /invitations/:agent`, and names an invited agent's key on its `GET /agents` row.
+ * As the service does, it takes the phone's Bearer token on `GET /plans` and `GET /invitations/:agent`.
  */
 import type { VtiApproval } from '../../../trust-tasks/module/vtaAgent'
 import { hcpMatchNumber } from '../../../connected-agents/hcp/matchNumber'

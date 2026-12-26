@@ -11,6 +11,7 @@ import en from '../../../localization/en/en.json'
 import fr from '../../../localization/fr/fr.json'
 import ptBr from '../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../utils/testable'
+import { WATCH_HEADER } from '../client'
 import { setControlRoomEnabled } from '../controlRoomFlag'
 import { controlRoom } from '../controller'
 import { ControlRoomRow } from '../ControlRoomRow'
@@ -306,6 +307,36 @@ describe('the agents (US-30)', () => {
     const last = reads()
     await act(async () => jest.advanceTimersByTime(4 * POLL_MS))
     expect(reads()).toBe(last)
+  })
+
+  it('marks the timed reads as nobody’s, and not the opening one or a pull', async () => {
+    jest.useFakeTimers()
+    const tree = await connect()
+    const marks = () =>
+      mockPhone.fetch.mock.calls
+        .filter(([url]) => url.endsWith('/agents'))
+        .map(([, init]) => (init?.headers as Record<string, string>)[WATCH_HEADER] === '1')
+    expect(marks()).not.toContain(true)
+    const opened = marks().length
+    await act(async () => jest.advanceTimersByTime(POLL_MS))
+    await act(async () => jest.advanceTimersByTime(POLL_MS))
+    expect(marks().slice(opened)).toEqual([true, true])
+    await act(async () => tree.UNSAFE_getByType(RefreshControl).props.onRefresh())
+    expect(marks().slice(opened + 2)).toEqual([false])
+    tree.unmount()
+  })
+
+  it('tells the controller when an agent’s page closes itself', async () => {
+    await connect().then((tree) => tree.unmount())
+    const left = jest.spyOn(controlRoom, 'leftByItself')
+    render(
+      <BasicAppContext>
+        <ControlRoomAgent navigation={navigation as never} route={{ params: { agentId: 'agent-gone' } } as never} />
+      </BasicAppContext>
+    )
+    await waitFor(() => expect(navigation.goBack).toHaveBeenCalled())
+    expect(left).toHaveBeenCalled()
+    left.mockRestore()
   })
 
   it('keeps the last status under the banner when the service cannot be reached', async () => {

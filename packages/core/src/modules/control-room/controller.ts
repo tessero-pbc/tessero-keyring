@@ -153,6 +153,10 @@ export class ControlRoomController {
   private stored?: StoredControlRoom
   private session?: ControlRoomSession
   private reading?: Promise<void>
+  /** The read in flight is the timed poll's, which the service does not count as use. */
+  private readingWatched = false
+  /** The screen about to be shown was left for by the app, not by the person: its first read is not use. */
+  private unasked = false
   private connectRun = 0
   /** Moves on when what is in memory is forgotten: work begun before then stores and shows nothing. */
   private epoch = 0
@@ -183,6 +187,7 @@ export class ControlRoomController {
     this.reading = undefined
     this.signInStopped = false
     this.prompted = false
+    this.unasked = false
     this.connectRun++
     this.epoch++
     this.state = INITIAL
@@ -227,6 +232,24 @@ export class ControlRoomController {
   /** The person has left the control room. */
   public endVisit() {
     this.prompted = false
+    this.unasked = false
+  }
+
+  /** A screen closed by itself (its agent stopped): the person did not open the one under it. */
+  public leftByItself() {
+    this.unasked = true
+  }
+
+  /** A Control room screen has come to the front: opened by the person, unless it was `leftByItself`. */
+  public shown(reason: string): Promise<void> {
+    const watching = this.unasked
+    this.unasked = false
+    return this.refresh(reason, false, watching)
+  }
+
+  /** The timed read. Nobody asked for it, so it is not use. */
+  public poll(reason: string): Promise<void> {
+    return this.refresh(reason, false, true)
   }
 
   /** The app's owner check, after any other prompt has been answered. */
@@ -367,8 +390,12 @@ export class ControlRoomController {
 
   // Reading (F1)
 
-  /** `GET /agents`, renewing or re-making the session as needed. One read at a time, and none under a step-up. */
-  public refresh(reason: string, asked = false): Promise<void> {
+  /**
+   * `GET /agents`, renewing or re-making the session as needed. One read at a time, and none under a step-up. A
+   * `watching` read is one nobody asked for. One that was asked for does not settle for such a read already in flight,
+   * which the service would not count: it reads again after it.
+   */
+  public refresh(reason: string, asked = false, watching = false): Promise<void> {
     if (Object.values(this.state.requests ?? {}).some((r) => r.stage === 'asking')) return Promise.resolve()
     if (asked) {
       this.prompted = false
@@ -379,9 +406,19 @@ export class ControlRoomController {
     // With the sign-in stopped nothing is read, and a request still runs out.
     if (this.signInStopped) this.expireRequests()
     if (!this.stored || this.signInStopped || !isControlRoomEnabled()) return Promise.resolve()
-    if (!this.reading) {
+    if (!this.reading || (this.readingWatched && !watching)) {
       this.set({ refreshing: true })
-      const reading: Promise<void> = this.read(reason).finally(() => {
+      const epoch = this.epoch
+      const before = this.reading
+      const next = before
+        ? before.then(() =>
+            epoch === this.epoch && !this.signInStopped && isControlRoomEnabled()
+              ? this.read(reason, watching)
+              : undefined
+          )
+        : this.read(reason, watching)
+      this.readingWatched = watching
+      const reading: Promise<void> = next.finally(() => {
         if (this.reading !== reading) return
         this.reading = undefined
         this.set({ refreshing: false })
@@ -391,7 +428,7 @@ export class ControlRoomController {
     return this.reading
   }
 
-  private async read(reason: string): Promise<void> {
+  private async read(reason: string, watching: boolean): Promise<void> {
     const stored = this.stored as StoredControlRoom
     const now = this.deps.now
     const epoch = this.epoch
@@ -399,7 +436,7 @@ export class ControlRoomController {
       const ended = (error: unknown) => error instanceof ControlRoomError && error.kind === 'sessionEnded'
       const agents = async ({ session, signedIn }: Renewed): Promise<ControlRoomStatus> => {
         try {
-          return await getAgents(this.deps, stored, session.accessToken)
+          return await getAgents(this.deps, stored, session.accessToken, watching)
         } catch (error) {
           // Refused straight after a sign-in: signing in again would ask the person on every poll.
           if (signedIn && ended(error) && epoch === this.epoch) this.signInStopped = true
@@ -409,18 +446,18 @@ export class ControlRoomController {
       const session = this.session
       const current =
         !session || session.accessExpiresAt - EARLY_MS <= now()
-          ? await this.renew(reason, epoch)
+          ? await this.renew(reason, epoch, watching)
           : { session, signedIn: false }
       let status: ControlRoomStatus
       try {
         status = await agents(current)
       } catch (error) {
         if (!ended(error) || current.signedIn) throw error
-        status = await agents(await this.renew(reason, epoch))
+        status = await agents(await this.renew(reason, epoch, watching))
       }
       if (epoch !== this.epoch) return
       this.set({ status: { ...status, at: now() }, unreachable: false, step: 'start' })
-      await this.readRole(epoch)
+      await this.readRole(epoch, watching)
       await this.settleRequests(status, epoch)
       await this.save({ teamName: status.teamName, agentCount: status.agents.length }, epoch)
     } catch (error) {
@@ -433,9 +470,9 @@ export class ControlRoomController {
     }
   }
 
-  private async readRole(epoch: number) {
+  private async readRole(epoch: number, watching: boolean) {
     if (this.state.role || !this.stored || !this.session) return
-    const role = await getRole(this.deps, this.stored, this.session.accessToken).catch(() => undefined)
+    const role = await getRole(this.deps, this.stored, this.session.accessToken, watching).catch(() => undefined)
     if (role && epoch === this.epoch) this.set({ role, lastRole: role })
   }
 
@@ -556,7 +593,7 @@ export class ControlRoomController {
   }
 
   /** `auth/refresh` with `K_k`; when the session has ended, sign in again through the VTA. */
-  private async renew(reason: string, epoch: number): Promise<Renewed> {
+  private async renew(reason: string, epoch: number, watching: boolean): Promise<Renewed> {
     const ports = this.ports as ControlRoomPorts
     const stored = this.stored as StoredControlRoom
     const key = sessionKeyFrom(stored.sessionSecret)
@@ -564,7 +601,7 @@ export class ControlRoomController {
     let session: ControlRoomSession
     let signedIn = false
     try {
-      session = await refreshSession(this.deps, stored, stored.personaDid, key, stored.refreshToken)
+      session = await refreshSession(this.deps, stored, stored.personaDid, key, stored.refreshToken, watching)
     } catch (error) {
       if (!(error instanceof ControlRoomError) || error.kind !== 'sessionEnded' || gone()) throw error
       this.session = undefined

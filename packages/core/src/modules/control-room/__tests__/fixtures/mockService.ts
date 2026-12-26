@@ -1,5 +1,6 @@
 /**
- * The wire shapes follow the service built at step 7.2 (the vti-agent-control-room repository, `src/auth/trust-tasks.ts`).
+ * The wire shapes follow the service (the vti-agent-control-room repository). `serviceContract.json` holds answers
+ * recorded from the service itself, and `serviceAnswers.test.ts` holds this mock to them.
  *
  * A mocked control room service, the person's VTA and the phone's ports. The service is a `fetch`: the DID document,
  * the `TrustTaskHTTPS` endpoint (it verifies every proof it is sent) and `GET /api/v1/agents`.
@@ -24,6 +25,11 @@ export const AGENTS = [
   agent('agent-7', 'Ben', 'machine 1', '7.3', 'Sign-in', 'writing-code', 'Working', 12),
 ]
 
+/** Each agent's own key, which the service sends with its row. */
+function agentKey(id: string) {
+  return `did:key:z6Mk${id.slice(-1).padStart(44, '1')}`
+}
+
 function agent(
   id: string,
   developer: string,
@@ -35,7 +41,7 @@ function agent(
   minutesAgo: number
 ) {
   const lastPush = new Date(Date.now() - minutesAgo * 60000).toISOString()
-  return { id, developer, machine, stepId, stepTitle, phase, word, lastPush }
+  return { id, developer, machine, stepId, stepTitle, phase, word, lastPush, agent: agentKey(id) }
 }
 
 function signingInput(config: unknown, unsigned: unknown): Uint8Array {
@@ -77,6 +83,24 @@ export function signCredential<T extends object>(credential: T): T & { proof: un
 
 export const personaSigned = (document: unknown) => verifies(document, ed25519.getPublicKey(personaSecret))
 
+/** A proof with the members of the service's own: nothing here verifies it. */
+const serviceProof = () => ({
+  type: 'DataIntegrityProof',
+  cryptosuite: 'eddsa-jcs-2022',
+  created: wholeSecond(Date.now()),
+  verificationMethod: `${SERVICE_DID}#key-0`,
+  proofPurpose: 'assertionMethod',
+  proofValue: 'zServiceProof',
+})
+
+const wholeSecond = (at: number) => new Date(Math.floor(at / 1000) * 1000).toISOString().replace('.000Z', 'Z')
+
+const HOUR_MS = 60 * 60 * 1000
+const ERROR_TYPE = 'https://trusttasks.org/spec/trust-task-error/0.6'
+
+/** The state the service says a run is in when it queues a request for it, from the word it lists. */
+const RUN_STATE: Record<string, string> = { Paused: 'paused', 'Waiting for you': 'waitingForPerson' }
+
 /** The Ed25519 key a `did:key` names (after its two multicodec bytes). */
 const didKeyBytes = (did: string) => TypedArrayEncoder.fromBase58(did.slice('did:key:z'.length)).slice(2)
 
@@ -100,11 +124,8 @@ export class MockControlRoom {
   /** What `POST /requests` refuses with, and what `GET /requests/:id` then says. */
   public refusal?: { code: string; message: string }
   public outcome?: { state: 'done' | 'refused'; payload: unknown }
-  /**
-   * What the runner said of each run, as `GET /requests/:id` would carry it. The service at 7.21 does not send this
-   * (`undefined`, the default); `null` is "not answered yet".
-   */
-  public runnerResult?: { state: string; changed: boolean } | null
+  /** What the runner said of each run, as `GET /requests/:id` carries it; `null`, the default, is "not answered yet". */
+  public runnerResult: { state: string; changed: boolean; pausedAt?: string } | null | undefined = null
   /** The runs are of a hand-started agent: the queueing answer and `runs` as the service sends them. */
   public handStarted = false
   /** The request ran out: `runs[].expired`, as the service says of a run whose runner never answered. */
@@ -140,34 +161,36 @@ export class MockControlRoom {
     if (url === `${ORIGIN}/.well-known/did.json`) return json(url, this.didDocument)
     if (url === `${ORIGIN}/api/v1/agents`) {
       const token = (init?.headers as Record<string, string>).authorization?.replace('Bearer ', '')
-      if (!this.accessTokens.has(token)) return json(url, {}, 401)
+      if (!this.accessTokens.has(token)) return json(url, { error: 'sign in' }, 401)
       return json(url, { name: this.teamName, viewer: 'Ana', agents: this.agents })
     }
     if (url === `${ORIGIN}/api/v1/trust-tasks`) return this.task(url, document)
     if (url === `${ORIGIN}/api/v1/requests`) return this.take(url, String(init?.body))
     const bearer = (init?.headers as Record<string, string> | undefined)?.authorization?.replace('Bearer ', '') ?? ''
     if (url === `${ORIGIN}/api/v1/me`)
-      return this.accessTokens.has(bearer) ? json(url, { id: 'ana', name: 'Ana', role: this.role }) : json(url, {}, 401)
+      return this.accessTokens.has(bearer)
+        ? json(url, { id: 'ana', name: 'Ana', role: this.role })
+        : json(url, { error: 'sign in' }, 401)
     if (url.startsWith(`${ORIGIN}/api/v1/requests/`)) {
-      if (!this.accessTokens.has(bearer)) return json(url, {}, 401)
+      if (!this.accessTokens.has(bearer)) return json(url, { error: 'sign in' }, 401)
       const id = decodeURIComponent(url.slice(url.lastIndexOf('/') + 1))
       const taken = this.signed.map((text) => JSON.parse(text)).find((d) => d.id === id)
-      if (!this.outcome && !taken) return json(url, {}, 404)
+      if (!this.outcome && !taken) return json(url, { error: 'no such request' }, 404)
       const state = this.outcome?.state ?? 'done'
       const runIds: string[] = taken?.payload.target.runIds ?? []
-      // 7.21: the queueing answer says `changed: true` of each run before any runner has acted.
-      const queued = { runs: runIds.map((runId) => ({ runId, state: 'working', changed: !this.handStarted })) }
+      const response = this.response(taken, state === 'refused', this.outcome?.payload ?? this.queued(runIds))
       return json(url, {
         id,
         state,
-        response: { payload: this.outcome?.payload ?? queued },
-        ...(this.runnerResult !== undefined || this.handStarted || this.ranOut
+        response,
+        // a request the service refused was never passed to a runner
+        ...(state === 'done' && runIds.length
           ? {
               runs: runIds.map((runId) => ({
                 runId,
                 ignored: this.handStarted ? 'hand-started' : null,
                 expired: this.ranOut && !this.runnerResult,
-                result: this.runnerResult ?? null,
+                result: this.runnerResult,
               })),
             }
           : {}),
@@ -176,13 +199,39 @@ export class MockControlRoom {
     return json(url, {}, 404)
   }
 
+  /** `response.payload` of a pause or resume: what each run is as it is queued, before any runner has acted. */
+  private queued(runIds: string[]) {
+    return {
+      runs: runIds.map((runId) => ({
+        runId,
+        state: RUN_STATE[this.agents.find((a) => a.id === runId)?.word ?? ''] ?? 'working',
+        changed: !this.handStarted,
+      })),
+    }
+  }
+
+  /** The service's signed answer to a request: its result, or a `trust-task-error`. */
+  private response(document: any, refused: boolean, payload: unknown) {
+    return {
+      id: `urn:uuid:answer-${++this.counter}`,
+      type: refused ? ERROR_TYPE : `${document?.type}#response`,
+      issuer: SERVICE_DID,
+      recipient: document?.issuer ?? PERSONA,
+      issuedAt: wholeSecond(Date.now()),
+      expiresAt: wholeSecond(Date.now() + HOUR_MS),
+      threadId: document?.id ?? 'urn:uuid:unknown',
+      payload: refused ? { retryable: false, ...(payload as object) } : payload,
+      proof: serviceProof(),
+    }
+  }
+
   /**
    * `POST /api/v1/requests` with the checks the built verifier makes of a VTA-signed pause or resume (service repository,
    * `src/requests/verify.ts` and `schema/verify.ts` at step 7.21).
    */
   private take(url: string, text: string): Response {
     const error = (code: string, message: string, status = 403) =>
-      json(url, { type: 'https://trusttasks.org/spec/trust-task-error/0.6', payload: { code, message } }, status)
+      json(url, this.response(JSON.parse(text), true, { code, message }), status)
     if (this.refusal) return error(this.refusal.code, this.refusal.message)
     const document = JSON.parse(text)
     const { id, type, issuer, recipient, issuedAt, expiresAt, payload, proof, ...more } = document
@@ -209,7 +258,8 @@ export class MockControlRoom {
       return error('proofInvalid', 'badProof')
     this.signed.push(text)
     if (this.loseReply) throw new TypeError('Network request failed')
-    return json(url, { state: 'received', id }, 202)
+    const response = this.response(document, false, this.queued(payload.target.runIds))
+    return json(url, { state: 'received', id, response }, 202)
   }
 
   private task(url: string, document: any): Response {
@@ -220,12 +270,21 @@ export class MockControlRoom {
         threadId: document.id,
         issuer: SERVICE_DID,
         recipient: document.issuer,
+        issuedAt: wholeSecond(Date.now()),
         payload,
       })
     const refuse = (code: string) =>
       json(
         url,
-        { type: 'https://trusttasks.org/spec/trust-task-error/0.6', threadId: document.id, payload: { code } },
+        {
+          id: `urn:uuid:answer-${++this.counter}`,
+          type: ERROR_TYPE,
+          threadId: document.id,
+          issuer: SERVICE_DID,
+          recipient: document.issuer,
+          issuedAt: wholeSecond(Date.now()),
+          payload: { code, message: code, retryable: false },
+        },
         code === 'permissionDenied' ? 403 : 400
       )
     if (document.recipient !== SERVICE_DID) return refuse('wrongRecipient')
@@ -233,14 +292,34 @@ export class MockControlRoom {
     if (document.type.includes('/auth/challenge/')) {
       const sessionId = `session-${++this.counter}`
       this.challenges.set(sessionId, `challenge-${this.counter}`)
-      return answer({ challenge: `challenge-${this.counter}`, sessionId })
+      return answer({
+        challenge: `challenge-${this.counter}`,
+        sessionId,
+        expiresAt: new Date(Date.now() + 5 * 60000).toISOString(),
+      })
     }
     const tokens = (sessionKey: string) => {
       const n = ++this.counter
       this.accessTokens.add(`at-${n}`)
       this.refreshTokens.set(`rt-${n}`, sessionKey)
-      return { accessToken: `at-${n}`, refreshToken: `rt-${n}`, tokenType: 'Bearer', expiresIn: 900 }
+      return {
+        accessToken: `at-${n}`,
+        refreshToken: `rt-${n}`,
+        tokenType: 'Bearer',
+        expiresIn: 3600,
+        refreshExpiresIn: 12 * 3600,
+      }
     }
+    const session = (id: string, subject: string, sessionKey: string) => ({
+      id,
+      subject,
+      issuedAt: new Date(Date.now()).toISOString(),
+      expiresAt: new Date(Date.now() + 12 * HOUR_MS).toISOString(),
+      absoluteExpiresAt: new Date(Date.now() + 7 * 24 * HOUR_MS).toISOString(),
+      amr: ['did'],
+      acr: 'aal1',
+      sessionKey,
+    })
     if (document.type.includes('/auth/authenticate/')) {
       const { challenge, sessionId, sessionKey } = document.payload
       if (this.challenges.get(sessionId) !== challenge) return refuse('auth/authenticate:challengeNotFound')
@@ -248,14 +327,18 @@ export class MockControlRoom {
       if (document.proof?.domain !== ORIGIN) return refuse('proofInvalid')
       if (!this.roster.has(document.issuer)) return refuse('permissionDenied')
       if (!verifies(document, ed25519.getPublicKey(personaSecret))) return refuse('proofInvalid')
-      return answer({ session: { id: sessionId, subject: document.issuer, sessionKey }, tokens: tokens(sessionKey) })
+      return answer({ session: session(sessionId, document.issuer, sessionKey), tokens: tokens(sessionKey) })
     }
     if (document.type.includes('/auth/refresh/')) {
       const sessionKey = this.refreshTokens.get(document.payload.refreshToken)
       if (!sessionKey) return refuse('auth/refresh:tokenNotFound')
       if (!verifies(document, didKeyBytes(sessionKey))) return refuse('auth/refresh:sessionKeyProofRequired')
       this.refreshTokens.delete(document.payload.refreshToken)
-      return answer({ tokens: tokens(sessionKey) })
+      // the service answers a refresh with the session too
+      return answer({
+        session: session(`session-${this.counter}`, document.issuer, sessionKey),
+        tokens: tokens(sessionKey),
+      })
     }
     return refuse('unsupportedType')
   }

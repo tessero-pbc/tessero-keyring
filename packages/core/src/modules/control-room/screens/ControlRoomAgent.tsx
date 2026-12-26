@@ -11,6 +11,7 @@ import { ScrollView, View } from 'react-native'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { MyAgentStackParams, Screens } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
+import { controlRoom } from '../controller'
 import { ageOf, clockTime, phaseKey, wordKey } from '../status'
 import { useControlRoomPolling } from '../useControlRoom'
 
@@ -32,7 +33,9 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
   const gone = !enabled || state.step === 'notOnRoster' || (!!state.status && !agent)
 
   useEffect(() => {
-    if (gone && navigation.canGoBack()) navigation.goBack()
+    if (!gone || !navigation.canGoBack()) return
+    controlRoom.leftByItself()
+    navigation.goBack()
   }, [gone, navigation])
 
   if (gone || !agent) return null
