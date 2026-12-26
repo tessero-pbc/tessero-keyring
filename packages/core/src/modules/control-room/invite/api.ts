@@ -1,6 +1,6 @@
 /**
  * The service calls of the invite flow: the plans to pick from (`GET /plans`), the invitation
- * (`POST /invitations`, its own authority: the signed code and the signed VDC) and what became of it
+ * (`POST /invitations`, taken only from the session of whoever signed the VDC) and what became of it
  * (`GET /invitations/:agent`, for a maintainer).
  *
  * @module control-room/invite/api
@@ -142,20 +142,22 @@ function grantOf(value: any): Grant | undefined {
   return grant
 }
 
-export type Proposed = { digest: string; hcp?: Grant } | { refusal: string }
+/** `code` says why in a word the app has its own sentence for; `refusal` is the service's text, never shown. */
+export type Proposed = { digest: string; hcp?: Grant } | { refusal: string; code?: string }
 
 export async function postInvitation(
   deps: Deps,
   service: ControlRoomService,
   code: string,
-  vdc: unknown
+  vdc: unknown,
+  accessToken: string
 ): Promise<Proposed> {
   let status: number
   let body: any
   try {
     const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/invitations`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` },
       body: JSON.stringify({ code, vdc }),
     })
     status = response.status
@@ -163,7 +165,9 @@ export async function postInvitation(
   } catch {
     throw new ControlRoomError('unreachable')
   }
-  if (status === 403 && typeof body?.error === 'string') return { refusal: body.error.slice(0, 300) }
+  if (status === 401) throw new ControlRoomError('sessionEnded')
+  if (status === 403 && typeof body?.error === 'string')
+    return { refusal: body.error.slice(0, 300), ...(text(body.code) && { code: text(body.code) }) }
   if (status !== 201 || typeof body?.digest !== 'string') throw new ControlRoomError('unreachable', `${status}`)
   return { digest: body.digest, hcp: grantOf(body.hcp) }
 }
@@ -177,8 +181,9 @@ export async function getInvitation(
 ): Promise<KeptInvitation | undefined> {
   const { body } = await get(deps, `${service.endpoint}/invitations/${agent}`, accessToken)
   if (body?.agent !== agent) return undefined
-  // What is shown is what the credential says, not what the service says of it. A temporary grant may end it sooner.
-  const limits = limitsOf(body.vdc, agent)
+  // The limits are read from the credential the service sends back. Its proof is not checked on the phone, so they are
+  // still the service's word. A temporary grant may end it sooner.
+  const limits = limitsOf(body.vdc, agent, service.serviceDid)
   if (!limits) return undefined
   const sooner = Date.parse(text(body.limits?.validUntil))
   // Another maintainer is not told the thread of the signer's request.

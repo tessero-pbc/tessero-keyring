@@ -1,6 +1,6 @@
-import { WATCH_HEADER } from '../client'
+import { SIGN_TIMEOUT_MS, WATCH_HEADER } from '../client'
 import { setControlRoomEnabled } from '../controlRoomFlag'
-import { ControlRoomController } from '../controller'
+import { ControlRoomController, LOAD_RETRY_MS } from '../controller'
 
 import { MockControlRoom, mockPorts, ORIGIN, PERSONA, SERVICE_DID, signAsPersona } from './fixtures/mockService'
 
@@ -464,5 +464,91 @@ describe('what counts as use (the service ends a session after 12 idle hours)', 
     ports.confirmOwner.mockResolvedValue({ ok: true })
     await room.refresh('why', true)
     expect(room.getState().unreachable).toBe(false)
+  })
+})
+
+describe('the phone’s clock', () => {
+  const stamped = (service: MockControlRoom) => Date.parse(service.posted('authenticate')[0].issuedAt) - Date.now()
+
+  it.each([
+    ['slow', 10 * 60_000, 10 * 60_000],
+    ['fast', -10 * 60_000, -10 * 60_000],
+    ['a second out', 1000, 0],
+    ['days out, further than it is followed', 48 * 3600_000, 0],
+  ])('stamps documents by the service’s time when the phone is %s', async (_, ahead, followed) => {
+    const service = new MockControlRoom()
+    service.date = () => Date.now() + ahead
+    const { room } = await setUp(service)
+    await room.connect('why')
+    expect(Math.abs(stamped(service) - followed)).toBeLessThan(2000)
+  })
+})
+
+describe('Disconnect at the service', () => {
+  it('ends the session with its own key, asking the VTA nothing', async () => {
+    const { service, ports, room } = await connected()
+    const sessionId = ports.store.value?.sessionId
+    ports.sign.mockClear()
+    await room.disconnect()
+    await new Promise((resolve) => setImmediate(resolve))
+    expect(service.revoked).toEqual([sessionId])
+    expect(ports.sign).not.toHaveBeenCalled()
+  })
+
+  it('does not wait for a service that does not answer', async () => {
+    const { service, ports, room } = await connected()
+    service.down = true
+    await room.disconnect()
+    expect(ports.store.value).toBeUndefined()
+  })
+})
+
+describe('a wallet that does not list its identities at once', () => {
+  it('is asked again, not shown as not connected', async () => {
+    const { ports } = await connected()
+    jest.useFakeTimers()
+    ports.identities.mockRejectedValueOnce(new Error('not yet'))
+    const again = new ControlRoomController()
+    await again.load(ports)
+    expect(again.getState().loaded).toBe(false)
+    await jest.advanceTimersByTimeAsync(LOAD_RETRY_MS)
+    expect(again.getState().connection).toBeDefined()
+  })
+
+  it('clears the connection of another wallet', async () => {
+    const { ports } = await connected()
+    ports.identities.mockResolvedValue([])
+    await new ControlRoomController().load(ports)
+    await new Promise((resolve) => setImmediate(resolve))
+    expect(ports.store.value).toBeUndefined()
+  })
+})
+
+describe('a session the service gives', () => {
+  it.each([[undefined], ['soon'], [0]])('is taken to last an hour when its life is %p', async (expiresIn) => {
+    const service = new MockControlRoom()
+    const honest = service.fetch
+    service.fetch = async (url, init) => {
+      const response = await honest(url, init)
+      if (!url.endsWith('/trust-tasks')) return response
+      const body = await response.json()
+      if (body.payload.tokens) body.payload.tokens.expiresIn = expiresIn
+      return { ok: response.ok, status: response.status, url, json: async () => body } as unknown as Response
+    }
+    const { room } = await setUp(service)
+    await room.connect('why')
+    await room.refresh('why')
+    await room.refresh('why')
+    expect(service.posted('refresh')).toHaveLength(0)
+  })
+
+  it('does not stay "Connecting" for a VTA that never signs', async () => {
+    const { ports, room } = await setUp()
+    jest.useFakeTimers()
+    ports.sign.mockImplementation(() => new Promise(() => undefined))
+    const connecting = room.connect('why')
+    await jest.advanceTimersByTimeAsync(SIGN_TIMEOUT_MS)
+    await connecting
+    expect(room.getState()).toMatchObject({ step: 'confirm', notice: 'notSigned' })
   })
 })

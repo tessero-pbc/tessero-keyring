@@ -11,7 +11,7 @@ import { v4 as uuid } from 'uuid'
 import type { ThrowawayKey } from '../trust-tasks/module/oobSignIn'
 
 import { ControlRoomService, FetchLike, fetchWithTimeout } from './code'
-import { AUTH_AUTHENTICATE_TYPE, AUTH_CHALLENGE_TYPE, AUTH_REFRESH_TYPE } from './constants'
+import { AUTH_AUTHENTICATE_TYPE, AUTH_CHALLENGE_TYPE, AUTH_REFRESH_TYPE, AUTH_REVOKE_SESSION_TYPE } from './constants'
 
 export type ControlRoomErrorKind =
   /** No answer, or one that is not the service's protocol: keep the last status and say the room cannot be reached. */
@@ -49,6 +49,30 @@ export interface ControlRoomSession {
   accessToken: string
   refreshToken: string
   accessExpiresAt: number
+  /** The service's name for the session: what "Disconnect" ends. */
+  sessionId?: string
+}
+
+/** A VTA that has not signed by now is not waited for. */
+export const SIGN_TIMEOUT_MS = 30 * 1000
+/** The service's access lifetime, taken when an answer states none: a 401 renews sooner in any case. */
+const ACCESS_LIFE_S = 3600
+
+/** What `sign` gives, or `expired` once the VTA has taken too long. `late` tells the signer to stop. */
+export async function withinSignTime<T>(sign: (late: () => boolean) => Promise<T>): Promise<T | 'expired'> {
+  let late = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<'expired'>((resolve) => {
+    timer = setTimeout(() => {
+      late = true
+      resolve('expired')
+    }, SIGN_TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([sign(() => late), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export type AgentWord = 'Working' | 'Waiting for you' | 'Paused'
@@ -163,13 +187,15 @@ async function post(
   return answer.payload
 }
 
-function sessionFrom(tokens: any, now: number): ControlRoomSession {
+function sessionFrom(answer: any, now: number): ControlRoomSession {
+  const tokens = answer.tokens
   if (typeof tokens?.accessToken !== 'string' || typeof tokens.refreshToken !== 'string')
     throw new ControlRoomError('unreachable', 'no tokens')
   return {
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
-    accessExpiresAt: now + Number(tokens.expiresIn ?? 0) * 1000,
+    accessExpiresAt: now + (Number(tokens.expiresIn) > 0 ? Number(tokens.expiresIn) : ACCESS_LIFE_S) * 1000,
+    ...(typeof answer.session?.id === 'string' && { sessionId: answer.session.id as string }),
   }
 }
 
@@ -221,7 +247,9 @@ export async function authenticate(
   goOn()
   try {
     // The signed proof names the service twice: `recipient`, and the origin its DID document proves as `proof.domain`.
-    signed = checkSignedDocument(document, await sign(document, service.origin, aborted), service.origin)
+    const answer = await withinSignTime((late) => sign(document, service.origin, () => late() || aborted()))
+    if (answer === 'expired') throw new Error('the VTA did not sign in time')
+    signed = checkSignedDocument(document, answer, service.origin)
   } catch {
     throw new ControlRoomError('notSigned')
   }
@@ -230,7 +258,7 @@ export async function authenticate(
   // A session that did not bind `K_k` could be refreshed by whoever holds the token alone.
   if (answer.session?.subject !== personaDid || answer.session?.sessionKey !== sessionKey.did)
     throw new ControlRoomError('unreachable', 'the session is not the one asked for')
-  return sessionFrom(answer.tokens, deps.now())
+  return sessionFrom(answer, deps.now())
 }
 
 export async function refreshSession(
@@ -243,7 +271,19 @@ export async function refreshSession(
 ): Promise<ControlRoomSession> {
   const document = envelope(AUTH_REFRESH_TYPE, { refreshToken }, personaDid, service, deps.now())
   const answer = await post(deps, service, sessionKey.sign(document, 'authentication'), watching)
-  return sessionFrom(answer.tokens, deps.now())
+  return sessionFrom(answer, deps.now())
+}
+
+/** Ends this phone's session at the service, signed by `K_k`: the person's VTA is not asked. */
+export async function revokeSession(
+  deps: Deps,
+  service: ControlRoomService,
+  personaDid: string,
+  sessionKey: ThrowawayKey,
+  sessionId: string
+): Promise<void> {
+  const document = envelope(AUTH_REVOKE_SESSION_TYPE, { sessionId }, personaDid, service, deps.now())
+  await post(deps, service, sessionKey.sign(document, 'authentication'))
 }
 
 const WORDS: readonly string[] = ['Working', 'Waiting for you', 'Paused']

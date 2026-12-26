@@ -19,7 +19,7 @@ import { acceptanceOf, invitationVdc, limitsOf, scopesFor } from '../invite/vdc'
 import { endOf } from '../screens/inviteWords'
 
 import { CLIENT, consentEffects, consentRequest, INVITE, MADE_AT, NOW, THREAD, VTA } from './fixtures/mockInvites'
-import { PERSONA, signCredential } from './fixtures/mockService'
+import { PERSONA, SERVICE_DID, signCredential } from './fixtures/mockService'
 import lengths from './fixtures/serviceInvitationCodes.json'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
@@ -88,6 +88,7 @@ describe('the limits', () => {
       merge: false,
       until: NOW + 30 * 24 * 3600_000,
       now: NOW,
+      serviceDid: SERVICE_DID,
       ...over,
     })
 
@@ -95,10 +96,17 @@ describe('the limits', () => {
     const vdc = build()
     expect(vdc.credentialSubject).toEqual({
       id: INVITE.agent,
-      delegation: { scope: ['control-room.plan:p', 'control-room.claim:p:7.18', 'control-room.claim:p:7.20'] },
+      delegation: {
+        scope: [
+          `control-room.service:${SERVICE_DID}`,
+          'control-room.plan:p',
+          'control-room.claim:p:7.18',
+          'control-room.claim:p:7.20',
+        ],
+      },
     })
     expect(Date.parse(vdc.validUntil) - Date.parse(vdc.validFrom)).toBe(7 * 24 * 3600_000)
-    expect(scopesFor('p', ['p:7.18'], true)).toContain('control-room.merge:p')
+    expect(scopesFor('p', ['p:7.18'], true, SERVICE_DID)).toContain('control-room.merge:p')
   })
 
   it.each([[[]], [['q:7.18']], [['p:7.*']]])('refuses the steps %p', (nodes) => {
@@ -131,7 +139,7 @@ describe('the limits', () => {
 })
 
 describe('what the service says of a plan or an invitation', () => {
-  const service = { endpoint: 'https://control.example.org/api/v1' } as never
+  const service = { serviceDid: SERVICE_DID, endpoint: 'https://control.example.org/api/v1' } as never
   const answering = (body: unknown) =>
     ({ fetch: async (url: string) => ({ ok: true, status: 200, url, json: async () => body }) }) as never
   const row = (step: string, ...nodes: [string, string][]) => ({
@@ -164,6 +172,7 @@ describe('what the service says of a plan or an invitation', () => {
       merge: true,
       until: NOW + 48 * 3600_000,
       now: NOW,
+      serviceDid: service.serviceDid,
     })
   )
   const hcp = { state: 'granted', client: CLIENT, vta: VTA, thread: THREAD, number: INVITE.number, grantId: 'g' }
@@ -194,11 +203,14 @@ describe('what the service says of a plan or an invitation', () => {
       ...vdc,
       credentialSubject: { id: INVITE.agent, delegation: { scope } },
     })
-    const known = ['control-room.plan:p', 'control-room.claim:p:7.18']
-    expect(limitsOf(scoped(known), INVITE.agent)).toMatchObject({ nodes: ['p:7.18'], merge: false })
-    expect(limitsOf(scoped([...known, 'control-room.admin:p']), INVITE.agent)).toBeUndefined()
-    expect(limitsOf(scoped([...known, 'control-room.claim:q:1']), INVITE.agent)).toBeUndefined()
-    expect(limitsOf(scoped(['control-room.plan:p']), INVITE.agent)).toBeUndefined()
+    const known = [`control-room.service:${service.serviceDid}`, 'control-room.plan:p', 'control-room.claim:p:7.18']
+    // one that names no control room, or another one, is not this one's
+    expect(limitsOf(scoped(known.slice(1)), INVITE.agent, service.serviceDid)).toBeUndefined()
+    expect(limitsOf(scoped(known), INVITE.agent, 'did:web:look-alike.example')).toBeUndefined()
+    expect(limitsOf(scoped(known), INVITE.agent, service.serviceDid)).toMatchObject({ nodes: ['p:7.18'], merge: false })
+    expect(limitsOf(scoped([...known, 'control-room.admin:p']), INVITE.agent, service.serviceDid)).toBeUndefined()
+    expect(limitsOf(scoped([...known, 'control-room.claim:q:1']), INVITE.agent, service.serviceDid)).toBeUndefined()
+    expect(limitsOf(scoped(['control-room.plan:p']), INVITE.agent, service.serviceDid)).toBeUndefined()
   })
 
   it('says the time an end falls at, unless it is the end of the day', () => {
@@ -241,8 +253,13 @@ describe('the consent request', () => {
 })
 
 it('has the invite words in French and Portuguese, with the same placeholders', () => {
-  const holes = (words: Record<string, string>) =>
-    Object.fromEntries(Object.entries(words).map(([k, v]) => [k, (v.match(/\{\{\w+\}\}/g) ?? []).sort()]))
+  const holes = (words: object): object =>
+    Object.fromEntries(
+      Object.entries(words).map(([k, v]) => [
+        k,
+        typeof v === 'string' ? (v.match(/\{\{\w+\}\}/g) ?? []).sort() : holes(v),
+      ])
+    )
   expect(holes(fr.ControlRoom.Invite)).toEqual(holes(en.ControlRoom.Invite))
   expect(holes(ptBr.ControlRoom.Invite)).toEqual(holes(en.ControlRoom.Invite))
 })

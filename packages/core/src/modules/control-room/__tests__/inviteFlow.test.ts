@@ -85,7 +85,11 @@ it('signs exactly the ticked steps, approves the grant and elects that it is kep
   expect(vdc.credentialSubject).toEqual({
     id: INVITE.agent,
     delegation: {
-      scope: ['control-room.plan:p', ...['7.18', '7.19', '7.20'].map((s) => `control-room.claim:p:${s}`)],
+      scope: [
+        `control-room.service:${SERVICE_DID}`,
+        'control-room.plan:p',
+        ...['7.18', '7.19', '7.20'].map((s) => `control-room.claim:p:${s}`),
+      ],
     },
   })
   expect(state().summary).toMatchObject({ planName: 'Example plan', steps: '7.18–7.20', merge: false })
@@ -235,9 +239,11 @@ it('says so when the code runs out while the limits are chosen, or the service s
 
 it('shows what the service refuses', async () => {
   service.inviteRefusal = 'that agent or runner has been invited: a new invitation needs new keys'
+  service.inviteRefusalCode = 'keysUsed'
   await form()
   await flow.submit('why')
-  expect(state()).toEqual({ step: 'failed', why: 'refused', detail: service.inviteRefusal })
+  // the code, for the app's own sentence: never the service's text
+  expect(state()).toEqual({ step: 'failed', why: 'refused', detail: 'keysUsed' })
 })
 
 it('signs and sends nothing without the owner check, or with no step', async () => {

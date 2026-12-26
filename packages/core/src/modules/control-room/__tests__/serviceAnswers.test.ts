@@ -124,7 +124,7 @@ describe('the client reads what the service says', () => {
       ['run-2', 'Waiting for you'],
       ['run-3', 'Working'],
     ])
-    expect(status.agents.every((a) => a.agentDid && a.lastPush && a.stepTitle && a.phase)).toBe(true)
+    expect(status.agents.every((a) => a.agentDid && a.lastPush && a.phase)).toBe(true)
     // the question of the waiting agent's step, with none of its words
     const [question] = status.questions
     expect(question).toMatchObject({ planName: 't', stepId: '7.2', developer: 'Ana', maintainerOnly: true })
@@ -153,7 +153,11 @@ describe('the client reads what the service says', () => {
 
   it.each([
     ['pauseQueued', 'pause', { kind: 'received', result: undefined }],
-    ['pausePausing', 'pause', { kind: 'received', result: { state: 'pausing', changed: true } }],
+    [
+      'pausePausing',
+      'pause',
+      { kind: 'received', result: { state: 'pausing', changed: true, pausedAt: '2030-01-02T09:00:00.000Z' } },
+    ],
     ['resumeQueued', 'resume', { kind: 'received', result: undefined }],
     ['resumeDone', 'resume', { kind: 'received', result: { state: 'working', changed: true } }],
     ['noSuchRun', 'pause', { kind: 'refused', code: 'malformedRequest', message: 'there is no such run' }],
@@ -181,10 +185,11 @@ describe('the client reads what the service says', () => {
 
   it('reads an invitation taken, refused, and kept', async () => {
     const { deps } = replay('invitationWithoutHcp', 'invitationWithHcp', 'invitationExpired')
-    await expect(postInvitation(deps, service, 'code', {})).resolves.toMatchObject({ hcp: undefined })
-    await expect(postInvitation(deps, service, 'code', {})).resolves.toMatchObject({ hcp: { state: 'asked' } })
-    await expect(postInvitation(deps, service, 'code', {})).resolves.toEqual({
+    await expect(postInvitation(deps, service, 'code', {}, 'token')).resolves.toMatchObject({ hcp: undefined })
+    await expect(postInvitation(deps, service, 'code', {}, 'token')).resolves.toMatchObject({ hcp: { state: 'asked' } })
+    await expect(postInvitation(deps, service, 'code', {}, 'token')).resolves.toEqual({
       refusal: 'This invitation has expired.',
+      code: 'expired',
     })
   })
 
@@ -320,10 +325,11 @@ describe('the hand-written service answers as the recorded one does', () => {
     expectWithin(shape(last().body), shape(recorded('plans').body))
     const code = async () => {
       // any credential: what is compared is the answer to one the mock takes
-      await postInvitation(deps, mockedService, 'not the code', {})
+      await postInvitation(deps, mockedService, 'not the code', {}, session.accessToken)
       return last()
     }
     mock.inviteRefusal = 'This invitation has expired.'
+    mock.inviteRefusalCode = 'expired'
     same(await code(), 'invitationExpired')
   })
 
@@ -382,7 +388,7 @@ describe('the client sends what the service was asked', () => {
 
   it('in an invitation', async () => {
     const fetch = jest.fn(async (url: string, _init?: RequestInit) => respond(url, 500, {}))
-    await postInvitation({ fetch }, service, 'code', {}).catch(() => undefined)
+    await postInvitation({ fetch }, service, 'code', {}, 'token').catch(() => undefined)
     const sent = JSON.parse(String(fetch.mock.calls[0][1]?.body))
     expect(Object.keys(sent)).toEqual(Object.keys(recorded('invitationWithoutHcp').request.body))
   })

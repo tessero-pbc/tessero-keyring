@@ -4595,8 +4595,8 @@
     "OpenOnBoard": "Ouvrir sur le tableau",
     "Received": "Reçue",
     "Pausing": "Mise en pause après sa modification en cours",
-    "Expired": "Expirée : la demande a mis trop de temps à arriver. Réessayez.",
-    "Refused": "Refusée : {{why}}",
+    "Expired": "Expirée : la demande a mis trop de temps à arriver, ou l’horloge de ce téléphone est fausse. Vérifiez l’horloge, puis réessayez.",
+    "Refused": "La salle de contrôle a refusé cette action.",
     "AlreadyDone": "Déjà fait : {{action}}",
     "AlreadyDoneBy": "Déjà fait par {{person}} : {{action}}",
     "AlreadyDoneByAt": "Déjà fait par {{person}} {{age}} : {{action}}",
@@ -4711,7 +4711,19 @@
       "PermissionEnds": "Son autorisation prend fin.",
       "RevokePrompt": "Révoquer l’autorisation de {{agent}}",
       "PermissionRevoked": "Son autorisation est révoquée. La salle de contrôle l’arrête en moins d’une minute.",
-      "PermissionNotRevoked": "Impossible de révoquer son autorisation depuis ce téléphone. Révoquez-le sur le tableau."
-    }
+      "PermissionNotRevoked": "Impossible de révoquer son autorisation depuis ce téléphone. Révoquez-le sur le tableau.",
+      "Refusal": {
+        "WrongService": "Cette invitation a été faite pour une autre salle de contrôle.",
+        "NotMaintainer": "Seul un responsable peut inviter un agent.",
+        "NotInPlan": "Un plan ou une étape choisie n’existe plus. Scannez à nouveau.",
+        "KeysUsed": "Cet agent ou sa machine a déjà été invité. Demandez un code avec de nouvelles clés.",
+        "IdentityUsed": "L’identifiant GitHub ou la clé de commit du code appartient déjà à quelqu’un.",
+        "Revoked": "Cet agent a été révoqué. Demandez un code avec de nouvelles clés."
+      }
+    },
+    "RefusedNotAllowed": "Vous n’avez pas le droit de faire cela. Un responsable le peut.",
+    "RefusedUsed": "Cette demande a déjà été utilisée. Réessayez.",
+    "RefusedNotVerified": "La salle de contrôle n’a pas pu vérifier votre signature. Réessayez.",
+    "ClockWrong": "Vérifiez l’horloge de ce téléphone : activez le réglage automatique, puis réessayez."
   }
 }

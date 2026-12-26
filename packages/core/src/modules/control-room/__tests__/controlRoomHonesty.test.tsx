@@ -11,6 +11,7 @@ import fr from '../../../localization/fr/fr.json'
 import ptBr from '../../../localization/pt-br/pt-br.json'
 import { testIdWithKey } from '../../../utils/testable'
 import { setControlRoomEnabled } from '../controlRoomFlag'
+import { PAUSE_LIFE_MS } from '../requests'
 import { controlRoom } from '../controller'
 import ControlRoom from '../screens/ControlRoom'
 import ControlRoomAgent from '../screens/ControlRoomAgent'
@@ -39,7 +40,7 @@ let mockPhone: ReturnType<typeof mockPorts>
 let service: MockControlRoom
 
 const RUN = 'r-1a2b3c4d'
-const AFTER_UNTIL = 5 * 60 * 1000 + POLL_MS
+const AFTER_UNTIL = PAUSE_LIFE_MS + POLL_MS
 const id = (key: string) => testIdWithKey(key)
 const navigation = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true }
 let openURL: jest.SpyInstance
@@ -321,6 +322,10 @@ describe('the words for each reply', () => {
     'MayHaveArrived',
     'Expired',
     'Refused',
+    'RefusedNotAllowed',
+    'RefusedUsed',
+    'RefusedNotVerified',
+    'ClockWrong',
     'AlreadyDone',
     'AlreadyDoneBy',
     'AlreadyDoneByAt',
@@ -385,7 +390,7 @@ describe('which agent is being approved', () => {
     shows(tree, '7.18 People room')
     shows(tree, 'ControlRoom.Where Ana|machine 2')
     await press(tree, 'ControlRoomActionConfirm')
-    expect(mockPhone.confirmOwner).toHaveBeenCalledWith('ControlRoom.ResumePrompt r-9f8e7d6c|7.18 People room')
+    expect(mockPhone.confirmOwner).toHaveBeenCalledWith('ControlRoom.ResumePrompt r-9f8e7d6c|7.18')
   })
 })
 

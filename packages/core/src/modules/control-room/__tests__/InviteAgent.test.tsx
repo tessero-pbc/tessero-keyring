@@ -186,6 +186,7 @@ describe('an invited agent (US-28)', () => {
         merge: false,
         until: NOW + 3600_000,
         now: NOW,
+        serviceDid: SERVICE_DID,
       })
     )
     service.invitation = {

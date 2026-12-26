@@ -27,14 +27,18 @@ const SUFFIX = /^[A-Za-z0-9._-]{1,64}$/
 export const nameable = (plan: string, node: string) =>
   node.startsWith(`${plan}:`) && SUFFIX.test(node.slice(plan.length + 1))
 
-export const scopesFor = (plan: string, nodes: string[], merge: boolean): string[] => [
+const SERVICE_SCOPE = 'control-room.service:'
+
+/** `serviceDid` is the control room the grant is good at: it takes no credential that does not name it. */
+export const scopesFor = (plan: string, nodes: string[], merge: boolean, serviceDid: string): string[] => [
+  `${SERVICE_SCOPE}${serviceDid}`,
   `control-room.plan:${plan}`,
   ...nodes.map((node) => `control-room.claim:${plan}:${node.slice(plan.length + 1)}`),
   ...(merge ? [`control-room.merge:${plan}`] : []),
 ]
 
-/** The limits a grant to `agent` states, or undefined when it is not one the control room could have taken. */
-export function limitsOf(grant: unknown, agent: string): Limits | undefined {
+/** The limits a grant to `agent` states, or undefined when it is not one this control room could have taken. */
+export function limitsOf(grant: unknown, agent: string, serviceDid: string): Limits | undefined {
   if (vdcShapeProblem(grant, 'grant')) return undefined
   const { credentialSubject, validUntil } = grant as UnsignedVdc
   const scope = credentialSubject.delegation.scope as string[]
@@ -43,7 +47,7 @@ export function limitsOf(grant: unknown, agent: string): Limits | undefined {
   const claim = `control-room.claim:${plan}:`
   const nodes = scope.filter((s) => s.startsWith(claim)).map((s) => `${plan}:${s.slice(claim.length)}`)
   const merge = scope.includes(`control-room.merge:${plan}`)
-  const known = scopesFor(plan, nodes, merge)
+  const known = scopesFor(plan, nodes, merge, serviceDid)
   if (!nodes.length || scope.length !== known.length || !scope.every((s) => known.includes(s))) return undefined
   return { plan, nodes, merge, validUntil }
 }
@@ -57,6 +61,7 @@ export function invitationVdc(options: {
   merge: boolean
   until: number
   now: number
+  serviceDid: string
 }): UnsignedVdc {
   const { plan, nodes } = options
   if (!nodes.length || nodes.length > MAX_CLAIMS || !nodes.every((n) => nameable(plan, n)))
@@ -64,7 +69,7 @@ export function invitationVdc(options: {
   return buildVdcGrant({
     personaDid: options.personaDid,
     agentDid: options.agent,
-    scope: scopesFor(plan, nodes, options.merge),
+    scope: scopesFor(plan, nodes, options.merge, options.serviceDid),
     now: options.now,
     entryExpiresAt: new Date(Math.min(options.until, options.now + VDC_MAX_VALIDITY_MS)).toISOString(),
   })

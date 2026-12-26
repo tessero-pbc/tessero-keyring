@@ -63,6 +63,7 @@ export class MockInviteRoom extends MockControlRoom {
     until: null,
   }
   public inviteRefusal?: string
+  public inviteRefusalCode?: string
   public posted_invitations: { code: string; vdc: any }[] = []
   /** What `GET /invitations/:agent` answers, when the agent has one. */
   public invitation?: Record<string, unknown>
@@ -78,6 +79,9 @@ export class MockInviteRoom extends MockControlRoom {
       const authorization = (init?.headers as Record<string, string> | undefined)?.authorization
       if (url === `${api}/invitations`) {
         this.requests.push({ url, document: JSON.parse(String(init?.body)) })
+        // taken only from a session, the one `GET /me` takes
+        const me = await base(`${api}/me`, { headers: { authorization: authorization ?? '' } })
+        if (!me.ok) return json(url, { error: 'sign in' }, 401)
         return this.propose(url, JSON.parse(String(init?.body)))
       }
       if (url === `${api}/plans` || url.startsWith(`${api}/invitations/`)) {
@@ -95,9 +99,9 @@ export class MockInviteRoom extends MockControlRoom {
   }
 
   private propose(url: string, body: { code: string; vdc: any }) {
-    const no = (error: string) => json(url, { error }, 403)
+    const no = (error: string, code = this.inviteRefusalCode) => json(url, { error, ...(code && { code }) }, 403)
     if (this.inviteRefusal) return no(this.inviteRefusal)
-    if (this.clock() - MADE_AT >= 24 * 60 * 60 * 1000) return no('This invitation has expired.')
+    if (this.clock() - MADE_AT >= 24 * 60 * 60 * 1000) return no('This invitation has expired.', 'expired')
     const { vdc } = body
     if (body.code !== fixture.code) return no('This is not an invitation code.')
     if (vdc.issuer !== PERSONA || !personaSigned(vdc)) return no('the credential’s proof does not verify')
