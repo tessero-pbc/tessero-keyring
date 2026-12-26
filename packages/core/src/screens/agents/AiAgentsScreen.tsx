@@ -3,7 +3,7 @@
  * `useAgentActions()`. A container only: it reads hooks and passes props.
  *
  * - Open goes to the details; Connect, and Connect again (with the expired agent's id), to "Connect an agent".
- * - Extend re-asks in its own sheet and through the phone's lock (`AgentExtendSheet`), Remove is `actions.remove`, and Revoke opens
+ * - "How long?" re-asks in its own sheet and through the phone's lock (`AgentHowLongSheet`), Remove is `actions.remove`, and Revoke opens
  *   the same Revoke sheet as the details (`AgentRevokeSheet`), so one routed `revokeAgentConnection` call serves both.
  * - The listing is read again on each return to this screen, and after each act.
  * - **Never a spinner for ever, never a blank list (283.7).** A read that is still running after
@@ -46,7 +46,7 @@ import { ThemedText } from '../../components/texts/ThemedText'
 import { useAppAgent } from '../../utils/agent'
 import { testIdWithKey } from '../../utils/testable'
 
-import { AgentExtendSheet, AgentRevokeSheet, agentRow, removeAsking } from './AgentDetailsScreen'
+import { AgentHowLongSheet, AgentRevokeSheet, agentRow, removeAsking } from './AgentDetailsScreen'
 import { AgentScanCamera } from './ConnectAgentScreen'
 import { useOpenJoinCommunity, useOpenMyVta } from './AgentNoVta'
 import { openConnectFor, openWaitingVtaAsk } from './connectRoute'
@@ -357,7 +357,14 @@ const BaseAgentList: React.FC<AiAgentsScreenProps & HcpLaneListProps> = ({ navig
     <>
       {rooms ? <AnswersOthersLines agents={agents}>{list}</AnswersOthersLines> : list()}
       {open && sheet?.kind === 'extend' ? (
-        <AgentExtendSheet agent={open} onClose={close} onLine={note(open.id, 'extend')} onSettled={settled(open.id)} />
+        <AgentHowLongSheet
+          agentId={open.id}
+          name={open.name}
+          endsAt={open.expiresAt}
+          onClose={close}
+          onLine={note(open.id, 'extend')}
+          onSettled={settled(open.id)}
+        />
       ) : null}
       {open && sheet?.kind === 'revoke' ? (
         <AgentRevokeSheet agentId={open.id} name={open.name} hasRooms={open.hasRooms} onClose={close} />
@@ -459,12 +466,47 @@ const AgentCodeRefused: React.FC<{ why: AgentCodeRefusal; onClose: () => void }>
   )
 }
 
+/** A connect whose wait ended "Not finished" while its connecting step was open: until "Close", or the list is left. */
+const AgentNotFinished: React.FC<{ name: string; onClose: () => void }> = ({ name, onClose }) => {
+  const { t } = useTranslation()
+  return (
+    <View
+      style={[noticeStyles.box, noticeStyles.refused]}
+      accessibilityRole="alert"
+      testID={testIdWithKey('ConnectNotFinishedLine')}
+    >
+      <ThemedText style={noticeStyles.text}>
+        {t('ConnectedAgents.ConnectNotFinishedLine', { name, interpolation: { escapeValue: false } })}
+      </ThemedText>
+      <Pressable
+        style={noticeStyles.action}
+        onPress={onClose}
+        accessibilityRole="button"
+        testID={testIdWithKey('ConnectNotFinishedClose')}
+      >
+        <ThemedText style={noticeStyles.actionText}>{t('Global.Close')}</ThemedText>
+      </Pressable>
+    </View>
+  )
+}
+
 const AiAgentsScreen: React.FC<AiAgentsScreenProps> = (props) => {
   // Shown again: a VTA that gave no list is asked again (bounded, hcpServed.ts).
   const shown = useIsFocused()
   const lane = useHcpLane(shown)
   // A code from the main scanner, a paste or a link opened from outside (agentCode.ts), once the lane is known.
   const { refusal, dismiss } = useAgentCodeArrival(props.navigation, lane, shown)
+  const notFinished = props.route?.params?.notFinished
+  // Said for this visit only: leaving the list (an agent's details, another tab) takes the line away, so it is never
+  // drawn again over a list where that agent has since been removed or connected again.
+  const { navigation } = props
+  useEffect(
+    () =>
+      navigation.addListener('blur', () => {
+        if (notFinished !== undefined) navigation.setParams({ notFinished: undefined })
+      }),
+    [navigation, notFinished]
+  )
   const list =
     lane === 'checking' ? <LaneChecking /> : lane === 'hcp' ? <HcpLaneList {...props} /> : <BaseAgentList {...props} />
   // One tree, with the words or without: the list is never rebuilt, with its reads and its state, when they come or go.
@@ -473,6 +515,9 @@ const AiAgentsScreen: React.FC<AiAgentsScreenProps> = (props) => {
   return (
     <View style={{ flex: 1 }}>
       {refusal ? <AgentCodeRefused why={refusal} onClose={dismiss} /> : null}
+      {notFinished ? (
+        <AgentNotFinished name={notFinished} onClose={() => props.navigation.setParams({ notFinished: undefined })} />
+      ) : null}
       {lane === 'hcp' ? <YourProfileRow onOpen={() => props.navigation.navigate(Screens.YourProfile)} /> : null}
       {list}
     </View>
