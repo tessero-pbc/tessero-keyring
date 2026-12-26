@@ -144,7 +144,7 @@ describe('making a key', () => {
 
   test('the record holds no secret, and the name says nothing of the community', async () => {
     const did = await keys.toEnrol(PLACE)
-    expect(await store.list()).toEqual([{ did, ...PLACE, state: 'made' }])
+    expect(await store.list()).toEqual([{ did, ...PLACE, state: 'made', alg: 'Ed25519' }])
     expect(JSON.stringify(agent.records)).not.toContain(mock.__items.get(serviceOf(did))!.password)
     expect([...mock.__items.keys()].join()).not.toMatch(/community|me\.example/)
   })
@@ -193,7 +193,13 @@ describe('making a key', () => {
   test('asking to enrol where one is in use also says which agent holds the identity', async () => {
     const did = await enrolled()
     expect(await reasonOf(keys.toEnrol({ ...PLACE, vtaDid: 'did:web:vta2.example' }))).toBe('exists')
-    expect((await store.list())[0]).toEqual({ did, ...PLACE, vtaDid: 'did:web:vta2.example', state: 'enrolled' })
+    expect((await store.list())[0]).toEqual({
+      did,
+      ...PLACE,
+      vtaDid: 'did:web:vta2.example',
+      state: 'enrolled',
+      alg: 'Ed25519',
+    })
   })
 
   test('an ended key keeps the agent it ended with', async () => {
@@ -421,6 +427,21 @@ describe('signing', () => {
 })
 
 describe('what is enrolled', () => {
+  test("a payments key and an administrator's key at one place are each used only for their own kind", async () => {
+    // Both kinds bound at one place: an administrator's approver who also adds this phone for payments.
+    const admin = await enrolled()
+    const paymentsDid = 'did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH'
+    await store.put({ did: paymentsDid, ...PLACE, state: 'enrolled', alg: 'Ed25519', madeFor: 'payments' })
+
+    expect(await keys.enrolledAt(PLACE)).toBe(admin)
+    expect(await keys.enrolledAt(PLACE, 'payments')).toBe(paymentsDid)
+    expect(await reasonOf(keys.assertUsable(PLACE, admin, 'stepUp', 'payments'))).toBe('notUsable')
+    expect(await reasonOf(keys.assertUsable(PLACE, paymentsDid, 'stepUp'))).toBe('notUsable')
+    // Control: each for its own kind.
+    expect(await reasonOf(keys.assertUsable(PLACE, admin, 'stepUp'))).toBe('done')
+    expect(await reasonOf(keys.assertUsable(PLACE, paymentsDid, 'stepUp', 'payments'))).toBe('done')
+  })
+
   test('only a bound key, at its own place', async () => {
     const did = await keys.toEnrol(PLACE)
     expect(await keys.enrolledAt(PLACE)).toBeUndefined()

@@ -14,12 +14,19 @@ import { ed25519 } from '@noble/curves/ed25519.js'
 import { wireTimestamp } from '../documentProof'
 import { signWithSigner } from '../module/oobSignIn'
 
+import { APPROVAL_0_7 } from './approvalVersion'
 import { frozen, outgoing, type About, type Outgoing } from './outgoing'
 import { isCheckedStepUp, type ShownStepUp } from './shownStepUp'
 
+/**
+ * The approver statement's version, by use. An administrator's approver signs 0.1, as it always has; a payments
+ * approver signs 0.2, which payment enrolment requires and a community takes for a step-up (agent-payments-plan.md
+ * §3.4). The administrators' flow is not moved to 0.2 until the communities it serves are known to take it.
+ */
 export const ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.1'
-/** The one version a community answers (VTI 97fda9813, `step_up_response_tasks.rs`). */
-export const APPROVE_RESPONSE_TYPE = 'https://trusttasks.org/spec/auth/step-up/approve-response/0.7'
+export const PAYMENTS_ATTEST_TYPE = 'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2'
+/** The approval version every identity answers with now: see `approvalVersion.ts`. */
+export const APPROVE_RESPONSE_TYPE = APPROVAL_0_7.responseType
 
 /** What a refusal says when the person gave no words of their own: `deniedReason` is required then. */
 export const DECLINED_REASON = 'Declined on this phone'
@@ -85,7 +92,12 @@ function envelope(type: string, issuer: string, recipient: string, payload: Reco
  * A signed statement. The signature is checked here: the community uses the request up before it looks, so a bad one
  * would cost the person the request.
  */
-async function signStatement(terms: StatementTerms, approver: Approver, now: number): Promise<Record<string, unknown>> {
+async function signStatement(
+  terms: StatementTerms,
+  approver: Approver,
+  now: number,
+  use?: About['use']
+): Promise<Record<string, unknown>> {
   const { purpose, subject, audience, challenge, boundTo } = terms
   if (!isDid(subject) || !isDid(audience) || !isText(challenge, 16, 512) || !isText(boundTo, 1, 256)) {
     throw new StatementError('badTerms')
@@ -95,7 +107,14 @@ async function signStatement(terms: StatementTerms, approver: Approver, now: num
 
   const payload = { purpose, subject, audience, challenge, boundTo }
   return signWithSigner(
-    envelope(ATTEST_TYPE, approver.did, audience, payload, now),
+    envelope(
+      // version-pinned: one version per use: payment enrolment takes only 0.2, and the administrators' flow stays on the 0.1 its communities are known to take
+      use === 'payments' ? PAYMENTS_ATTEST_TYPE : ATTEST_TYPE,
+      approver.did,
+      audience,
+      payload,
+      now
+    ),
     async (bytes) => {
       const signature = await approver.sign(bytes)
       if (!isSignatureBy(publicKey, signature, bytes)) throw new StatementError('badSignature')
@@ -116,7 +135,8 @@ const SIGNED_FOR = new WeakMap<object, ShownStepUp>()
 export async function signStepUpStatement(
   shown: ShownStepUp,
   approver: Approver,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  use?: About['use']
 ): Promise<Record<string, unknown>> {
   if (!isCheckedStepUp(shown)) throw new StatementError('notChecked')
   if (approver.did !== shown.approverDid) throw new StatementError('badApprover')
@@ -131,7 +151,8 @@ export async function signStepUpStatement(
       boundTo: shown.boundTo,
     },
     approver,
-    now
+    now,
+    use
   )
   if (clock() >= shown.expiresAt) throw new StatementError('expired')
   SIGNED_FOR.set(frozen(statement), shown)
@@ -161,7 +182,8 @@ export function takeEnrolmentOf(statement: object) {
 export async function signEnrolStatement(
   enrolment: Enrolment,
   approver: Approver,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  use?: About['use']
 ): Promise<Record<string, unknown>> {
   const { subject, communityDid, challenge, enrollmentId, expiresAt } = enrolment
   // An expiry that is not a time at all would never come.
@@ -171,7 +193,8 @@ export async function signEnrolStatement(
   const statement = await signStatement(
     { purpose: 'enrol', subject, audience: communityDid, challenge, boundTo: enrollmentId },
     approver,
-    now
+    now,
+    use
   )
   if (clock() >= expiresAt) throw new StatementError('expired')
   ENROLS.set(frozen(statement), {
@@ -198,7 +221,8 @@ function answer(
   shown: ShownStepUp,
   rest: Record<string, unknown>,
   now: number,
-  approver?: About['approver']
+  approver?: About['approver'],
+  use?: About['use']
 ): Outgoing {
   if (!isCheckedStepUp(shown)) throw new StatementError('notChecked')
   const payload = { subject: shown.subject, challenge: shown.challenge, ...rest }
@@ -209,17 +233,29 @@ function answer(
     identityDid: shown.subject,
     expiresAt: shown.expiresAt,
     ...(approver ? { approver } : {}),
+    ...(use ? { use } : {}),
   })
 }
 
 /** The yes, unsigned: the identity's agent signs it. Only with the statement signed for this step-up, once. */
-export function approvedAnswer(shown: ShownStepUp, statement: Record<string, unknown>, now: number = Date.now()) {
+export function approvedAnswer(
+  shown: ShownStepUp,
+  statement: Record<string, unknown>,
+  now: number = Date.now(),
+  use?: About['use']
+) {
   if (SIGNED_FOR.get(statement) !== shown) throw new StatementError('otherStatement')
   SIGNED_FOR.delete(statement)
   const evidence = { kind: 'approverSigned', statement }
-  return answer(shown, { decision: 'approved', evidence }, now, { did: shown.approverDid, use: 'stepUp' })
+  return answer(shown, { decision: 'approved', evidence }, now, { did: shown.approverDid, use: 'stepUp' }, use)
 }
 
 /** The no, unsigned: the identity's own signature is all a refusal carries, and it ends the request. */
-export const declinedAnswer = (shown: ShownStepUp, now: number = Date.now()) =>
-  answer(shown, { decision: 'denied', deniedReason: DECLINED_REASON, evidence: { kind: 'didSigned' } }, now)
+export const declinedAnswer = (shown: ShownStepUp, now: number = Date.now(), use?: About['use']) =>
+  answer(
+    shown,
+    { decision: 'denied', deniedReason: DECLINED_REASON, evidence: { kind: 'didSigned' } },
+    now,
+    undefined,
+    use
+  )

@@ -37,6 +37,9 @@ const NOT_SEDI_KERI = new Set([
   // A community's second approval for its administrators, not a SEDI/KERI feature, so the umbrella does not turn it
   // off. It ships off, and its own kill is tested beside it: vtcApproverPost.test.ts and vtcApproverIdentity.test.ts.
   'VTC_APPROVER_REMOTE_OFF',
+  // Agent payments (agent-payments-plan.md), not a SEDI/KERI feature. It ships off, and its own kill is tested beside
+  // it: agentPayments.test.ts.
+  'AGENT_PAYMENTS_REMOTE_OFF',
 ])
 
 /**

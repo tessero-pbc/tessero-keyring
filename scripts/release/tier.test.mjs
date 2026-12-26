@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { addedLines, applyHolds, changedFiles, classify, exemptionOf, FLAGS, flagsOf, layoutAt, MIGRATION_PATHS, parseRange, verdict } from './tier.mjs';
@@ -145,6 +145,28 @@ test('brand packs: identity is store, bundled values are ota, the tests pack and
     assert.equal(tierOf(f), 'store', f);
     assert.match(classify([f]).reasons[f], /unknown path/, f);
   }
+});
+
+test("a link site's web pages and a pack's mockup tokens are none; the files beside them are not", () => {
+  for (const f of ['app/universal-link-site/invite/index.html', 'app/universal-link-site/invite/og-image.png', 'app/witness-link-site/connect/index.html', 'brands/openvti/mockup-tokens.mjs']) assert.equal(tierOf(f), 'none', f);
+  // CONTROL: the app-link files, a look-alike folder, and a look-alike token file keep reading store.
+  for (const f of ['app/universal-link-site/.well-known/apple-app-site-association', 'app/witness-link-site/.well-known/assetlinks.json', 'app/other-link-site/index.html', 'brands/openvti/tokens.mjs', 'brands/openvti/config/mockup-tokens.mjs']) assert.equal(tierOf(f), 'store', f);
+  // They never lower a change that ships.
+  assert.equal(tierOf('app/universal-link-site/invite/index.html', 'app/src/x.tsx'), 'ota');
+  assert.equal(tierOf('brands/openvti/mockup-tokens.mjs', 'brands/openvti/brand.json'), 'store');
+});
+
+test('nothing the app ships names a link site or the mockup tokens (what keeps those two rules true)', () => {
+  const ROOT = path.join(here, '../..');
+  const NAMES = /(universal|witness)-link-site|mockup-tokens/;
+  const files = execFileSync('git', ['ls-files', '--', 'app', 'packages', 'brands'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64e6 })
+    .split('\n')
+    .filter((f) => /\.([cm]?[jt]sx?|json|gradle|plist|pbxproj|xml|rb)$|(^|\/)Podfile$/.test(f) && tierOf(f) !== 'none' && existsSync(path.join(ROOT, f)));
+  // The scan reads the real tree, not an empty list.
+  assert.ok(files.includes('app/metro.config.js') && files.includes('packages/core/src/index.ts'), `${files.length} files`);
+  assert.deepEqual(files.filter((f) => NAMES.test(readFileSync(path.join(ROOT, f), 'utf8'))), []);
+  // CONTROL: the pattern finds a reference where there is one.
+  assert.match(readFileSync(path.join(ROOT, 'scripts/plans/mockup-kit/tokens.ts'), 'utf8'), NAMES);
 });
 
 test("the app's type-check and test config are none; metro.config.js's helpers are store", () => {

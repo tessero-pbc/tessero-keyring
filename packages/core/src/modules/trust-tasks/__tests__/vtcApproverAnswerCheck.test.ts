@@ -212,6 +212,7 @@ describe('declined, and not accepted', () => {
       expect(await checkAnswer(error, shown, sent, reader())).toEqual({
         kind: 'notAccepted',
         theirWords: 'the step-up this challenge belonged to has expired',
+        code: 'challengeExpired',
       })
     }
   })

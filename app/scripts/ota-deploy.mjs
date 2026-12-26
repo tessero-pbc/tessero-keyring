@@ -47,6 +47,10 @@
  * checkout it verified clean, so exactly the files that script writes may differ
  * (both Info.plists, the Android manifest, app/fingerprint.json) and nothing else.
  *
+ * --after-pod-install: the job has also run pod install, as the store build did, so the three tracked files it rewrites
+ * may be edited too (scripts/ota/clean-checkout.mjs says which, and why). For an iOS-only publish, with
+ * --after-native-config and --expect-fingerprint ios=<hash>.
+ *
  * Runs in CI behind the GitHub environment that holds the signing key and
  * requires an approver. Run locally only for the spike, with a throwaway key.
  */
@@ -56,6 +60,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { assertFingerprint } from '../../scripts/ota/check-fingerprint.mjs'
+import { NATIVE_CONFIG_PATHS, POD_INSTALL_PATHS, unexpectedChanges } from '../../scripts/ota/clean-checkout.mjs'
 import { restoreOnExit, stampRelease } from '../../scripts/ota/release-stamp.mjs'
 
 const SCOPES = ['fix', 'within-purpose']
@@ -71,6 +76,7 @@ const { values: args } = parseArgs({
     scope: { type: 'string', default: 'fix' },
     message: { type: 'string' },
     'after-native-config': { type: 'boolean', default: false },
+    'after-pod-install': { type: 'boolean', default: false },
     'skip-tier': { type: 'boolean', default: false },
     'expect-fingerprint': { type: 'string', multiple: true },
     'recorded-fingerprint': { type: 'string' },
@@ -108,21 +114,25 @@ const platforms = args.platform === 'both' ? ['ios', 'android'] : [args.platform
 if (!platforms.every((p) => p === 'ios' || p === 'android')) fail('--platform must be ios, android or both')
 
 // 1. What is published is a commit, not a working tree.
-const NATIVE_CONFIG_PATHS = new Set([
-  'app/ios/AriesBifold/Info.plist',
-  'app/ios/AriesBifoldTests/Info.plist',
-  'app/android/app/src/main/AndroidManifest.xml',
-  'app/fingerprint.json',
-])
+if (
+  args['after-pod-install'] &&
+  !(
+    args.platform === 'ios' &&
+    args['after-native-config'] &&
+    (args['expect-fingerprint'] ?? []).some((p) => /^ios=.+/.test(p))
+  )
+) {
+  fail('--after-pod-install needs --platform ios, --after-native-config and --expect-fingerprint ios=<hash>')
+}
 // Not git(): its trim() would eat the leading space of the first ' M path' line.
-const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], {
+const status = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], {
   cwd: repoDir,
   encoding: 'utf8',
 })
-  .split('\n')
-  .filter(Boolean)
-  .map((line) => line.slice(3))
-const unexpected = args['after-native-config'] ? dirty.filter((p) => !NATIVE_CONFIG_PATHS.has(p)) : dirty
+const unexpected = unexpectedChanges(status, {
+  any: args['after-native-config'] ? NATIVE_CONFIG_PATHS : [],
+  edited: args['after-pod-install'] ? POD_INSTALL_PATHS : [],
+}).map((line) => line.slice(3))
 if (unexpected.length) {
   fail(`the working tree has changes (${unexpected.join(', ')}); publish from a clean checkout of a signed commit`)
 }
