@@ -385,6 +385,17 @@ describe('what counts as use (the service ends a session after 12 idle hours)', 
     }
   })
 
+  it('counts a Pause or a Resume as use, with one unmarked read once it is received', async () => {
+    const { ports, room } = await connected()
+    for (const action of ['pause', 'resume'] as const) {
+      const id = action === 'pause' ? 'agent-5' : 'agent-9'
+      const from = ports.fetch.mock.calls.length
+      await room.request(action, id, 'why')
+      expect(room.getState().requests?.[id]?.stage).not.toBe('failed')
+      expect(asked(ports, from).filter(([path]) => path === '/agents')).toEqual([['/agents', false]])
+    }
+  })
+
   it('marks the role a poll reads', async () => {
     const { ports, room } = await setUp()
     await room.connect('why')
