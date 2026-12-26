@@ -282,6 +282,7 @@ export async function revokeSession(
   sessionKey: ThrowawayKey,
   sessionId: string
 ): Promise<void> {
+  // version-pinned: the control room service serves 0.4 only
   const document = envelope(AUTH_REVOKE_SESSION_TYPE, { sessionId }, personaDid, service, deps.now())
   await post(deps, service, sessionKey.sign(document, 'authentication'))
 }

@@ -172,7 +172,7 @@ describe('what the service says of a plan or an invitation', () => {
       merge: true,
       until: NOW + 48 * 3600_000,
       now: NOW,
-      serviceDid: service.serviceDid,
+      serviceDid: SERVICE_DID,
     })
   )
   const hcp = { state: 'granted', client: CLIENT, vta: VTA, thread: THREAD, number: INVITE.number, grantId: 'g' }
@@ -203,14 +203,14 @@ describe('what the service says of a plan or an invitation', () => {
       ...vdc,
       credentialSubject: { id: INVITE.agent, delegation: { scope } },
     })
-    const known = [`control-room.service:${service.serviceDid}`, 'control-room.plan:p', 'control-room.claim:p:7.18']
+    const known = [`control-room.service:${SERVICE_DID}`, 'control-room.plan:p', 'control-room.claim:p:7.18']
     // one that names no control room, or another one, is not this one's
-    expect(limitsOf(scoped(known.slice(1)), INVITE.agent, service.serviceDid)).toBeUndefined()
+    expect(limitsOf(scoped(known.slice(1)), INVITE.agent, SERVICE_DID)).toBeUndefined()
     expect(limitsOf(scoped(known), INVITE.agent, 'did:web:look-alike.example')).toBeUndefined()
-    expect(limitsOf(scoped(known), INVITE.agent, service.serviceDid)).toMatchObject({ nodes: ['p:7.18'], merge: false })
-    expect(limitsOf(scoped([...known, 'control-room.admin:p']), INVITE.agent, service.serviceDid)).toBeUndefined()
-    expect(limitsOf(scoped([...known, 'control-room.claim:q:1']), INVITE.agent, service.serviceDid)).toBeUndefined()
-    expect(limitsOf(scoped(['control-room.plan:p']), INVITE.agent, service.serviceDid)).toBeUndefined()
+    expect(limitsOf(scoped(known), INVITE.agent, SERVICE_DID)).toMatchObject({ nodes: ['p:7.18'], merge: false })
+    expect(limitsOf(scoped([...known, 'control-room.admin:p']), INVITE.agent, SERVICE_DID)).toBeUndefined()
+    expect(limitsOf(scoped([...known, 'control-room.claim:q:1']), INVITE.agent, SERVICE_DID)).toBeUndefined()
+    expect(limitsOf(scoped(['control-room.plan:p']), INVITE.agent, SERVICE_DID)).toBeUndefined()
   })
 
   it('says the time an end falls at, unless it is the end of the day', () => {
