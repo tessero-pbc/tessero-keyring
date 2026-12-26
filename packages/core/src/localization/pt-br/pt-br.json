@@ -4515,6 +4515,8 @@
     "AlreadyDone": "Já feito: {{action}}",
     "AlreadyDoneBy": "Já feito por {{person}}: {{action}}",
     "AlreadyDoneByAt": "Já feito por {{person}} {{age}}: {{action}}",
+    "Questions": "Perguntas em aberto",
+    "Asked": "feita {{age}}",
     "AcceptAssumption": "Aceitar a suposição",
     "QuestionOnBoard": "Leia a pergunta e a recomendação no quadro. A aceitação é feita lá, com sua chave de acesso.",
     "OnlyMaintainerAccepts": "Somente um mantenedor pode aceitar isto.",

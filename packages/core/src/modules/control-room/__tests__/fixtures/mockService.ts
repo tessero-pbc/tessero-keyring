@@ -17,9 +17,29 @@ export const ORIGIN = 'https://control.example.org'
 export const PERSONA = 'did:webvh:QmTest:vta.example.org:persona'
 const personaSecret = new Uint8Array(32).fill(7)
 
+/** The `ref` of the question that agent-3's step asks. */
+export const QUESTION_REF = 'Q7hVn2rT0sLkYb4mXwZc9A'
+
+export const QUESTIONS = [
+  {
+    id: 'blocking-t:7.6.1',
+    ref: QUESTION_REF,
+    plan: 't',
+    planName: 'Example plan',
+    stepId: '7.6',
+    stepTitle: 'Room port',
+    developer: 'Ana',
+    maintainerOnly: true,
+    since: new Date(Date.now() - 25 * 60000).toISOString(),
+  },
+]
+
 /** agent-9 is paused on an automatic runner, which a resume can restart: the service marks it `resumable`. */
 export const AGENTS = [
-  agent('agent-3', 'Ana', 'machine 1', '7.6', 'Room port', 'waiting-person', 'Waiting for you', 25),
+  {
+    ...agent('agent-3', 'Ana', 'machine 1', '7.6', 'Room port', 'waiting-person', 'Waiting for you', 25),
+    question: QUESTION_REF,
+  },
   agent('agent-5', 'Ana', 'machine 1', '7.8', 'Dispatcher', 'applying-fixes', 'Working', 12),
   { ...agent('agent-9', 'Ana', 'machine 2', '7.18', 'People room', 'paused', 'Paused', 40), resumable: true },
   agent('agent-7', 'Ben', 'machine 1', '7.3', 'Sign-in', 'writing-code', 'Working', 12),
@@ -113,6 +133,7 @@ export class MockControlRoom {
   public roster = new Set([PERSONA])
   public teamName: string | undefined = 'Example team'
   public agents = AGENTS
+  public questions = QUESTIONS
   public didDocument: any = {
     id: SERVICE_DID,
     service: [{ id: '#tt', type: 'TrustTaskHTTPS', serviceEndpoint: `${ORIGIN}/api/v1` }],
@@ -162,7 +183,7 @@ export class MockControlRoom {
     if (url === `${ORIGIN}/api/v1/agents`) {
       const token = (init?.headers as Record<string, string>).authorization?.replace('Bearer ', '')
       if (!this.accessTokens.has(token)) return json(url, { error: 'sign in' }, 401)
-      return json(url, { name: this.teamName, viewer: 'Ana', agents: this.agents })
+      return json(url, { name: this.teamName, viewer: 'Ana', agents: this.agents, questions: this.questions })
     }
     if (url === `${ORIGIN}/api/v1/trust-tasks`) return this.task(url, document)
     if (url === `${ORIGIN}/api/v1/requests`) return this.take(url, String(init?.body))

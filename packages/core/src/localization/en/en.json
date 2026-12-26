@@ -4632,6 +4632,8 @@
     "AlreadyDone": "Already done: {{action}}",
     "AlreadyDoneBy": "Already done by {{person}}: {{action}}",
     "AlreadyDoneByAt": "Already done by {{person}} {{age}}: {{action}}",
+    "Questions": "Open questions",
+    "Asked": "asked {{age}}",
     "AcceptAssumption": "Accept assumption",
     "QuestionOnBoard": "Read the question and its recommendation on the board. Accepting is done there, with your passkey.",
     "OnlyMaintainerAccepts": "Only a maintainer can accept this.",

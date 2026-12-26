@@ -346,7 +346,8 @@
           "phase": "waiting-person",
           "word": "Waiting for you",
           "lastPush": "2030-01-02T08:50:00.000Z",
-          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116",
+          "question": "zRef-1"
         },
         {
           "id": "run-3",
@@ -358,6 +359,19 @@
           "word": "Working",
           "lastPush": "2030-01-02T08:50:00.000Z",
           "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ],
+      "questions": [
+        {
+          "id": "blocking-t:7.2.1",
+          "ref": "zRef-1",
+          "plan": "t",
+          "planName": "t",
+          "stepId": "7.2",
+          "stepTitle": "",
+          "developer": "Ana",
+          "maintainerOnly": true,
+          "since": "2030-01-02T08:00:00.000Z"
         }
       ]
     }
@@ -546,7 +560,8 @@
           "phase": "waiting-person",
           "word": "Waiting for you",
           "lastPush": "2030-01-02T08:50:00.000Z",
-          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116",
+          "question": "zRef-1"
         },
         {
           "id": "run-3",
@@ -558,6 +573,19 @@
           "word": "Working",
           "lastPush": "2030-01-02T08:50:00.000Z",
           "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ],
+      "questions": [
+        {
+          "id": "blocking-t:7.2.1",
+          "ref": "zRef-1",
+          "plan": "t",
+          "planName": "t",
+          "stepId": "7.2",
+          "stepTitle": "",
+          "developer": "Ana",
+          "maintainerOnly": true,
+          "since": "2030-01-02T08:00:00.000Z"
         }
       ]
     }
@@ -593,7 +621,8 @@
           "phase": "waiting-person",
           "word": "Waiting for you",
           "lastPush": "2030-01-02T08:50:00.000Z",
-          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116",
+          "question": "zRef-1"
         },
         {
           "id": "run-3",
@@ -605,6 +634,19 @@
           "word": "Working",
           "lastPush": "2030-01-02T08:50:00.000Z",
           "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ],
+      "questions": [
+        {
+          "id": "blocking-t:7.2.1",
+          "ref": "zRef-1",
+          "plan": "t",
+          "planName": "t",
+          "stepId": "7.2",
+          "stepTitle": "",
+          "developer": "Ana",
+          "maintainerOnly": true,
+          "since": "2030-01-02T08:00:00.000Z"
         }
       ]
     }
@@ -1497,7 +1539,8 @@
           "phase": "waiting-person",
           "word": "Waiting for you",
           "lastPush": "2030-01-02T08:56:00.000Z",
-          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116"
+          "agent": "did:key:z6Mk11111111111111111111111111111111111111111116",
+          "question": "zRef-1"
         },
         {
           "id": "run-3",
@@ -1509,6 +1552,19 @@
           "word": "Working",
           "lastPush": "2030-01-02T08:56:00.000Z",
           "agent": "did:key:z6Mk11111111111111111111111111111111111111111117"
+        }
+      ],
+      "questions": [
+        {
+          "id": "blocking-t:7.2.1",
+          "ref": "zRef-1",
+          "plan": "t",
+          "planName": "t",
+          "stepId": "7.2",
+          "stepTitle": "",
+          "developer": "Ana",
+          "maintainerOnly": true,
+          "since": "2030-01-02T08:00:00.000Z"
         }
       ]
     }

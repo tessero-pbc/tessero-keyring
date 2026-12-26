@@ -249,7 +249,9 @@ describe('an invited agent (US-28)', () => {
   })
 
   it('shows no question for a revoked agent that still reads "Waiting for you"', async () => {
-    service.agents = service.agents.map((a) => (a.id === 'agent-9' ? { ...a, word: 'Waiting for you' } : a))
+    service.agents = service.agents.map((a) =>
+      a.id === 'agent-9' ? { ...a, word: 'Waiting for you', question: 'Q7hVn2rT0sLkYb4mXwZc9A' } : a
+    )
     service.invitation = { ...service.invitation, problem: 'Revoked' }
     await controlRoom.refresh('why', true)
     const tree = inApp(

@@ -11,12 +11,12 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TouchableOpac
 import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
-import type { ControlRoomAgent } from '../client'
+import type { ControlRoomAgent, ControlRoomQuestion } from '../client'
 import { displayOrigin } from '../code'
 import { controlRoom, ControlRoomState } from '../controller'
 import { ageOf, clockTime, groupAgents, splitWaiting, wordKey } from '../status'
 
-import { openBoard } from './openBoard'
+import { cardPath, openBoard } from './openBoard'
 import { styles } from './styles'
 
 interface Props {
@@ -59,6 +59,34 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
         </View>
         <ThemedText style={styles.muted}>{where}</ThemedText>
       </Pressable>
+    )
+  }
+
+  const question = (q: ControlRoomQuestion) => {
+    const step = `${q.stepId} ${q.stepTitle}`.trim()
+    const age = ageOf(q.since, Date.now())
+    const about = [q.planName, q.developer, age && t('ControlRoom.Asked', { age: t(age.key, age.values) })]
+      .filter(Boolean)
+      .join(' · ')
+    return (
+      <View
+        key={q.ref ?? q.id}
+        style={[styles.card, styles.question]}
+        testID={testIdWithKey(`ControlRoomOpen-${q.id}`)}
+      >
+        <ThemedText style={styles.name}>{step}</ThemedText>
+        <ThemedText style={styles.muted}>{about}</ThemedText>
+        {q.maintainerOnly && state.role !== 'maintainer' ? (
+          <ThemedText style={styles.text}>{t('ControlRoom.OnlyMaintainerAccepts')}</ThemedText>
+        ) : null}
+        <Button
+          title={t('ControlRoom.OpenOnBoard')}
+          accessibilityLabel={`${t('ControlRoom.OpenOnBoard')}, ${step}`}
+          buttonType={ButtonType.Secondary}
+          onPress={() => void openBoard(connection?.origin, cardPath(q.ref)).then((opened) => setNotOpened(!opened))}
+          testID={testIdWithKey(`ControlRoomOpenOnBoard-${q.id}`)}
+        />
+      </View>
     )
   }
 
@@ -129,6 +157,16 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
         <ThemedText style={styles.text}>{t('ControlRoom.NoAgents')}</ThemedText>
       ) : null}
       {waiting.map(card)}
+      {/* A question ends its agent's run, so these have no card above. */}
+      {status?.questions.length ? (
+        <>
+          <ThemedText style={styles.label} accessibilityRole="header">
+            {t('ControlRoom.Questions')}
+          </ThemedText>
+          {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
+          {status.questions.map(question)}
+        </>
+      ) : null}
       {groups ? (
         <>
           {group(t('ControlRoom.Yours'), groups.yours)}
