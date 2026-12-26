@@ -139,7 +139,8 @@ async function relaunch() {
  */
 async function onboard() {
   for (let i = 0; i < 20; i++) {
-    if (await existsTestId(driver, "GetStarted", 1500)) { await tapTestId(driver, "GetStarted"); continue; }
+    // A screen that shows GetStarted for a moment while the app starts: a tap that misses it is tried again.
+    if (await existsTestId(driver, "GetStarted", 1500)) { await tapTestId(driver, "GetStarted", 5000).catch(() => undefined); continue; }
     if (await existsTestId(driver, "Accept", 1500)) {
       for (let k = 0; k < 4; k++) {
         await driver.execute("mobile: swipe", { direction: "up", elementId: await byTestId(driver, "NoticeScroll").elementId }).catch(() => undefined);
@@ -280,7 +281,13 @@ const CASE = {
 
   async setup() {
     if (!(await existsTestId(driver, "Contacts", 3000))) await onboard();
-    await ensureDeveloperToggle(driver, "ToggleEnableAgentPayments", "Agent payments (test)");
+    // Run alone (no switch case before it): the switch is set the way the switch case sets it, since the
+    // iOS row exposes no state for ensureDeveloperToggle to read.
+    if (!switchOn) {
+      // On iOS the switch is tapped blind, which would turn it off in an app that kept its state.
+      if (IOS && keep) throw new Error("on iOS, setup needs a fresh install or the switch case before it");
+      await setPaymentsSwitch(); switchOn = true;
+    }
     await relaunch();
     // Link the member's agent by its address; the lab grants the key the phone shows.
     const link = createLinkPage(driver);
@@ -329,13 +336,17 @@ const CASE = {
       await tapTestId(driver, "InvitedScanCommunity", 15000);
       await pasteLinkOnScanScreen(driver, process.env.VTC_DID);
     }
-    if (await existsTestId(driver, "InvitedContinue", 15000)) {
-      // Below the profile choice: scrolled into view first.
-      const cont = await scrollToTestId(driver, "InvitedContinue", 6);
+    // Below the profile choice: scrolled into view first (Android sees only what is on screen).
+    const cont = (await existsTestId(driver, "InvitedContinue", IOS ? 15000 : 8000)) || !IOS ? await scrollToTestId(driver, "InvitedContinue", 6).catch(() => undefined) : undefined;
+    if (cont) {
       await cont.click();
       await handleBiometricConfirmIfPresent(driver, { appearWithin: 6000 });
     }
-    await waitForTestId(driver, "InvitedShare", 240000);
+    // The app says so on the same page when it could not make the identity: no reason to wait out the four minutes.
+    for (const until = Date.now() + 240000; !(await existsTestId(driver, "InvitedShare", 2000)); ) {
+      if (await existsTestId(driver, "InvitedErrorCard", 300)) throw new Error(`the app could not make the identity: "${await textOf("InvitedError").catch(() => "")}"`);
+      if (Date.now() > until) throw new Error("no identity to share after 240 s");
+    }
     await (await scrollToTestId(driver, "InvitedDetailsToggle", 6)).click();
     await scrollToTestId(driver, "InvitedPersonaDid", 4).catch(() => undefined);
     const persona = await textOf("InvitedPersonaDid");
@@ -592,6 +603,7 @@ try {
   driver = await createSession(PLATFORM, keep ? { ...caps, "appium:fullReset": false, "appium:noReset": true, "appium:enforceAppInstall": false } : caps);
   udid = IOS ? simTarget(driver) : ANDROID_SERIAL;
   // The app's own log (its JS lines reach the unified log at info level only while streamed).
+  if (!IOS) await driver.activateApp(APP_ID);
   if (IOS) {
     await startIosLogCapture(driver).catch((e) => note(`[log] no capture: ${e.message}`));
     await driver.execute("mobile: enrollBiometric", { isEnabled: true }).catch((e) => note(`[bio] enrol: ${e.message}`));
