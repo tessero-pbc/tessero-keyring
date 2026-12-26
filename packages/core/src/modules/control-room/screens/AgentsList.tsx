@@ -11,12 +11,12 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TouchableOpac
 import Button, { ButtonType } from '../../../components/buttons/Button'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
-import type { ControlRoomAgent } from '../client'
+import type { ControlRoomAgent, ControlRoomQuestion } from '../client'
 import { displayOrigin } from '../code'
 import { controlRoom, ControlRoomState } from '../controller'
 import { ageOf, clockTime, groupAgents, splitWaiting, wordKey } from '../status'
 
-import { openBoard } from './openBoard'
+import { BoardPath, cardPath, openBoard } from './openBoard'
 import { styles } from './styles'
 
 interface Props {
@@ -30,7 +30,12 @@ interface Props {
 const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, onInvite }) => {
   const { t } = useTranslation()
   const { status, unreachable, refreshing, connection } = state
-  const [notOpened, setNotOpened] = useState(false)
+  // Which of the two places a press to the board failed in, so that it is said once, there.
+  const [notOpened, setNotOpened] = useState<'question' | 'decisions'>()
+
+  const role = state.role ?? state.lastRole
+  const open = (from: 'question' | 'decisions', path: BoardPath) =>
+    void openBoard(connection?.origin, path).then((opened) => setNotOpened(opened ? undefined : from))
 
   const card = (agent: ControlRoomAgent) => {
     const step = `${agent.stepId} ${agent.stepTitle}`.trim()
@@ -59,6 +64,36 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
         </View>
         <ThemedText style={styles.muted}>{where}</ThemedText>
       </Pressable>
+    )
+  }
+
+  const question = (q: ControlRoomQuestion) => {
+    const step = `${q.stepId} ${q.stepTitle}`.trim()
+    const age = ageOf(q.since, Date.now())
+    const about = [q.planName, q.developer, age && t('ControlRoom.Asked', { age: t(age.key, age.values) })]
+      .filter(Boolean)
+      .join(' · ')
+    return (
+      <View
+        key={q.ref ?? q.id}
+        style={[styles.card, styles.question]}
+        testID={testIdWithKey(`ControlRoomOpen-${q.id}`)}
+      >
+        <ThemedText style={styles.name}>{step}</ThemedText>
+        <ThemedText style={styles.muted}>{about}</ThemedText>
+        {!q.acceptable ? (
+          <ThemedText style={styles.text}>{t('ControlRoom.NothingToAccept')}</ThemedText>
+        ) : q.maintainerOnly && role && role !== 'maintainer' ? (
+          <ThemedText style={styles.text}>{t('ControlRoom.OnlyMaintainerAccepts')}</ThemedText>
+        ) : null}
+        <Button
+          title={t('ControlRoom.OpenOnBoard')}
+          accessibilityLabel={`${t('ControlRoom.OpenOnBoard')}, ${step}`}
+          buttonType={ButtonType.Secondary}
+          onPress={() => open('question', cardPath(q.ref))}
+          testID={testIdWithKey(`ControlRoomOpenOnBoard-${q.id}`)}
+        />
+      </View>
     )
   }
 
@@ -129,6 +164,18 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
         <ThemedText style={styles.text}>{t('ControlRoom.NoAgents')}</ThemedText>
       ) : null}
       {waiting.map(card)}
+      {/* A question ends its agent's run, so these have no card above. */}
+      {status?.questions.length ? (
+        <>
+          <ThemedText style={styles.label} accessibilityRole="header">
+            {t('ControlRoom.Questions')}
+          </ThemedText>
+          {notOpened === 'question' ? (
+            <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText>
+          ) : null}
+          {status.questions.map(question)}
+        </>
+      ) : null}
       {groups ? (
         <>
           {group(t('ControlRoom.Yours'), groups.yours)}
@@ -140,12 +187,14 @@ const AgentsList: React.FC<Props> = ({ state, onRefresh, onDisconnect, onOpen, o
         <View style={styles.card} testID={testIdWithKey('ControlRoomDecisions')}>
           <ThemedText style={styles.word}>{t('ControlRoom.AcceptDecisions')}</ThemedText>
           <ThemedText style={styles.text}>{t('ControlRoom.DecisionsOnBoard')}</ThemedText>
-          {notOpened ? <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText> : null}
+          {notOpened === 'decisions' ? (
+            <ThemedText style={styles.text}>{t('ControlRoom.CantOpenBoard')}</ThemedText>
+          ) : null}
           <Button
             title={t('ControlRoom.OpenOnBoard')}
             accessibilityLabel={t('ControlRoom.OpenOnBoard')}
             buttonType={ButtonType.Secondary}
-            onPress={() => void openBoard(connection?.origin, '/queue').then((opened) => setNotOpened(!opened))}
+            onPress={() => open('decisions', '/queue')}
             testID={testIdWithKey('ControlRoomDecisionsOnBoard')}
           />
         </View>

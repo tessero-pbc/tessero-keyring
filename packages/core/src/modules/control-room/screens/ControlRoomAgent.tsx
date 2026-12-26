@@ -73,7 +73,10 @@ const ControlRoomAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Co
       <ThemedText style={styles.heading}>{`${agent.stepId} ${agent.stepTitle}`.trim()}</ThemedText>
       <ThemedText style={styles.muted}>{agent.id}</ThemedText>
       <ThemedText style={styles.word}>{t(wordKey(agent.word))}</ThemedText>
-      {agent.word === 'Waiting for you' && invitation?.problem !== REVOKED ? <WaitingQuestion state={state} /> : null}
+      {/* An agent may wait for a person with no question on the board: there is nothing to accept then. */}
+      {agent.word === 'Waiting for you' && agent.question && invitation?.problem !== REVOKED ? (
+        <WaitingQuestion state={state} question={agent.question} />
+      ) : null}
       {line(t('ControlRoom.Doing'), t(phaseKey(agent.phase)))}
       {line(
         t('ControlRoom.WhereLabel'),

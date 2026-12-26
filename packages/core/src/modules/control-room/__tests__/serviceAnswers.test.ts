@@ -125,6 +125,10 @@ describe('the client reads what the service says', () => {
       ['run-3', 'Working'],
     ])
     expect(status.agents.every((a) => a.agentDid && a.lastPush && a.stepTitle && a.phase)).toBe(true)
+    // the question of the waiting agent's step, with none of its words
+    const [question] = status.questions
+    expect(question).toMatchObject({ planName: 't', stepId: '7.2', developer: 'Ana', maintainerOnly: true })
+    expect(status.agents.map((a) => a.question)).toEqual([undefined, question.ref, undefined])
     const paused = await getAgents(deps, service, 'token')
     expect(paused.agents[0]).toMatchObject({ word: 'Paused', phase: 'paused', resumable: true })
     await expect(getRole(deps, service, 'token')).resolves.toBe('maintainer')

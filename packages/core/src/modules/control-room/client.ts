@@ -66,6 +66,24 @@ export interface ControlRoomAgent {
   agentDid?: string
   /** The service says a resume can start this agent again. Absent means it cannot. */
   resumable?: boolean
+  /** The `ref` of an open question of its step, on the board's "Now". Absent means the board has none. */
+  question?: string
+}
+
+/** A step that waits for an answer, also after its run has ended. The question itself is read on the board. */
+export interface ControlRoomQuestion {
+  id: string
+  /** Names its card on the board; absent when the service's is not one. */
+  ref?: string
+  /** The plan's title, or its id while nobody has signed it. */
+  planName: string
+  stepId: string
+  stepTitle: string
+  developer: string
+  maintainerOnly: boolean
+  /** False for a notice with nothing to accept, such as a person's stop: the board says what it needs. */
+  acceptable: boolean
+  since?: string
 }
 
 export interface ControlRoomStatus {
@@ -73,6 +91,7 @@ export interface ControlRoomStatus {
   /** The viewer's own roster name: rows whose `developer` equals it are "Yours". */
   viewer: string
   agents: ControlRoomAgent[]
+  questions: ControlRoomQuestion[]
 }
 
 interface Deps {
@@ -231,6 +250,9 @@ const WORDS: readonly string[] = ['Working', 'Waiting for you', 'Paused']
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 /** It goes into a URL's path: nothing but a `did:key`. */
 const AGENT_DID = /^did:key:z[1-9A-HJ-NP-Za-km-z]{1,64}$/
+/** It goes into the board's URL: nothing but the service's short hash. */
+const ALERT_REF = /^[A-Za-z0-9_-]{1,32}$/
+const alertRef = (value: unknown) => (ALERT_REF.test(text(value)) ? (value as string) : undefined)
 
 /** The viewer's role on the roster (`GET /me`). Only what is shown depends on it: the service decides. */
 export async function getRole(
@@ -278,6 +300,18 @@ export async function getAgents(
       lastPush: text(a?.lastPush) || undefined,
       resumable: a?.resumable === true,
       agentDid: AGENT_DID.test(text(a?.agent)) ? a.agent : undefined,
+      question: alertRef(a?.question),
+    })),
+    questions: (Array.isArray(body.questions) ? body.questions : []).map((q: any) => ({
+      id: text(q?.id),
+      ref: alertRef(q?.ref),
+      planName: text(q?.planName),
+      stepId: text(q?.stepId),
+      stepTitle: text(q?.stepTitle),
+      developer: text(q?.developer),
+      maintainerOnly: q?.maintainerOnly !== false,
+      acceptable: q?.acceptable === true,
+      since: text(q?.since) || undefined,
     })),
   }
 }

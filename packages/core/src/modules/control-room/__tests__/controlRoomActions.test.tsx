@@ -15,7 +15,15 @@ import ControlRoom from '../screens/ControlRoom'
 import ControlRoomAgent from '../screens/ControlRoomAgent'
 import { POLL_MS } from '../useControlRoom'
 
-import { MockControlRoom, mockPorts, ORIGIN, PERSONA, SERVICE_DID, signAsPersona } from './fixtures/mockService'
+import {
+  MockControlRoom,
+  mockPorts,
+  ORIGIN,
+  PERSONA,
+  QUESTION_REF,
+  SERVICE_DID,
+  signAsPersona,
+} from './fixtures/mockService'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('@bifold/react-hooks', () => ({ useAgent: () => ({ agent: mockAgent }) }))
@@ -322,8 +330,19 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     const tree = await openAgent('agent-3')
     expect(tree.getByText('ControlRoom.QuestionOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomAcceptOnBoard')
-    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now`)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now?item=${QUESTION_REF}`)
     nothingSent()
+  })
+
+  it('offers no acceptance for an agent that waits for a person with no question on the board', async () => {
+    service.role = 'maintainer'
+    word('agent-7', 'Waiting for you')
+    await status()
+    const tree = await openAgent('agent-7')
+    expect(tree.getByText('ControlRoom.Word.WaitingForYou')).toBeTruthy()
+    expect(tree.queryByTestId(id('ControlRoomQuestion'))).toBeNull()
+    const filled = tree.UNSAFE_getAllByType(Button).filter((b) => b.props.buttonType === ButtonType.Primary)
+    expect(filled.map((b) => b.props.testID)).toEqual([id('ControlRoomPause')])
   })
 
   it('puts the question first on the page, with "Open on the board" the one filled button', async () => {
@@ -359,9 +378,79 @@ describe('what is done on the board (J3, J4, J4d)', () => {
 
   it('tells a developer that only a maintainer accepts for another’s agent', async () => {
     word('agent-7', 'Waiting for you')
+    service.agents = service.agents.map((a) => (a.id === 'agent-7' ? { ...a, question: QUESTION_REF } : a))
     await status()
     const tree = await openAgent('agent-7')
     expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
+  })
+
+  const list = () =>
+    render(
+      <BasicAppContext>
+        <ControlRoom navigation={navigation as never} route={{} as never} />
+      </BasicAppContext>
+    )
+  const open = `ControlRoomOpenOnBoard-${'blocking-t:7.6.1'}`
+
+  it('lists a question whose run has ended, and opens its card on the board', async () => {
+    service.agents = service.agents.filter((a) => a.id !== 'agent-3')
+    await status()
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    expect(tree.getByText('7.6 Room port')).toBeTruthy()
+    expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
+    await press(tree as never, open)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now?item=${QUESTION_REF}`)
+    nothingSent()
+  })
+
+  it('says a notice has nothing to accept, not who may accept it', async () => {
+    service.questions = [{ ...service.questions[0], acceptable: false }]
+    await status()
+    const tree = list()
+    await waitFor(() => tree.getByText('ControlRoom.NothingToAccept'))
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+  })
+
+  it('says nothing of who may accept until the role is known, and goes by the last while it is read', async () => {
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    const state = controlRoom.getState()
+    const as = (role?: string, lastRole?: string) =>
+      act(async () => (controlRoom as unknown as { set: (s: object) => void }).set({ ...state, role, lastRole }))
+    await as(undefined, undefined)
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+    await as(undefined, 'maintainer')
+    expect(tree.queryByText('ControlRoom.OnlyMaintainerAccepts')).toBeNull()
+    await as(undefined, 'developer')
+    expect(tree.getByText('ControlRoom.OnlyMaintainerAccepts')).toBeTruthy()
+  })
+
+  it('says once that the board could not be opened', async () => {
+    service.role = 'maintainer'
+    await act(async () => controlRoom.refresh('again', true))
+    openURL.mockRejectedValue(new Error('no browser'))
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    await press(tree as never, open)
+    expect(tree.getAllByText('ControlRoom.CantOpenBoard')).toHaveLength(1)
+  })
+
+  it('puts nothing of a malformed ref into the board’s address', async () => {
+    service.questions = [{ ...service.questions[0], ref: '../auth?x=1' }]
+    await status()
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id(open)))
+    await press(tree as never, open)
+    expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/now`)
+  })
+
+  it('lists no questions where the service sends none', async () => {
+    service.questions = undefined as never
+    await status()
+    const tree = list()
+    await waitFor(() => tree.getByTestId(id('ControlRoomAgent-agent-3')))
+    expect(tree.queryByText('ControlRoom.Questions')).toBeNull()
   })
 
   it('offers decision batches to a maintainer only, on the board', async () => {
