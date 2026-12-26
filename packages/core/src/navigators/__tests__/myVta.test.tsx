@@ -21,7 +21,6 @@ import en from '../../localization/en/en.json'
 import { setAgentConnectEnabled } from '../../modules/connected-agents/agentConnectFlag'
 import { setHcpEnabled } from '../../modules/connected-agents/hcp/hcpFlag'
 import { openInMyAgent } from '../../modules/rooms/roomLinks'
-import { setAgentPaymentsEnabled } from '../../modules/trust-tasks/payments/agentPaymentsSwitch'
 import { openCommunityFrom } from '../../modules/trust-tasks/screens/CommunityCardDetails'
 import {
   MY_AGENT_SCREEN,
@@ -242,21 +241,6 @@ describe('"My VTA" under Settings', () => {
     expect(stackOf(<MyAgentStack />).names).not.toContain(Screens.YourProfile)
   })
 
-  it('with agent payments on, both stacks register its four screens; CONTROL: off, neither does', () => {
-    const PAYMENTS = [Screens.ApprovalDevices, Screens.AddPaymentPhone, Screens.ApprovePayment, Screens.PaymentPhones]
-    for (const connect of [false, true]) {
-      setAgentConnectEnabled(connect)
-      const stack = connect ? <VtaStack /> : <MyAgentStack />
-      expect(stackOf(stack).names).toEqual(expect.not.arrayContaining([Screens.ApprovalDevices]))
-      setAgentPaymentsEnabled(true)
-      try {
-        expect(stackOf(stack).names).toEqual(expect.arrayContaining(PAYMENTS))
-      } finally {
-        setAgentPaymentsEnabled(false)
-      }
-    }
-  })
-
   it('"Your memories" in VtaStack is the agent screen inside the root, titled as in the My Agent tab', () => {
     setAgentConnectEnabled(true)
     const memories = stackOf(<VtaStack />).screens.find((s) => s.name === Screens.AgentMemories)
@@ -422,10 +406,9 @@ describe('every link that opened a VTA screen opens the same screen in the moved
           params: { screen: Screens.MyVta, initial: false, params: myAgentLinkParams(destination) },
         },
       })
-      // And the screen it lands on is registered in the moved stack. A payment code's screen is registered only with
-      // agent payments on: the test of its four screens above holds that.
+      // And the screen it lands on is registered in the moved stack.
       const inner = (route.params as { params: { params: { screen: Screens } } }).params.params.screen
-      if (inner !== Screens.ApprovePayment) expect([...MOVED, ...ROOMS]).toContain(inner)
+      expect([...MOVED, ...ROOMS]).toContain(inner)
     }
   })
 

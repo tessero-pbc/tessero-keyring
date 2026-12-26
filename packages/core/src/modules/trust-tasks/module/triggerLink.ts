@@ -21,10 +21,7 @@ import { isAgentConnectEnabled } from '../../connected-agents/agentConnectFlag'
 import { isD63PairingEnabled } from '../../connected-agents/d63Flag'
 import { readMediator } from '../../connected-agents/pairClaim/mediators'
 
-import { isAgentPaymentsOn } from '../payments/agentPaymentsSwitch'
-
 import { isSharedConnectEnabled, isSharedConnectLabelEnabled } from './sharedConnectFlag'
-
 import { isVtaAskEnabled, VTA_ASK_TRIGGER_FLOW } from './vtaAskFlow'
 
 /**
@@ -119,11 +116,6 @@ export const SIGN_IN_FLOW = `https://${TRIGGER_LINK_HOST}/vti/flow/sign-in`
 export const VTA_CLAIM_FLOW = `https://${TRIGGER_LINK_HOST}/vti/flow/vta-claim`
 /** Proposed in dtgwg-vti-spec#86; not in the VTI links specification yet. Read only behind a developer flag. */
 export const SHARED_CONNECT_FLOW = `https://${TRIGGER_LINK_HOST}/vti/flow/shared-connect`
-/** A community's payment step-up (agent-payments-plan.md §3.5): read only while agent payments are on. */
-export const STEP_UP_FLOW = `https://${TRIGGER_LINK_HOST}/vti/flow/step-up`
-export const STEP_UP_FLOW_NAME = 'step-up'
-/** VTI-LNK-125: `_exp` is required, at most 300 seconds ahead. */
-export const STEP_UP_MAX_LIFETIME_SECONDS = 300
 
 /**
  * The flow's own link budget, in code points (the proposal in #86). Tighter
@@ -255,21 +247,8 @@ export const KEYRING_TRIGGER_CONFIG: TriggerConfig = {
  * plus the shared-connect flow while its developer flag is on. With the flag
  * off the flow is unknown and its links are answered `update`, as before.
  */
-/** The payment step-up flow, as this reader takes it: a community's `did:webvh`, `_exp` required. */
-export const STEP_UP_TRIGGER_FLOW: TriggerFlow = {
-  flow: STEP_UP_FLOW_NAME,
-  typeBase: STEP_UP_FLOW,
-  status: 'draft',
-  expRequired: true,
-  allowedVidTypes: ['did:webvh'],
-  supported: { '0': [1] },
-  implemented: true,
-  maxLifetimeSeconds: STEP_UP_MAX_LIFETIME_SECONDS,
-}
-
 export function activeTriggerConfig(): TriggerConfig {
   const extra = [
-    ...(isAgentPaymentsOn() ? [STEP_UP_TRIGGER_FLOW] : []),
     ...(isSharedConnectEnabled() ? [SHARED_CONNECT_TRIGGER_FLOW] : []),
     ...(isAgentConnectEnabled()
       ? [isD63PairingEnabled() ? AGENT_CONNECT_D63_TRIGGER_FLOW : AGENT_CONNECT_TRIGGER_FLOW]

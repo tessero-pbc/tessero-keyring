@@ -47,7 +47,6 @@ import {
   routeKeyringAgentLink,
   KeyringLinkError,
 } from '../modules/trust-tasks/module/vtiLinks'
-import { isPaymentCode } from '../modules/trust-tasks/payments/paymentCode'
 import { AGENT_CODE_BUSY_KEY, openAgentCode } from '../modules/connected-agents/agentCode'
 import {
   CredentialDataForProof,
@@ -1304,11 +1303,6 @@ const agentCodeBusy = () =>
     AGENT_CODE_BUSY_KEY
   )
 
-/** What a payment code opened from another app says (B0x). */
-const PAYMENT_LINK_REFUSED_KEY = 'AgentPayments.LinkRefused'
-const PAYMENT_LINK_REFUSED =
-  "This app doesn't open payment links from other apps. Scan its code in the app, or copy the link and paste it."
-
 export const connectFromScanOrDeepLink = async (
   uri: string,
   agent: BifoldAgent | undefined,
@@ -1329,10 +1323,6 @@ export const connectFromScanOrDeepLink = async (
   const agentCode = openAgentCode(uri, navigation, isDeepLink ? 'outside' : 'person')
   if (agentCode === 'busy') throw agentCodeBusy()
   if (agentCode !== 'notOne') return
-
-  // A payment code from another app is never opened (agent-payments-plan.md §6.1, B0x).
-  if (isDeepLink && isPaymentCode(uri))
-    throw new KeyringLinkError(PAYMENT_LINK_REFUSED, undefined, PAYMENT_LINK_REFUSED_KEY)
 
   // An agent enrolment offer or a community invitation: ours, not DIDComm, and
   // needing no mediator — routed before the transport wait below.

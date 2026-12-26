@@ -117,11 +117,6 @@ export enum Screens {
   CommunityMembers = 'Community members',
   CommunityCard = 'Your community card',
   CommunityMemberCard = 'Member card',
-  // Agent payments (agent-payments-plan.md §6), reached only with its developer switch on.
-  ApprovalDevices = 'Payments',
-  AddPaymentPhone = 'Add payment phone',
-  ApprovePayment = 'Approve a payment',
-  PaymentPhones = 'Payment approval devices',
   // Agent connect (docs/plans/agent-connect-plan.md §6), registered only with its developer switch on.
   AiAgents = 'AI agents',
   AgentDetails = 'Agent details',
@@ -245,12 +240,6 @@ export type MyAgentStackParams = {
   // A shared-connect link (developer flag), and the scan it came from.
   [Screens.SharedConnect]: { link: string; scanId: string } | undefined
   [Screens.VtaAsk]: { link: string; scanId: string } | undefined
-  // Agent payments: My Agent's Payments page, adding this phone at a community, a payment code to approve (scanned in
-  // the app or pasted; `scanId` keeps each scan its own screen), and the member's devices at a community.
-  [Screens.ApprovalDevices]: undefined
-  [Screens.AddPaymentPhone]: { communityDid: string; fromScan?: boolean }
-  [Screens.ApprovePayment]: { link?: string; scanId?: string } | undefined
-  [Screens.PaymentPhones]: { communityDid: string }
   // A Guardian card link from a state office (SEDI switches), and the scan it came from.
   [Screens.GuardianCardReceive]: { link: string; scanId: string } | undefined
   // This phone's holder and ward codes for a state office (SEDI switches).

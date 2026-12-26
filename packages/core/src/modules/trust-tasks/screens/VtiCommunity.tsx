@@ -24,8 +24,6 @@ import { useTheme } from '../../../contexts/theme'
 import { Screens, type MyAgentStackParams } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
 import { CommunityDirectorySection } from '../../directory/components/CommunityDirectorySection'
-import { isAgentPaymentsOn } from '../payments/agentPaymentsSwitch'
-import CommunityPaymentsSection from '../payments/screens/CommunityPaymentsSection'
 import { GenericRecordsCommunityStore } from '../module/VtiCommunityStore'
 import { GenericRecordsIdentityStore } from '../module/VtiIdentityStore'
 import { canSignAs, communitiesSharing, personaForCommunity } from '../module/sharedIdentity'
@@ -372,8 +370,6 @@ const VtiCommunity: React.FC = () => {
         {membership ? <CommunityRoomsSection communityDid={communityDid} /> : null}
         {/* The community's member directory: its members, and the member's own card there. */}
         {membership ? <CommunityDirectorySection communityDid={communityDid} /> : null}
-        {/* Agent payments: whether this phone approves the member's payments here (agent-payments-plan.md §6.1, K1a). */}
-        {membership && isAgentPaymentsOn() ? <CommunityPaymentsSection communityDid={communityDid} /> : null}
 
         {membership || heldElsewhere || standingUnknown ? null : (
           <Text style={{ ...TextTheme.headingFour, color: TextTheme.normal.color }}>{t('MyAgent.WhatIsAsked')}</Text>

@@ -40,7 +40,6 @@ import {
   myAgentLinkRoute,
 } from '../modules/trust-tasks/module/vtiLinks'
 import { linkNoticeToast, openKeyringLink, type KeyringLinkNotice } from '../modules/trust-tasks/module/keyringLinkOpen'
-import { isPaymentCode } from '../modules/trust-tasks/payments/paymentCode'
 import { useVtiCardVault } from '../modules/trust-tasks/module/vtiCardVault'
 import { useVtiWalletCards } from '../modules/trust-tasks/module/vtiWalletCards'
 import { useVtiCardRenewal } from '../modules/trust-tasks/module/vtiCardRenewal'
@@ -249,20 +248,6 @@ const TabStack: React.FC = () => {
       // the `did` scheme — ours, not DIDComm OOB links. The same routing the
       // scanner and the paste screen use, and the person is told what
       // happened: nothing on screen used to say a link had failed.
-      // A payment code from another app is never opened (agent-payments-plan.md §6.1, B0x): only one scanned or pasted
-      // in the app is the person's own. With the switch off it is not a payment code, and reads as any trigger link the app can't use.
-      if (isPaymentCode(deepLink)) {
-        dispatch({ type: DispatchAction.ACTIVE_DEEP_LINK, payload: [undefined] })
-        logger.warn('payment code from outside the app: not opened')
-        const refused = linkNoticeToast(
-          { kind: 'unusable', message: t('AgentPayments.LinkRefused') },
-          t,
-          toastBottomOffset
-        )
-        if (refused !== 'hide') Toast.show(refused)
-        return
-      }
-
       if (keyringAgentLinkKind(deepLink)) {
         try {
           if (agent) {
