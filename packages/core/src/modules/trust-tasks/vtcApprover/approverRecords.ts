@@ -34,7 +34,23 @@ export type ApproverRecord = {
   vtaDid: string
   state: ApproverState
   endedBy?: ApproverEnd
+  /**
+   * The key's type. Absent on records made before it was written down, and read as `Ed25519`; a type this version
+   * does not know is `unsupportedKeyType`: kept, and never used (agent-payments-plan.md §3.3).
+   */
+  alg?: string
+  /**
+   * Which enrolment made it: `payments` (the member's own, `payments/community/approvers/*`), or an administrator's
+   * invitation (absent). The payments screens remove only what payments enrolled (§3.4).
+   */
+  madeFor?: 'payments'
 }
+
+/** The one key type this version makes and uses. */
+export const APPROVER_ALG = 'Ed25519'
+
+/** The key's type as a record says it: absent is the records made before it was written down. */
+export const algOf = (record: Pick<ApproverRecord, 'alg'>): string => record.alg ?? APPROVER_ALG
 
 export interface ApproverRecordStore {
   list(): Promise<ApproverRecord[]>

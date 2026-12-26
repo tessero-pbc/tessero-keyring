@@ -26,13 +26,12 @@ import { vtaAgent } from '../module/vtaAgent'
 import { consentPendingOf } from '../module/VtaClient'
 import { DeviceActionRefused, deviceRefusalOf } from '../module/vtaOwner'
 
-import { APPROVE_RESPONSE_TYPE } from './approverStatement'
+import { approvalPurposeOf } from './approvalVersion'
 import type { ApproverKeys } from './approverKey'
-import { assertStillAllowed, NotAllowed, refuseLeavingAgent } from './gate'
+import { assertStillAllowed, isUseOn, NotAllowed, refuseLeavingAgent } from './gate'
 import { acceptTicket, noteAccepted, noteRefused } from './holds'
 import { aboutOutgoing, type Outgoing } from './outgoing'
 import { markSigned, type SignedDocument } from './signedDocument'
-import { isVtcApproverEnabled } from './vtcApproverFlag'
 
 export type IdentitySignFailure =
   /** Not one of this flow's own documents, or for another identity or community. Nothing was asked. */
@@ -90,8 +89,7 @@ export function identitySignErrorFrom(error: unknown): IdentitySignError {
 }
 
 /** The purpose an agent signs a type for (VTI `purpose_for_document_type`): of what this flow sends, only the answer is an approval. */
-export const proofPurposeFor = (type: unknown): ProofPurpose =>
-  type === APPROVE_RESPONSE_TYPE ? 'assertionMethod' : 'authentication'
+export const proofPurposeFor = (type: unknown): ProofPurpose => approvalPurposeOf(type) ?? 'authentication'
 
 /** The identity as one community knows it, its signing entry there, and the agent that holds it. */
 export type CommunityPersona = SignInPersona & { communityDid: string; vtaDid: string }
@@ -171,11 +169,11 @@ export async function withIdentityAgent<T>(
   agent: Agent,
   communityDid: string,
   identity: Pick<PersonaSignInIdentity, 'vtaDid' | 'did' | 'contextId' | 'entryId'>,
-  { keys, clock = Date.now }: { keys: ApproverKeys; clock?: () => number },
+  { keys, clock = Date.now, gatedBy }: { keys: ApproverKeys; clock?: () => number; gatedBy?: 'payments' },
   use: (sign: (document: Outgoing) => Promise<SignedDocument>) => Promise<T>
 ): Promise<T> {
   // Before the agent is asked anything: an entry may be made there.
-  if (!isVtcApproverEnabled()) throw new NotAllowed('off')
+  if (!isUseOn(gatedBy)) throw new NotAllowed('off')
   refuseLeavingAgent(identity.vtaDid)
   try {
     return await vtaAgent.withAgentSession(agent, identity.vtaDid, async (client) => {
