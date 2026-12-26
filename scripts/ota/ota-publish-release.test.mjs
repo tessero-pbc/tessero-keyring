@@ -109,3 +109,9 @@ test('post-release runs after a failed run too, so a bundle that reached ring 0 
   const post = readFileSync(path.join(root, '.github', 'workflows', 'post-release.yml'), 'utf8')
   assert.match(post, /contains\(fromJSON\('\["success","failure"\]'\), github\.event\.workflow_run\.conclusion\)/)
 })
+
+test('the publish checks its checkout with clean-checkout.mjs, and only iOS says pod install has run', () => {
+  assert.match(yml, /node scripts\/ota\/clean-checkout\.mjs --platform "\$PLATFORM"/)
+  assert.match(yml, /\[ "\$PLATFORM" = ios \] && pods=\(--after-pod-install\)/)
+  assert.equal(yml.match(/--after-pod-install/g).length, 1)
+})
