@@ -655,6 +655,7 @@ export async function tellAgentLeaving(
     .task(AGENT_DEVICE_TASK.setWake, {}, UNLINK_TELL_DEADLINE_MS, {}, sent, { waitForConsent: false })
     .catch(() => undefined)
   await client
+    // version-pinned: the VTA serves 0.2; 0.4 is the control room service's
     .task(VTA_TASK.revokeSession, { all: true, reason: 'Unlinked on this phone' }, UNLINK_TELL_DEADLINE_MS)
     .catch(() => undefined)
 }

@@ -35,6 +35,16 @@ const NOTICES: Record<InviteNotice, string> = {
   tooMany: 'ControlRoom.Invite.TooManySteps',
 }
 
+/** The service's codes for why it took no invitation. Its own words are never shown. */
+const REFUSALS: Record<string, string> = {
+  wrongService: 'ControlRoom.Invite.Refusal.WrongService',
+  notMaintainer: 'ControlRoom.Invite.Refusal.NotMaintainer',
+  notInPlan: 'ControlRoom.Invite.Refusal.NotInPlan',
+  keysUsed: 'ControlRoom.Invite.Refusal.KeysUsed',
+  identityUsed: 'ControlRoom.Invite.Refusal.IdentityUsed',
+  revoked: 'ControlRoom.Invite.Refusal.Revoked',
+}
+
 /** The name is only the service's word for the plan: the id is what is signed. */
 const planLabel = ({ planId, planName }: { planId: string; planName: string }) =>
   planName === planId ? planId : `${planName} (${planId})`
@@ -44,7 +54,9 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
   const { agent } = useAgent()
   const enabled = useControlRoomEnabled()
   const room = useControlRoomState()
-  const [flow] = useState(() => agent && new InviteFlow(invitePorts(agent, t('ControlRoom.SignInPrompt') as string)))
+  const [flow] = useState(
+    () => agent && new InviteFlow(invitePorts(agent, t('ControlRoom.SignInPrompt') as string), controlRoom.now)
+  )
   const state: InviteState = useSyncExternalStore(
     flow?.subscribe ?? (() => () => undefined),
     flow?.getState ?? (() => START)
@@ -336,7 +348,7 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
       )
     case 'failed': {
       const words = {
-        refused: 'ControlRoom.Refused',
+        refused: REFUSALS[state.detail ?? ''] ?? 'ControlRoom.Refused',
         grantEnded: 'ControlRoom.Invite.GrantEnded',
         askedTooMuch: 'ControlRoom.Invite.AskedTooMuch',
         notApproved: 'ControlRoom.Invite.NotApproved',
@@ -345,7 +357,7 @@ const InviteAgent: React.FC<StackScreenProps<MyAgentStackParams, Screens.Control
       return page(
         'ControlRoomInviteFailed',
         <>
-          {problem([t(words, { why: state.detail ?? '' })])}
+          {problem([t(words)])}
           {scanAgain()}
           {cancel()}
         </>

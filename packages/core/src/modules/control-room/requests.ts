@@ -8,7 +8,7 @@
 import { jcsCanonicalize, wireTimestamp } from '@bifold/trust-tasks'
 import { v4 as uuid } from 'uuid'
 
-import { checkSignedDocument, ControlRoomError, DocumentSigner } from './client'
+import { checkSignedDocument, ControlRoomError, DocumentSigner, SIGN_TIMEOUT_MS, withinSignTime } from './client'
 import { ControlRoomService, FetchLike, fetchWithTimeout } from './code'
 import { AGENT_PAUSE_TYPE, AGENT_RESUME_TYPE } from './constants'
 
@@ -16,13 +16,18 @@ export type AgentAction = 'pause' | 'resume'
 
 /** How long a request is good for (the service takes at most 10 minutes). */
 export const REQUEST_LIFE_MS = 5 * 60 * 1000
+/** A pause is good for as long as the service takes: nothing should stand in its way. */
+export const PAUSE_LIFE_MS = 10 * 60 * 1000
+export const requestLife = (action: AgentAction) => (action === 'pause' ? PAUSE_LIFE_MS : REQUEST_LIFE_MS)
 /** A VTA that has not signed by now: the request counts as expired and is not sent. */
-export const SIGN_TIMEOUT_MS = 30 * 1000
+export { SIGN_TIMEOUT_MS }
 
 /** The runner's own answer for the run: the only thing that says what became of the agent. */
 export interface RunnerResult {
   state: string
   changed: boolean
+  /** When the run was paused, where the runner says: a resume issued before it is not taken up. */
+  pausedAt?: string
 }
 
 /** The states of a run that goes on. A restarted agent is `starting` first. */
@@ -36,7 +41,7 @@ export type RequestOutcome =
   /** A hand-started agent: it cannot be paused or resumed from here, whatever is answered for it. */
   | { kind: 'handStarted' }
   /** A resume the service says it did not pass on, of an agent that is not running. */
-  | { kind: 'noEffect' }
+  | { kind: 'noEffect'; pausedAt?: string }
   /** The service says the request ran out with no answer from the runner: it is not delivered again. */
   | { kind: 'ranOut' }
   /** Nothing changed: somebody had done it. */
@@ -56,7 +61,7 @@ export function agentRequest(
     issuer: personaDid,
     recipient: service.serviceDid,
     issuedAt: wireTimestamp(new Date(now)),
-    expiresAt: wireTimestamp(new Date(now + REQUEST_LIFE_MS)),
+    expiresAt: wireTimestamp(new Date(now + requestLife(action))),
     payload: { target: { runIds: [runId] } },
   }
 }
@@ -71,25 +76,14 @@ export async function signRequest(
   sign: DocumentSigner,
   aborted: () => boolean
 ): Promise<Record<string, unknown> | 'expired'> {
-  let late = false
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<'expired'>((resolve) => {
-    timer = setTimeout(() => {
-      late = true
-      resolve('expired')
-    }, SIGN_TIMEOUT_MS)
-  })
   try {
-    return await Promise.race([
-      sign(document, service.origin, () => late || aborted()).then((signed) =>
+    return await withinSignTime((late) =>
+      sign(document, service.origin, () => late() || aborted()).then((signed) =>
         checkSignedDocument(document, signed, service.origin)
-      ),
-      timeout,
-    ])
+      )
+    )
   } catch {
     throw new ControlRoomError('notSigned')
-  } finally {
-    clearTimeout(timer)
   }
 }
 
@@ -133,7 +127,11 @@ export async function sendRequest(
 function resultOf(runs: unknown, runId: string): RunnerResult | undefined {
   const result = Array.isArray(runs) ? runs.find((r: any) => r?.runId === runId)?.result : undefined
   return typeof result?.state === 'string' && typeof result.changed === 'boolean'
-    ? { state: result.state, changed: result.changed }
+    ? {
+        state: result.state,
+        changed: result.changed,
+        ...(typeof result.pausedAt === 'string' && { pausedAt: result.pausedAt }),
+      }
     : undefined
 }
 
@@ -157,6 +155,8 @@ export async function getRequest(
   const response = await fetchWithTimeout(deps.fetch, `${service.endpoint}/requests/${encodeURIComponent(id)}`, {
     headers: { accept: 'application/json', authorization: `Bearer ${accessToken}` },
   })
+  // Not "unknown": the session has ended and is to be renewed before the next asking.
+  if (response.status === 401) throw new ControlRoomError('sessionEnded')
   const body: any = response.ok ? await response.json() : undefined
   if (body?.id !== id) return undefined
   const payload = body.response?.payload
@@ -165,7 +165,8 @@ export async function getRequest(
   if (ofRun(body.runs)?.ignored === 'hand-started') return { kind: 'handStarted' }
   const queued = ofRun(payload?.runs)
   // Never "already done" of an agent that is not running.
-  if (action === 'resume' && queued?.changed === false && !RUNNING.includes(queued.state)) return { kind: 'noEffect' }
+  if (action === 'resume' && queued?.changed === false && !RUNNING.includes(queued.state))
+    return { kind: 'noEffect', ...(typeof queued.pausedAt === 'string' && { pausedAt: queued.pausedAt }) }
   const runs: any[] | undefined = Array.isArray(payload?.runs) ? payload.runs : undefined
   const unchanged = payload?.changed === false || (!!runs?.length && runs.every((r) => r?.changed === false))
   if (unchanged)

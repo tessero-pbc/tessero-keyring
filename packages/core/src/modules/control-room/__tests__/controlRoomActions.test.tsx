@@ -9,8 +9,8 @@ import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import Button, { ButtonType } from '../../../components/buttons/Button'
 import { testIdWithKey } from '../../../utils/testable'
 import { setControlRoomEnabled } from '../controlRoomFlag'
-import { controlRoom } from '../controller'
-import { SIGN_TIMEOUT_MS } from '../requests'
+import { controlRoom, PAUSE_AGAIN_MS } from '../controller'
+import { PAUSE_LIFE_MS, SIGN_TIMEOUT_MS } from '../requests'
 import ControlRoom from '../screens/ControlRoom'
 import ControlRoomAgent from '../screens/ControlRoomAgent'
 import { POLL_MS } from '../useControlRoom'
@@ -140,7 +140,7 @@ describe('pause (J1)', () => {
     await confirm(tree, 'Pause')
     await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
     await act(async () => {
-      await jest.advanceTimersByTimeAsync(5 * 60 * 1000 + POLL_MS)
+      await jest.advanceTimersByTimeAsync(PAUSE_LIFE_MS + POLL_MS)
     })
     expect(tree.queryByTestId(id('ControlRoomReceived'))).toBeNull()
   })
@@ -212,13 +212,18 @@ describe('what comes of a request (J5)', () => {
     expect(tree.getByTestId(id('ControlRoomPause'))).toBeTruthy()
   }
 
-  it('shows the service’s own "Not allowed" words', async () => {
-    service.refusal = { code: 'permissionDenied', message: 'Not allowed: a developer may resume only own agents.' }
-    await failed('Not allowed: a developer may resume only own agents.')
+  it.each([
+    ['permissionDenied', 'ControlRoom.RefusedNotAllowed'],
+    ['idConflict', 'ControlRoom.RefusedUsed'],
+    ['proofInvalid', 'ControlRoom.RefusedNotVerified'],
+    ['staleRequest', 'ControlRoom.ClockWrong'],
+  ])('says %s in the app’s own words, never the service’s', async (code, line) => {
+    service.refusal = { code, message: 'Words from the service.' }
+    await failed(line)
   })
 
   it('shows any other refusal as a refusal', async () => {
-    service.refusal = { code: 'idConflict', message: 'this request has been used' }
+    service.refusal = { code: 'wrongRecipient', message: 'this request has been used' }
     await failed('ControlRoom.Refused')
   })
 
@@ -319,6 +324,8 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     const tree = await openAgent('agent-7')
     await press(tree, 'ControlRoomRevoke')
     expect(tree.getByText('ControlRoom.RevokeAsk')).toBeTruthy()
+    // No invitation was read, so the words cover a held step and a freed one.
+    expect(tree.getByText('ControlRoom.RevokeWill')).toBeTruthy()
     expect(tree.getByText('ControlRoom.DoneOnBoard')).toBeTruthy()
     await press(tree, 'ControlRoomActionConfirm')
     expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/agents`)
@@ -474,5 +481,61 @@ describe('what is done on the board (J3, J4, J4d)', () => {
     })
     expect(openURL).toHaveBeenCalledWith(`${ORIGIN}/queue`)
     nothingSent()
+  })
+})
+
+describe('a request the runner has not answered', () => {
+  it('leaves a maintainer their Revoke, and offers Pause again after 30 s', async () => {
+    jest.useFakeTimers()
+    service.role = 'maintainer'
+    const tree = await openAgent('agent-5')
+    await confirm(tree, 'Pause')
+    await waitFor(() => tree.getByTestId(id('ControlRoomReceived')))
+    expect(tree.getByTestId(id('ControlRoomRevoke'))).toBeTruthy()
+    expect(tree.queryByTestId(id('ControlRoomPause'))).toBeNull()
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(PAUSE_AGAIN_MS)
+    })
+    await confirm(tree, 'Pause')
+    await waitFor(() => expect(sent()).toHaveLength(2))
+  })
+
+  it('gives a pause the longest life the service takes, and a resume half of it', async () => {
+    const tree = await openAgent('agent-5')
+    await confirm(tree, 'Pause')
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    const [{ issuedAt, expiresAt }] = sent()
+    expect(Date.parse(expiresAt) - Date.parse(issuedAt)).toBe(10 * 60_000)
+  })
+
+  it('follows a service clock that is ahead for a pause, never for a resume', async () => {
+    const ahead = 10 * 60_000
+    service.date = () => Date.now() + ahead
+    await confirm(await openAgent('agent-5'), 'Pause')
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    await confirm(await openAgent('agent-9'), 'Resume')
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    const [pause, resume] = sent().map((document) => Date.parse(document.issuedAt) - Date.now())
+    expect(Math.abs(pause - ahead)).toBeLessThan(3000)
+    // One dated ahead could be held back, and undo a pause made after it.
+    expect(resume).toBeLessThanOrEqual(0)
+  })
+
+  it('tells a phone whose clock is behind why a resume was not taken up', async () => {
+    service.runnerResult = { state: 'paused', changed: false, pausedAt: new Date(Date.now() + 60_000).toISOString() }
+    const tree = await openAgent('agent-9')
+    service.role = 'maintainer'
+    await confirm(tree, 'Resume')
+    await waitFor(() => tree.getByTestId(id('ControlRoomRequestNotice')))
+    expect(tree.getByText('ControlRoom.ClockWrong')).toBeTruthy()
+  })
+
+  it('keeps the step’s title out of the system’s prompt', async () => {
+    const tree = await openAgent('agent-9')
+    const t = jest.spyOn(controlRoom, 'request')
+    await confirm(tree, 'Resume')
+    expect(t.mock.calls[0][2]).not.toContain('People room')
+    t.mockRestore()
   })
 })

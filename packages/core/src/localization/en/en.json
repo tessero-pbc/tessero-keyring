@@ -4622,13 +4622,14 @@
     "ResumeWill": "Asks its runner to start a new agent on the same step, from what was pushed. Work that was not pushed is not carried over.",
     "ResumePrompt": "Resume {{agent}} ({{step}})",
     "RevokeAsk": "Revoke {{agent}}?",
-    "RevokeWill": "It stops now and cannot start again. Its step is freed.",
+    "RevokeWill": "It stops now and cannot start again. If it was invited, its step is freed. Otherwise, a step it is building or fixing is held until a maintainer lifts the hold.",
+    "RevokeWillInvited": "It stops now and cannot start again. Its step is freed.",
     "DoneOnBoard": "This is for the board, with your passkey.",
     "OpenOnBoard": "Open on the board",
     "Received": "Received",
     "Pausing": "Pausing after its current change",
-    "Expired": "Expired: the request took too long to arrive. Try again.",
-    "Refused": "Refused: {{why}}",
+    "Expired": "Expired: the request took too long to arrive, or this phone's clock is wrong. Check the clock, then try again.",
+    "Refused": "The control room refused this.",
     "AlreadyDone": "Already done: {{action}}",
     "AlreadyDoneBy": "Already done by {{person}}: {{action}}",
     "AlreadyDoneByAt": "Already done by {{person}} {{age}}: {{action}}",
@@ -4743,7 +4744,19 @@
       "PermissionEnds": "Its permission ends.",
       "RevokePrompt": "Revoke {{agent}}'s permission",
       "PermissionRevoked": "Its permission is revoked. The control room stops it within a minute.",
-      "PermissionNotRevoked": "Its permission couldn't be revoked from this phone. Revoke it on the board."
-    }
+      "PermissionNotRevoked": "Its permission couldn't be revoked from this phone. Revoke it on the board.",
+      "Refusal": {
+        "WrongService": "This invitation was made for another control room.",
+        "NotMaintainer": "Only a maintainer can invite an agent.",
+        "NotInPlan": "A plan or step you chose is no longer there. Scan again.",
+        "KeysUsed": "This agent or its machine was invited before. Ask for a code with new keys.",
+        "IdentityUsed": "The GitHub login, commit key, name or email address in the code is already somebody’s.",
+        "Revoked": "This agent was revoked. Ask for a code with new keys."
+      }
+    },
+    "RefusedNotAllowed": "You're not allowed to do this. A maintainer can.",
+    "RefusedUsed": "This request was already used. Try again.",
+    "RefusedNotVerified": "The control room couldn't check your signature. Try again.",
+    "ClockWrong": "Check this phone's clock: set it to set automatically, then try again."
   }
 }

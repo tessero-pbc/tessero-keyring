@@ -5,7 +5,7 @@
  * @module control-room/screens/AgentActions
  */
 import { useAgent } from '@bifold/react-hooks'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, View } from 'react-native'
 
@@ -16,7 +16,7 @@ import { HCP_GRANTS_REVOKE } from '../../connected-agents/hcp/types'
 import { callHcp } from '../../connected-agents/hcp/vtaPort'
 import type { ControlRoomAgent } from '../client'
 import { CONTROL_ROOM_TYPE_AUTHORITY } from '../constants'
-import { controlRoom, ControlRoomState, RequestNotice } from '../controller'
+import { canPauseAgain, controlRoom, ControlRoomState, PAUSE_AGAIN_MS, RequestNotice } from '../controller'
 import type { KeptInvitation } from '../invite/api'
 import { controlRoomVtaPort } from '../invite/ports'
 import type { AgentAction } from '../requests'
@@ -26,6 +26,13 @@ import { cardPath, openBoard } from './openBoard'
 import { styles } from './styles'
 
 export type Asking = AgentAction | 'revoke'
+
+/** The app's words for the service's refusal codes. Its own text is never shown. */
+const REFUSALS: Record<string, string> = {
+  permissionDenied: 'ControlRoom.RefusedNotAllowed',
+  idConflict: 'ControlRoom.RefusedUsed',
+  proofInvalid: 'ControlRoom.RefusedNotVerified',
+}
 
 export const actionButton = (title: string, onPress: () => void, id: string, type = ButtonType.Primary) => (
   <Button title={title} accessibilityLabel={title} buttonType={type} onPress={onPress} testID={testIdWithKey(id)} />
@@ -52,7 +59,12 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, i
   const keys = {
     pause: { ask: 'ControlRoom.PauseAsk', will: 'ControlRoom.PauseWill', go: 'ControlRoom.Pause' },
     resume: { ask: 'ControlRoom.ResumeAsk', will: 'ControlRoom.ResumeWill', go: 'ControlRoom.Resume' },
-    revoke: { ask: 'ControlRoom.RevokeAsk', will: 'ControlRoom.RevokeWill', go: 'ControlRoom.OpenOnBoard' },
+    revoke: {
+      ask: 'ControlRoom.RevokeAsk',
+      // An invited agent's step is freed. With no invitation read, it may still be one: the words cover both.
+      will: invitation ? 'ControlRoom.RevokeWillInvited' : 'ControlRoom.RevokeWill',
+      go: 'ControlRoom.OpenOnBoard',
+    },
   }[asking]
 
   // The grant this phone approved, still standing at the person's VTA.
@@ -83,7 +95,8 @@ export const ConfirmAction: React.FC<ConfirmProps> = ({ asking, agent, origin, i
     void controlRoom.request(
       asking,
       agent.id,
-      t('ControlRoom.ResumePrompt', { agent: agent.id, step }),
+      // The step's id only: a title may be an agent's words, and the OS shows this as the app's.
+      t('ControlRoom.ResumePrompt', { agent: agent.id, step: agent.stepId }),
       t('ControlRoom.SignInPrompt')
     )
   }
@@ -198,8 +211,9 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
       case 'expired':
         return t('ControlRoom.Expired')
       case 'refused':
-        // The service's own "Not allowed: …" says who may; anything else is introduced as a refusal.
-        return why.message.startsWith('Not allowed') ? why.message : t('ControlRoom.Refused', { why: why.message })
+        return t(REFUSALS[why.code] ?? 'ControlRoom.Refused')
+      case 'clockWrong':
+        return t('ControlRoom.ClockWrong')
       case 'already': {
         const age = ageOf(why.at, Date.now())
         const done = t(action === 'pause' ? 'ControlRoom.Pause' : 'ControlRoom.Resume')
@@ -232,8 +246,20 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
     )
   }
 
+  // Looks again once a pause nobody has answered may be sent once more.
+  const [, setTick] = useState(0)
+  const unheardSince = request?.stage === 'received' && !request.result ? request.sentAt : undefined
+  useEffect(() => {
+    if (unheardSince === undefined) return
+    const wait = unheardSince + PAUSE_AGAIN_MS - controlRoom.now()
+    if (wait <= 0) return
+    const timer = setTimeout(() => setTick((n) => n + 1), wait)
+    return () => clearTimeout(timer)
+  }, [unheardSince])
+
   const idle = !request || request.stage === 'failed'
   const signs = idle && !!CONTROL_ROOM_TYPE_AUTHORITY
+  const pauses = !!CONTROL_ROOM_TYPE_AUTHORITY && (idle || canPauseAgain(request, controlRoom.now()))
 
   return (
     <>
@@ -251,12 +277,13 @@ export const AgentActions: React.FC<Props> = ({ agent, state, onAsk }) => {
         </Pressable>
       ) : null}
       {progress()}
-      {signs && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause', quiet) : null}
+      {pauses && !paused ? actionButton(t('ControlRoom.Pause'), () => onAsk('pause'), 'ControlRoomPause', quiet) : null}
       {/* A developer resumes their own agents only. */}
       {signs && paused && resumable && (maintainer || mine)
         ? actionButton(t('ControlRoom.Resume'), () => onAsk('resume'), 'ControlRoomResume')
         : null}
-      {idle && maintainer
+      {/* Always there for a maintainer: it only opens the board, whatever else is under way. */}
+      {maintainer
         ? actionButton(t('ControlRoom.Revoke'), () => onAsk('revoke'), 'ControlRoomRevoke', ButtonType.Critical)
         : null}
     </>

@@ -269,6 +269,7 @@ export class InviteFlow {
         merge: form.merge,
         until: form.until,
         now: this.now(),
+        serviceDid: access.service.serviceDid,
       })
       vdc = await this.sign(access.personaDid, unsigned, gone)
     } catch {
@@ -313,7 +314,12 @@ export class InviteFlow {
   /** "Try again": the same code and credential once more. */
   public async retry(): Promise<void> {
     if (this.state.step !== 'notArrived' || !isControlRoomEnabled()) return
-    await this.post(++this.run)
+    const run = ++this.run
+    // The wait may have outlasted the access token: take the session as it is now.
+    const access = await this.ports.access().catch(() => undefined)
+    if (run !== this.run) return
+    if (access && this.sent && access.personaDid === this.sent.access.personaDid) this.sent = { ...this.sent, access }
+    await this.post(run)
   }
 
   private async post(run: number) {
@@ -325,16 +331,16 @@ export class InviteFlow {
     if ('problem' in read) return this.set({ step: read.problem })
     let proposed
     try {
-      proposed = await postInvitation(access.deps, access.service, this.code, vdc)
+      proposed = await postInvitation(access.deps, access.service, this.code, vdc, access.accessToken)
     } catch {
       return gone() ? undefined : this.set({ step: 'failed', why: 'unreachable' })
     }
     if (gone()) return
     if ('refusal' in proposed)
       return this.set(
-        proposed.refusal === EXPIRED_WORDS
+        proposed.code === 'expired' || proposed.refusal === EXPIRED_WORDS
           ? { step: 'expired' }
-          : { step: 'failed', why: 'refused', detail: proposed.refusal }
+          : { step: 'failed', why: 'refused', detail: proposed.code }
       )
     const grant = proposed.hcp
     this.grant = grant

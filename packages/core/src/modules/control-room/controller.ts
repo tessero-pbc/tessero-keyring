@@ -19,6 +19,7 @@ import {
   getAgents,
   getRole,
   refreshSession,
+  revokeSession,
 } from './client'
 import { ControlRoomService, FetchLike, resolveControlRoom } from './code'
 import { CONTROL_ROOM_TYPE_AUTHORITY } from './constants'
@@ -27,7 +28,7 @@ import {
   AgentAction,
   agentRequest,
   getRequest,
-  REQUEST_LIFE_MS,
+  requestLife,
   RequestOutcome,
   RunnerResult,
   RUNNING,
@@ -46,6 +47,7 @@ export interface StoredControlRoom extends ControlRoomService {
   /** `K_k`'s secret, base58. */
   sessionSecret: string
   refreshToken: string
+  sessionId?: string
   teamName?: string
   agentCount?: number
 }
@@ -75,11 +77,14 @@ export type RequestNotice =
   | { kind: 'unreachable'; maybeSent?: boolean }
   /** The runner did not take it up. */
   | { kind: 'noEffect' }
+  /** A resume issued before the pause it would undo: this phone's clock is behind. */
+  | { kind: 'clockWrong' }
   /** The agent was started by hand: it cannot be paused or resumed from here. */
   | { kind: 'handStarted' }
   /** The request's time ran out: with no answer from the runner, or with one the board does not show. */
   | { kind: 'noAnswer' | 'notShown' }
-  | { kind: 'refused'; message: string }
+  /** `code` chooses the app's own words: the service's are not shown. */
+  | { kind: 'refused'; code: string; message?: string }
   | { kind: 'already'; by?: string; at?: string }
 
 /** A Pause or Resume from this phone, by agent id. */
@@ -88,6 +93,10 @@ export interface AgentRequest {
   /** `received` stands until the status shows the result, or the request runs out. */
   stage: 'asking' | 'sending' | 'received' | 'failed'
   id?: string
+  /** When the request was made, by the service's clock as far as it is known. */
+  issuedAt?: number
+  /** When the service took it. */
+  sentAt?: number
   until?: number
   result?: RunnerResult
   notice?: RequestNotice
@@ -131,6 +140,22 @@ const INITIAL: ControlRoomState = { loaded: false, step: 'start', unreachable: f
 /** Renew an access token this long before it runs out. */
 const EARLY_MS = 60 * 1000
 
+/** A Pause may be sent again when the runner has said nothing for this long. */
+export const PAUSE_AGAIN_MS = 30 * 1000
+export const canPauseAgain = (request: AgentRequest, now: number) =>
+  request.stage === 'received' && !request.result && now - (request.sentAt ?? now) >= PAUSE_AGAIN_MS
+
+/** A wallet that could not list its identities is asked again after this long. */
+export const LOAD_RETRY_MS = 2000
+/** The service's clock is followed only this far: beyond it the phone's own stands, and the service says why. */
+const MAX_CLOCK_OFFSET_MS = 15 * 60 * 1000
+/** The `Date` header counts whole seconds: less than this apart is the same time. */
+const CLOCK_SLACK_MS = 2000
+
+/** A resume issued before the run was paused: the runner or the service does not take it up. */
+const before = (issuedAt: number | undefined, pausedAt: string | undefined) =>
+  issuedAt !== undefined && pausedAt !== undefined && issuedAt <= Date.parse(pausedAt)
+
 const sessionKeyFrom = (secret: string) => newThrowawayKey(TypedArrayEncoder.fromBase58(secret))
 
 const notConfirmed = (owner: OwnerConfirmation) =>
@@ -142,6 +167,12 @@ const notConfirmed = (owner: OwnerConfirmation) =>
  */
 const notTakenUp = (action: AgentAction, result: RunnerResult) =>
   !result.changed && !(action === 'pause' ? ['pausing', 'paused'] : RUNNING).includes(result.state)
+
+/** What is said of an outcome that is not "received". */
+function noticeOf(outcome: Exclude<RequestOutcome, { kind: 'received' }>, issuedAt?: number): RequestNotice {
+  if (outcome.kind === 'noEffect') return { kind: before(issuedAt, outcome.pausedAt) ? 'clockWrong' : 'noEffect' }
+  return outcome.kind === 'refused' && outcome.code === 'staleRequest' ? { kind: 'clockWrong' } : outcome
+}
 
 /** What is said until the status shows the effect after all: a late answer, or somebody else's request. */
 const UNTIL_SHOWN: readonly RequestNotice['kind'][] = ['ranOut', 'noAnswer', 'notShown', 'noEffect']
@@ -161,6 +192,9 @@ export class ControlRoomController {
   /** Moves on when what is in memory is forgotten: work begun before then stores and shows nothing. */
   private epoch = 0
   private writes: Promise<unknown> = Promise.resolve()
+  /** The service's time less this phone's, from the `Date` of its last answer. */
+  private offset = 0
+  private loadRetry?: ReturnType<typeof setTimeout>
   /** A re-sign-in that failed, or whose new session was refused, is not tried again until "Try again". */
   private signInStopped = false
   /** A sign-in prompt the person did not ask for has been shown since the visit began, or since "Try again". */
@@ -188,6 +222,8 @@ export class ControlRoomController {
     this.signInStopped = false
     this.prompted = false
     this.unasked = false
+    this.offset = 0
+    clearTimeout(this.loadRetry)
     this.connectRun++
     this.epoch++
     this.state = INITIAL
@@ -217,16 +253,38 @@ export class ControlRoomController {
     this.set({ listNotice })
   }
 
-  /** "Disconnect", and a wipe of the wallet: the Keychain item and everything in memory. Sends nothing. */
+  /**
+   * "Disconnect", and a wipe of the wallet: the Keychain item and everything in memory. The service is told to end the
+   * session, signed by `K_k`; nothing waits for its answer.
+   */
   public async disconnect(store: ControlRoomStore | undefined = this.ports?.store): Promise<void> {
     // Stop work in flight first, so that nothing is written back after the Keychain is cleared.
     this.connectRun++
     this.epoch++
     this.reading = undefined
     this.set({ refreshing: false })
-    await this.queueWrite(async () => store?.clear())
+    let stored = this.stored
+    await this.queueWrite(async () => {
+      // A wipe may come before anything was read.
+      stored ??= await store?.read().catch(() => undefined)
+      await store?.clear()
+    })
+    if (stored) this.endSession(stored)
     this.reset()
     this.set({ loaded: true })
+  }
+
+  /** Best effort: with no answer the session still lapses after 12 idle hours. */
+  private endSession(stored: StoredControlRoom) {
+    if (!stored.sessionId || !isControlRoomEnabled()) return
+    const send = this.ports?.fetch ?? ((url: string, init?: RequestInit) => fetch(url, init))
+    void revokeSession(
+      { fetch: send, now: this.deps.now },
+      stored,
+      stored.personaDid,
+      sessionKeyFrom(stored.sessionSecret),
+      stored.sessionId
+    ).catch(() => undefined)
   }
 
   /** The person has left the control room. */
@@ -279,8 +337,23 @@ export class ControlRoomController {
     return this.ports.fetch(url, init)
   }
 
+  /** The time by the service's clock, as far as it is known: what documents are stamped and judged by. */
+  public now = (): number => (this.ports?.now ?? Date.now)() + this.offset
+
+  private hear(response: Response) {
+    const said = Date.parse(response.headers?.get('date') ?? '')
+    if (Number.isNaN(said)) return
+    const offset = said + 500 - (this.ports?.now ?? Date.now)()
+    this.offset = Math.abs(offset) < CLOCK_SLACK_MS || Math.abs(offset) > MAX_CLOCK_OFFSET_MS ? 0 : offset
+  }
+
   private get deps() {
-    return { fetch: this.fetch.bind(this), now: this.ports?.now ?? Date.now }
+    const fetch = async (url: string, init?: RequestInit) => {
+      const response = await this.fetch(url, init)
+      this.hear(response)
+      return response
+    }
+    return { fetch, now: this.now }
   }
 
   /** Read the stored connection. Sends nothing. Other ports are another wallet: what was read is read again. */
@@ -290,9 +363,21 @@ export class ControlRoomController {
     if (this.state.loaded) return
     const epoch = this.epoch
     const stored = await ports.store.read().catch(() => undefined)
-    // A connection whose identity is no longer on this phone (a reset wallet) is not one.
-    const mine = stored && (await ports.identities().catch(() => [])).some((i) => i.did === stored.personaDid)
+    const identities = stored ? await ports.identities().catch(() => undefined) : []
     if (this.state.loaded || epoch !== this.epoch) return
+    if (!identities) {
+      // Not "not connected": the wallet has not said yet.
+      clearTimeout(this.loadRetry)
+      this.loadRetry = setTimeout(() => {
+        if (this.ports === ports && epoch === this.epoch) void this.load(ports)
+      }, LOAD_RETRY_MS)
+      return
+    }
+    // A connection whose identity is not on this phone (a reset wallet: iOS keeps the Keychain over a reinstall) is
+    // not one, and is cleared.
+    const mine = stored && identities.some((i) => i.did === stored.personaDid)
+    if (stored && !mine)
+      void this.queueWrite(async () => epoch === this.epoch && ports.store.clear()).catch(() => undefined)
     this.stored = mine ? stored : undefined
     this.set({ loaded: true, connection: this.connectionOf(this.stored) })
   }
@@ -363,6 +448,7 @@ export class ControlRoomController {
         personaDid: pending.chosen,
         sessionSecret: TypedArrayEncoder.toBase58(secret),
         refreshToken: session.refreshToken,
+        sessionId: session.sessionId,
       }
       this.session = session
       this.signInStopped = false
@@ -498,7 +584,9 @@ export class ControlRoomController {
     const ports = this.ports
     const stored = this.stored
     const busy = this.state.requests?.[agentId]
-    if (!ports || !stored || !isControlRoomEnabled() || (busy && busy.stage !== 'failed')) return
+    // A pause nobody has answered may be sent again.
+    const again = action === 'pause' && !!busy && canPauseAgain(busy, this.now())
+    if (!ports || !stored || !isControlRoomEnabled() || (busy && busy.stage !== 'failed' && !again)) return
     if (!CONTROL_ROOM_TYPE_AUTHORITY) return
     if (!this.state.status?.agents.some((a) => a.id === agentId)) return
     const epoch = this.epoch
@@ -514,11 +602,15 @@ export class ControlRoomController {
         if (!owner.ok) return fail({ kind: notConfirmed(owner) })
       }
       this.setRequest(agentId, { action, stage: 'sending' })
-      const document = agentRequest(action, agentId, stored.personaDid, stored, this.deps.now())
+      // A resume dated ahead of this phone's clock could be held back and undo a later pause: the service's clock may
+      // only move it back. A pause can only halt, so it follows that clock both ways.
+      const at = action === 'resume' ? Math.min(this.now(), (ports.now ?? Date.now)()) : this.now()
+      const document = agentRequest(action, agentId, stored.personaDid, stored, at)
       const signed = await signRequest(document, stored, ports.signer(stored.personaDid), gone)
       if (gone()) return this.abandon(agentId, epoch)
       if (signed === 'expired') return fail({ kind: 'expired' })
       const id = document.id as string
+      const issuedAt = Date.parse(document.issuedAt as string)
       let outcome: RequestOutcome
       try {
         outcome = await sendRequest(this.deps, stored, signed)
@@ -529,8 +621,10 @@ export class ControlRoomController {
         outcome = known.kind === 'received' ? { kind: 'received' } : known
       }
       if (epoch !== this.epoch) return
-      if (outcome.kind !== 'received') return fail(outcome)
-      this.setRequest(agentId, { action, stage: 'received', id, until: this.deps.now() + REQUEST_LIFE_MS })
+      if (outcome.kind !== 'received') return fail(noticeOf(outcome, issuedAt))
+      const sentAt = this.now()
+      const until = sentAt + requestLife(action)
+      this.setRequest(agentId, { action, stage: 'received', id, issuedAt, sentAt, until })
       await this.followRequest(agentId, epoch)
       // The service counts neither a signed request nor asking after one as use: this read is what says a person is here.
       await this.refresh(signInReason)
@@ -547,7 +641,12 @@ export class ControlRoomController {
 
   private async askAbout(id: string, agentId: string, action: AgentAction): Promise<RequestOutcome | undefined> {
     if (!this.stored || !this.session) return undefined
-    return getRequest(this.deps, this.stored, this.session.accessToken, id, agentId, action).catch(() => undefined)
+    return getRequest(this.deps, this.stored, this.session.accessToken, id, agentId, action).catch((error: unknown) => {
+      // The next read renews it, and asks again.
+      if (error instanceof ControlRoomError && error.kind === 'sessionEnded' && this.session)
+        this.session = { ...this.session, accessExpiresAt: 0 }
+      return undefined
+    })
   }
 
   /** A request can be refused after it is received (no such run), and only the runner knows what became of it. */
@@ -558,11 +657,14 @@ export class ControlRoomController {
     const outcome = await this.askAbout(sent.id, agentId, sent.action)
     if (epoch !== this.epoch || this.state.requests?.[agentId]?.id !== sent.id || !outcome) return
     const { action } = sent
-    if (outcome.kind !== 'received') return this.setRequest(agentId, { action, stage: 'failed', notice: outcome })
+    if (outcome.kind !== 'received')
+      return this.setRequest(agentId, { action, stage: 'failed', notice: noticeOf(outcome, sent.issuedAt) })
     const { result } = outcome
     if (!result) return
-    if (notTakenUp(action, result))
-      return this.setRequest(agentId, { action, stage: 'failed', notice: { kind: 'noEffect' } })
+    if (notTakenUp(action, result)) {
+      const notice = noticeOf({ kind: 'noEffect', pausedAt: result.pausedAt }, sent.issuedAt)
+      return this.setRequest(agentId, { action, stage: 'failed', notice })
+    }
     this.setRequest(agentId, { ...sent, result })
   }
 
@@ -623,7 +725,7 @@ export class ControlRoomController {
     if (epoch !== this.epoch) throw new ControlRoomError('cancelled')
     this.session = session
     // The token rotates: keep the new one before anything else can fail.
-    await this.save({ refreshToken: session.refreshToken }, epoch)
+    await this.save({ refreshToken: session.refreshToken, sessionId: session.sessionId ?? stored.sessionId }, epoch)
     return { session, signedIn }
   }
 }

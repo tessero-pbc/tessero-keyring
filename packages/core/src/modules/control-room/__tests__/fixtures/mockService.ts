@@ -177,6 +177,12 @@ export class MockControlRoom {
   }
 
   public fetch = async (url: string, init?: RequestInit): Promise<Response> => {
+    const response = await this.answer(url, init)
+    if (!this.date) return response
+    return Object.assign(response, { headers: new Headers({ date: new Date(this.date()).toUTCString() }) })
+  }
+
+  private answer = async (url: string, init?: RequestInit): Promise<Response> => {
     const document = init?.body ? JSON.parse(String(init.body)) : undefined
     this.requests.push({ url, document })
     if (this.down) throw new TypeError('Network request failed')
@@ -284,6 +290,11 @@ export class MockControlRoom {
     return json(url, { state: 'received', id, response }, 202)
   }
 
+  /** Sessions ended by their own key, by id. */
+  public revoked: string[] = []
+  /** The `Date` of every answer, when the service's clock is to be heard. */
+  public date?: () => number
+
   private task(url: string, document: any): Response {
     const answer = (payload: unknown) =>
       json(url, {
@@ -361,6 +372,13 @@ export class MockControlRoom {
         session: session(`session-${this.counter}`, document.issuer, sessionKey),
         tokens: tokens(sessionKey),
       })
+    }
+    if (document.type.includes('/auth/revoke-session/')) {
+      if (![...this.refreshTokens.values()].some((key) => verifies(document, didKeyBytes(key))))
+        return refuse('permissionDenied')
+      this.revoked.push(document.payload.sessionId)
+      this.endSessions()
+      return answer({ revokedCount: 1 })
     }
     return refuse('unsupportedType')
   }

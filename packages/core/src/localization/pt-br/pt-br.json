@@ -4505,13 +4505,14 @@
     "ResumeWill": "Pede ao executor que inicie um novo agente na mesma etapa, a partir do que foi enviado. O trabalho não enviado não é aproveitado.",
     "ResumePrompt": "Retomar {{agent}} ({{step}})",
     "RevokeAsk": "Revogar {{agent}}?",
-    "RevokeWill": "Ele para agora e não pode ser iniciado de novo. A etapa dele fica livre.",
+    "RevokeWill": "Ele para agora e não pode ser iniciado de novo. Se ele foi convidado, a etapa dele fica livre. Caso contrário, uma etapa que ele esteja construindo ou corrigindo fica suspensa até que um mantenedor retire a suspensão.",
+    "RevokeWillInvited": "Ele para agora e não pode ser iniciado de novo. A etapa dele fica livre.",
     "DoneOnBoard": "Isso é feito no quadro, com sua chave de acesso.",
     "OpenOnBoard": "Abrir no quadro",
     "Received": "Recebido",
     "Pausing": "Pausando depois da alteração atual",
-    "Expired": "Expirada: a solicitação demorou demais para chegar. Tente novamente.",
-    "Refused": "Recusado: {{why}}",
+    "Expired": "Expirada: a solicitação demorou demais para chegar, ou o relógio deste telefone está errado. Verifique o relógio e tente novamente.",
+    "Refused": "A sala de controle recusou isto.",
     "AlreadyDone": "Já feito: {{action}}",
     "AlreadyDoneBy": "Já feito por {{person}}: {{action}}",
     "AlreadyDoneByAt": "Já feito por {{person}} {{age}}: {{action}}",
@@ -4626,7 +4627,19 @@
       "PermissionEnds": "A permissão dele termina.",
       "RevokePrompt": "Revogar a permissão de {{agent}}",
       "PermissionRevoked": "A permissão dele foi revogada. A sala de controle o interrompe em menos de um minuto.",
-      "PermissionNotRevoked": "Não foi possível revogar a permissão dele neste telefone. Revogue-o no quadro."
-    }
+      "PermissionNotRevoked": "Não foi possível revogar a permissão dele neste telefone. Revogue-o no quadro.",
+      "Refusal": {
+        "WrongService": "Este convite foi feito para outra sala de controle.",
+        "NotMaintainer": "Somente um mantenedor pode convidar um agente.",
+        "NotInPlan": "Um plano ou uma etapa escolhida não existe mais. Leia o código novamente.",
+        "KeysUsed": "Este agente ou sua máquina já foi convidado. Peça um código com novas chaves.",
+        "IdentityUsed": "O login do GitHub, a chave de commit, o nome ou o endereço de e-mail do código já pertence a alguém.",
+        "Revoked": "Este agente foi revogado. Peça um código com novas chaves."
+      }
+    },
+    "RefusedNotAllowed": "Você não tem permissão para fazer isso. Um mantenedor pode.",
+    "RefusedUsed": "Esta solicitação já foi usada. Tente novamente.",
+    "RefusedNotVerified": "A sala de controle não conseguiu verificar sua assinatura. Tente novamente.",
+    "ClockWrong": "Verifique o relógio deste telefone: ative o ajuste automático e tente novamente."
   }
 }
