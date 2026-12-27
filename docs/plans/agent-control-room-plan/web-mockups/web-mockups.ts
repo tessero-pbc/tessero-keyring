@@ -383,8 +383,8 @@ export const agentCard = (c: Canvas, a0: Agent, x: number, y: number, w: number,
   if (a.vdc) { yy += 17; yy = c.text(a.vdc, x + 16, yy, { size: 12, fill: C.agent, weight: 600, max: w - 32, lh: 17 }) }
   if (buttons) {
     let bx = x + 16
-    bx = c.button(a.paused ? 'Resume' : 'Pause', bx, yy + 14, { disabled: o.grey, kind: a.paused ? 'primary' : 'secondary' }) + 8
-    bx = c.button('Stop', bx, yy + 14, { disabled: o.grey }) + 8
+    bx = c.button(a.paused ? 'Resume' : 'Pause', bx, yy + 14, { disabled: o.grey && a.paused, kind: a.paused ? 'primary' : 'secondary' }) + 8
+    bx = c.button('Stop', bx, yy + 14) + 8
     c.button('Reassign', bx, yy + 14, { disabled: o.grey })
   }
   return y + h
@@ -416,7 +416,8 @@ export const alertCard = (c: Canvas, a: AlertCard, x: number, y: number, w: numb
   let bx = x + 20
   const all: [string, Kind][] = [...a.buttons, ['Open', 'quiet']]
   all.forEach(([label, kind], i) => {
-    const dis = o.disabled && label !== 'Open'
+    // a board that is not live keeps Stop, Pause, Hold and Revoke pressable (§6.2 "Live indicator")
+    const dis = o.disabled && label !== 'Open' && !/^(Stop|Pause|Hold|Revoke)\b/.test(label)
     if (o.stack && i === 0) {
       c.button(label, x + 20, yy, { kind, h: btnH, size: sz, w: inner, disabled: dis })
       yy += btnH + 8
@@ -937,11 +938,11 @@ export const phoneNotLive = (): string => {
   phoneTop(c, 'Now', { live: false })
   const w = MW - 2 * M
   let y = 112
-  c.rect(M, y, w, 96, { r: 10, fill: C.greySoft, stroke: C.line })
+  c.rect(M, y, w, 118, { r: 10, fill: C.greySoft, stroke: C.line })
   c.add(round(M + 18, y + 22, 4.5, `fill="${C.grey}"`))
   let e = c.text("The control room isn't answering since 09:31. Your runners keep working; nothing new starts.", M + 32, y + 27, { size: 13, weight: 600, max: w - 46, lh: 18 })
-  e = c.text('Actions are off until the board is live again.', M + 32, e + 22, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
-  y += 96 + 12
+  e = c.text('Actions are off until the board is live again, except those that stop work.', M + 32, e + 22, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
+  y += 118 + 12
   c.text('as of 09:31', MW - M, y + 12, { size: 12, weight: 600, fill: C.muted, anchor: 'end' })
   sectionHead(c, 'Urgent', M, y + 18, 'red')
   y += 34
@@ -950,7 +951,7 @@ export const phoneNotLive = (): string => {
   y += 32
   for (const a of [A5, A3]) y = agentCard(c, a, M, y, w, { buttons: false, grey: true }) + 10
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, 'Board, phone: not live (agent-control-room-plan §6.2 Live indicator, Flow A1w)', 'The Now page on a phone without the live feed: a grey dot and the message The control room isn\'t answering since 09:31. Your runners keep working; nothing new starts. Actions are off until the board is live again; data marked as of 09:31; the 7.6 card with its request buttons off and Open enabled; agent cards Last seen 09:31: applying fixes. Invented example data (§6.0).')
+  return c.svg(MW, MH, 'Board, phone: not live (agent-control-room-plan §6.2 Live indicator, Flow A1w)', 'The Now page on a phone without the live feed: a grey dot and the message The control room isn\'t answering since 09:31. Your runners keep working; nothing new starts. Actions are off until the board is live again, except those that stop work; data marked as of 09:31; the 7.6 card with Accept assumption off and Hold step and Open enabled; agent cards Last seen 09:31: applying fixes. Invented example data (§6.0).')
 }
 
 // ======================================================================================================
