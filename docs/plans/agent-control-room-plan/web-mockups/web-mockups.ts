@@ -938,11 +938,11 @@ export const phoneNotLive = (): string => {
   phoneTop(c, 'Now', { live: false })
   const w = MW - 2 * M
   let y = 112
-  c.rect(M, y, w, 134, { r: 10, fill: C.greySoft, stroke: C.line })
+  c.rect(M, y, w, 118, { r: 10, fill: C.greySoft, stroke: C.line })
   c.add(round(M + 18, y + 22, 4.5, `fill="${C.grey}"`))
   let e = c.text("The control room isn't answering since 09:31. Your runners keep working; nothing new starts.", M + 32, y + 27, { size: 13, weight: 600, max: w - 46, lh: 18 })
-  e = c.text('Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again.', M + 32, e + 22, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
-  y += 134 + 12
+  e = c.text('Actions are off until the board is live again, except those that stop work.', M + 32, e + 22, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
+  y += 118 + 12
   c.text('as of 09:31', MW - M, y + 12, { size: 12, weight: 600, fill: C.muted, anchor: 'end' })
   sectionHead(c, 'Urgent', M, y + 18, 'red')
   y += 34
@@ -951,7 +951,7 @@ export const phoneNotLive = (): string => {
   y += 32
   for (const a of [A5, A3]) y = agentCard(c, a, M, y, w, { buttons: false, grey: true }) + 10
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, 'Board, phone: not live (agent-control-room-plan §6.2 Live indicator, Flow A1w)', 'The Now page on a phone without the live feed: a grey dot and the message The control room isn\'t answering since 09:31. Your runners keep working; nothing new starts. Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again; data marked as of 09:31; the 7.6 card with Accept assumption off and Hold step and Open enabled; agent cards Last seen 09:31: applying fixes. Invented example data (§6.0).')
+  return c.svg(MW, MH, 'Board, phone: not live (agent-control-room-plan §6.2 Live indicator, Flow A1w)', 'The Now page on a phone without the live feed: a grey dot and the message The control room isn\'t answering since 09:31. Your runners keep working; nothing new starts. Actions are off until the board is live again, except those that stop work; data marked as of 09:31; the 7.6 card with Accept assumption off and Hold step and Open enabled; agent cards Last seen 09:31: applying fixes. Invented example data (§6.0).')
 }
 
 // ======================================================================================================

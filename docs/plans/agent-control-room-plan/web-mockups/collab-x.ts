@@ -293,11 +293,11 @@ const moreWithSessions = (c: Canvas, o: { off?: boolean; drop?: number } = {}): 
   const w = MW - 2 * M
   let y = 112
   if (o.off) {
-    c.rect(M, y, w, 100, { r: 10, fill: C.greySoft, stroke: C.line })
+    c.rect(M, y, w, 84, { r: 10, fill: C.greySoft, stroke: C.line })
     c.add(round(M + 18, y + 22, 4.5, `fill="${C.grey}"`))
     c.text("You're offline.", M + 32, y + 27, { size: 13, weight: 600 })
-    c.text('Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again.', M + 32, y + 47, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
-    y += 112
+    c.text('Actions are off until the board is live again, except those that stop work.', M + 32, y + 47, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
+    y += 96
   }
   c.text('Signed in as Ana (maintainer)', M + 2, y + 20, { size: 14, fill: C.muted })
   y += 36
@@ -363,7 +363,7 @@ W('wx-07-gap-a0s-offline.svg', () => {
   phoneTopX(c, 'More', false)
   moreWithSessions(c, { off: true })
   phoneBottom(c, 'More')
-  return c.svg(MW, MH, P('A0s offline'), 'Signed in on while the device is offline: You\'re offline. and Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again. (the plan\'s words), with each session\'s Sign out and the red Sign out off. Like any request, Sign out is off while the board is not live (§6.2 Layout).')
+  return c.svg(MW, MH, P('A0s offline'), 'Signed in on while the device is offline: You\'re offline. and Actions are off until the board is live again, except those that stop work. (the plan\'s words), with each session\'s Sign out and the red Sign out off. Like any request, Sign out is off while the board is not live (§6.2 Layout).')
 })
 
 // ---- A1w ----------------------------------------------------------------------------------------------------------
@@ -372,11 +372,11 @@ W('wx-08-a1w-offline-phone.svg', () => {
   phoneTopX(c, 'Now', false)
   const w = MW - 2 * M
   let y = 112
-  c.rect(M, y, w, 100, { r: 10, fill: C.greySoft, stroke: C.line })
+  c.rect(M, y, w, 84, { r: 10, fill: C.greySoft, stroke: C.line })
   c.add(round(M + 18, y + 22, 4.5, `fill="${C.grey}"`))
   c.text("You're offline.", M + 32, y + 27, { size: 13, weight: 600 })
-  c.text('Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again.', M + 32, y + 48, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
-  y += 100 + 12
+  c.text('Actions are off until the board is live again, except those that stop work.', M + 32, y + 48, { size: 13, fill: C.muted, max: w - 46, lh: 18 })
+  y += 84 + 12
   c.text('as of 09:31', MW - M, y + 12, { size: 12, weight: 600, fill: C.muted, anchor: 'end' })
   sectionHead(c, 'Urgent', M, y + 18, 'red')
   y += 34
@@ -385,7 +385,7 @@ W('wx-08-a1w-offline-phone.svg', () => {
   y += 32
   for (const a of [A5, A3]) y = agentCard(c, a, M, y, w, { buttons: false, grey: true }) + 10
   phoneBottom(c, 'Now')
-  return c.svg(MW, MH, P('A1w, the device offline'), 'Now on a phone with no network: You\'re offline. Stop, Pause, Stop all, Hold and Revoke still work; other actions are off until the board is live again. The data marked as of 09:31; the 7.6 card with Accept assumption off and Hold step and Open on; agent cards Last seen 09:31: <phase>. Plan words; layout as web 10.')
+  return c.svg(MW, MH, P('A1w, the device offline'), 'Now on a phone with no network: You\'re offline. Actions are off until the board is live again, except those that stop work. The data marked as of 09:31; the 7.6 card with Accept assumption off and Hold step and Open on; agent cards Last seen 09:31: <phase>. Plan words; layout as web 10.')
 })
 W('wx-09-a1w-desktop-plan.svg', () => planPage({
   file: 'wx-09', title: P('A1w on a plan page, desktop'),
