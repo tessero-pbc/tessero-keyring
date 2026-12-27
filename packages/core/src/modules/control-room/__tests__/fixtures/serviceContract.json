@@ -831,7 +831,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-5"
+          "proofValue": "zProof-9"
         }
       }
     },
@@ -850,7 +850,7 @@
         "created": "2030-01-02T09:00:00.000Z",
         "cryptosuite": "eddsa-jcs-2022",
         "proofPurpose": "authentication",
-        "proofValue": "zProof-9",
+        "proofValue": "zProof-10",
         "type": "DataIntegrityProof",
         "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
       },
@@ -883,7 +883,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111119#z6Mk11111111111111111111111111111111111111111119",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-10"
+          "proofValue": "zProof-11"
         }
       }
     },
@@ -902,7 +902,7 @@
         "created": "2030-01-02T09:00:00.000Z",
         "cryptosuite": "eddsa-jcs-2022",
         "proofPurpose": "authentication",
-        "proofValue": "zProof-11",
+        "proofValue": "zProof-12",
         "type": "DataIntegrityProof",
         "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
       },
@@ -935,7 +935,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-12"
+          "proofValue": "zProof-13"
         }
       }
     },
@@ -957,7 +957,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-13",
+          "proofValue": "zProof-14",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -990,7 +990,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-13",
+          "proofValue": "zProof-14",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -1009,8 +1009,8 @@
         "type": "https://tasks.example.test/spec/agent-runs/pause/0.1",
         "issuer": "did:key:z6Mk11111111111111111111111111111111111111111111",
         "recipient": "did:web:cr.example.test",
-        "issuedAt": "2030-01-02T09:00:00.000Z",
-        "expiresAt": "2030-01-02T08:59:00.000Z",
+        "issuedAt": "2030-01-02T08:44:00.000Z",
+        "expiresAt": "2030-01-02T08:49:00.000Z",
         "payload": {
           "target": {
             "runIds": [
@@ -1024,7 +1024,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-14"
+          "proofValue": "zProof-15"
         }
       }
     },
@@ -1036,7 +1036,7 @@
       "issuer": "did:key:z6Mk11111111111111111111111111111111111111111118",
       "payload": {
         "code": "expired",
-        "message": "badExpiry",
+        "message": "expired",
         "retryable": false
       },
       "recipient": "did:key:z6Mk11111111111111111111111111111111111111111111",
@@ -1078,7 +1078,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-15"
+          "proofValue": "zProof-16"
         }
       }
     },
@@ -1104,7 +1104,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-16",
+          "proofValue": "zProof-17",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -1141,7 +1141,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-16",
+          "proofValue": "zProof-17",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -1183,7 +1183,7 @@
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
           "proofPurpose": "authentication",
           "domain": "https://cr.example.test",
-          "proofValue": "zProof-17"
+          "proofValue": "zProof-18"
         }
       }
     },
@@ -1209,7 +1209,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-18",
+          "proofValue": "zProof-19",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -1246,7 +1246,7 @@
           "created": "2030-01-02T09:00:00.000Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-18",
+          "proofValue": "zProof-19",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111118#z6Mk11111111111111111111111111111111111111111118"
         },
@@ -1471,7 +1471,7 @@
           "cryptosuite": "eddsa-jcs-2022",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-19"
+          "proofValue": "zProof-20"
         }
       },
       "headers": {
@@ -1610,7 +1610,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-20"
+            "proofValue": "zProof-21"
           }
         }
       }
@@ -1664,7 +1664,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-20",
+          "proofValue": "zProof-21",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
         },
@@ -1724,7 +1724,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-20",
+          "proofValue": "zProof-21",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111"
         },
@@ -1762,7 +1762,7 @@
           "created": "2030-01-01T00:00:00Z",
           "verificationMethod": "did:key:z6Mk1111111111111111111111111111111111111111111A#z6Mk1111111111111111111111111111111111111111111A",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-21"
+          "proofValue": "zProof-22"
         }
       },
       "problem": "the invitation is not confirmed",
@@ -1826,7 +1826,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111111#z6Mk11111111111111111111111111111111111111111111",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-22"
+            "proofValue": "zProof-23"
           }
         }
       }
@@ -1856,7 +1856,7 @@
           "cryptosuite": "eddsa-jcs-2022",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111112#z6Mk11111111111111111111111111111111111111111112",
           "proofPurpose": "authentication",
-          "proofValue": "zProof-23"
+          "proofValue": "zProof-24"
         }
       },
       "headers": {
@@ -1915,7 +1915,7 @@
             "created": "2030-01-01T00:00:00Z",
             "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zProof-24"
+            "proofValue": "zProof-25"
           }
         }
       }
@@ -1980,7 +1980,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-24",
+          "proofValue": "zProof-25",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
         },
@@ -2050,7 +2050,7 @@
           "created": "2030-01-01T00:00:00Z",
           "cryptosuite": "eddsa-jcs-2022",
           "proofPurpose": "assertionMethod",
-          "proofValue": "zProof-24",
+          "proofValue": "zProof-25",
           "type": "DataIntegrityProof",
           "verificationMethod": "did:key:z6Mk11111111111111111111111111111111111111111114#z6Mk11111111111111111111111111111111111111111114"
         },
