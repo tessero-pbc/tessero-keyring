@@ -866,9 +866,10 @@ describe('Your agent — after linking', () => {
     expect(at('AgentDoors')).toBeGreaterThan(-1)
     expect(at('AgentRequests')).toBeGreaterThan(at('AgentDoors'))
     expect(at('AgentHolds')).toBeGreaterThan(at('AgentRequests'))
-    // A line before the ways in, Requests, what the agent holds, and devices.
+    // A line before the ways in, Requests, what the agent holds, Sign-in apps and devices.
     const rules = ids.map((id, i) => (id === testIdWithKey('AgentSectionRule') ? i : -1)).filter((i) => i >= 0)
-    expect(rules).toHaveLength(4)
+    expect(rules).toHaveLength(5)
+    expect(at('AgentHomeSignInApps')).toBeGreaterThan(at('AgentHolds'))
     expect(rules[0]).toBeLessThan(at('AgentDoors'))
     expect(rules[1]).toBeGreaterThan(at('AgentDoors'))
     expect(rules[1]).toBeLessThan(at('AgentRequests'))

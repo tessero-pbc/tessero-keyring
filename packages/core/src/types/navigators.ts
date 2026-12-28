@@ -97,6 +97,7 @@ export enum Screens {
   // One person on Who approves: their detail and what can be done (design B, 11-14).
   VtaApproverPerson = 'Approver',
   VtaAgentSettings = 'Agent settings',
+  VtaSignInApps = 'Sign-in apps',
   VtiInvited = 'Invited',
   VtiJoin = 'Join',
   SignIn = 'Sign in to a community',
@@ -228,6 +229,7 @@ export type MyAgentStackParams = {
   // One person on Who approves: `id` is the approver's DID for 'approver', else the relationship's connectionId.
   [Screens.VtaApproverPerson]: { kind: 'approver' | 'yes' | 'setAside' | 'approving'; id: string }
   [Screens.VtaAgentSettings]: { unlink?: boolean } | undefined
+  [Screens.VtaSignInApps]: undefined
   [Screens.VtiInvited]: undefined
   [Screens.VtaCreateAgent]: { addDevice?: boolean; byAddress?: boolean } | undefined
   [Screens.VtaDevices]: undefined

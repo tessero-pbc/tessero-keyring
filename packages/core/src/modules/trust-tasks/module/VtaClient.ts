@@ -253,6 +253,8 @@ export const VTA_TASK = {
   vaultUpsert04: 'https://trusttasks.org/spec/vault/upsert/0.4',
   vaultSignTrustTask: 'https://trusttasks.org/spec/vault/sign-trust-task/0.1',
   vaultSignTrustTask02: 'https://trusttasks.org/spec/vault/sign-trust-task/0.2',
+  // Removing a sign-in app (signInApps): served at 0.1 only, so not laddered.
+  vaultDelete: 'https://trusttasks.org/spec/vault/delete/0.1',
   // Step 7.23 (giving a credential to an agent's memory, plan §3.15 "Task versions the memory work uses"): each pinned
   // to one version, never laddered. put and delete 0.3 and get 0.2 are the highest vta 0.87.2 serves; an agent that
   // answers `unsupportedVersion` is refused, never asked another version (VtaClient's step 7.23 calls, memoryPut on).
@@ -333,7 +335,20 @@ export interface VtaVaultEntry {
   /** Absent when active (vti-common vault/mod.rs:128-135). */
   status?: string
   version?: number
+  createdAt?: string
   [key: string]: unknown
+}
+
+/** How many pages of `vault/list` are followed before the answer is refused as never ending. */
+export const VAULT_LIST_MAX_PAGES = 20
+
+type VaultListAnswer = {
+  entries?: VtaVaultEntry[]
+  /** 0.4: present while there is more. */
+  nextCursor?: string
+  /** 0.1 to 0.3: `cursor` names the next page while `truncated`. */
+  truncated?: boolean
+  cursor?: string
 }
 
 /**
@@ -2725,12 +2740,43 @@ export class VtaClient {
     return answer.signedEnvelope
   }
 
-  /** `vault/list`: the entries' metadata, filtered as the VTA filters (`contextId`, `targetDid`, …). */
+  /**
+   * `vault/list`: the entries' metadata, filtered as the VTA filters (`contextId`, `targetDid`, …). Every page is read,
+   * with the same filters and the answer's cursor (the VTA's default page is 100).
+   */
   async vaultList(filters: Record<string, unknown> = {}): Promise<VtaVaultEntry[]> {
-    const { answer } = await this.versions.ask('vaultList', VTA_TASK_VERSIONS.vaultList, (type) =>
-      this.task<{ entries?: VtaVaultEntry[] } | VtaVaultEntry[]>(type, vaultPayloadFor(type, filters))
-    )
-    return Array.isArray(answer) ? answer : (answer?.entries ?? [])
+    const send = (type: string, cursor?: string) =>
+      this.task<VaultListAnswer | VtaVaultEntry[]>(
+        type,
+        vaultPayloadFor(type, cursor ? { ...filters, cursor } : filters)
+      )
+    const { uri, answer } = await this.versions.ask('vaultList', VTA_TASK_VERSIONS.vaultList, (type) => send(type))
+    const entries: VtaVaultEntry[] = []
+    let page = answer
+    for (let pages = 1; ; pages++) {
+      if (Array.isArray(page)) return entries.concat(page)
+      entries.push(...(page?.entries ?? []))
+      const next = page?.nextCursor ?? (page?.truncated ? page.cursor : undefined)
+      if (!next) return entries
+      if (pages >= VAULT_LIST_MAX_PAGES) {
+        throw new Error(`${LOG_PREFIX} vault/list did not end after ${VAULT_LIST_MAX_PAGES} pages`)
+      }
+      page = await send(uri, next)
+    }
+  }
+
+  /**
+   * `vault/delete/0.1`: tombstone an entry. Never `force`: the VTA keeps it for its grace period. A task held for
+   * consent is waited for, as removing a device is.
+   */
+  async vaultDelete(request: { id: string; expectedVersion?: number; reason?: string }): Promise<void> {
+    const { id, expectedVersion, reason } = request
+    // version-pinned: vault/delete is served at 0.1 only
+    await this.task(VTA_TASK.vaultDelete, {
+      id,
+      ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      ...(reason ? { reason } : {}),
+    })
   }
 
   /** `vault/upsert`: create (no `id`) or update an entry. A create needs `sealedSecret` (vault.rs:826-870). */
@@ -3759,7 +3805,12 @@ export class VtaClient {
   }): Promise<VtiPersona> {
     const existing = await this.store.getPersona(options.communityDid)
     if (existing?.kmsKeyIds?.keyAgreement && existing.kmsKeyIds.signing) {
-      const kept = options.forApp && !existing.forApp ? { ...existing, forApp: true } : existing
+      let kept = existing
+      if (options.forApp && (!existing.forApp || existing.appRemovedAt)) {
+        // Added again, on consent: a record once more.
+        kept = { ...existing, forApp: true }
+        delete kept.appRemovedAt
+      }
       if (kept !== existing) await this.store.setPersona(kept)
       await this.holdPersonaKeys(kept)
       return kept

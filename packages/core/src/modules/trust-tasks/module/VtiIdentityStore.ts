@@ -73,6 +73,11 @@ export interface VtiPersona {
    * only while its sign-in entry is on the agent, and it has no mailbox to listen on.
    */
   forApp?: boolean
+  /**
+   * The person removed this app (RFC 3339). The persona is then not a record of it unless its sign-in entry is on the
+   * agent. Cleared when the app is added again.
+   */
+  appRemovedAt?: string
   /** The VTA that minted and holds it. */
   vtaDid: string
   /** The persona's `did:webvh`. */

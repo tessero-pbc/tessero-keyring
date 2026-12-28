@@ -16,6 +16,7 @@ import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import { Screens } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
 import { vtaAgent } from '../module/vtaAgent'
+import * as nameRefresh from '../module/communityNameRefresh'
 import { communityTarget } from '../module/vtiCommunityLink'
 import { communityCardKey } from '../screens/CommunityCard'
 import { communityHeadingOf, didPathName } from '../screens/communityName'
@@ -156,6 +157,48 @@ describe('what your agent holds, card by card', () => {
     })
     return tree
   }
+
+  // A sign-in app's identity is kept like a community's; it is not one.
+  const appIdentity = () => {
+    const app = persona(A)
+    app.content.forApp = true
+    return app
+  }
+
+  it("a sign-in app's identity makes no community card and no vetting to continue", async () => {
+    const tree = await renderHome([appIdentity()])
+    expect(tree.queryByTestId(testIdWithKey(`AgentCommunityCard_${keyOf(A)}`))).toBeNull()
+    expect(tree.getByTestId(testIdWithKey('AgentHolds'))).toHaveTextContent(/VtaLink\.HoldsNothing/)
+    expect(tree.queryByText('VtaLink.ContinueVetting')).toBeNull()
+  })
+
+  it("a sign-in app's identity does not make the person an applicant", async () => {
+    const tree = await renderHome([appIdentity()])
+    expect(tree.getByTestId(testIdWithKey('AgentSeat'))).not.toHaveTextContent(/SeatApplicant/)
+  })
+
+  it("no published name is read for a sign-in app's identity", async () => {
+    const read = jest.spyOn(nameRefresh, 'refreshPublishedNameThrottled').mockResolvedValue(undefined)
+    await renderHome([appIdentity()])
+    expect(read).not.toHaveBeenCalled()
+    read.mockRestore()
+  })
+
+  it('control: a community identity is read for its name and has its card', async () => {
+    const read = jest.spyOn(nameRefresh, 'refreshPublishedNameThrottled').mockResolvedValue(undefined)
+    const tree = await renderHome([persona(A)])
+    expect(tree.getByTestId(testIdWithKey(`AgentCommunityCard_${keyOf(A)}`))).toBeTruthy()
+    expect(read).toHaveBeenCalledWith(expect.anything(), A, expect.anything())
+    read.mockRestore()
+  })
+
+  it('offers Sign-in apps, and opens it', async () => {
+    const navigate = useNavigation().navigate as jest.Mock
+    navigate.mockClear()
+    const tree = await renderHome([persona(A)])
+    fireEvent.press(tree.getByTestId(testIdWithKey('AgentHomeSignInApps')))
+    expect(navigate).toHaveBeenCalledWith(Screens.VtaSignInApps)
+  })
 
   it('names each community, so two unnamed ones are told apart — and never by their host', async () => {
     const tree = await renderHome([persona(A), membership(A, linkedAt), persona(B), membership(B, linkedAt)])

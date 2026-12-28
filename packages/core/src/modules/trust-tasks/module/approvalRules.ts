@@ -163,6 +163,7 @@ export const PHONE_SENDS: readonly string[] = [
   'vault/upsert/0.4',
   'vault/sign-trust-task/0.1',
   'vault/sign-trust-task/0.2',
+  'vault/delete/0.1',
   'policy/get/0.1',
   'policy/upsert/0.2',
   'policy/upsert/0.3',

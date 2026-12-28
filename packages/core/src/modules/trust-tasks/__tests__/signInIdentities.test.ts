@@ -351,3 +351,25 @@ describe('what the phone records of each identity', () => {
     expect(standing([], { silentAgents: new Set([B]) })).not.toHaveProperty('agentSilent')
   })
 })
+
+describe('an app the person removed (VTI-LNK-101)', () => {
+  const app = { communityDid: VTC, vtaDid: A, did: 'did:webvh:QmApp:host:app', contextId: 'ctx-a', forApp: true }
+  const removed = { ...app, appRemovedAt: '2026-12-28T00:00:00Z' }
+  const appEntry = entry({ id: 'entry-app', principalDid: app.did, label: `Keyring sign-in service · ${VTC}` })
+
+  it('is no identity while its agent does not answer', () => {
+    expect(signInIdentitiesFrom(VTC, AGENTS, [removed], { [A]: undefined, [B]: [] })).toEqual([])
+  })
+
+  it('is one again where the agent still holds its entry', () => {
+    expect(signInIdentitiesFrom(VTC, AGENTS, [removed], { [A]: [appEntry], [B]: [] })).toEqual([
+      expect.objectContaining({ did: app.did, entryId: 'entry-app', addedApp: true }),
+    ])
+  })
+
+  it('control: an app not removed still counts when its agent does not answer', () => {
+    expect(signInIdentitiesFrom(VTC, AGENTS, [app], { [A]: undefined, [B]: [] })).toEqual([
+      expect.objectContaining({ did: app.did }),
+    ])
+  })
+})

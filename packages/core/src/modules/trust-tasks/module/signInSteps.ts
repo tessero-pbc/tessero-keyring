@@ -200,14 +200,14 @@ async function memberOnThisPhone(agent: Agent, vtcDid: string): Promise<boolean>
   return memberships.some((m) => m.communityDid === vtcDid && isCurrentMembership(m))
 }
 
-const isDidSelfIssued = (kind: unknown) => kind === 'did-self-issued' || kind === 'didSelfIssued'
+export const isDidSelfIssued = (kind: unknown) => kind === 'did-self-issued' || kind === 'didSelfIssued'
 
 /** An entry Tessero Keyring made itself when a phone signed in (its label says so). */
 const keyringMade = (e: VtaVaultEntry) =>
   typeof e.label === 'string' && e.label.startsWith(`${KEYRING_SIGN_IN_LABEL} · `)
 
 /** An entry made when a sign-in service was added on consent (its label says so). */
-const isAppEntry = (e: VtaVaultEntry | undefined) =>
+export const isAppEntry = (e: VtaVaultEntry | undefined) =>
   typeof e?.label === 'string' && e.label.startsWith(`${KEYRING_SIGN_IN_SERVICE_LABEL} · `)
 
 /** Why each agent's entries were or were not offered, for the device log. */
@@ -222,7 +222,9 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
  * agent that could not be asked: its personas on this phone still count.
  *
  * An app's persona ({@link VtiPersona.forApp}) is a record of the app only while its sign-in entry is: with the entry
- * gone from an agent that answered, the app is one the phone has not met, and is asked about again (VTI-LNK-101).
+ * gone from an agent that answered, the app is one the phone has not met, and is asked about again (VTI-LNK-101). Once
+ * the person has removed it ({@link VtiPersona.appRemovedAt}), an agent that does not answer does not bring it back:
+ * only the entry, seen on the agent, does.
  *
  * One identity per persona: a persona this phone joined with and its own
  * sign-in entry are the same one. An entry Tessero Keyring made for a persona this
@@ -241,7 +243,7 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
 export function signInIdentitiesFrom(
   vtcDid: string,
   agents: { vtaDid: string; name: string; current: boolean }[],
-  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label' | 'forApp'>[],
+  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label' | 'forApp' | 'appRemovedAt'>[],
   entries: Record<string, VtaVaultEntry[] | undefined>,
   counts?: SignInIdentityCounts
 ): PersonaSignInIdentity[] {
@@ -258,7 +260,7 @@ export function signInIdentitiesFrom(
     const held = { vtaDid: a.vtaDid, agentName: a.name, current: a.current }
     for (const p of personas.filter((p) => p.communityDid === vtcDid && p.vtaDid === a.vtaDid)) {
       const entry = forCommunity.find((e) => e.principalDid === p.did)
-      if (p.forApp && !entry && entries[a.vtaDid]) continue
+      if (p.forApp && !entry && (entries[a.vtaDid] || p.appRemovedAt)) continue
       found.push({
         ...held,
         did: p.did,
@@ -349,11 +351,11 @@ async function withStanding(
 /** How long one agent is given to list its vault before the sign-in goes on without it. */
 export const VAULT_LIST_WAIT_MS = 8000
 
-/** Every identity this phone could sign in to `vtcDid` as: its own records and each linked agent's vault. */
-async function findIdentities(agent: Agent, vtcDid: string): Promise<PersonaSignInIdentity[]> {
-  const agents = await vtaAgent.linkedAgents(agent).catch(() => [])
-  if (!agents.length) return []
-  const personas = await new GenericRecordsIdentityStore(agent).listPersonas().catch(() => [])
+/** Each agent's vault entries, keyed by its DID; undefined for one that did not list them in time. */
+export async function readVaultEntries(
+  agent: Agent,
+  agents: { vtaDid: string }[]
+): Promise<Record<string, VtaVaultEntry[] | undefined>> {
   const listed = await Promise.all(
     agents.map(async ({ vtaDid }) => {
       const list = vtaAgent.withAgentSession(agent, vtaDid, (client) => client.vaultList({}))
@@ -367,14 +369,23 @@ async function findIdentities(agent: Agent, vtcDid: string): Promise<PersonaSign
       return [vtaDid, entries] as const
     })
   )
+  return Object.fromEntries(listed)
+}
+
+/** Every identity this phone could sign in to `vtcDid` as: its own records and each linked agent's vault. */
+async function findIdentities(agent: Agent, vtcDid: string): Promise<PersonaSignInIdentity[]> {
+  const agents = await vtaAgent.linkedAgents(agent).catch(() => [])
+  if (!agents.length) return []
+  const personas = await new GenericRecordsIdentityStore(agent).listPersonas().catch(() => [])
+  const entries = await readVaultEntries(agent, agents)
   const counts: SignInIdentityCounts = {}
-  const found = signInIdentitiesFrom(vtcDid, agents, personas, Object.fromEntries(listed), counts)
+  const found = signInIdentitiesFrom(vtcDid, agents, personas, entries, counts)
   for (const [vtaDid, c] of Object.entries(counts))
     agent.config?.logger?.info?.(
       `[SignIn] ${vtaDid.slice(0, 32)}…: ${c.listed} vault entries, ${c.matched} for the community, ${c.keyringMadeDropped} Tessero Keyring-made for personas not on this phone (not offered)`
     )
   agent.config?.logger?.info?.(`[SignIn] ${found.length} identit${found.length === 1 ? 'y' : 'ies'} to sign in as`)
-  const silentAgents = new Set(listed.filter(([, entries]) => !entries).map(([vtaDid]) => vtaDid))
+  const silentAgents = new Set(agents.filter((a) => !entries[a.vtaDid]).map((a) => a.vtaDid))
   return withStanding(agent, vtcDid, found, silentAgents)
 }
 

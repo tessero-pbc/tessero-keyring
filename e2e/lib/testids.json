@@ -191,6 +191,7 @@
     "AgentHomeLink": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "AgentHomeMemories": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "AgentHomeName": ["src/modules/trust-tasks/screens/AgentChips.tsx"],
+    "AgentHomeSignInApps": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "AgentHomeTitle": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "AgentHomeYourProfile": ["src/modules/trust-tasks/screens/VtaAgentHome.ids.ts"],
     "AgentIdentity": ["src/modules/connected-agents/screens/AgentIdentityBody.tsx"],
@@ -1636,6 +1637,10 @@
     "RemoteVrcNotificationsNotNow": ["src/modules/vrc/components/RemoteVrcNotificationsAsk.tsx"],
     "RemoteVrcNotificationsTurnOn": ["src/modules/vrc/components/RemoteVrcNotificationsAsk.tsx"],
     "RemoveFromWallet": ["src/components/record/RecordRemove.tsx"],
+    "RemoveSignInAppSheet": ["src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx"],
+    "RemoveSignInAppSheetBackdrop": ["src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx"],
+    "RemoveSignInAppSheetKeep": ["src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx"],
+    "RemoveSignInAppSheetRemove": ["src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx"],
     "RemovedPhone": ["src/modules/trust-tasks/screens/RemovedPhoneCard.tsx"],
     "RequestApproveOnMemoryAccess": [
       "src/modules/trust-tasks/screens/MyAgent.ids.ts",
@@ -2006,6 +2011,15 @@
     "SignInAppKept": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
     "SignInApprove": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
     "SignInApproveLater": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
+    "SignInApps": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsEmpty": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsError": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsNotLinked": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsPartial": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsRemoved": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsSilent": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsTryAgain": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
+    "SignInAppsUnread": ["src/modules/trust-tasks/screens/VtaSignInApps.ids.ts"],
     "SignInBrowser": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
     "SignInBusy": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
     "SignInCancel": ["src/modules/trust-tasks/screens/SignIn.ids.ts"],
@@ -2484,6 +2498,9 @@
     "RoomsGroup_": ["src/modules/rooms/components/RoomsListBody.tsx"],
     "RoomsStillLoading_": ["src/modules/rooms/components/RoomsListBody.tsx"],
     "SetActiveProfile-": ["src/modules/vrc/screens/MyProfiles.tsx"],
+    "SignInAppAdded_": ["src/modules/trust-tasks/screens/VtaSignInApps.tsx"],
+    "SignInAppRemove_": ["src/modules/trust-tasks/screens/VtaSignInApps.tsx"],
+    "SignInApp_": ["src/modules/trust-tasks/screens/VtaSignInApps.tsx"],
     "SwitchProfile-": ["src/components/misc/QRScanner.tsx"],
     "SwitchProfileAvatar-": ["src/components/misc/QRScanner.tsx"],
     "Vetting": ["src/modules/trust-tasks/screens/RefusalNote.tsx"],
@@ -3405,6 +3422,18 @@
       "src/modules/trust-tasks/screens/PrivateVettingBadge.tsx": "testIdStem"
     },
     {
+      "src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx": "RemoveSignInAppSheetIds.backdrop"
+    },
+    {
+      "src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx": "RemoveSignInAppSheetIds.keep"
+    },
+    {
+      "src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx": "RemoveSignInAppSheetIds.remove"
+    },
+    {
+      "src/modules/trust-tasks/screens/RemoveSignInAppSheet.tsx": "RemoveSignInAppSheetIds.sheet"
+    },
+    {
       "src/modules/trust-tasks/screens/SaidFailure.tsx": "`${testID}Detail`"
     },
     {
@@ -3556,6 +3585,9 @@
     },
     {
       "src/modules/trust-tasks/screens/VtaAgentHome.tsx": "VtaAgentHomeIds.seat"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaAgentHome.tsx": "VtaAgentHomeIds.signInApps"
     },
     {
       "src/modules/trust-tasks/screens/VtaAgentHome.tsx": "VtaAgentHomeIds.stopRefused"
@@ -3901,6 +3933,27 @@
     },
     {
       "src/modules/trust-tasks/screens/VtaRequests.tsx": "mark.testId"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "OUTCOME_IDS[outcome.kind]"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.empty"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.notLinked"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.screen"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.silent"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.tryAgain"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaSignInApps.tsx": "VtaSignInAppsIds.unread"
     },
     {
       "src/modules/trust-tasks/screens/VtaTrustedApprovers.tsx": "EnforcementCheckIds.checkPrompt"

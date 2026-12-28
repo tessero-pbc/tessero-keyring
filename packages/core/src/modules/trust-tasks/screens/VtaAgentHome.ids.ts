@@ -1,6 +1,7 @@
 /** The testIDs of the VtaAgentHome screen: the contract the e2e drivers and the tests hold against. Values never change meaning; add, never rename. */
 export const VtaAgentHomeIds = {
   homeLeaving: 'AgentHomeLeaving',
+  signInApps: 'AgentHomeSignInApps',
   homeLink: 'AgentHomeLink',
   intro: 'AgentIntro',
   introButtons: 'AgentIntroButtons',

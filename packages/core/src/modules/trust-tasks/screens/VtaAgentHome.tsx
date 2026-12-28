@@ -147,7 +147,10 @@ async function readHoldings(agent: Agent, agentKey: string | undefined, options:
     communities.listInvitations(),
     communities.listCommunityNames().catch(() => []),
   ])
-  const { personas, memberships } = ownHoldings(allPersonas, allMemberships, agentKey)
+  const own = ownHoldings(allPersonas, allMemberships, agentKey)
+  const { memberships } = own
+  // A sign-in app's identity is not a community's: no card, no seat, no name read for it (Sign-in apps lists it).
+  const personas = own.personas.filter((p) => !p.forApp)
   // Names the communities published, kept from their manifests, so a
   // relaunch still says what each is called (IN-26).
   for (const { communityDid, name } of names) communityTarget.publishedName(communityDid, name)
@@ -1110,6 +1113,22 @@ const VtaAgentHome: React.FC = () => {
             </ThemedText>
           ) : null}
         </View>
+
+        {/* The apps added from their sign-in codes. Always offered: this page does not read the agent's vault. */}
+        <SectionRule />
+        <Pressable
+          style={[styles.row, { paddingHorizontal: 16, minHeight: 44 }]}
+          onPress={() => go(Screens.VtaSignInApps)}
+          accessibilityRole="button"
+          accessibilityLabel={t('SignInApps.Title')}
+          testID={testIdWithKey(VtaAgentHomeIds.signInApps)}
+        >
+          <Icon name="login-variant" size={24} color={ColorPalette.brand.primary} />
+          <ThemedText variant="bold" style={{ flex: 1 }}>
+            {t('SignInApps.Title')}
+          </ThemedText>
+          <Icon name="chevron-right" size={22} color={ColorPalette.grayscale.mediumGrey} />
+        </Pressable>
 
         {roomsService ? (
           <>
