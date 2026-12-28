@@ -3570,7 +3570,13 @@ export class VtaClient {
    * `personaBaseUrl`), its key borrowed, and the whole recorded. Connects if
    * it must; the caller owns disconnecting.
    */
-  async ensurePersona(options: { communityDid: string; label?: string; personaBaseUrl?: string }): Promise<VtiPersona> {
+  async ensurePersona(options: {
+    communityDid: string
+    label?: string
+    personaBaseUrl?: string
+    /** The persona is for a sign-in app, not a community ({@link VtiPersona.forApp}). */
+    forApp?: boolean
+  }): Promise<VtiPersona> {
     // One persona per community, however many screens ask at once: a second
     // caller waits for the first one's answer instead of minting and recording
     // again (IN-26: several callers each recorded the same persona).
@@ -3588,11 +3594,14 @@ export class VtaClient {
     communityDid: string
     label?: string
     personaBaseUrl?: string
+    forApp?: boolean
   }): Promise<VtiPersona> {
     const existing = await this.store.getPersona(options.communityDid)
     if (existing?.kmsKeyIds?.keyAgreement && existing.kmsKeyIds.signing) {
-      await this.holdPersonaKeys(existing)
-      return existing
+      const kept = options.forApp && !existing.forApp ? { ...existing, forApp: true } : existing
+      if (kept !== existing) await this.store.setPersona(kept)
+      await this.holdPersonaKeys(kept)
+      return kept
     }
 
     await this.connect()
@@ -3629,6 +3638,7 @@ export class VtaClient {
     const signing = await this.borrowKey(minted.signingKeyId)
     const persona: VtiPersona = {
       communityDid: options.communityDid,
+      ...(options.forApp || existing?.forApp ? { forApp: true } : {}),
       vtaDid: this.vtaDid,
       did: minted.did,
       contextId: minted.contextId ?? contextId,

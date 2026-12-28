@@ -103,7 +103,7 @@ export type PersonaSignInIdentity = {
   endedAt?: string
   /** Its agent did not answer just now, so a sign-in through it may not reach it either. */
   agentSilent?: boolean
-  /** Its entry is the record of a sign-in service added on consent (§3.7), not of a community. */
+  /** It was made for a sign-in service added on consent (§3.7), not for a community. */
   addedApp?: boolean
 }
 
@@ -221,6 +221,9 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
  * the browser plugin matches them (VTI-LNK-073). `entries` is undefined for an
  * agent that could not be asked: its personas on this phone still count.
  *
+ * An app's persona ({@link VtiPersona.forApp}) is a record of the app only while its sign-in entry is: with the entry
+ * gone from an agent that answered, the app is one the phone has not met, and is asked about again (VTI-LNK-101).
+ *
  * One identity per persona: a persona this phone joined with and its own
  * sign-in entry are the same one. An entry Tessero Keyring made for a persona this
  * phone did not join with is not offered (IN-296, gate 1019-1815): on an agent
@@ -238,7 +241,7 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
 export function signInIdentitiesFrom(
   vtcDid: string,
   agents: { vtaDid: string; name: string; current: boolean }[],
-  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label'>[],
+  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label' | 'forApp'>[],
   entries: Record<string, VtaVaultEntry[] | undefined>,
   counts?: SignInIdentityCounts
 ): PersonaSignInIdentity[] {
@@ -255,6 +258,7 @@ export function signInIdentitiesFrom(
     const held = { vtaDid: a.vtaDid, agentName: a.name, current: a.current }
     for (const p of personas.filter((p) => p.communityDid === vtcDid && p.vtaDid === a.vtaDid)) {
       const entry = forCommunity.find((e) => e.principalDid === p.did)
+      if (p.forApp && !entry && entries[a.vtaDid]) continue
       found.push({
         ...held,
         did: p.did,
@@ -262,7 +266,7 @@ export function signInIdentitiesFrom(
         entryId: entry?.id,
         label: p.label,
         source: 'thisPhone',
-        ...(isAppEntry(entry) ? { addedApp: true } : {}),
+        ...(p.forApp || isAppEntry(entry) ? { addedApp: true } : {}),
       })
     }
     let dropped = 0
@@ -403,7 +407,14 @@ async function withMember<T>(
         identity.entryId ??
         (await ensureSignInVaultEntry(
           vtcDid,
-          { did, contextId, signingKeyId: `${did}#key-0`, ...(label ? { label } : {}) },
+          {
+            did,
+            contextId,
+            signingKeyId: `${did}#key-0`,
+            ...(label ? { label } : {}),
+            // An app's entry is its record: only adding the app makes it (the call that names its label).
+            ...(identity.addedApp && !label ? { onlyExisting: true } : {}),
+          },
           deps
         ))
       return use(deps, { did, entryId })
@@ -583,7 +594,7 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
       let persona: VtiPersona
       try {
         persona = await vtaAgent.withAgentSession(agent, target.vtaDid, (client) =>
-          client.ensurePersona({ communityDid: vtcDid })
+          client.ensurePersona({ communityDid: vtcDid, forApp: true })
         )
       } catch (e) {
         throw new SignInError('mintFailed', e instanceof Error ? e.message : String(e))
@@ -600,6 +611,7 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
           contextId: persona.contextId,
           label: persona.label,
           source: 'thisPhone',
+          addedApp: true,
         },
         async () => undefined,
         `${KEYRING_SIGN_IN_SERVICE_LABEL} · ${vtcDid}`

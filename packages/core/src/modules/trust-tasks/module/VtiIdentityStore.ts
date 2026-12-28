@@ -66,6 +66,11 @@ export interface VtiManagerIdentity {
 export interface VtiPersona {
   /** The community this persona is presented to. */
   communityDid: string
+  /**
+   * Made for a sign-in app the person added on consent (§3.7), not for a community. It counts as a record of that app
+   * only while its sign-in entry is on the agent, and it has no mailbox to listen on.
+   */
+  forApp?: boolean
   /** The VTA that minted and holds it. */
   vtaDid: string
   /** The persona's `did:webvh`. */

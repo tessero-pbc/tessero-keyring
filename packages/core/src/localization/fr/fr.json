@@ -2925,11 +2925,29 @@
       "ReportedBy": "Indiqué par le service. {{appName}} ne peut pas le vérifier.",
       "Agent": "Agent"
     },
+    "App": {
+      "ConfirmBody": "Un site web demande à vous connecter avec une application que vous avez ajoutée. Rien n'est envoyé avant que vous continuiez.",
+      "HostLabel": "Adresse de l'application",
+      "Unverified": "Pas encore vérifiée. {{appName}} vérifie cette application une fois que vous continuez.",
+      "Claiming": "Contact de l'application…",
+      "ChooseTitle": "Se connecter avec quelle identité ?",
+      "ChooseBody": "Vous avez plusieurs identités pour cette application. Choisissez celle avec laquelle vous connecter.",
+      "ReportedBy": "Indiqué par l'application. {{appName}} ne peut pas le vérifier.",
+      "Identity": "Créée uniquement pour cette application",
+      "Failure": {
+        "noSignIn": "Cette application ne propose pas la connexion depuis votre portefeuille.",
+        "refused": "L'application n'a pas accepté cette connexion. Actualisez la page de connexion et réessayez.",
+        "badAnswer": "La réponse de l'application n'a pas pu être vérifiée : aucune connexion n'a été effectuée.",
+        "noVaultEntry": "Votre agent n'est pas configuré pour se connecter à cette application.",
+        "assertionMethodMissing": "Votre identité pour cette application ne peut pas encore approuver de connexions."
+      }
+    },
     "Failure": {
       "expired": "Ce code a expiré. Obtenez-en un nouveau.",
       "invalid": "Ce code ne peut pas être utilisé.",
       "update": "Ce code nécessite une version plus récente de l'application.",
       "unreachable": "Ce service est injoignable depuis votre portefeuille.",
+      "identityUnresolved": "Votre identité n'a pas pu être retrouvée : aucune connexion n'a été effectuée. Vérifiez votre connexion internet, puis actualisez la page de connexion et réessayez.",
       "notAMember": "Ce code de connexion vient d'une communauté que vous n'avez pas rejointe sur ce téléphone.",
       "noSignIn": "Cette communauté ne propose pas la connexion depuis l'application.",
       "alreadyClaimed": "Un autre appareil a déjà scanné ce code. Actualisez la page de connexion et scannez le nouveau code.",

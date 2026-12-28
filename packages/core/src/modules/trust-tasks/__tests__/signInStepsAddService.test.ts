@@ -66,7 +66,8 @@ const mockMint = jest.fn(async (options: unknown) => {
   const { communityDid } = options as { communityDid: string }
   const kept = (mockPersonas as { communityDid: string; did: string }[]).find((p) => p.communityDid === communityDid)
   if (kept) return kept
-  const persona = { vtaDid: AGENT, did: MINTED, contextId: 'ctx-1', label: 'keyring-x', communityDid }
+  const { forApp } = options as { forApp?: boolean }
+  const persona = { vtaDid: AGENT, did: MINTED, contextId: 'ctx-1', label: 'keyring-x', communityDid, forApp }
   mockPersonas.push({ ...persona, vtaKeyIds: {}, createdAt: '' })
   return persona
 })
@@ -307,6 +308,33 @@ describe('a sign-in service this phone has not met', () => {
     const [second] = (await steps.addService?.(SERVICE)) ?? []
     expect(second.did).toBe(identity.did)
     expect(mockPersonas.filter((p) => (p as { communityDid: string }).communityDid === SERVICE)).toHaveLength(1)
+  })
+
+  // VTI-LNK-101: the sign-in entry is the record of the app. The phone's persona for it is not one by itself.
+  it('once the entry is deleted from the agent the app is unmet again: nothing sent, the consent screen next', async () => {
+    await agentSignInSteps(agent as never).addService?.(SERVICE)
+    mockVault[AGENT] = []
+    mockEnsure.mockClear()
+    const steps = agentSignInSteps(agent as never)
+    expect(await steps.community(SERVICE)).toMatchObject({ member: false, identities: [] })
+    await expect(steps.claim(LINK)).rejects.toMatchObject({ reason: 'notAMember' })
+    expect(mockEnsure).not.toHaveBeenCalled()
+    expect(mockPost).not.toHaveBeenCalled()
+    // Added again on consent: the same identity, and the entry is made as an app's.
+    const [identity] = (await steps.addService?.(SERVICE)) ?? []
+    expect(identity).toMatchObject({ did: MINTED, addedApp: true })
+    expect(mockEnsure.mock.calls[0][1]).toMatchObject({ label: `Keyring sign-in service · ${SERVICE}` })
+    expect(mockEnsure.mock.calls[0][1]).not.toHaveProperty('onlyExisting')
+  })
+
+  it('an app identity with no entry in hand only looks for one: signing in never records the app again', async () => {
+    const steps = agentSignInSteps(agent as never)
+    await steps.addService?.(SERVICE)
+    mockEnsure.mockClear()
+    mockIdentify.mockResolvedValueOnce({})
+    const identity = { vtaDid: AGENT, did: MINTED, contextId: 'ctx-1', addedApp: true, source: 'thisPhone' }
+    await steps.identifyAndProve({ requestId: 'r', vtcDid: SERVICE } as never, '42', identity as never)
+    expect(mockEnsure.mock.calls[0][1]).toMatchObject({ onlyExisting: true })
   })
 
   describe('a joined community behaves exactly as before', () => {

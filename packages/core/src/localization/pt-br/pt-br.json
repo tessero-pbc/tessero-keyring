@@ -2841,11 +2841,29 @@
       "ReportedBy": "Informado pelo serviço. O {{appName}} não pode verificar isso.",
       "Agent": "Agente"
     },
+    "App": {
+      "ConfirmBody": "Um site está pedindo para conectar você com um app que você adicionou. Nada é enviado até você continuar.",
+      "HostLabel": "Endereço do app",
+      "Unverified": "Ainda não verificado. O {{appName}} verifica este app depois que você continuar.",
+      "Claiming": "Contatando o app…",
+      "ChooseTitle": "Entrar com qual identidade?",
+      "ChooseBody": "Você tem mais de uma identidade para este app. Escolha com qual entrar.",
+      "ReportedBy": "Informado pelo app. O {{appName}} não consegue verificar isso.",
+      "Identity": "Criada só para este app",
+      "Failure": {
+        "noSignIn": "Este app não oferece login pela sua carteira.",
+        "refused": "O app não aceitou este login. Atualize a página de login e tente de novo.",
+        "badAnswer": "Não foi possível verificar a resposta do app, então nada foi conectado.",
+        "noVaultEntry": "Seu agente não está configurado para entrar neste app.",
+        "assertionMethodMissing": "Sua identidade para este app ainda não pode aprovar logins."
+      }
+    },
     "Failure": {
       "expired": "Este código expirou. Obtenha um novo.",
       "invalid": "Este código não pode ser usado.",
       "update": "Este código precisa de uma versão mais nova do aplicativo.",
       "unreachable": "Este serviço não pode ser alcançado pela sua carteira.",
+      "identityUnresolved": "Não foi possível consultar sua identidade, então nada foi conectado. Verifique sua conexão, atualize a página de login e tente de novo.",
       "notAMember": "Este código de login é de uma comunidade em que você não entrou neste telefone.",
       "noSignIn": "Esta comunidade não oferece login pelo aplicativo.",
       "alreadyClaimed": "Outro dispositivo já escaneou este código. Atualize a página de login e escaneie o novo código.",

@@ -1265,6 +1265,51 @@ describe('1c. a sign-in app this phone has not met: checked, then added on Conti
     expect(again.checkService).not.toHaveBeenCalled()
   })
 
+  test('an added app is worded as an app, from confirm to review, and signs in as the identity made for it', async () => {
+    const steps = fakeSteps({
+      community: jest.fn(async () => ({ member: true, identities: [persona()] })),
+      identifyAndProve: jest.fn(async () => ({
+        ...proved,
+        persona: { did: persona().did, entryId: 'entry-new' },
+      })),
+    })
+    const tree = await show(steps)
+    expect(tree.getByText('SignIn.App.ConfirmBody')).toBeTruthy()
+    expect(tree.getByText('SignIn.App.HostLabel')).toBeTruthy()
+    expect(tree.queryByText('SignIn.CommunityLabel')).toBeNull()
+    expect(tree.queryByTestId(id(SignInIds.community))).toBeNull()
+    expect(tree.queryByText(/Community\.UnnamedRef/)).toBeNull()
+    await press(tree, SignInIds.continue)
+    await typeNumber(tree, '42')
+    await press(tree, SignInIds.numberContinue)
+    expect(tree.getByTestId(id(SignInIds.community))).toHaveTextContent(didDomainPath(VTC) as string)
+    expect(tree.getByText('SignIn.App.Identity')).toBeTruthy()
+    expect(tree.queryByText('Home agent')).toBeNull()
+    expect(tree.getByTestId(id(SignInIds.reportedBy))).toHaveTextContent('SignIn.App.ReportedBy')
+  })
+
+  test("an app's other refusals are the app's words", async () => {
+    const steps = fakeSteps({
+      community: jest.fn(async () => ({ member: true, identities: [persona()] })),
+      claim: jest.fn(async () => {
+        throw new SignInError('refused')
+      }),
+    })
+    const tree = await show(steps)
+    await press(tree, SignInIds.continue)
+    expect(message(tree)).toHaveTextContent('SignIn.App.Failure.refused')
+  })
+
+  test('an app has words in every language, none of them naming a community', () => {
+    type App = Record<string, unknown> & { Failure: Record<string, string> }
+    const apps = [en, fr, ptBr].map((lang) => (lang as unknown as { SignIn: { App: App } }).SignIn.App)
+    for (const app of apps) {
+      expect(Object.keys(app).sort()).toEqual(Object.keys(apps[0]).sort())
+      expect(Object.keys(app.Failure).sort()).toEqual(Object.keys(apps[0].Failure).sort())
+      expect(JSON.stringify(app)).not.toMatch(/communit|communaut|comunidad/i)
+    }
+  })
+
   test('a joined community behaves exactly as before: no unchecked screen, no check, no add', async () => {
     const steps = fakeSteps({ checkService: jest.fn(), addService: jest.fn() })
     const tree = await show(steps)

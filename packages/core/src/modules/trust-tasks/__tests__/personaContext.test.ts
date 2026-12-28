@@ -50,6 +50,23 @@ describe("a new persona's context on the agent", () => {
     expect(mint).toHaveBeenCalledWith(expect.objectContaining({ contextId: 'only-one' }))
   })
 
+  it("a sign-in app's persona is recorded as one, newly minted or already held", async () => {
+    const { vta, store } = client([{ id: 'vta' }])
+    expect(await vta.ensurePersona({ communityDid: COMMUNITY, label: 'x', forApp: true })).toMatchObject({
+      forApp: true,
+    })
+    expect(store.setPersona).toHaveBeenLastCalledWith(expect.objectContaining({ forApp: true }))
+
+    store.setPersona.mockClear()
+    jest.spyOn(vta as never, 'holdPersonaKeys').mockResolvedValue(undefined as never)
+    store.getPersona.mockResolvedValue({
+      did: 'did:webvh:kept',
+      kmsKeyIds: { signing: 's', keyAgreement: 'k' },
+    } as never)
+    await vta.ensurePersona({ communityDid: COMMUNITY, forApp: true })
+    expect(store.setPersona).toHaveBeenCalledWith(expect.objectContaining({ did: 'did:webvh:kept', forApp: true }))
+  })
+
   it('a persona already recorded keeps its context', async () => {
     const { vta, mint, store } = client([{ id: 'did-git-sign' }, { id: 'vta' }])
     store.getPersona.mockResolvedValue({

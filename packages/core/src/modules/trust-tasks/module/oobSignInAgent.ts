@@ -317,7 +317,10 @@ async function signedByAgent(
   if (jcsCanonicalize(rest) !== jcsCanonicalize(unsigned)) {
     throw new SignInError('badAnswer', 'the agent changed the document it signed')
   }
-  const personaDidDocument = await resolveOrUnreachable(deps, persona.did)
+  // The person's own DID: not finding it is not the service being out of reach.
+  const personaDidDocument = await resolveOrUnreachable(deps, persona.did).catch((e: SignInError) => {
+    throw e.reason === 'unreachable' ? new SignInError('identityUnresolved', e.detail) : e
+  })
   if (!(await proofVerifies(signed, persona.did, personaDidDocument, proofPurpose))) {
     // An agent from before sign-in signing (VTI #1997; vta-service 0.56.0,
     // VTI-Eucalyptus) serves this task but signs every document for
@@ -604,7 +607,7 @@ const isDidSelfIssued = (kind: unknown) => kind === DID_SELF_ISSUED || kind === 
  */
 export async function ensureSignInVaultEntry(
   vtcDid: string,
-  persona: { did: string; signingKeyId: string; contextId: string; label?: string },
+  persona: { did: string; signingKeyId: string; contextId: string; label?: string; onlyExisting?: boolean },
   deps: Pick<SignInAgentDeps, 'vta'>
 ): Promise<string> {
   try {
@@ -617,6 +620,7 @@ export async function ensureSignInVaultEntry(
         (entry.targets ?? []).some((target) => target.kind === 'did' && target.did === vtcDid)
     )
     if (found?.id) return found.id
+    if (persona.onlyExisting) throw new SignInError('noVaultEntry', 'the agent holds no entry for the service')
 
     let sealedSecret: VtaSealedSecret
     try {

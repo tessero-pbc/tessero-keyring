@@ -122,6 +122,7 @@ const LOGIN = 'login'
 /**
  * Why a sign-in could not go ahead, for a screen to word:
  *  - `expired`, `invalid`, `update`, `unreachable`: what the scanner says of the code;
+ *  - `identityUnresolved`: the person's own identity DID could not be resolved;
  *  - `notAMember`: the code is from a community this phone has not joined;
  *  - `noSignIn`: the community's DID document offers no sign-in endpoint;
  *  - `alreadyClaimed`: another phone took this code first;
@@ -159,6 +160,7 @@ export type SignInFailure =
   | 'invalid'
   | 'update'
   | 'unreachable'
+  | 'identityUnresolved'
   | 'notAMember'
   | 'noSignIn'
   | 'alreadyClaimed'
@@ -193,6 +195,8 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
   invalid: "This code can't be used.",
   update: 'This code needs a newer version of the app.',
   unreachable: "This service can't be reached from your wallet.",
+  identityUnresolved:
+    "Your identity couldn't be looked up, so nothing was signed in. Check your connection, then refresh the sign-in page and try again.",
   notAMember: "This sign-in code is from a community you haven't joined on this phone.",
   noSignIn: "This community doesn't offer sign-in from the app.",
   alreadyClaimed: 'Another device already scanned this code. Refresh the sign-in page and scan the new code.',

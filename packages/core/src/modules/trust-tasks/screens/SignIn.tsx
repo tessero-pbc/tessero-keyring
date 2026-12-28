@@ -86,7 +86,7 @@ export type SignInEnd =
    * `persona`: the identity made for an app added on consent (§3.7), shown with a refusal to copy. `appKept`: the app
    * and identity were kept, so a new code is all that is missing.
    */
-  | { kind: 'failed'; reason?: SignInEndReason; persona?: string; appKept?: boolean }
+  | { kind: 'failed'; reason?: SignInEndReason; persona?: string; appKept?: boolean; app?: boolean }
 
 type Step =
   /**
@@ -144,6 +144,15 @@ const OTHER_SCOPE = { full: 'SignIn.ScopeOther', short: 'SignIn.ScopeShortOther'
  */
 const DECISION_BAR_MAX_FONT_SCALE = 1.2
 
+/** The endings whose words name a community: an added app has its own. */
+const APP_FAILURES = new Set<SignInEndReason>([
+  'noSignIn',
+  'refused',
+  'badAnswer',
+  'noVaultEntry',
+  'assertionMethodMissing',
+])
+
 /** The words for an ending, as a localization key. */
 export function signInEndKey(end: SignInEnd): string {
   switch (end.kind) {
@@ -156,7 +165,9 @@ export function signInEndKey(end: SignInEnd): string {
     case 'noCode':
       return 'SignIn.NoCode'
     default:
-      return `SignIn.Failure.${end.reason ?? 'unknown'}`
+      return end.app && end.reason && APP_FAILURES.has(end.reason)
+        ? `SignIn.App.Failure.${end.reason}`
+        : `SignIn.Failure.${end.reason ?? 'unknown'}`
   }
 }
 
@@ -196,7 +207,9 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const [communityName, setCommunityName] = useState('')
   // The code is from the service that hosts agents this phone got there (IN-388): its words, not a community's.
   const [service, setService] = useState(false)
-  const word = (key: string) => (service ? `SignIn.Service.${key}` : `SignIn.${key}`)
+  // The code is from an app this phone added (§3.7): its words, not a community's.
+  const [app, setApp] = useState(false)
+  const word = (key: string) => (service ? `SignIn.Service.${key}` : app ? `SignIn.App.${key}` : `SignIn.${key}`)
   const [deadline, setDeadline] = useState<number | undefined>()
   // "Check and join" on a code from a community this phone has not joined (IN-406): idle, checking, not one, or
   // not checked (no answer in time: the offer stays, to try again).
@@ -242,6 +255,7 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
         reason,
         ...(kept && reason === 'appRefused' && chosen && chosen.source !== 'farm' ? { persona: chosen.did } : {}),
         ...(kept && (reason === 'expired' || reason === 'appRefused') ? { appKept: true } : {}),
+        ...(kept ? { app: true } : {}),
       })
     },
     [end]
@@ -261,8 +275,11 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
         // else its handle, with the DID behind Details (IN-249). A service
         // names itself only in its signed answer to the claim, so until then
         // it is its address.
-        const label = (farm ? didDomainPath(vtcDid) : name?.trim()) || unnamedCommunityLabel(vtcDid, t)
+        const added = identities.some((i) => i.source !== 'farm' && i.addedApp)
+        // An app publishes no name here: its address, never "no name published yet".
+        const label = (farm || added ? didDomainPath(vtcDid) : name?.trim()) || unnamedCommunityLabel(vtcDid, t)
         setService(Boolean(farm))
+        setApp(added)
         setCommunityName(label)
         identitiesRef.current = identities
         setStep((current) =>
@@ -372,6 +389,7 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
       const found = await steps.addService?.(vtcDid)
       if (!found?.length) throw new SignInError('noVaultEntry', 'the agent lists no entry for the service')
       addedRef.current = true
+      setApp(true)
       identitiesRef.current = found
       chosenRef.current = found[0]
       setCommunityName(didDomainPath(vtcDid) ?? unnamedCommunityLabel(vtcDid, t))
@@ -565,7 +583,7 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
                 </View>
               ) : service ? (
                 row(t('SignIn.Service.Label'), step.name, SignInIds.service)
-              ) : (
+              ) : app ? null : (
                 row(t('SignIn.CommunityLabel'), step.name, SignInIds.community)
               )}
               {/* Who the code says the community is, domain and path, from
