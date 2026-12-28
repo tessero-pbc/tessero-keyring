@@ -70,6 +70,14 @@ export const DID_SELF_ISSUED = 'did-self-issued'
 export const KEYRING_SIGN_IN_LABEL = 'Tessero Keyring sign-in'
 
 /**
+ * The label of an entry the person asked for by adding a sign-in service on the consent screen
+ * (`signInSteps.addService`): `Keyring sign-in service · <service DID>`. Deliberately not `KEYRING_SIGN_IN_LABEL`'s
+ * prefix: that one marks entries made for a persona this phone joined a community with, which are not offered when the
+ * persona is not on this phone. This one is the person's own record of a service, offered like any other record.
+ */
+export const KEYRING_SIGN_IN_SERVICE_LABEL = 'Keyring sign-in service'
+
+/**
  * How long the session the grant opens may last at most: the grant's notAfter. The VTC ends the session at the
  * earlier of this and its own refresh-token expiry (24 h by default), refreshing access silently until then, and a
  * 0.2 signing scope dies with it (maintainer, IN-280). 12 h, as the browser plugin grants; the approval screen says
@@ -309,7 +317,10 @@ async function signedByAgent(
   if (jcsCanonicalize(rest) !== jcsCanonicalize(unsigned)) {
     throw new SignInError('badAnswer', 'the agent changed the document it signed')
   }
-  const personaDidDocument = await resolveOrUnreachable(deps, persona.did)
+  // The person's own DID: not finding it is not the service being out of reach.
+  const personaDidDocument = await resolveOrUnreachable(deps, persona.did).catch((e: SignInError) => {
+    throw e.reason === 'unreachable' ? new SignInError('identityUnresolved', e.detail) : e
+  })
   if (!(await proofVerifies(signed, persona.did, personaDidDocument, proofPurpose))) {
     // An agent from before sign-in signing (VTI #1997; vta-service 0.56.0,
     // VTI-Eucalyptus) serves this task but signs every document for
@@ -596,7 +607,7 @@ const isDidSelfIssued = (kind: unknown) => kind === DID_SELF_ISSUED || kind === 
  */
 export async function ensureSignInVaultEntry(
   vtcDid: string,
-  persona: { did: string; signingKeyId: string; contextId: string; label?: string },
+  persona: { did: string; signingKeyId: string; contextId: string; label?: string; onlyExisting?: boolean },
   deps: Pick<SignInAgentDeps, 'vta'>
 ): Promise<string> {
   try {
@@ -609,6 +620,7 @@ export async function ensureSignInVaultEntry(
         (entry.targets ?? []).some((target) => target.kind === 'did' && target.did === vtcDid)
     )
     if (found?.id) return found.id
+    if (persona.onlyExisting) throw new SignInError('noVaultEntry', 'the agent holds no entry for the service')
 
     let sealedSecret: VtaSealedSecret
     try {

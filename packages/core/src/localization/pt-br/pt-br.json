@@ -2813,6 +2813,21 @@
     "JoinHint": "Se este código for de uma comunidade em que você gostaria de entrar, o {{appName}} pode verificar e entrar nela.",
     "CheckAndJoin": "Verificar e entrar",
     "NotJoinable": "Este código não é de uma comunidade em que você possa entrar aqui.",
+    "UncheckedTitle": "Um código de login de um app que você não usou",
+    "UncheckedFrom": "Ele diz ser de:",
+    "UncheckedNothing": "Nada foi verificado nem enviado ainda.",
+    "CheckIt": "Verificar",
+    "NotNow": "Agora não",
+    "CheckingApp": "Verificando o app…",
+    "NewAppTitle": "Entrar em um app novo?",
+    "NewAppLabel": "App",
+    "NewAppHosted": "Seu identificador está hospedado em {{host}}",
+    "NewAppBody": "Você nunca entrou aqui antes. Ele vai conhecer você por uma identidade criada só para ele.",
+    "Adding": "Criando sua identidade para este app…",
+    "AppKept": "O app e a identidade foram mantidos. Escaneie um novo código para tentar de novo.",
+    "RefusedIdentifier": "Seu identificador para este app",
+    "CopyIdentifier": "Copiar identificador",
+    "IdentifierCopied": "Copiado",
     "JoinUnchecked": "O {{appName}} não conseguiu verificar este código agora. Tente de novo.",
     "Service": {
       "ConfirmBody": "Um site está pedindo para você entrar com um dos seus agentes deste serviço. Nada é enviado até você continuar.",
@@ -2826,11 +2841,29 @@
       "ReportedBy": "Informado pelo serviço. O {{appName}} não pode verificar isso.",
       "Agent": "Agente"
     },
+    "App": {
+      "ConfirmBody": "Um site está pedindo para conectar você com um app que você adicionou. Nada é enviado até você continuar.",
+      "HostLabel": "Endereço do app",
+      "Unverified": "Ainda não verificado. O {{appName}} verifica este app depois que você continuar.",
+      "Claiming": "Contatando o app…",
+      "ChooseTitle": "Entrar com qual identidade?",
+      "ChooseBody": "Você tem mais de uma identidade para este app. Escolha com qual entrar.",
+      "ReportedBy": "Informado pelo app. O {{appName}} não consegue verificar isso.",
+      "Identity": "Criada só para este app",
+      "Failure": {
+        "noSignIn": "Este app não oferece login pela sua carteira.",
+        "refused": "O app não aceitou este login. Atualize a página de login e tente de novo.",
+        "badAnswer": "Não foi possível verificar a resposta do app, então nada foi conectado.",
+        "noVaultEntry": "Seu agente não está configurado para entrar neste app.",
+        "assertionMethodMissing": "Sua identidade para este app ainda não pode aprovar logins."
+      }
+    },
     "Failure": {
       "expired": "Este código expirou. Obtenha um novo.",
       "invalid": "Este código não pode ser usado.",
       "update": "Este código precisa de uma versão mais nova do aplicativo.",
       "unreachable": "Este serviço não pode ser alcançado pela sua carteira.",
+      "identityUnresolved": "Não foi possível consultar sua identidade, então nada foi conectado. Verifique sua conexão, atualize a página de login e tente de novo.",
       "notAMember": "Este código de login é de uma comunidade em que você não entrou neste telefone.",
       "noSignIn": "Esta comunidade não oferece login pelo aplicativo.",
       "alreadyClaimed": "Outro dispositivo já escaneou este código. Atualize a página de login e escaneie o novo código.",
@@ -2855,6 +2888,9 @@
       "farmNotLinked": "Este serviço não reconhece esse agente como um que você obteve dele. Atualize a página de login, escaneie o novo código e escolha o agente que você obteve deste serviço. Se não tiver nenhum, obtenha um novo agente deste serviço ou faça login de outra forma.",
       "farmKeyMissing": "Este telefone não tem mais a chave com que obteve esse agente, então não pode fazer login com ele. Obtenha um novo agente deste serviço ou faça login de outra forma.",
       "contextMismatch": "O serviço não aceitou a aprovação deste login. Atualize a página de login e tente novamente.",
+      "appNotChecked": "Este app não pôde ser verificado, então ninguém entrou.",
+      "mintFailed": "Não foi possível criar uma identidade para este app, então nada foi adicionado.",
+      "appRefused": "Este app não deixou você entrar. Se ele só admite pessoas que conhece, envie este identificador a quem o administra.",
       "unknown": "Algo deu errado, então nada foi conectado. Atualize a página de login e tente novamente."
     }
   },

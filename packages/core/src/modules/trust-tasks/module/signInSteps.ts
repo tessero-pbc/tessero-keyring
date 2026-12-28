@@ -29,6 +29,7 @@ import {
   SignInError,
   type ClaimedSignIn,
   type SignInDeps,
+  type SignInDidDocument,
   type SignInFailure,
 } from './oobSignIn'
 import {
@@ -47,13 +48,15 @@ import {
   ensureSignInVaultEntry,
   identifyAndProve,
   KEYRING_SIGN_IN_LABEL,
+  KEYRING_SIGN_IN_SERVICE_LABEL,
   signInAgentDeps,
   signInFailureFromAgent,
   type ProvedSignIn as AgentProvedSignIn,
   type SignInAgentDeps,
 } from './oobSignInAgent'
 import { isAgentsOwnDid } from './agentOwnIdentity'
-import { classifyDid } from './classifyDid'
+import { classifyDid, classifyDidDocument, type ClassifiableDidDocument } from './classifyDid'
+import { checkedServiceOf, serviceHostProblem, type CheckedService } from './serviceCheck'
 import { communityNameIsStale, refreshPublishedName } from './communityNameRefresh'
 import { releaseWarn } from './releaseLog'
 import { readTrigger, triggerAction } from './triggerLink'
@@ -100,6 +103,8 @@ export type PersonaSignInIdentity = {
   endedAt?: string
   /** Its agent did not answer just now, so a sign-in through it may not reach it either. */
   agentSilent?: boolean
+  /** It was made for a sign-in service added on consent (§3.7), not for a community. */
+  addedApp?: boolean
 }
 
 /** Who a sign-in can be as: a persona, for a community; an agent claimed from it, for a Farm (`source: 'farm'`). */
@@ -135,6 +140,22 @@ export type SignInSteps = {
    * not be checked (its DID host did not answer in time, or the phone is offline), which is not a "no".
    */
   joinable?: (vtcDid: string) => Promise<boolean | undefined>
+  /**
+   * "Check it" (§3.7): for a code from a sender this phone has no record of, resolve and verify its DID document, from
+   * its DID host (nothing is sent to the sender), and say what it is. A sign-in service gives what the person is shown
+   * ({@link CheckedService}); a community, an agent or a sender that is neither is `notService` (the "join first"
+   * message stays). Throws a {@link SignInError} `appNotChecked` when the DID does not verify, the document lists no
+   * `https` sign-in portal or Trust Task endpoint, or a host breaks the host rules (VTI-LNK-060).
+   */
+  checkService?: (vtcDid: string) => Promise<({ kind: 'service' } & CheckedService) | { kind: 'notService' }>
+  /**
+   * "Continue" on a checked service (§3.7): check it again (what was shown may be stale), make the persona that is the
+   * identity made only for it, in the person's agent, and add the service to this phone's records (the persona's
+   * sign-in vault entry). Resolves with the identities now found for it, to go on with the claim. Throws
+   * `mintFailed` when the persona could not be made (nothing is recorded), `appNotChecked` as `checkService`, or an
+   * agent failure of the entry. Only ever called after the person's Continue.
+   */
+  addService?: (vtcDid: string) => Promise<PersonaSignInIdentity[]>
 }
 
 /** How long "Check and join" waits on the sender's DID host before saying the code can't be joined here. */
@@ -185,6 +206,10 @@ const isDidSelfIssued = (kind: unknown) => kind === 'did-self-issued' || kind ==
 const keyringMade = (e: VtaVaultEntry) =>
   typeof e.label === 'string' && e.label.startsWith(`${KEYRING_SIGN_IN_LABEL} · `)
 
+/** An entry made when a sign-in service was added on consent (its label says so). */
+const isAppEntry = (e: VtaVaultEntry | undefined) =>
+  typeof e?.label === 'string' && e.label.startsWith(`${KEYRING_SIGN_IN_SERVICE_LABEL} · `)
+
 /** Why each agent's entries were or were not offered, for the device log. */
 export type SignInIdentityCounts = Record<string, { listed: number; matched: number; keyringMadeDropped: number }>
 
@@ -195,6 +220,9 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
  * self-issued vault entries whose targets name the community, matched here as
  * the browser plugin matches them (VTI-LNK-073). `entries` is undefined for an
  * agent that could not be asked: its personas on this phone still count.
+ *
+ * An app's persona ({@link VtiPersona.forApp}) is a record of the app only while its sign-in entry is: with the entry
+ * gone from an agent that answered, the app is one the phone has not met, and is asked about again (VTI-LNK-101).
  *
  * One identity per persona: a persona this phone joined with and its own
  * sign-in entry are the same one. An entry Tessero Keyring made for a persona this
@@ -213,7 +241,7 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
 export function signInIdentitiesFrom(
   vtcDid: string,
   agents: { vtaDid: string; name: string; current: boolean }[],
-  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label'>[],
+  personas: Pick<VtiPersona, 'communityDid' | 'vtaDid' | 'did' | 'contextId' | 'label' | 'forApp'>[],
   entries: Record<string, VtaVaultEntry[] | undefined>,
   counts?: SignInIdentityCounts
 ): PersonaSignInIdentity[] {
@@ -230,6 +258,7 @@ export function signInIdentitiesFrom(
     const held = { vtaDid: a.vtaDid, agentName: a.name, current: a.current }
     for (const p of personas.filter((p) => p.communityDid === vtcDid && p.vtaDid === a.vtaDid)) {
       const entry = forCommunity.find((e) => e.principalDid === p.did)
+      if (p.forApp && !entry && entries[a.vtaDid]) continue
       found.push({
         ...held,
         did: p.did,
@@ -237,6 +266,7 @@ export function signInIdentitiesFrom(
         entryId: entry?.id,
         label: p.label,
         source: 'thisPhone',
+        ...(p.forApp || isAppEntry(entry) ? { addedApp: true } : {}),
       })
     }
     let dropped = 0
@@ -254,6 +284,7 @@ export function signInIdentitiesFrom(
         entryId: e.id,
         label: e.label?.includes(vtcDid) ? undefined : e.label,
         source: 'agent',
+        ...(isAppEntry(e) ? { addedApp: true } : {}),
       })
     }
     if (counts)
@@ -357,7 +388,9 @@ async function withMember<T>(
   agent: Agent,
   vtcDid: string,
   identity: PersonaSignInIdentity,
-  use: (deps: SignInAgentDeps, persona: { did: string; entryId: string }) => Promise<T>
+  use: (deps: SignInAgentDeps, persona: { did: string; entryId: string }) => Promise<T>,
+  /** The label a new entry is made with, when it is not Keyring's own sign-in label. */
+  label?: string
 ): Promise<T> {
   const asMember = (error: unknown): never => {
     if (error instanceof SignInError) throw error
@@ -372,7 +405,18 @@ async function withMember<T>(
       // The key as the persona's DID document names it: the form the live entry was proven with (findings G-section).
       const entryId =
         identity.entryId ??
-        (await ensureSignInVaultEntry(vtcDid, { did, contextId, signingKeyId: `${did}#key-0` }, deps))
+        (await ensureSignInVaultEntry(
+          vtcDid,
+          {
+            did,
+            contextId,
+            signingKeyId: `${did}#key-0`,
+            ...(label ? { label } : {}),
+            // An app's entry is its record: only adding the app makes it (the call that names its label).
+            ...(identity.addedApp && !label ? { onlyExisting: true } : {}),
+          },
+          deps
+        ))
       return use(deps, { did, entryId })
     })
     .catch(asMember)
@@ -433,14 +477,26 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
     const olderAgents = !member && (await mayHoldOlderAgent(vtcDid))
     return { ...recorded, member, identities: found, ...(olderAgents ? { olderAgents } : {}) }
   }
+  // A sender that is not a community or an agent is a sign-in service (§3.7): its hosts must meet VTI-LNK-060 before
+  // the claim posts to it, whatever was shown when it was added. A community is read as before.
+  const serviceAwareResolver = async (did: string): Promise<SignInDidDocument> => {
+    const document = await agentDidResolver(agent)(did)
+    if (document.id !== did) return document
+    const kind = classifyDidDocument(document as ClassifiableDidDocument, did).kind
+    if (kind === 'community' || kind === 'agent' || kind === 'ambiguous') return document
+    const problem = serviceHostProblem(did, document)
+    if (problem) throw new SignInError('appNotChecked', problem)
+    return document
+  }
   const claimDeps: SignInDeps = {
-    resolveDid: agentDidResolver(agent),
+    resolveDid: serviceAwareResolver,
     post: httpsPost,
     isKnownCommunity: async (vtcDid) => (await community(vtcDid)).member,
   }
   // A Farm's claim is sent with its retries; a community's once, as before.
   const farmClaimDeps: SignInDeps = {
     ...claimDeps,
+    resolveDid: agentDidResolver(agent),
     send: (base, make) => sendToFarm({ post: httpsPost }, base, make),
   }
   const farmDeps = (identity: FarmSignInIdentity): FarmSignInDeps => ({
@@ -457,6 +513,25 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
     const chosen = persona ?? (await identitiesFor(vtcDid))[0]
     if (!chosen) throw new SignInError('notAMember', 'no linked agent holds a persona for the community')
     return chosen
+  }
+  // A sender's DID document, verified, read for "Check it" and again for Continue. Never sends anything to the sender.
+  const readService = async (
+    vtcDid: string
+  ): Promise<({ kind: 'service' } & CheckedService) | { kind: 'notService' }> => {
+    let document: SignInDidDocument
+    try {
+      document = await agentDidResolver(agent)(vtcDid)
+    } catch (e) {
+      throw new SignInError('appNotChecked', e instanceof Error ? e.message : String(e))
+    }
+    if (document.id !== vtcDid) throw new SignInError('appNotChecked', 'the DID document is for another DID')
+    const kind = classifyDidDocument(document as ClassifiableDidDocument, vtcDid).kind
+    // A community, an agent or both are joined or linked, not added here.
+    if (kind === 'community' || kind === 'agent' || kind === 'ambiguous') return { kind: 'notService' }
+    const problem = serviceHostProblem(vtcDid, document)
+    const checked = problem ? undefined : checkedServiceOf(vtcDid, document)
+    if (!checked) throw new SignInError('appNotChecked', problem ?? 'no sign-in portal')
+    return { kind: 'service', ...checked }
   }
   let member: { vtcDid: string; identity: PersonaSignInIdentity } | undefined
   return {
@@ -479,7 +554,13 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
       member = { vtcDid: claimed.vtcDid, identity: chosen }
       return withMember(agent, claimed.vtcDid, chosen, (deps, persona) =>
         identifyAndProve(claimed, enteredNumber, { ...deps, persona })
-      )
+      ).catch((e) => {
+        // An added app that refuses the identity (§3.7): the wallet cannot tell "not on the list" from another refusal.
+        if (chosen.addedApp && e instanceof SignInError && e.reason === 'refused') {
+          throw new SignInError('appRefused', e.detail, { responded: e.responded })
+        }
+        throw e
+      })
     },
     approve: async (proved) => {
       const vtcDid = proved.claimed.vtcDid
@@ -498,10 +579,46 @@ export function agentSignInSteps(agent: Agent): SignInSteps {
       })
     },
     cancel: (claimed) => cancelSignIn(claimed, claimDeps),
-    // The one network touch for an unknown sender, and only once the person has tapped: its DID document, from its
-    // DID host. Nothing goes to the community itself, and the scanned request is never claimed; joining (VtiJoin)
-    // is what first asks the community anything. A host that answered decides it (a community, or not one: none
-    // found, not a DID); one that did not answer in time leaves it unchecked, so the person can try again.
+    // "Check it" (§3.7): the one network touch for an unknown sender, once the person has tapped. Its DID document, from
+    // its DID host, and nothing sent to the sender.
+    checkService: (vtcDid) => readService(vtcDid),
+    addService: async (vtcDid) => {
+      // Read again: the document may have changed since the person was shown it. Nothing is made if it fails now.
+      const checked = await readService(vtcDid)
+      if (checked.kind !== 'service') throw new SignInError('noSignIn', checked.kind)
+      const agents = (await linkedAgents()) ?? []
+      const target = agents.find((a) => a.current) ?? agents[0]
+      if (!target) throw new SignInError('mintFailed', 'no linked agent to make the identity in')
+      // The identity made only for this app: a persona in the person's agent, kept per agent and service like a joined
+      // community's (the same call). A persona already made for it (an earlier try) is reused, never made twice.
+      let persona: VtiPersona
+      try {
+        persona = await vtaAgent.withAgentSession(agent, target.vtaDid, (client) =>
+          client.ensurePersona({ communityDid: vtcDid, forApp: true })
+        )
+      } catch (e) {
+        throw new SignInError('mintFailed', e instanceof Error ? e.message : String(e))
+      }
+      // The record: the persona's sign-in entry for the service, on its own agent.
+      await withMember(
+        agent,
+        vtcDid,
+        {
+          vtaDid: target.vtaDid,
+          agentName: target.name,
+          current: target.current,
+          did: persona.did,
+          contextId: persona.contextId,
+          label: persona.label,
+          source: 'thisPhone',
+          addedApp: true,
+        },
+        async () => undefined,
+        `${KEYRING_SIGN_IN_SERVICE_LABEL} · ${vtcDid}`
+      )
+      identities.delete(vtcDid)
+      return identitiesFor(vtcDid)
+    },
     joinable: async (vtcDid) => {
       const kind = await classifyDid(agent, vtcDid, { timeoutMs: JOINABLE_WAIT_MS }).catch(() => undefined)
       if (!kind || (kind.kind === 'unresolvable' && kind.reason === 'offline')) return undefined

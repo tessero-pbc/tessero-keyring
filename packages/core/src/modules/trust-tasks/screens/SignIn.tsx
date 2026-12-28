@@ -35,6 +35,7 @@
  *
  * @module trust-tasks/screens/SignIn
  */
+import Clipboard from '@react-native-clipboard/clipboard'
 import { useAgent } from '@bifold/react-hooks'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -51,7 +52,7 @@ import { useTheme } from '../../../contexts/theme'
 import { registerOtaApplyBlocker } from '../../../utils/otaApply'
 import { Screens, type MyAgentStackParams } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
-import type { ClaimedSignIn } from '../module/oobSignIn'
+import { SignInError, type ClaimedSignIn } from '../module/oobSignIn'
 import { GRANT_LIFETIME_SECONDS } from '../module/oobSignInAgent'
 import {
   agentSignInSteps,
@@ -63,6 +64,7 @@ import {
   type SignInIdentity,
   type SignInSteps,
 } from '../module/signInSteps'
+import type { CheckedService } from '../module/serviceCheck'
 import { communityTarget } from '../module/vtiCommunityLink'
 
 import { didDomainPath, unnamedCommunityLabel } from './communityName'
@@ -80,7 +82,11 @@ export type SignInEnd =
   | { kind: 'declined' }
   | { kind: 'timedOut' }
   | { kind: 'noCode' }
-  | { kind: 'failed'; reason?: SignInEndReason }
+  /**
+   * `persona`: the identity made for an app added on consent (§3.7), shown with a refusal to copy. `appKept`: the app
+   * and identity were kept, so a new code is all that is missing.
+   */
+  | { kind: 'failed'; reason?: SignInEndReason; persona?: string; appKept?: boolean; app?: boolean }
 
 type Step =
   /**
@@ -91,6 +97,17 @@ type Step =
   /** `olderAgents`: the phone holds an agent that kept no sign-in key for its host, which cannot sign in there yet. */
   /** `name`: only a name on record. A sender with none is shown by its address: nothing was looked up (VTI-LNK-050). */
   | { kind: 'notMember'; name?: string; vtcDid: string; olderAgents?: boolean }
+  /**
+   * A code from a sender this phone has no record of (§3.7). Nothing has been fetched or sent: "Check it" resolves its
+   * DID, "Not now" ends here.
+   */
+  | { kind: 'unchecked'; vtcDid: string; name?: string; olderAgents?: boolean }
+  /** Checking it: the sender's DID document is read and verified. Nothing is sent to it. */
+  | { kind: 'checkingApp' }
+  /** A checked sign-in service the person has not signed in to before: Continue makes the identity and adds it. */
+  | { kind: 'newApp'; vtcDid: string; checked: CheckedService }
+  /** Continue: the identity is made and the app added; then the claim. */
+  | { kind: 'adding' }
   | { kind: 'choose'; identities: SignInIdentity[] }
   | { kind: 'claiming' }
   | { kind: 'number'; claimed: ClaimedSignIn }
@@ -107,7 +124,7 @@ const WATCHED: Step['kind'][] = ['number', 'checking', 'review']
  * Steps of a request under way: from Continue to its end. An update must not reload the app over one (the
  * claim, the number and the answer live only in this screen), so it holds the update back while it lasts.
  */
-const IN_REQUEST: Step['kind'][] = ['claiming', 'number', 'checking', 'review', 'approving', 'declining']
+const IN_REQUEST: Step['kind'][] = ['adding', 'claiming', 'number', 'checking', 'review', 'approving', 'declining']
 
 /**
  * What a browser may sign as the person, in words, by the task family a community offers (`signingScope`): the short
@@ -127,6 +144,15 @@ const OTHER_SCOPE = { full: 'SignIn.ScopeOther', short: 'SignIn.ScopeShortOther'
  */
 const DECISION_BAR_MAX_FONT_SCALE = 1.2
 
+/** The endings whose words name a community: an added app has its own. */
+const APP_FAILURES = new Set<SignInEndReason>([
+  'noSignIn',
+  'refused',
+  'badAnswer',
+  'noVaultEntry',
+  'assertionMethodMissing',
+])
+
 /** The words for an ending, as a localization key. */
 export function signInEndKey(end: SignInEnd): string {
   switch (end.kind) {
@@ -139,7 +165,9 @@ export function signInEndKey(end: SignInEnd): string {
     case 'noCode':
       return 'SignIn.NoCode'
     default:
-      return `SignIn.Failure.${end.reason ?? 'unknown'}`
+      return end.app && end.reason && APP_FAILURES.has(end.reason)
+        ? `SignIn.App.Failure.${end.reason}`
+        : `SignIn.Failure.${end.reason ?? 'unknown'}`
   }
 }
 
@@ -179,11 +207,15 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const [communityName, setCommunityName] = useState('')
   // The code is from the service that hosts agents this phone got there (IN-388): its words, not a community's.
   const [service, setService] = useState(false)
-  const word = (key: string) => (service ? `SignIn.Service.${key}` : `SignIn.${key}`)
+  // The code is from an app this phone added (§3.7): its words, not a community's.
+  const [app, setApp] = useState(false)
+  const word = (key: string) => (service ? `SignIn.Service.${key}` : app ? `SignIn.App.${key}` : `SignIn.${key}`)
   const [deadline, setDeadline] = useState<number | undefined>()
   // "Check and join" on a code from a community this phone has not joined (IN-406): idle, checking, not one, or
   // not checked (no answer in time: the offer stays, to try again).
   const [joinCheck, setJoinCheck] = useState<'idle' | 'checking' | 'notJoinable' | 'unchecked'>('idle')
+  // The identifier of an app's refusal was copied.
+  const [copied, setCopied] = useState(false)
   // The review's two Details: who is signing in, and all the browser may do.
   const [identityOpen, setIdentityOpen] = useState(false)
   const [scopeOpen, setScopeOpen] = useState(false)
@@ -194,6 +226,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const chosenRef = useRef<SignInIdentity | undefined>(undefined)
   // Everyone the phone could sign in as, kept for the review to name who the community identified.
   const identitiesRef = useRef<SignInIdentity[]>([])
+  // The service was added on consent in this screen: an end then keeps the app and its identity (§3.7).
+  const addedRef = useRef(false)
   const approveStarted = useRef(false)
   const endedRef = useRef(first.kind === 'ended')
   const stepsRef = useRef(steps)
@@ -212,7 +246,17 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   const fail = useCallback(
     (error: unknown) => {
       if (endedRef.current) return
-      end({ kind: 'failed', reason: signInEndedBy(error) })
+      const reason = signInEndedBy(error)
+      const kept = addedRef.current || identitiesRef.current.some((i) => i.source !== 'farm' && i.addedApp)
+      const chosen = chosenRef.current ?? identitiesRef.current[0]
+      // An app's refusal, or a code that ran out after it was added: the app and identity are kept for the next try.
+      end({
+        kind: 'failed',
+        reason,
+        ...(kept && reason === 'appRefused' && chosen && chosen.source !== 'farm' ? { persona: chosen.did } : {}),
+        ...(kept && (reason === 'expired' || reason === 'appRefused') ? { appKept: true } : {}),
+        ...(kept ? { app: true } : {}),
+      })
     },
     [end]
   )
@@ -231,8 +275,11 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
         // else its handle, with the DID behind Details (IN-249). A service
         // names itself only in its signed answer to the claim, so until then
         // it is its address.
-        const label = (farm ? didDomainPath(vtcDid) : name?.trim()) || unnamedCommunityLabel(vtcDid, t)
+        const added = identities.some((i) => i.source !== 'farm' && i.addedApp)
+        // An app publishes no name here: its address, never "no name published yet".
+        const label = (farm || added ? didDomainPath(vtcDid) : name?.trim()) || unnamedCommunityLabel(vtcDid, t)
         setService(Boolean(farm))
+        setApp(added)
         setCommunityName(label)
         identitiesRef.current = identities
         setStep((current) =>
@@ -241,7 +288,8 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
             : member
               ? { ...current, name: label, identities }
               : {
-                  kind: 'notMember',
+                  // A sender with no record: nothing is fetched or sent until "Check it" (§3.7).
+                  kind: stepsRef.current.checkService ? 'unchecked' : 'notMember',
                   ...(name?.trim() ? { name: name.trim() } : {}),
                   vtcDid,
                   ...(olderAgents ? { olderAgents } : {}),
@@ -304,6 +352,48 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
       setDeadline(claimed.decisionDeadline)
       setClock(now())
       advance({ kind: 'number', claimed })
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  /** "Check it": the sender's DID is resolved and verified, and the person is shown what it is. Nothing is sent to it. */
+  const onCheck = async (current: { vtcDid: string; name?: string; olderAgents?: boolean }) => {
+    setStep({ kind: 'checkingApp' })
+    try {
+      const checked = await stepsRef.current.checkService?.(current.vtcDid)
+      if (!checked) throw new SignInError('appNotChecked', 'this build cannot check an app')
+      advance(
+        checked.kind === 'service'
+          ? { kind: 'newApp', vtcDid: current.vtcDid, checked }
+          : {
+              // A community (or an agent): the "join first" message, after "Check it".
+              kind: 'notMember',
+              vtcDid: current.vtcDid,
+              ...(current.name ? { name: current.name } : {}),
+              ...(current.olderAgents ? { olderAgents: true } : {}),
+            }
+      )
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  /**
+   * "Continue" on a new app: its identity is made and it is added to the phone's records, and only then is the code
+   * claimed. A failure says why and adds nothing; a code that ran out meanwhile keeps the app and identity.
+   */
+  const onAdd = async (vtcDid: string) => {
+    setStep({ kind: 'adding' })
+    try {
+      const found = await steps.addService?.(vtcDid)
+      if (!found?.length) throw new SignInError('noVaultEntry', 'the agent lists no entry for the service')
+      addedRef.current = true
+      setApp(true)
+      identitiesRef.current = found
+      chosenRef.current = found[0]
+      setCommunityName(didDomainPath(vtcDid) ?? unnamedCommunityLabel(vtcDid, t))
+      await onContinue(found)
     } catch (e) {
       fail(e)
     }
@@ -493,7 +583,7 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
                 </View>
               ) : service ? (
                 row(t('SignIn.Service.Label'), step.name, SignInIds.service)
-              ) : (
+              ) : app ? null : (
                 row(t('SignIn.CommunityLabel'), step.name, SignInIds.community)
               )}
               {/* Who the code says the community is, domain and path, from
@@ -582,6 +672,77 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
             />
           </View>
         )
+      case 'unchecked':
+        return (
+          <View style={{ gap: 16 }} testID={id(SignInIds.unchecked)}>
+            <ThemedText variant="headingThree" accessibilityRole="header">
+              {t('SignIn.UncheckedTitle')}
+            </ThemedText>
+            <ThemedText>{t('SignIn.UncheckedFrom')}</ThemedText>
+            <View style={styles.card}>
+              {row(t('SignIn.HostLabel'), didDomainPath(step.vtcDid) ?? t('SignIn.NoDomain'), SignInIds.host)}
+            </View>
+            <ThemedText style={styles.muted} testID={id(SignInIds.uncheckedNothing)}>
+              {t('SignIn.UncheckedNothing')}
+            </ThemedText>
+            <View style={styles.actions}>
+              <Button
+                title={t('SignIn.CheckIt')}
+                buttonType={ButtonType.Primary}
+                onPress={() => void onCheck(step)}
+                testID={id(SignInIds.checkIt)}
+              />
+              <Button
+                title={t('SignIn.NotNow')}
+                buttonType={ButtonType.Secondary}
+                onPress={onClose}
+                testID={id(SignInIds.notNow)}
+              />
+            </View>
+          </View>
+        )
+      case 'checkingApp':
+        return busyNote(t('SignIn.CheckingApp'), SignInIds.checkingApp)
+      case 'newApp': {
+        const { checked, vtcDid } = step
+        const portal = `${checked.portalHost}${checked.portalPath}`
+        return (
+          <View style={{ gap: 16 }} testID={id(SignInIds.newApp)}>
+            <ThemedText variant="headingThree" accessibilityRole="header">
+              {t('SignIn.NewAppTitle')}
+            </ThemedText>
+            <View style={styles.card}>
+              {row(t('SignIn.NewAppLabel'), portal, SignInIds.host)}
+              {checked.identifierHostPath !== checked.portalHost ? (
+                <ThemedText style={styles.muted} testID={id(SignInIds.hostedAt)}>
+                  {t('SignIn.NewAppHosted', {
+                    host: checked.identifierHostPath,
+                    interpolation: { escapeValue: false },
+                  })}
+                </ThemedText>
+              ) : null}
+              <DidDetails did={vtcDid} testIdStem={SignInIds.communityDid} />
+            </View>
+            <ThemedText>{t('SignIn.NewAppBody')}</ThemedText>
+            <View style={styles.actions}>
+              <Button
+                title={t('SignIn.Continue')}
+                buttonType={ButtonType.Primary}
+                onPress={() => void onAdd(vtcDid)}
+                testID={id(SignInIds.newAppContinue)}
+              />
+              <Button
+                title={t('SignIn.NotNow')}
+                buttonType={ButtonType.Secondary}
+                onPress={onClose}
+                testID={id(SignInIds.notNow)}
+              />
+            </View>
+          </View>
+        )
+      }
+      case 'adding':
+        return busyNote(t('SignIn.Adding'), SignInIds.adding)
       case 'choose':
         return (
           <View style={{ gap: 14 }} testID={id(SignInIds.choose)}>
@@ -764,6 +925,28 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
               {t(ok ? 'SignIn.SignedInTitle' : 'SignIn.NotSignedIn')}
             </ThemedText>
             <ThemedText testID={id(SignInIds.resultMessage)}>{t(signInEndKey(step.end))}</ThemedText>
+            {step.end.kind === 'failed' && step.end.persona ? (
+              <View style={styles.card}>
+                <ThemedText style={styles.muted}>{t('SignIn.RefusedIdentifier')}</ThemedText>
+                <ThemedText style={styles.mono} selectable testID={id(SignInIds.refusedIdentifier)}>
+                  {step.end.persona}
+                </ThemedText>
+                <Button
+                  title={t(copied ? 'SignIn.IdentifierCopied' : 'SignIn.CopyIdentifier')}
+                  buttonType={ButtonType.Secondary}
+                  onPress={() => {
+                    Clipboard.setString((step.end as { persona: string }).persona)
+                    setCopied(true)
+                  }}
+                  testID={id(SignInIds.copyIdentifier)}
+                />
+              </View>
+            ) : null}
+            {step.end.kind === 'failed' && step.end.appKept ? (
+              <ThemedText style={styles.muted} testID={id(SignInIds.appKept)}>
+                {t('SignIn.AppKept')}
+              </ThemedText>
+            ) : null}
             <Button
               title={t('SignIn.Done')}
               buttonType={ButtonType.Primary}

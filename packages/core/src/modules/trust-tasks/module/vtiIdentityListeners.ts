@@ -107,7 +107,7 @@ export type ListenerFactory = (persona: VtiPersona) => Promise<ListenerSession>
 
 /**
  * Which identities get a listener: every identity of this phone with a
- * borrowed key-agreement key, for the linked agent, except the one the shared
+ * borrowed key-agreement key, for the linked agent, except a sign-in app's, the one the shared
  * session is signed in as or signing in as, and never the agent's own DID
  * (agentOwnIdentity).
  */
@@ -121,6 +121,8 @@ export function listenerTargets(
     (p) =>
       p.vtaDid === vtaDid &&
       !isAgentsOwnPersona(p) &&
+      // An app's identity is used over HTTPS only: nothing is sent to it.
+      !p.forApp &&
       Boolean(p.kmsKeyIds?.keyAgreement) &&
       p.did !== shared.did &&
       p.did !== shared.signingInAs
@@ -335,7 +337,7 @@ export function startIdentityListeners(agent: Agent, options: IdentityListenersO
     const vtaDid = vtaDidNow()
     sayStates(
       all
-        .filter((p) => p.vtaDid === vtaDid && !isAgentsOwnPersona(p))
+        .filter((p) => p.vtaDid === vtaDid && !p.forApp && !isAgentsOwnPersona(p))
         .map((p) => {
           const entry = running.get(p.did)
           const failed = failures.get(p.did)

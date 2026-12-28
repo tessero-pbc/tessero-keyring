@@ -459,6 +459,19 @@ describe('identify and prove', () => {
     }
   )
 
+  it("says it is the person's own identity that could not be looked up, not the service", async () => {
+    const community = fakeCommunity()
+    const deps = depsWith(community, fakeVta(), {
+      resolveDid: jest.fn(async (did: string) => {
+        if (did === VTC) return vtcDocument
+        throw new Error('timeout')
+      }),
+    })
+    const error = await failureOf(identifyAndProve(claimedSignIn(), MATCH, deps))
+    expect(error.reason).toBe('identityUnresolved')
+    expect(community.post).not.toHaveBeenCalled()
+  })
+
   it('does not start after the decision deadline', async () => {
     const vtaFake = fakeVta()
     const deps = depsWith(undefined, vtaFake, { now: () => NOW + 121 })

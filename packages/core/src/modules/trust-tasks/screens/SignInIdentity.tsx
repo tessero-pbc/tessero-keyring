@@ -39,6 +39,10 @@ export function identityName(identity: PersonaSignInIdentity): string {
   return name ? `${name} · ${identity.agentName}` : identity.agentName
 }
 
+/** The name shown: an app's identity is said to be that, not named by the agent holding it. */
+const shownName = (identity: PersonaSignInIdentity, t: TFunction): string =>
+  identity.addedApp ? t('SignIn.App.Identity') : identityName(identity)
+
 /** The line under the name, and whether it warns that this identity will likely not sign in. */
 export function identityLine(identity: PersonaSignInIdentity, t: TFunction): { words: string; warns: boolean } {
   if (identity.agentSilent) return { words: t('SignIn.ChooseAgentSilent'), warns: true }
@@ -48,6 +52,7 @@ export function identityLine(identity: PersonaSignInIdentity, t: TFunction): { w
   if (identity.memberSince) {
     return { words: t('MyAgent.MemberSince', { date: localDate(identity.memberSince) }), warns: false }
   }
+  if (identity.addedApp) return { words: identityName(identity), warns: false }
   return {
     words: t(identity.source === 'thisPhone' ? 'SignIn.ChooseFromPhone' : 'SignIn.ChooseFromAgent'),
     warns: false,
@@ -60,7 +65,7 @@ const whereHeld = (identity: PersonaSignInIdentity, t: TFunction): string =>
 /** The block as one spoken label, for the row that holds it. */
 export function identityLabel(identity: PersonaSignInIdentity, t: TFunction): string {
   const role = identity.role ? [roleWords(identity.role, t)] : []
-  return [identityName(identity), whereHeld(identity, t), ...role, identityLine(identity, t).words].join(', ')
+  return [shownName(identity, t), whereHeld(identity, t), ...role, identityLine(identity, t).words].join(', ')
 }
 
 export interface SignInIdentityBlockProps {
@@ -111,7 +116,7 @@ export const SignInIdentityBlock: React.FC<SignInIdentityBlockProps> = ({ identi
         />
       </View>
       <View style={styles.words}>
-        <ThemedText variant="bold">{identityName(identity)}</ThemedText>
+        <ThemedText variant="bold">{shownName(identity, t)}</ThemedText>
         <View style={styles.chips}>
           <View style={[styles.chip, identity.current ? styles.heldHere : styles.heldThere]}>
             <ThemedText style={identity.current ? styles.chipOnPrimary : styles.chipThere} testID={agentTestID}>
