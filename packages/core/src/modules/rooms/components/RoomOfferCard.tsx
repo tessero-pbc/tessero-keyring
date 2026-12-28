@@ -18,9 +18,10 @@ import { useRoomOffersWaiting } from '../useRoomOffersCount'
 
 import { ROOM_MARK_FILL } from './RoomHeader'
 import { initialsOf } from './RoomIdentitySheet'
+import { BrandColors } from '../../../brand-tokens'
 
 /** The card's border: the brand's colour, lighter, as the community tag on a room's row. */
-const CARD_BORDER = '#B99BBA'
+const CARD_BORDER = BrandColors.textMuted
 const asWritten = { interpolation: { escapeValue: false } }
 
 export interface RoomOfferCardProps {

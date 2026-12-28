@@ -26,7 +26,7 @@ async function generateQRCodeDataUrl(url: string): Promise<string> {
 
 export async function generateInvitationPage(config: WebServerConfig): Promise<string> {
   const qrCodeDataUrl = await generateQRCodeDataUrl(config.invitationUrl)
-  const eventName = config.witnessService.config?.eventName || 'Keyring'
+  const eventName = config.witnessService.config?.eventName || 'Tessero Keyring'
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -35,6 +35,8 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${eventName}</title>
   <style>
+    /* Tessero brand colours and font, written out because this page cannot import the app's tokens.
+       Source of truth: docs/brand/README.md (ink #1E1A16, orange accent #E07B4C, IBM Plex Sans). */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
@@ -43,8 +45,8 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: #09465B;
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1E1A16;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -93,7 +95,7 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
     .accent-bar {
       width: 56px;
       height: 3px;
-      background: #6E121D;
+      background: #E07B4C;
       border-radius: 2px;
       margin-top: 2vh;
       flex-shrink: 0;
@@ -165,8 +167,8 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
     .copy-btn {
       font-size: 13px;
       font-weight: 600;
-      color: #FFFFFF;
-      background: #09465B;
+      color: #FAF7F2;
+      background: #1E1A16;
       border: 0;
       border-radius: 8px;
       padding: 9px 16px;
@@ -180,7 +182,7 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
 </head>
 <body>
   <div class="card">
-    <img src="/logo.png" alt="Applied Social Media Lab" class="logo" />
+    <img src="/logo.png" alt="Tessero Keyring" class="logo" />
     <img src="${qrCodeDataUrl}" alt="Scan to connect" class="qr-code" />
 
     <div class="copy-row">
@@ -222,7 +224,7 @@ export async function generateInvitationPage(config: WebServerConfig): Promise<s
         })
       })()
     </script>
-    <p class="subtitle">Scan with the Keyring to connect to the witness</p>
+    <p class="subtitle">Scan with the Tessero Keyring to connect to the witness</p>
     <div class="accent-bar"></div>
     <div class="button-row">
       <a href="/log" class="nav-button">📊 Activity Log</a>

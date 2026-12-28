@@ -236,7 +236,7 @@ try {
       ? `a wrong-secret ticket was refused: the request reads "${status}" ${secs} s after asking, and the applicant's agent logged vetting/request:invalidTicket`
       : `the request reads "${status || 'nothing'}" ${secs} s after asking with a wrong-secret ticket (expected "Refused"); refusal codes logged: ${codes.length ? codes.join(', ') : 'none'} (expected vetting/request:invalidTicket)`);
     if (control) throw new Error('HV_BAD_TICKET_CONTROL: stopping after the refusal row');
-  } else row('hv-refused-bad-ticket', 'SKIP', 'the openvtc TUI vetter: the refusal row is a Keyring vetter\'s');
+  } else row('hv-refused-bad-ticket', 'SKIP', 'the openvtc TUI vetter: the refusal row is a Tessero Keyring vetter\'s');
   await applicantRole.request(app, { ticketUri, via: 'field' });
   await applicantRole.awaitAccepted(app, {});
   if (vet) await vetterRole.awaitRequest(vet, {}); else await tui.roles.awaitRequest(tui);

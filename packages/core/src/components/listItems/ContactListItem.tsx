@@ -28,6 +28,7 @@ import { ToastType } from '../toast/BaseToast'
 import DeleteChatSheet from './DeleteChatSheet'
 import { rowPreview, rowTime } from './messagesListRow'
 import SwipeRow from './SwipeRow'
+import { BrandColors } from '../../brand-tokens'
 
 export interface ContactListItemProps {
   /**
@@ -46,7 +47,7 @@ export interface ContactListItemProps {
 const AVATAR_SIZE = 44
 const NAME_COLOR = '#010B13'
 const PREVIEW_COLOR = '#666666'
-const DIVIDER = '#E3DEE3'
+const DIVIDER = BrandColors.line
 
 /**
  * A Messages row (the Messages list redesign, L2): a 44 pt photo or initials on a muted tone; the name, with a timer

@@ -113,7 +113,7 @@ describe('vouching privately', () => {
     expect(seam.drawTokens).toHaveBeenCalled()
   })
 
-  it('enrolled: how many people they can vouch for, the next draw, and to keep opening Keyring', async () => {
+  it('enrolled: how many people they can vouch for, the next draw, and to keep opening Tessero Keyring', async () => {
     const seam = fakeSeam()
     const tree = await open(seam)
     expect(tree.getByTestId(id('HiddenVetterTokens'))).toHaveTextContent(/Vetting\.Vouch\.Tokens/)

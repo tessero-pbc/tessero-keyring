@@ -5,11 +5,11 @@
  * shown to the person.
  *
  * Ported from the reference rung that claims against a live community
- * (keyring-wallet `tsp-reference/ref-22-oob-claim`, 15/15) and the findings
+ * (openvti-keyring `tsp-reference/ref-22-oob-claim`, 15/15) and the findings
  * beside it (`docs/spikes/20261011-oob-sign-in-findings.md`, "The wallet's
  * flow", M1–M3, G3):
  *
- *  - only a community already in Keyring's records is acted for, and that is
+ *  - only a community already in Tessero Keyring's records is acted for, and that is
  *    checked before anything goes over the network;
  *  - the community's endpoints (`TrustTaskHTTPS`, `SignInPortal`) come from
  *    its verified DID document, by type — never from the link;
@@ -116,7 +116,7 @@ export const isUnsupportedTaskCode = (code: string | undefined): boolean =>
 export const TRUST_TASK_HTTPS = 'TrustTaskHTTPS'
 export const SIGN_IN_PORTAL = 'SignInPortal'
 
-/** The only purpose Keyring signs in for. */
+/** The only purpose Tessero Keyring signs in for. */
 const LOGIN = 'login'
 
 /**
@@ -137,6 +137,7 @@ const LOGIN = 'login'
  *  - `noUvKey` / `uvRequired`: the agent has no Face ID approval key for this phone, or got no approval;
  *  - `uvCancelled`: the person cancelled the Face ID prompt; nothing was sent;
  *  - `uvKeyLost`: the approval key is gone (Face ID or fingerprints changed) and setting it up again failed too;
+ *  - `uvKeyNotReplaceable`: the agent holds an approval key that this phone's cannot replace (vta-service 0.98.0 on);
  *  - `uvUnavailable`: the phone could not use its approval key;
  *  - `grantReplayed`: the agent already signed this approval;
  *  - `assertionMethodMissing`: the persona's DID document cannot approve sign-ins;
@@ -172,6 +173,7 @@ export type SignInFailure =
   | 'uvRequired'
   | 'uvCancelled'
   | 'uvKeyLost'
+  | 'uvKeyNotReplaceable'
   | 'uvUnavailable'
   | 'grantReplayed'
   | 'assertionMethodMissing'
@@ -206,6 +208,8 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
   uvCancelled: "The sign-in wasn't approved.",
   uvKeyLost:
     "Approving sign-ins couldn't be set up again after your Face ID or fingerprints changed. Try signing in again.",
+  uvKeyNotReplaceable:
+    "Your agent won't accept a new approval key for this phone. This can happen after your Face ID or fingerprints change. First get a new link code for your agent, from another device or whoever runs your agent. Then unlink your agent from this phone and link it again.",
   uvUnavailable: "This phone couldn't approve the sign-in.",
   grantReplayed: 'This approval was already used. Refresh the sign-in page and scan the new code.',
   assertionMethodMissing: "Your identity in this community can't approve sign-ins yet.",
@@ -243,6 +247,9 @@ export class SignInError extends Error {
    * cancels a request it already approved (findings G2).
    */
   readonly responded: boolean
+
+  /** The agent holds another UV key than the one that signed the approval. */
+  otherUvKey?: boolean
 }
 
 /**
@@ -415,7 +422,7 @@ export type SignInDeps = {
   resolveDid: (did: string) => Promise<SignInDidDocument>
   /** POST a document as JSON and return the answer's JSON, error documents included. Production: {@link httpsPost}. */
   post: (url: string, document: Record<string, unknown>) => Promise<unknown>
-  /** Whether Keyring's own records hold a current membership of this community. */
+  /** Whether Tessero Keyring's own records hold a current membership of this community. */
   isKnownCommunity: (vtcDid: string) => boolean | Promise<boolean>
   /**
    * How the claim is sent: `make` signs a claim, again when a retry needs a new document. The answer, and the
@@ -483,7 +490,7 @@ export async function sendToCommunity(
   return answer
 }
 
-/** The community's name to show: the one in Keyring's records, else its DID — never the answer's `service.name`. */
+/** The community's name to show: the one in Tessero Keyring's records, else its DID — never the answer's `service.name`. */
 export const signInCommunityLabel = (recordedName: string | undefined, vtcDid: string): string =>
   recordedName?.trim() || vtcDid
 
@@ -496,7 +503,7 @@ function originOf(url: string): string | undefined {
   }
 }
 
-/** Read a scanned link as a sign-in, or say why it isn't one Keyring can carry through. */
+/** Read a scanned link as a sign-in, or say why it isn't one Tessero Keyring can carry through. */
 function signInTrigger(link: string | TriggerAccept, now: number): TriggerAccept {
   if (typeof link !== 'string') return link
   const action = triggerAction(readTrigger(link, { now }))
@@ -620,7 +627,7 @@ export async function claimSignIn(link: string | TriggerAccept, deps: SignInDeps
 }
 
 /**
- * Give a claimed sign-in up: how Keyring declines, too, since the VTA refuses
+ * Give a claimed sign-in up: how Tessero Keyring declines, too, since the VTA refuses
  * a declining grant (findings G1). Never sent after `respond` — the VTC would
  * cancel a request already approved (G2). The answer is signed for
  * `authentication`, not `assertionMethod`, and carries nothing the wallet acts
@@ -668,7 +675,7 @@ export async function httpsPost(url: string, document: Record<string, unknown>):
  * only when its log verifies. A did:webs (a SEDI community) goes through
  * `WebsDidResolver`, which is NOT KEL-verified: its keys are what the host
  * publishes over HTTPS, as a did:web's are. Bounded and retried, as every other community
- * lookup in Keyring is, so a host that never answers cannot hold the screen.
+ * lookup in Tessero Keyring is, so a host that never answers cannot hold the screen.
  */
 export const agentDidResolver =
   (agent: Agent) =>

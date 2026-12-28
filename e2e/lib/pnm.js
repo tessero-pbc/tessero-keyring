@@ -227,11 +227,11 @@ export function personaContextVerdict({ personaContext, contexts, before, note }
   const named = contexts.find((c) => c.id === personaContext)?.name ?? "";
   const verdict = (ok, why) => ({ ok, detail: `${where}: ${why}${tail}` });
   if (personaContext === "vta") return verdict(true, "the agent's default context vta");
-  if (/keyring/i.test(personaContext) || /keyring/i.test(named)) return verdict(true, "a Keyring context");
+  if (/keyring/i.test(personaContext) || /keyring/i.test(named)) return verdict(true, "a Tessero Keyring context");
   if (FOREIGN_CONTEXT.test(personaContext)) return verdict(false, "another app's context (openvtc-*)");
   if (!before) return verdict(false, "cannot tell whose it is: the agent's contexts were not read before the run");
   if (!before.has(personaContext)) return verdict(true, `made during this run (not there before; ${before.size} were), not another app's`);
-  return verdict(false, `there before this run and neither vta nor Keyring's: another app's`);
+  return verdict(false, `there before this run and neither vta nor Tessero Keyring's: another app's`);
 }
 
 /**

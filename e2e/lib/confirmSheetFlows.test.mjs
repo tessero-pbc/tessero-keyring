@@ -33,7 +33,7 @@ test("no sheet: nothing is tapped, as before", async () => {
 });
 
 for (const platform of ["android", "ios"]) {
-  test(`the sheet asks for the Keyring PIN (${platform}): the run's PIN is typed and the entry closes`, async () => {
+  test(`the sheet asks for the Tessero Keyring PIN (${platform}): the run's PIN is typed and the entry closes`, async () => {
     const d = fakeDriver({ platform, screen: { ...SHEET } });
     pinSheet(d);
     assert.equal(await handleBiometricConfirmIfPresent(d), true);

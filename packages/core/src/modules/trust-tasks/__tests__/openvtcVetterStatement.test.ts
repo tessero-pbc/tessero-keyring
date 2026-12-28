@@ -145,7 +145,7 @@ describe('a statement from an openvtc vetter', () => {
     expect(held).toHaveBeenCalledTimes(1)
   })
 
-  it('from a Keyring vetter up to 223, which named the card with its proof, is kept too', async () => {
+  it('from a Tessero Keyring vetter up to 223, which named the card with its proof, is kept too', async () => {
     const { vti, request, deliver } = applicant()
     await vti.sendCard(VETTER)
     await deliver(statement(digestMultibase(card)))

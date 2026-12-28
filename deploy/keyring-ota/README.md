@@ -210,10 +210,11 @@ Everything published since the last store build must reach the next one: `script
 behind Caddy, which obtains the certificate for `OTA_HOST`. Data lives under
 `./data` (`ota/` for the database and bundles, `caddy/` for certificates);
 `mkdir -p data/ota && sudo chown 1000:1000 data/ota` before the first start on
-Linux, since the server runs as the image's `node` user. The GCP host is defined
-in the private infrastructure repository (`infra/environments/ota-prod`), which
-mounts its snapshotted data disk over `./data`. One small instance is
-enough (decision 5: Lightsail in the existing AWS account). Only Caddy publishes
+Linux, since the server runs as the image's `node` user. The host is one AWS EC2
+instance (t3.small, us-east-1) behind Caddy, defined in the openvti-infra
+repository (`infra/environments/ota-prod`), which mounts its snapshotted data
+disk over `./data`. One small instance is enough (decision 5: one instance in
+the existing AWS account). Only Caddy publishes
 ports, and neither container keeps an access log.
 
 - **Back up the `ota-data` volume.** If the database is lost, every phone on an
@@ -223,20 +224,17 @@ ports, and neither container keeps an access log.
   Before each upload the CLI checks objects with HEAD requests on the URLs the
   server returns, and a cache or a rate limiter in between breaks publishes. The
   server answers those requests on the origin the publisher came in on.
-- **Deployed:** the server runs at `https://keyring-ota.asml.berkmancenter.org`,
-  from the infrastructure repository's `infra/environments/ota-prod`.
-- **Do not delete or rewrite `spike/ota-hot-updater`.** The live server is
-  pinned there: ota-prod's `package_branch` is `spike/ota-hot-updater`, and its
-  `package_ref` is a commit on that branch (304f0d4b). The VM checks out
-  `deploy/keyring-ota` at that commit on every boot and resync. Pruning or
-  force-pushing the branch can leave the pinned commit unfetchable, and the
-  next boot would then fail to start the server. Moving the pin to a commit on
-  `main` is a reviewed edit to ota-prod's `terraform.tfvars`, applied by the
-  infrastructure owner. Only after that is the branch free to go.
+- **Tessero's server** is `https://ota.keyring.tessero.network` (infrastructure
+  repository, `infra/environments/ota-prod`).
+- **The VM runs a pinned commit.** It checks out `deploy/keyring-ota`,
+  `deploy/keyring-links` and `app/universal-link-site` at ota-prod's
+  `package_ref` on every boot and resync, so that commit must stay reachable:
+  don't rewrite the branch that holds it. Moving the pin is a reviewed edit to
+  ota-prod's `terraform.tfvars`, applied by the infrastructure owner.
 
 ## The wallet host, on the same VM
 
-The compose file also runs **keyring-links** (`deploy/keyring-links`, the short invitation links at `/i`). The Caddyfile has a second site, `WALLET_HOST`, that serves the wallet host's static site from `app/universal-link-site` (universal-link files and the `/invite` install page) and proxies `/i` and `/i/*` to it.
+The compose file also runs **keyring-links** (`deploy/keyring-links`, the short invitation links at `/i`). The Caddyfile has a second site, `WALLET_HOST`, that serves the wallet host's static site from `WALLET_SITE_DIR` (default `app/universal-link-site`: the universal-link files for this app's ids and hosts; it has no `/invite` install page, so an operator who wants one, for `/i` links opened in a browser, adds it to their own site) and proxies `/i` and `/i/*` to it.
 - **Link files:** they go to `LINKS_DATA_PATH`, a disk that is not snapshotted, so no backup outlives a link's 7 days.
 - **Defaults:** locally, `WALLET_HOST` defaults to `wallet.localhost` and `LINKS_DATA_PATH` to `./links-data` (gitignored).
 - **Moving the domain:** the wallet host's DNS record moves to this VM only at a planned cut-over (the infra repo's ota-prod README).
@@ -302,10 +300,11 @@ Bump the CLI, `@hot-updater/server` and `@hot-updater/react-native` together
 
 | Name | Kind | Holds | Used by |
 | --- | --- | --- | --- |
-| `OTA_UPDATE_URL` | variable | `https://<OTA_HOST>/hot-updater`; **unset = OTA off**. Set for store builds from 267 on. A bundle reaches ring 0 when published and goes further only through `promote` (Rings, below). The on-device conditions for widening are recorded in docs/plans/release-cadence-and-testing-strategy/2026-10-21-al.md | staging.yaml (both store builds) |
+| `OTA_UPDATE_URL` | variable | `https://<OTA_HOST>/hot-updater`; **unset = OTA off**. Only store builds made after it is set can take updates. A bundle reaches ring 0 when published and goes further only through `promote` (Rings, below). The on-device conditions for widening are recorded in docs/plans/release-cadence-and-testing-strategy/2026-10-21-al.md | staging.yaml (both store builds) |
 | `OTA_PUBLIC_KEY` | variable | the loader's RSA public key (PEM; public) | staging.yaml, ota-publish.yml |
 | `OTA_CHANNEL` | variable | the channel, default `production` | staging.yaml, ota-publish.yml |
 | `OTA_SERVER_URL` | variable | `https://<OTA_HOST>` for the publisher | ota-publish.yml |
+| `OTA_PROMOTE_SOAK_HOURS` | variable | hours before a bundle may be widened; 24 when unset, 0 for a one-click publish to everyone | ota-publish.yml |
 | `OTA_SIGNING_KEY_PEM` | secret, environment `ota` | the store RSA private key (channels production and preview) | ota-publish.yml |
 | `OTA_TEST_SIGNING_KEY_PEM` | secret, environment `ota` | the quick-install test app's throwaway private key (channel device-test only); delete it after a trial | ota-publish.yml |
 | `HOT_UPDATER_AUTH_TOKEN` | secret, environment `ota` | the server's management token | ota-publish.yml |

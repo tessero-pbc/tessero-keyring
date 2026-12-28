@@ -268,7 +268,7 @@ jobs:
             *) echo "::error::OTA_SERVER_URL must be https:// (got $OTA_SERVER_URL)"; exit 1 ;;
           esac
           if [ -z "$HOT_UPDATER_AUTH_TOKEN" ]; then
-            echo "::error::the ota environment has no HOT_UPDATER_AUTH_TOKEN secret (set it from Secret Manager's kota-auth-token)"
+            echo "::error::the ota environment has no HOT_UPDATER_AUTH_TOKEN secret (the same value as AWS Secrets Manager's kota/auth-token)"
             exit 1
           fi
           probe="${OTA_SERVER_URL%/}/hot-updater/api/bundles/channels"
@@ -280,7 +280,7 @@ jobs:
           auth=$(printf 'header = "Authorization: Bearer %s"\n' "$HOT_UPDATER_AUTH_TOKEN" \
             | curl -sS -K - -o /dev/null -w '%{http_code}' --max-time 20 "$probe" || true)
           if [ "$auth" != "200" ]; then
-            echo "::error::$probe answered $auth with the token; expected 200 (the secret does not match kota-auth-token?)"
+            echo "::error::$probe answered $auth with the token; expected 200 (the secret does not match kota/auth-token?)"
             exit 1
           fi
           echo "update server reachable at $OTA_SERVER_URL; token accepted (401 without, 200 with)"

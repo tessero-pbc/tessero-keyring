@@ -7,7 +7,6 @@
 import type { EnrolmentOffer } from '@bifold/trust-tasks'
 
 import { AgentAlreadyOnPhone, VtaAgentController } from '../module/vtaAgent'
-import type { AgentHostOffer } from '../module/agentHostConnection'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 jest.mock('../module/VtaClient', () => ({
@@ -78,15 +77,6 @@ describe('an agent this phone already has', () => {
     vta.scanOffer(offer)
     await vta.confirmOffer({} as never)
     expect(submit).not.toHaveBeenCalled()
-    expect(vta.getState().link).toMatchObject({ kind: 'notLinked', lastError: { reason: 'alreadyLinked' } })
-  })
-
-  it("by an agent host's connection: refused, said why", async () => {
-    const { vta, setManager } = controller()
-    const hostOffer: AgentHostOffer = { vtaDid: HOME, callbackUrl: 'https://host/cb', host: 'host.example' }
-    vta.scanHostOffer(hostOffer)
-    await vta.confirmOffer({} as never)
-    expect(setManager).not.toHaveBeenCalled()
     expect(vta.getState().link).toMatchObject({ kind: 'notLinked', lastError: { reason: 'alreadyLinked' } })
   })
 

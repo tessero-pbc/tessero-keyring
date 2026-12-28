@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 // Hosts a card may link to. Every other hostname is rejected: an internal one leaks infrastructure, and the list is
 // short enough to extend on purpose.
-export const ALLOWED_HOSTS = ['github.com', 'docs.github.com', 'github.blog', 'w3.org', 'www.w3.org', 'trusttasks.org', 'keyring.app'];
+export const ALLOWED_HOSTS = ['github.com', 'docs.github.com', 'github.blog', 'w3.org', 'www.w3.org', 'trusttasks.org', 'keyring.tessero.network'];
 
 // Each rule: a name, a pattern, and what a match means. "reject" never publishes; "hold" waits for the triage owner.
 const RULES = [

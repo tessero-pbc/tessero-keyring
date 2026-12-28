@@ -82,7 +82,7 @@ describe('the task citation, in either place', () => {
     expect(taskCitationOf(undefined)).toEqual({})
   })
 
-  it("reproduces with Keyring's own digest over the session document the crate cited", () => {
+  it("reproduces with Tessero Keyring's own digest over the session document the crate cited", () => {
     // The binder the ceremony and the outcome-evidence check rely on: the
     // digest dtg-credentials 0.12.0 wrote must be the one Keyring computes.
     const cited = taskCitationOf(vwc).taskDigestMultibase as string

@@ -24,7 +24,7 @@ async function goneWithin(io, key, ms) {
 }
 
 const ONLY_CANCEL =
-  "the confirm sheet offers only Cancel: Keyring can't check the PIN on this screen (app state; reopen the app with the PIN)";
+  "the confirm sheet offers only Cancel: Tessero Keyring can't check the PIN on this screen (app state; reopen the app with the PIN)";
 
 /**
  * Answer the confirm sheet if it is showing. Returns how: "none" (no sheet), "pin" (the Keyring PIN was typed and the
@@ -50,10 +50,10 @@ export async function answerConfirmSheet(io, { pin, appearWithin = 1500, pinWith
       await io.typePin("ConfirmActionEnterPIN", pin);
       await io.tap("ConfirmActionWithPIN");
       if (await goneWithin(io, "ConfirmActionEnterPIN", closeWithin)) {
-        log("confirmed with the Keyring PIN");
+        log("confirmed with the Tessero Keyring PIN");
         return "pin";
       }
-      throw new Error("the Keyring PIN entry is still open after its Confirm (a wrong PIN, or the tap was lost)");
+      throw new Error("the Tessero Keyring PIN entry is still open after its Confirm (a wrong PIN, or the tap was lost)");
     }
     if (tap === 1 && (await io.exists("ConfirmBiometric", 500))) continue;
     // Confirm gone and Cancel left: the sheet says Keyring can't check the PIN here.

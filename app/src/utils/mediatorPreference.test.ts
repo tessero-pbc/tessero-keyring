@@ -34,7 +34,7 @@ const oob = Buffer.from(JSON.stringify({ '@type': 'https://didcomm.org/out-of-ba
   .replace(/\+/g, '-')
   .replace(/\//g, '_')
   .replace(/=+$/, '')
-const BUILD = `https://credo-mediator.asml.berkmancenter.org/invitation?oob=${oob}`
+const BUILD = `https://relay.keyring.tessero.network/invitation?oob=${oob}`
 
 describe('a stored mediator an older build chose', () => {
   it("the tester's case: the retired ACA-Py mediator, padded, is replaced by the build's", () => {
@@ -52,7 +52,7 @@ describe('a stored mediator an older build chose', () => {
     expect(chooseMediator('not a url', BUILD).replaced).toBe('unparseable')
     expect(chooseMediator('', BUILD).replaced).toBe('missing')
     expect(chooseMediator(undefined, BUILD).replaced).toBe('missing')
-    const stray = BUILD.replace('credo-mediator', 'other-mediator')
+    const stray = BUILD.replace('relay', 'other-mediator')
     expect(chooseMediator(stray, BUILD, []).replaced).toBe('notOffered')
   })
 
@@ -61,7 +61,7 @@ describe('a stored mediator an older build chose', () => {
   })
 
   it('keeps a readable mediator the person added in Settings', () => {
-    const added = BUILD.replace('credo-mediator', 'my-mediator')
+    const added = BUILD.replace('relay', 'my-mediator')
     expect(chooseMediator(added, BUILD, [BUILD, added])).toEqual({ url: added })
   })
 
@@ -72,6 +72,11 @@ describe('a stored mediator an older build chose', () => {
 
   it('a short URL with no invitation parameter is left for Credo to resolve', () => {
     expect(mediatorInvitationReadable('https://mediator.example.org/s/abc')).toBe(true)
+  })
+
+  it("moves an install on the original project's Credo mediator to the build's", () => {
+    const labs = BUILD.replace('relay.keyring.tessero.network', 'credo-mediator.asml.berkmancenter.org')
+    expect(chooseMediator(labs, BUILD, [labs])).toEqual({ url: BUILD, replaced: 'retired' })
   })
 
   it('names the retired ACA-Py mediator', () => {

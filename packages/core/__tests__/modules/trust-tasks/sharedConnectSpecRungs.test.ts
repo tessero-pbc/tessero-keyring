@@ -31,7 +31,7 @@ import { AskarModule } from '@credo-ts/askar'
 import { Agent, W3cCredentialsModule } from '@credo-ts/core'
 import { agentDependencies } from '@credo-ts/node'
 import { askarNodeJS as askar } from '@openwallet-foundation/askar-nodejs'
-import { mkdtempSync, rmSync } from 'fs'
+import { mkdtempSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
@@ -61,6 +61,7 @@ import {
 import type { VtiMediatorEndpoints } from '../../../src/modules/trust-tasks/module/VtiMediatorTransport'
 import { createVrcDocumentLoader } from '../../../src/modules/vrc/createVrcDocumentLoader'
 import { RelationshipDidModule } from '../../../src/modules/vrc/module/RelationshipDidModule'
+import { removeStoreDir } from '../../helpers/storeDir'
 
 const RELAY = 'did:web:relay.example.org'
 const MEDIATOR = { did: RELAY, wsEndpoint: 'wss://relay.example.org/ws' } as unknown as VtiMediatorEndpoints
@@ -76,7 +77,7 @@ type Run = {
   sent: Uint8Array[]
 }
 
-describe('shared-connect rungs: Keyring as shipped vs an independent spec inviter', () => {
+describe('shared-connect rungs: Tessero Keyring as shipped vs an independent spec inviter', () => {
   let agent: Agent
   const storeDir = mkdtempSync(join(tmpdir(), 'shared-connect-rungs-'))
 
@@ -113,7 +114,7 @@ describe('shared-connect rungs: Keyring as shipped vs an independent spec invite
   })
   afterAll(async () => {
     await agent?.shutdown()
-    rmSync(storeDir, { recursive: true, force: true })
+    removeStoreDir(storeDir)
   })
 
   /** Scan the inviter's code and tap Connect, through the real start path with a fake relay. */
@@ -195,7 +196,7 @@ describe('shared-connect rungs: Keyring as shipped vs an independent spec invite
       expect((await agent.w3cCredentials.getAll()).length).toBe(before + 1)
     })
 
-    test("every frame Keyring sends is TSP 1.0 and every document passes the registry's schemas", async () => {
+    test("every frame Tessero Keyring sends is TSP 1.0 and every document passes the registry's schemas", async () => {
       const inviter = new Inviter(RELAY)
       const run = await connect(inviter)
       await run.pump()
@@ -207,7 +208,7 @@ describe('shared-connect rungs: Keyring as shipped vs an independent spec invite
       expect(run.sent.length).toBeGreaterThanOrEqual(4)
     })
 
-    test('the VRC Keyring issues, as the inviter receives it: VC 2.0, eddsa-jcs-2022, no validUntil, about the inviter', async () => {
+    test('the VRC Tessero Keyring issues, as the inviter receives it: VC 2.0, eddsa-jcs-2022, no validUntil, about the inviter', async () => {
       const inviter = new Inviter(RELAY)
       const run = await connect(inviter)
       await run.pump()
@@ -251,7 +252,7 @@ describe('shared-connect rungs: Keyring as shipped vs an independent spec invite
       expect((await agent.w3cCredentials.getAll()).length).toBe(before)
     })
 
-    test('a receipt for nothing Keyring sent does not complete the exchange', async () => {
+    test('a receipt for nothing Tessero Keyring sent does not complete the exchange', async () => {
       const inviter = new Inviter(RELAY, undefined, { receiptWrongDigest: true })
       const run = await connect(inviter)
       await run.pump()

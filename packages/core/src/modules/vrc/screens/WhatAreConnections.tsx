@@ -9,10 +9,11 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { useTheme } from '../../../contexts/theme'
 import { Screens, TabStacks } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
+import { BrandColors } from '../../../brand-tokens'
 
 const CARD_MARGIN = 20
 const CIRCLE_SIZE = 120
-const CIRCLE_COLOR = 'rgba(163, 73, 164, 0.18)'
+const CIRCLE_COLOR = BrandColors.tint
 const ICON_SIZE = 56
 
 interface WhatAreConnectionsProps {
@@ -80,7 +81,7 @@ const WhatAreConnections: React.FC<WhatAreConnectionsProps> = ({ navigation }) =
     t('WhatAreConnections.ListItemNotifications' as any),
   ].map((text, index) => (
     <View key={index} style={{ marginBottom: 8, flexDirection: 'row' }}>
-      <ThemedText style={{ paddingRight: 5, color: '#A349A4' }}>{'\u2022'}</ThemedText>
+      <ThemedText style={{ paddingRight: 5, color: BrandColors.text }}>{'\u2022'}</ThemedText>
       <ThemedText style={{ flexShrink: 1 }}>{text as string}</ThemedText>
     </View>
   ))

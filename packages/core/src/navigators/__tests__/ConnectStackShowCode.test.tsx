@@ -10,6 +10,7 @@ import {
   setSharedConnectEnabled,
   setSharedConnectInviteEnabled,
 } from '../../modules/trust-tasks/module/sharedConnectFlag'
+import { SHARED_CONNECT_REMOTE_OFF } from '../../modules/trust-tasks/module/sharedConnectRemoteOff'
 import { SharedConnectInviteIds as Ids } from '../../modules/trust-tasks/screens/SharedConnect.ids'
 import { Screens } from '../../types/navigators'
 import { testIdWithKey } from '../../utils/testable'
@@ -41,6 +42,11 @@ const open = () =>
       </NavigationContainer>
     </BasicAppContext>
   )
+
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+beforeAll(() => {
+  SHARED_CONNECT_REMOTE_OFF.invite = false
+})
 
 beforeEach(() => mockUseInvite.mockClear())
 afterEach(() => {

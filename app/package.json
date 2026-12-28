@@ -1,8 +1,8 @@
 {
-  "name": "keyring-wallet-mobile-app",
+  "name": "tessero-keyring-mobile-app",
   "version": "0.2.0",
   "private": true,
-  "description": "Keyring Wallet to hold Verifiable Credentials",
+  "description": "Tessero Keyring Wallet to hold Verifiable Credentials",
   "main": "index.js",
   "license": "Apache-2.0",
   "engines": {
@@ -14,15 +14,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/berkmancenter/keyring-wallet.git"
+    "url": "git+https://github.com/tessero-pbc/openvti-keyring.git"
   },
   "author": "",
   "bugs": {
-    "url": "https://github.com/berkmancenter/keyring-wallet/issues"
+    "url": "https://github.com/tessero-pbc/openvti-keyring/issues"
   },
-  "homepage": "https://github.com/berkmancenter/keyring-wallet#readme",
+  "homepage": "https://github.com/tessero-pbc/openvti-keyring#readme",
   "scripts": {
-    "postinstall": "patch-package",
+    "postinstall": "patch-package && node ../scripts/brand/apply.mjs",
     "android": "react-native run-android --active-arch-only",
     "ios": "react-native run-ios",
     "start": "react-native start --reset-cache",

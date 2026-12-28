@@ -18,7 +18,7 @@ const NONE: Known<string | undefined> = { known: true, value: undefined }
 const PHOTO: Known<string | undefined> = { known: true, value: 'data:image/jpeg;base64,AAAA' }
 const show = (
   photo: Known<string | undefined>,
-  extra: { name?: string; fallbackUrl?: string; initials?: 1 | 2; muted?: boolean } = {}
+  extra: { name?: string; fallbackUrl?: string; initials?: 1 | 2; muted?: boolean; onDark?: boolean } = {}
 ) =>
   render(
     <BasicAppContext>
@@ -86,6 +86,12 @@ describe('initials on a muted tone', () => {
     const tree = show(NONE, { name: 'Sam Okafor' })
     expect(tree.getByTestId(id('ContactPhotoInitial'))).toHaveTextContent('S')
     expect(circleOf(tree).backgroundColor).toBeUndefined()
+  })
+
+  test('on a dark ground (the chat header) the initial sits on the light tint, never over a photo', () => {
+    const tree = show(NONE, { name: 'Sam Okafor', onDark: true })
+    expect(circleOf(tree).backgroundColor).toBeDefined()
+    expect(circleOf(show(PHOTO, { name: 'Sam Okafor', onDark: true })).backgroundColor).toBeUndefined()
   })
 
   test('never over a photo or a logo', () => {

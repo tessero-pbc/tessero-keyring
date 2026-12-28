@@ -45,14 +45,15 @@ import { useConnectionActivity } from '../../../hooks/useConnectionActivity'
 import { useUnreadMessages } from '../../../hooks/useUnreadMessages'
 import { localDate } from '../../trust-tasks/screens/localTime'
 import { useContactLinks } from '../contacts/useContactLinks'
+import { BrandColors } from '../../../brand-tokens'
 
-const AVATAR_BG = '#E8E0E8'
+const AVATAR_BG = BrandColors.tint
 const NAME_COLOR = '#010B13'
-const CHIP_BG = '#F0E6F0'
+const CHIP_BG = BrandColors.tint
 const CHIP_TEXT = '#4A4A4A'
-const CHIP_ICON = '#622C62'
+const CHIP_ICON = BrandColors.primary
 const ROW_ICON = '#4A4A4A'
-const HAIRLINE = '#E3DEE3'
+const HAIRLINE = BrandColors.line
 const AVATAR_SIZE = 88
 
 type ContactDetailsProps = StackScreenProps<ContactStackParams, Screens.ContactDetails>

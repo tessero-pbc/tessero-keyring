@@ -42,9 +42,12 @@ Farm DID, slug or secret. A leg reads `RUNNER_A_SLUG`, `C_DID` and the rest from
 ## A worktree's packages
 
 The gate runs from a git worktree, which has no installed packages of its own. Two links are needed: `e2e/node_modules`
-for the drivers, and `node_modules` at the root for the enrolment page, which loads `qrcode` relative to the repo root
-(`scripts/openvtc/local-vti-stack/enrol-page/server.mjs`). Without the root one, every host-code link fails with
-"Cannot find module 'qrcode'" and a 500 from `/api/offers` (239 gate, linkwait).
+for the drivers, and `node_modules` at the root for the lab enrolment page, which loads `qrcode` relative to the repo
+root (`scripts/openvtc/local-vti-stack/enrol-page/server.mjs`). The page needs that root link only for
+`GET /api/offers` and its QR, which the `LINK_MODE=qr` journey, `run-tester-journey.js` and the `enrol-*` cases use.
+Those cases are enrolment-offer cases (the lab's `tessero://vta/enrol` path) that run by hand with `LINK_CASE` or
+`LINK_CASES`; they are not in the gate's default list, and the gate legs do not use the page. Without the root link
+they fail with "Cannot find module 'qrcode'" and a 500 from `/api/offers`.
 
 ## State
 
@@ -212,8 +215,8 @@ runner (the link, the push probe, the agent header) print `SKIP — no Farm in C
 - The job fails only when a ROW says FAIL or the leg broke before its rows; SKIP rows and a driver's exit 3 do not.
 
 ```sh
-gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref main -f run-id=<test-builds run id>
-gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref main -f wallet-sha=<sha> -f platform=ios
+gh workflow run gate-smoke.yml -R tessero-pbc/openvti-keyring --ref main -f run-id=<test-builds run id>
+gh workflow run gate-smoke.yml -R tessero-pbc/openvti-keyring --ref main -f wallet-sha=<sha> -f platform=ios
 ```
 
 It also runs by itself after every green push test build of main (a push-on build the watcher dispatches carries

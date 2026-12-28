@@ -10,6 +10,7 @@ import {
   DispatchAction,
   useAnimatedComponents,
   confirmBiometricKeychainAccess,
+  BrandColors,
 } from '@bifold/core'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -188,7 +189,7 @@ const Biometry: React.FC = () => {
           value={biometryEnabled}
           onValueChange={toggleSwitch}
           disabled={confirming}
-          trackColor={{ false: '#D9D9D9', true: '#A349A4' }}
+          trackColor={{ false: '#D9D9D9', true: BrandColors.primary }}
           thumbColor="#FFFFFF"
         />
       </View>

@@ -12,11 +12,12 @@ import { dayLabel, useDateWords } from '../../utils/localDay'
 import { testIdWithKey } from '../../utils/testable'
 
 import { ChatIds } from './Chat.ids'
+import { BrandColors } from '../../brand-tokens'
 
 const styles = StyleSheet.create({
   row: { alignItems: 'center', marginVertical: 10 },
-  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: '#E6E0E6' },
-  // #4A4A4A on #E6E0E6 is 7:1.
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: BrandColors.tint },
+  // #4A4A4A on the brand tint (#EFE8DC) is 7.3:1.
   text: { color: '#4A4A4A', fontSize: 13, lineHeight: 18, fontWeight: '600' },
 })
 

@@ -11,6 +11,7 @@ import {
   setSharedConnectEnabled,
   setSharedConnectInviteEnabled,
 } from '../../../../src/modules/trust-tasks/module/sharedConnectFlag'
+import { SHARED_CONNECT_REMOTE_OFF } from '../../../../src/modules/trust-tasks/module/sharedConnectRemoteOff'
 import { Screens, Stacks } from '../../../../src/types/navigators'
 import { testIdWithKey } from '../../../../src/utils/testable'
 import { BasicAppContext } from '../../../helpers/app'
@@ -25,6 +26,11 @@ const show = () =>
       <QRCodeExchangeSlider visible={true} onDismiss={jest.fn()} navigation={navigation as never} />
     </BasicAppContext>
   )
+
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+beforeAll(() => {
+  SHARED_CONNECT_REMOTE_OFF.invite = false
+})
 
 beforeEach(() => navigation.navigate.mockReset())
 afterEach(() => {

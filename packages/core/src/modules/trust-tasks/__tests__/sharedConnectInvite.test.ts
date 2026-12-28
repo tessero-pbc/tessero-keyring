@@ -36,6 +36,7 @@ import {
   type InviterDeps,
   type StandingInput,
 } from '../module/sharedConnectInvite'
+import { SHARED_CONNECT_REMOTE_OFF } from '../module/sharedConnectRemoteOff'
 import { readTrigger, SHARED_CONNECT_MAX_LINK_LENGTH, triggerAction } from '../module/triggerLink'
 
 const ME = 'did:peer:2.Ez6LSinviterAgreement.Vz6MkinviterSigning.SeyJpZCI6IiN0c3AifQ'
@@ -171,6 +172,11 @@ function expectSilent(r: ReturnType<typeof rig>, writesBefore: number) {
   for (const written of after) expect(strip(written)).toEqual(before)
 }
 
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+beforeAll(() => {
+  SHARED_CONNECT_REMOTE_OFF.invite = false
+})
+
 beforeEach(() => {
   jest.clearAllMocks()
   mockKeyed.clear()
@@ -186,7 +192,7 @@ afterEach(() => {
 // ---- the code -------------------------------------------------------------------------------------------------
 
 describe('the code', () => {
-  test("the link is one Keyring's own reader takes as shared-connect, with its _from, _id and _exp", () => {
+  test("the link is one Tessero Keyring's own reader takes as shared-connect, with its _from, _id and _exp", () => {
     setSharedConnectEnabled(true)
     const link = buildSharedConnectLink({ from: ME, id: ENACTMENT, exp: EXP })
     const read = readTrigger(link, { channel: 'scan', now: EXP - 300 })

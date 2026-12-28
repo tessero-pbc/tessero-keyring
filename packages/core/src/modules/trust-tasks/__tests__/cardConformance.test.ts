@@ -506,7 +506,7 @@ describe('a Vetting Card from the shipping code, really signed', () => {
 /** One signed task as it left the phone: the document, and the type it was sent as. */
 type Produced = { name: string; sentAs: string; document: Record<string, unknown>; signer: string }
 
-describe('every Trust Task Keyring signs, from the shipping code', () => {
+describe('every Trust Task Tessero Keyring signs, from the shipping code', () => {
   it('is signed by its issuer, under its own type, and written out for vta-sdk', async () => {
     const applicant = didKeySigner()
     const vetter = didKeySigner()
@@ -817,7 +817,7 @@ describe('every Trust Task Keyring signs, from the shipping code', () => {
 // Each address as the published specification names it (the `$id` of each
 // schema in trust-tasks-rs 0.24.6, the version VTI main pins). A wrong one is
 // a task no community serves, whatever the payload says.
-describe('the vetting task addresses Keyring uses', () => {
+describe('the vetting task addresses Tessero Keyring uses', () => {
   it('are the published ones', () => {
     expect(VETTING).toEqual({
       request: 'https://trusttasks.org/spec/vetting/request/0.1',

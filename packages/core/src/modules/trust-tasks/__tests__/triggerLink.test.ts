@@ -1,7 +1,7 @@
 /**
  * The trigger-link reader against Keyring's conformance vectors.
  *
- * `fixtures/trigger-link-vectors.json` is keyring-wallet
+ * `fixtures/trigger-link-vectors.json` is openvti-keyring
  * `docs/specs/keyring-qr-and-links.vectors.json` at commit f49f6838
  * (f49f68383a3974aa1f5da00dc0259c44d4d179dd, branch
  * docs/vta-pool-claim-evaluation), the file the reference reader
@@ -54,7 +54,7 @@ describe("the words each outcome shows, from the vectors' own table", () => {
   })
 })
 
-describe("Keyring's own reading", () => {
+describe("Tessero Keyring's own reading", () => {
   const now = 1791460800
   const link = (type: string, exp = now + 120) =>
     `https://link.trustoverip.org/t#_from=did:webvh:QmCommScid:portal.community.example&_id=q3Vn7Zk2Xo9Rt1LwPb4HdA&_exp=${exp}&_type=${type}`
@@ -77,7 +77,7 @@ describe("Keyring's own reading", () => {
   })
 
   it('reads its own keyring: scheme', () => {
-    const own = link('/vti/flow/sign-in/0.1').replace('https://', 'keyring://')
+    const own = link('/vti/flow/sign-in/0.1').replace('https://', 'tessero://')
     expect(triggerAction(readTrigger(own, { now }))).toMatchObject({ kind: 'proceed' })
   })
 
@@ -99,7 +99,9 @@ describe("Keyring's own reading", () => {
   describe('a did:webs contact (the SEDI VTC)', () => {
     const webs = 'did:webs:webvh.storm.ws:sedi-vtc:EN7G2PZkzjb3TTWBrG3-oE5-A71XwLeX4et38jeh0C-a'
     const from = (contact: string, type: string) =>
-      `https://link.trustoverip.org/t#_from=${encodeURIComponent(contact)}&_id=q3Vn7Zk2Xo9Rt1LwPb4HdA&_exp=${now + 120}&_type=${type}`
+      `https://link.trustoverip.org/t#_from=${encodeURIComponent(contact)}&_id=q3Vn7Zk2Xo9Rt1LwPb4HdA&_exp=${
+        now + 120
+      }&_type=${type}`
 
     it('carries a did:webs sign-in through, naming the community', () => {
       const result = readTrigger(from(webs, '/vti/flow/sign-in/0.1'), { now })

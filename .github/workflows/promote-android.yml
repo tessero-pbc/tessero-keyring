@@ -74,7 +74,7 @@ jobs:
         env:
           GOOGLE_API_CREDENTIALS_BASE64: ${{ secrets.GOOGLE_API_CREDENTIALS_BASE64 }}
           GOOGLE_API_CREDENTIALS: ${{ runner.temp }}/api_keys.json
-          ANDROID_PACKAGE_NAME: asml.bkc.harvard.wallet
+          ANDROID_PACKAGE_NAME: network.tessero.openvti.keyring
           FROM_TRACK: internal
           TO_TRACK: ${{ inputs.to_track }}
           VERSION_CODE: ${{ inputs.version_code }}

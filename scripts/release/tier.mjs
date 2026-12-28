@@ -32,9 +32,45 @@
 // server-side packages) raises nothing, whatever its lines say.
 // policy "store" moves an "ota" change to "store" (listed under "held"); policy "strict" moves it to "ota-strict"
 // (listed under "strict"); policy "advisory" (or none) is shown only. Store wins over strict.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// tier.mjs imports NOTHING from storedDeletes.mjs: a missing or broken file must fail only the shadow's child, never
+// stop tier.mjs from loading at publish (ota-deploy-strict.test.mjs copies tier.mjs alone, and so proves it).
+const STORED_DELETES = 'deletes stored records';
+
+/**
+ * The stored-deletes shadow (storedDeletes.mjs), run as a child process by path, with a heap cap and a timeout, so
+ * nothing it does can end tier.mjs: a missing file, a non-zero exit (a broken file among them), a signal, a timeout or
+ * output that is not its JSON is { available: false, reason }.
+ * TIER_SHADOW_HEAP_MB and TIER_SHADOW_TIMEOUT_MS change the two limits (tests force a timeout with them). The timeout is
+ * 60 s by default, eight times the measured 7.5 s: the publish job runs tier.mjs twice, so a hang costs twice the limit.
+ */
+export function storedDeletesShadow(range, { repo = repoRoot } = {}) {
+  const heap = Number(process.env.TIER_SHADOW_HEAP_MB) || 3072;
+  const timeout = Number(process.env.TIER_SHADOW_TIMEOUT_MS) || 60_000;
+  const script = path.join(repo, 'scripts', 'release', 'storedDeletes.mjs');
+  if (!existsSync(script)) return { available: false, reason: 'scripts/release/storedDeletes.mjs is not here' };
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [`--max-old-space-size=${heap}`, script, '--range', range], {
+    encoding: 'utf8',
+    timeout,
+    maxBuffer: 64 * 1024 * 1024,
+    env,
+  });
+  if (r.error && r.error.code === 'ETIMEDOUT') return { available: false, reason: `the type pass ran past ${timeout} ms` };
+  if (r.error) return { available: false, reason: `the type pass could not start: ${r.error.message}` };
+  if (r.signal) return { available: false, reason: `the type pass ended on ${r.signal}` };
+  if (r.status !== 0) return { available: false, reason: `the type pass exited ${r.status}: ${String(r.stderr).trim().split('\n').pop() || 'no message'}` };
+  try {
+    return JSON.parse(r.stdout);
+  } catch {
+    return { available: false, reason: 'the type pass printed something other than its JSON' };
+  }
+}
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -53,8 +89,9 @@ export const RULES = [
   // Shaped the install, so store, though they sat in a tooling folder. Gone with the move (one yarn install at the root
   // needs neither); the rule stays so a range that removes them still reads store, which that range is.
   ['store', 'install script (shapes node_modules)', /^scripts\/(ensure-bifold-ready|fix-portal-symlinks)\.js$/],
-  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move).
-  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules)\//],
+  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move);
+  // .sync/ the VTI Keyring sync's path lists, brand denylist and job settings, read only by scripts/sync/.
+  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules|\.sync)\//],
   // The app's own tooling: the OTA publisher, the ledger refresh. Nothing the bundle imports. A hot fix branch carries
   // the publisher it is published with, so a change here must never make the fix itself read store. Its script files
   // only: a manifest there (package.json) still reads store, by the rule below.
@@ -76,7 +113,27 @@ export const RULES = [
   ['store', 'native module package (codegen specs included)', /^packages\/react-native-[^/]+\/(?!__tests__\/|README)/],
   ['store', 'font (linked into the binary: react-native.config assets)', /\.(ttf|otf|woff2?)$/i],
   ['store', 'build-time config (react-native-config, app config, babel/metro)', /^app\/(\.env(?!\.sample$)(\.[^/]*)?|app\.json|app\.config\.[cm]?[jt]s|(react-native|babel|metro)\.config\.[cm]?[jt]s)$/],
+  // metro.config.js's own helpers (app/metro/*.js, required by it: which pack, which stubs). Its stubs are .ts and
+  // grade by their own rules.
+  ['store', "build-time config (metro.config.js's helpers)", /^app\/metro\/[^/]+\.[cm]?js$/],
+  // The brand packs (brands/<name>/, read through @keyring/brand). brands/test/ is the tests' pack: Metro refuses to
+  // bundle it (app/metro/brandPack.js), so nothing in it ships. active.json picks which product a build is, and a pack's
+  // brand.json holds its store identity (native: application id, bundle id, associated domains, display name), which
+  // an over-the-air bundle cannot change: both are store, even while only the bundle reads values from them. A pack's
+  // native/ folder is the native projects' own input. Its theme, strings, images and entry are the bundle's (below).
+  ['none', "the tests' brand pack (Metro refuses to bundle it)", /^brands\/test\//],
+  ['store', "brand pack: which pack a build uses, a pack's store identity (brand.json) and its native/ folder", /^brands\/(active\.json|[^/]+\/brand\.json|[^/]+\/native\/)/],
+  // A pack's bundled values: its entry, theme, strings overlay, legal texts and in-app images, which Metro bundles
+  // through @keyring/brand. Here, before the docs and tests rules, so a pack's legal/terms.md is not read as docs. Its
+  // fonts are linked into the binary and graded store by the font rule above. Anything else under brands/ is unknown.
+  ['ota', 'brand pack: theme, strings, legal texts, images and its entry (one JS bundle)', /^brands\/[^/]+\/(index\.ts|theme\.ts|(strings|legal|images)\/.+)$/],
+  // A pack's own published-identity test (node --test, found by scripts/ci/find-tests.mjs): Metro bundles only what the
+  // pack's index.ts imports, and the native builds read brand.json and native/ alone.
+  ['none', "a brand pack's own test (node --test; never bundled or built)", /^brands\/[^/]+\/[^/]+\.test\.mjs$/],
   ['store', 'install config at the root', /^(\.yarnrc\.yml|\.env(\.[^/]*)?|\.npmrc)$/],
+  // A store build's signing at the root: xcodebuild reads release.xcconfig with -xcconfig, and the export reads these
+  // options. Graded store by name, not by the unknown-path default.
+  ['store', "a store build's signing files (release.xcconfig, the export options)", /^(release\.xcconfig|export-options-keyring\.plist)$/],
   // What the app never ships, by file type.
   ['none', 'docs', /\.(md|txt)$/],
   ['none', 'tests', /(^|\/)(__tests__|__mocks__)\/|\.(test|spec)\.[jt]sx?$/],
@@ -85,10 +142,17 @@ export const RULES = [
   // framework's lint config, moved to where ESLint reads it: lint never ships.
   ['none', 'repository dotfile', /^(packages\/)?\.(gitignore|gitattributes|editorconfig|nvmrc|prettierrc[^/]*|prettierignore|eslintrc[^/]*|eslintignore|commitlintrc[^/]*|lintstagedrc[^/]*)$|^eslint\.config\.[cm]?js$/],
   ['none', 'the .env template (builds read their own .env)', /^app\/\.env\.sample$/],
+  ['none', "GitHub's list of code owners (who reviews what; never in the app)", /^(\.github\/|docs\/)?CODEOWNERS$/],
   // jestSetup*.js: jest's setupFiles / setupFilesAfterEnv (named by jest.config); only tests and that config reference
   // them, nothing in src imports them, so they never reach the bundle.
   // packages/tsconfig-base.json is the framework's shared type-check base, at the root of its subtree since the move.
   ['none', "a package's test or type-check config", /^packages\/([^/]+\/)?(jest\.config\.[jt]s|jestSetup[^/]*\.[jt]s|tsconfig[^/]*\.json|\.eslintrc[^/]*|\.prettierrc[^/]*)$/],
+  // The app's type-check and test config: tsc and jest read them, nothing in the bundle does (babel.config.js lists its
+  // own aliases; it does not read tsconfig). jestSetup*.js as for a package, above.
+  ['none', "the app's test or type-check config", /^app\/(jest\.config\.[jt]s|jestSetup[^/]*\.[jt]s|tsconfig[^/]*\.json)$/],
+  // What the type checker sees for @keyring/brand (declarations only; Metro serves the active pack instead) and the
+  // packs' formatting: never bundled.
+  ['none', "the type checker's view of the brand packs, and their formatting config", /^brands\/(index\.ts|\.prettierrc[^/]*)$/],
   // A package's dev-time generators (core: gen-testids, the emoji data). Their OUTPUT lands in src and grades there;
   // nothing the app ships imports scripts/. The two native packages match the native rule above first.
   ['none', "a package's dev-time scripts (generators and their tests; nothing shipped imports them)", /^packages\/[^/]+\/scripts\//],
@@ -97,6 +161,11 @@ export const RULES = [
   // consumers are gen-testids.mjs, e2e/ and CI. check-testids.mjs still holds the two copies together, both ways,
   // whatever the tier says.
   ['none', "core's e2e test-id manifest (generated from src; nothing the app ships reads it)", /^packages\/core\/testids\.json$/],
+  // The shared test vectors the plugin and Tessero Keyring both test against (connected-agents/vectors/*.json): only tests read
+  // them, from disk, and no source the app ships imports them, so Metro never bundles them. tier.test.mjs fails when
+  // any non-test source imports from that folder (import, export from, require, dynamic import), so this cannot quietly
+  // become false. Only the folder's own .json files: anything else in or beside it is graded as it would be.
+  ['none', 'shared test vectors (connected-agents/vectors/*.json; read only by tests, imported by nothing that ships)', /^packages\/core\/src\/modules\/connected-agents\/vectors\/[^/]+\.json$/],
   // Store: dependencies, policy.
   ['store', 'dependency manifest or patch (needs a native fingerprint check)', /(^|\/)(package\.json|yarn\.lock|Podfile\.lock)$|^\.yarn\/patches\/|^app\/patches\//],
   ['store', 'stored-data migration (policy: never OTA)', (f) => MIGRATION_PATHS.includes(f)],
@@ -284,6 +353,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const files = arg('--files') ? arg('--files').split(',').map((s) => s.trim()).filter(Boolean) : changedFiles(arg('--range'));
     const r = verdict(files, { added: arg('--range') ? addedLines(arg('--range')) : undefined });
+    // SHADOW (12-05): the type-aware "deletes stored records" pass (storedDeletes.mjs), printed beside the verdict and
+    // never changing it, so the next cuts can compare the two. It needs typescript and the range's tip on disk.
+    if (arg('--range')) {
+      r.shadow = storedDeletesShadow(arg('--range'));
+    }
     if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
     else {
       for (const [f, why] of Object.entries(r.reasons)) if (!why.startsWith('none')) console.log(`${why.split(':')[0].padEnd(5)} ${f} (${why.split(': ')[1]})`);
@@ -293,6 +367,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         : r.unchecked.length ? ` (ota by its paths; not checked without --range: ${r.unchecked.join('; ')})`
         : r.strict.length ? ` (OTA, labelled: touches ${r.strict.join('; ')})` : '';
       console.log(`tier=${r.tier}${why}`);
+      if (r.shadow) {
+        const s = r.shadow;
+        if (!s.available) console.log(`shadow ${STORED_DELETES} (type pass): unavailable, ${s.reason}; the verdict above is the regex's`);
+        else {
+          for (const f of s.findings) console.log(`shadow   ${f.file}:${f.line} via ${f.via}${f.exempt ? ` (exempt: ${f.exempt})` : f.transient ? ` (${f.transient})` : ''}`);
+          console.log(`shadow ${STORED_DELETES} (type pass, ${s.ms} ms): ${s.findings.length} call(s); would ${s.wouldHold ? '' : 'not '}hold; the verdict above is the regex's`);
+        }
+      }
     }
     // exitCode, not exit(): a large --json written to a pipe must finish before the process ends.
     process.exitCode = { ota: 0, none: 1, store: 2, unchecked: 4, 'ota-strict': 5 }[r.tier];

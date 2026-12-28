@@ -9,6 +9,8 @@ import {
   useStore,
   useAuth,
   SplashProps,
+  BrandColors,
+  BrandFonts,
 } from '@bifold/core'
 import { RemoteOCABundleResolver } from '@bifold/oca/build/legacy'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import LinearGradient from 'react-native-linear-gradient'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
-import KeyRingLogoWhite from '@assets/img/Keyring_Logo_White.svg'
+import BrandLogoLight from '@assets/img/tessero-logo-with-name-light.svg'
 import { BCState } from '@/store'
 import { initFailureShown, initFailureWords } from '@/utils/initFailure'
 import { reportProblem } from '@/utils/logger'
@@ -36,7 +38,7 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
   const initializing = useRef(false)
   const [, ocaBundleResolver] = useServices([TOKENS.UTIL_LOGGER, TOKENS.UTIL_OCA_RESOLVER, TOKENS.CONFIG])
 
-  const gradientColors = GradientTheme?.headerGradient?.colors ?? ['#2E4953', '#622C62', '#6E121D']
+  const gradientColors = GradientTheme?.headerGradient?.colors ?? [BrandColors.ink, BrandColors.ink, BrandColors.ink]
   const gradientLocations = GradientTheme?.headerGradient?.locations ?? [0.00962, 0.50962, 1]
 
   // What the card says: plain words when the message service did not answer (IN-75).
@@ -141,6 +143,14 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
       alignItems: 'center',
       marginBottom: 48,
     },
+    // The sub-name under the lockup (docs/brand, section 4): its colour, centred, with clear space between.
+    appName: {
+      fontFamily: BrandFonts.medium,
+      fontSize: 20,
+      color: BrandColors.cream,
+      marginTop: 16,
+      textAlign: 'center',
+    },
     dotsContainer: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -192,7 +202,8 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
         {initError ? (
           <ScrollView contentContainerStyle={styles.errorScrollContent}>
             <View style={styles.errorLogoSection}>
-              <KeyRingLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <BrandLogoLight width={140} height={128} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <Text style={styles.appName}>Keyring</Text>
             </View>
             <View style={styles.errorBoxContainer}>
               <InfoBox
@@ -214,7 +225,8 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
         ) : (
           <View style={styles.content} testID={testIdWithKey('LoadingActivityIndicator')}>
             <View style={styles.logoContainer}>
-              <KeyRingLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <BrandLogoLight width={140} height={128} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <Text style={styles.appName}>Keyring</Text>
             </View>
             <View style={styles.dotsContainer}>
               {steps.map((_, index) => (

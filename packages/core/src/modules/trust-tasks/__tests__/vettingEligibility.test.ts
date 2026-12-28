@@ -255,7 +255,7 @@ const requestMessage = {
 const take = (desk: VtiVetterDesk, m: unknown) =>
   (desk as unknown as { takeRequest(m: unknown): Promise<void> }).takeRequest(m)
 
-describe("Keyring's vetter accepting a request", () => {
+describe("Tessero Keyring's vetter accepting a request", () => {
   it('presents its grant bound to the request document id and the join DID, signed for authentication', async () => {
     const { make } = vetterDesk()
     await take(await make(), requestMessage)
@@ -392,7 +392,7 @@ async function presentation(
   return handSign(holder.secret, vp, holder.verificationMethodId, overrides.purpose ?? 'authentication')
 }
 
-describe("Keyring's applicant judging an eligibility presentation", () => {
+describe("Tessero Keyring's applicant judging an eligibility presentation", () => {
   it('accepts one made as the spec says', async () => {
     const { deliver, request } = applicant()
     await deliver({ requestId: 'openvtc-request-1', eligibilityVp: await presentation() })
@@ -456,7 +456,7 @@ describe("Keyring's applicant judging an eligibility presentation", () => {
     expect(request()).toMatchObject({ eligibilityOk: false, eligibilityRefusal: 'grantExpired' })
   })
 
-  describe('from a Keyring vetter up to build 223', () => {
+  describe('from a Tessero Keyring vetter up to build 223', () => {
     // nonce = its desk uuid, echoed as requestId; domain = the applicant; assertionMethod.
     const legacy = () => presentation({ nonce: DESK_UUID, purpose: 'assertionMethod' })
 
@@ -465,7 +465,7 @@ describe("Keyring's applicant judging an eligibility presentation", () => {
       await deliver({ requestId: DESK_UUID, eligibilityVp: await legacy() })
       expect(request()).toMatchObject({ eligibilityOk: true })
       expect(request().eligibilityLegacy).toMatch(/requestId/)
-      expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/legacy Keyring shape/), expect.anything())
+      expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/legacy Tessero Keyring shape/), expect.anything())
     })
 
     it('is refused from the cutoff', async () => {

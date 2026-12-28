@@ -197,7 +197,7 @@ export interface VrcFlowOverlayState {
   /**
    * True once a wait on the OTHER phone has outlasted the flow timeout. That
    * is not a failure: their phone may simply be closed, and the exchange
-   * finishes when they open Keyring and answer. Chat says so instead of
+   * finishes when they open Tessero Keyring and answer. Chat says so instead of
    * declaring the exchange failed.
    */
   waitingOnPeer: boolean
@@ -543,7 +543,12 @@ export const useVrcFlowInProgress = (connectionId: string): VrcFlowOverlayState 
           setProgressComplete(false)
           setInProgress(true)
           setTimedOut(true)
-          setStatusKey('Chat.Flow.DidNotComplete')
+          // The first contact failing (this phone scanned, on v2, and its first message never left, so the other
+          // phone still waits for a scan) asks for a different next step than a later failure: send again, or a new
+          // code and a new scan, not "try connecting again". The store records that only for the v2 receiver.
+          setStatusKey(
+            vrcFlowStore.flowEndedAtFirstContact(connectionId) ? 'Chat.Flow.DidNotReach' : 'Chat.Flow.DidNotComplete'
+          )
           progressStartedRef.current = false
           maxFractionRef.current = 0
           flowStartedAtRef.current = null

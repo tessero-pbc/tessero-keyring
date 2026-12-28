@@ -12,6 +12,7 @@
     "ApproverContactSection": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverLastDecision": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
     "ApproverRequestAccess": ["src/demo-profiles/approver/ApproverContactSection.tsx"],
+    "BackToNotice": ["src/screens/Terms.tsx"],
     "BackToPersonScreen": ["src/keyring-theme/features/person-flow/screens/PersonCredentialLoading.tsx"],
     "BecomeK0TestWard": ["src/screens/Developer.tsx"],
     "BodyText": ["src/errors/components/ErrorInfoCard.tsx"],
@@ -26,9 +27,15 @@
     "DetailsText": ["src/errors/components/ErrorInfoCard.tsx"],
     "DevPracticeRequest": ["src/screens/Developer.tsx"],
     "DeveloperCounter": ["src/screens/Preface.tsx"],
+    "DeveloperLinkedAgentsPreview": ["src/screens/Developer.tsx"],
     "DeveloperMediator": ["src/screens/Developer.tsx"],
     "DeveloperMediatorCopy": ["src/screens/Developer.tsx"],
     "DeveloperMediatorValue": ["src/screens/Developer.tsx"],
+    "DeveloperVtaCheckAgain": ["src/screens/VtaDiagnosticsRow.tsx"],
+    "DeveloperVtaHcp": ["src/screens/VtaDiagnosticsRow.tsx"],
+    "DeveloperVtaNone": ["src/screens/VtaDiagnosticsRow.tsx"],
+    "DeveloperVtaRow": ["src/screens/VtaDiagnosticsRow.tsx"],
+    "DeveloperVtaVersion": ["src/screens/VtaDiagnosticsRow.tsx"],
     "ForgetCommunityButton": ["src/screens/Developer.tsx"],
     "GetYourPersonCredential": ["src/keyring-theme/components/AddCredentialSlider.tsx"],
     "GiveFeedback": ["src/keyring-theme/components/HomeFooterView.tsx"],
@@ -42,6 +49,8 @@
     "LoadingActivityIndicator": ["src/components/Spinner.tsx", "src/screens/Splash.tsx"],
     "LoadingActivityIndicatorImage": ["src/screens/Splash.tsx"],
     "NoCredentials": ["src/keyring-theme/components/EmptyList.tsx"],
+    "NoticeScroll": ["src/screens/Terms.tsx"],
+    "NoticeTitle": ["src/screens/Terms.tsx"],
     "OtaBundleId": ["src/ota/OtaDeveloperSection.tsx"],
     "OtaJoinRing0": ["src/ota/OtaDeveloperSection.tsx"],
     "OtaLeaveRing0": ["src/ota/OtaDeveloperSection.tsx"],
@@ -51,6 +60,8 @@
     "PasteDemoStateHost": ["src/screens/Developer.tsx"],
     "ProbeVtaManagerButton": ["src/screens/Developer.tsx"],
     "ProbeVtaMediatorButton": ["src/screens/Developer.tsx"],
+    "ReadPrivacy": ["src/screens/Terms.tsx"],
+    "ReadTerms": ["src/screens/Terms.tsx"],
     "ReferenceCode": ["src/errors/components/ErrorInfoCard.tsx"],
     "ReferenceCodeValue": ["src/errors/components/ErrorInfoCard.tsx"],
     "RemoteLoggingSessionIdCopy": ["src/screens/Developer.tsx"],
@@ -74,8 +85,11 @@
     "ToggleDevVerifierTemplatesSwitch": ["src/screens/Developer.tsx"],
     "ToggleDeveloper": ["src/screens/Developer.tsx"],
     "ToggleEnableAppToAppPersonFlow": ["src/screens/Developer.tsx"],
+    "ToggleEnableD63Pairing": ["src/screens/Developer.tsx"],
     "ToggleEnableDidCommV2": ["src/screens/Developer.tsx"],
     "ToggleEnableLivePickup": ["src/screens/Developer.tsx"],
+    "ToggleEnableOpenIdLinks": ["src/screens/Developer.tsx"],
+    "ToggleEnableRoomNameWriting": ["src/screens/Developer.tsx"],
     "ToggleEnableSharedConnect": ["src/screens/Developer.tsx"],
     "ToggleEnableSharedConnectInvite": ["src/screens/Developer.tsx"],
     "ToggleEnableStateCard": ["src/screens/Developer.tsx"],
@@ -107,6 +121,12 @@
   "derived": [
     {
       "src/screens/IASEnvironment.tsx": "environmentTestId(name)"
+    },
+    {
+      "src/screens/LegalDocument.tsx": "`${document}Document`"
+    },
+    {
+      "src/screens/LegalDocument.tsx": "`${document}Title`"
     }
   ]
 }

@@ -32,6 +32,12 @@ parts apart"); copy them from `PLAN_TEMPLATE.md`.
    can follow: what someone taps, sees and gets. No protocol or architecture terms
    in the first screenful (no message names, transports, key types, module
    names); a term that cannot be avoided gets a plain gloss.
+   Then **"Who this is for"**, when the plan has user stories (§1.1): a short
+   list with each persona and its one line from the personas list, and one line
+   counting the stories ("Stories: 11, and 1 dropped"; a plan not yet converted
+   from the older format counts them as its table groups them). Copy the personas' words and count the table's rows; add no
+   persona, need or story the precision section lacks. A plan with no
+   user-facing flow says so in a line.
 2. **The journey diagram**, before any other picture: a `flowchart LR` of what
    each person does and sees, screen by screen, in the plan's own copy. It is the
    simplest true picture of the feature. Caption it.
@@ -39,6 +45,14 @@ parts apart"); copy them from `PLAN_TEMPLATE.md`.
    least one failure state, shown as the committed contact sheet (`sheet.png`)
    with a one-line caption and links to the SVG sources (see "Mockups"). Then list
    the screens that are not drawn and why.
+   Under the sheet, **"Walk through it"**: for each flow in the precision
+   section's "Flow walkthroughs", its main frames in order, one short numbered
+   line each naming the sheet's screen number ("1. Opens My Agent and taps
+   Connect an agent (screen 1); 2. …"), then one line for where a failure, a wait
+   or an expiry takes the person. A flow walked through by video gets its link and
+   length instead. A plan with no user-facing flow says so in a line. This
+   summarises the walkthrough; it never adds a frame the precision section lacks
+   (see "Flow walkthroughs").
 4. **What it claims and does not claim**, in a short paragraph. In this repo the
    non-claims carry weight ("makes no co-presence claim"); a reader assumes the
    larger claim otherwise.
@@ -181,11 +195,11 @@ the flow and the words in something that looks like Keyring.
   component the real screen would use. Run the spec to write the SVGs, then build
   the contact sheet with `kit.ts sheet` and look at it next to a real screenshot
   of a comparable screen (`e2e/artifacts/`, `docs/gate-evidence/`).
-- **The app's chrome, or a reason.** Keyring's colour comes from three things,
-  and a mockup without them reads as a wireframe: the gradient header with its
-  centred white bold title, the filled purple primary button (with its shadow)
-  for the screen's main action, and the near-black tab bar with the active tab
-  white and bold. Each mockup draws each of them or says why not, in one of
+- **The app's chrome, or a reason.** Keyring's look comes from three things,
+  and a mockup without them reads as a wireframe: the ink header with its
+  centred cream semibold title, the filled ink primary button (with its shadow)
+  for the screen's main action, and the ink tab bar with the active tab
+  in cream. Each mockup draws each of them or says why not, in one of
   three ways:
   - **Drawn** from the plan's copy or the code: `header('<plan title>')`,
     `primaryButton('<plan label>', y)`, `tabBar('contacts')` where the code puts
@@ -218,9 +232,9 @@ the flow and the words in something that looks like Keyring.
 - Draw the states the precision section lists: the main path, at least one error,
   and empty or loading where they exist.
 - **Build the contact sheet and look at it.** The sheet is what reviewers see:
-  every screen with its notes, side by side, in the app's Source Sans 3, as a PNG
+  every screen with its notes, side by side, in the app's fonts, as a PNG
   that renders the same everywhere. An SVG on its own may not render correctly
-  in some viewers (in VS Code the purple header and buttons were reported
+  in some viewers (in VS Code the header and button colour was reported
   missing), so the SVGs are the editable source and the sheet is the review
   artifact. Regenerate it after any change to the spec, the kit or the theme, and
   commit `sheet.png` and `sheet.manifest.json` with the SVGs:
@@ -249,6 +263,37 @@ the flow and the words in something that looks like Keyring.
   one.
 - An interactive prototype is an extra self-contained `.html` in the same folder,
   linked from the overview. The SVGs stay the reviewed record.
+
+## User stories (when the plan has a user-facing flow)
+
+The stories are precision content (`docs/plans/CLAUDE.md`, "User stories"):
+`### 1.1 User stories`, a personas list and a table that traces each story to a
+flow and to a step and test. They are written before the flows, by whoever drafts
+the precision section, not by this skill. The overview's "Who this is for" only
+summarises them. If, while writing it, you find a person the flows serve who has
+no story, or no story for a failure the mockups show, that is a gap in the
+precision section: fix it there first.
+
+## Flow walkthroughs (when the plan has a user-facing flow)
+
+The walkthrough itself is precision content (`docs/plans/CLAUDE.md`, "Flow
+walkthroughs"): `### 6.1 Flow walkthroughs`, a frames table per flow with the
+exact copy, the action, what the system does, the next frame and the step and test
+behind each frame, a `**Stories:**` line, and an `**Alternate states:**` line.
+Write it after the mockups, from them, from §6's copy and from §1.1's stories,
+before the overview's "Walk through it".
+
+- Read the flow as the person would, from the entry point, and write a frame for
+  every screen they meet, in order. A frame you cannot fill (no copy for it, no
+  step that builds it, no test) is a gap in the precision section: fix it there
+  first.
+- Ask, for every main frame: what if the list is empty, the call fails, the
+  answer is slow, the code or session has expired, the person presses back or
+  Cancel, or the OS denies a permission (camera, Bluetooth, notifications,
+  biometrics)? Each answer is a frame or "none, because …".
+- Prefer the screen sequence. Record a video only where motion, timing, haptics,
+  a biometric prompt or device-only behaviour is the point, link it (never commit
+  it), and write its timestamped transcript in the plan.
 
 ## The test summary
 
@@ -329,6 +374,14 @@ whom. It does not re-summarise the plan.
       assumptions are listed under the sheet; you have opened `sheet.png` itself
       (not the SVGs in an editor) and, next to a real screenshot, it reads as
       Keyring.
+- [ ] "Who this is for" lists the personas of §1.1 in their own words and the
+      story count matches the table; or the plan says it has no
+      user-facing flow.
+- [ ] Each user-facing flow has a walkthrough whose frames use §6's copy and the
+      mockups' screens, account for empty, error, waiting, expired, cancel and
+      permission denied, and each name a step and a test; the overview's "Walk
+      through it" matches those frames; or the plan says "Flow walkthroughs: not
+      applicable, because …".
 - [ ] The test table has a row per claim, including "Not covered" rows, and says
       what needs physical phones.
 - [ ] One screen of prose. Nothing from the "what to remove" list survives a
@@ -336,7 +389,9 @@ whom. It does not re-summarise the plan.
 - [ ] No AI, Claude or tool attribution anywhere.
 - [ ] `node --experimental-strip-types scripts/plans/check-plans.ts <file>`
       passes: headings, markers, `§` references, Mermaid headers, mockup paths
-      and fingerprints, and a contact sheet that is embedded and current (`docs/plans/CLAUDE.md`, "Checking a plan's structure").
+      and fingerprints, a contact sheet that is embedded and current, and user
+      stories and flow walkthroughs that trace to each other where the plan has
+      UI (`docs/plans/CLAUDE.md`, "Checking a plan's structure").
 
 If an item fails because the precision section is missing something, fix the
 precision section first, then come back.

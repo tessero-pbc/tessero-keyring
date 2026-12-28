@@ -8,10 +8,12 @@ import { testIdWithKey } from '../../../utils/testable'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import SafeAreaModal from '../../../components/modals/SafeAreaModal'
 import { isSharedConnectInviteEnabled } from '../../trust-tasks/module/sharedConnectFlag'
+import { BrandColors } from '../../../brand-tokens'
 
-const BG_COLOR = '#010B13'
-const PURPLE = '#A349A4'
-const PURPLE_BG = 'rgba(163, 73, 164, 0.3)'
+// A dark sheet: ink ground, buttons on the seam colour with a soft outline so they stay visible on ink.
+const BG_COLOR = BrandColors.ink
+const PURPLE = BrandColors.soft
+const PURPLE_BG = BrandColors.seam
 
 interface QRCodeExchangeSliderProps {
   visible: boolean
@@ -197,7 +199,7 @@ const styles = StyleSheet.create({
   // Dashed: experimental, beside the two settled ways to connect.
   experimentalButton: {
     borderStyle: 'dashed',
-    backgroundColor: 'rgba(163, 73, 164, 0.15)',
+    backgroundColor: BrandColors.darkSurface,
   },
   purpleButtonNote: {
     color: 'rgba(255,255,255,0.8)',

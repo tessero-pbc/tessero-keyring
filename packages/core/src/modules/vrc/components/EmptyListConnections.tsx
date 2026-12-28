@@ -8,9 +8,10 @@ import { ContactStackParams, Screens, Stacks } from '../../../types/navigators'
 import Link from '../../../components/texts/Link'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
+import { BrandColors } from '../../../brand-tokens'
 
 const CIRCLE_SIZE = 180
-const CIRCLE_COLOR = 'rgba(163, 73, 164, 0.18)'
+const CIRCLE_COLOR = BrandColors.tint
 const ICON_SIZE = 80
 
 export interface EmptyListConnectionsProps {

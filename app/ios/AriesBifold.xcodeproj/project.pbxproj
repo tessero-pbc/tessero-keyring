@@ -11,7 +11,6 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		1A157F462BACCDEA00E30CDB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1A157F452BACCDEA00E30CDB /* PrivacyInfo.xcprivacy */; };
 		1A762CD62D87E24100455F4C /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 1A762CD52D87E24100455F4C /* AppDelegate.mm */; };
-		2F9994AE2A8D83CB004E773E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 2F9994AD2A8D83CB004E773E /* GoogleService-Info.plist */; };
 		460C62056C817F32DD50B03E /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695E760B846E4F378AB5655 /* ExpoModulesProvider.swift */; };
 		4AA41CC1208649828A6C7F7F /* GT-America-Mono-Regular.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 791DE193A8F54ABDB4C0A6E7 /* GT-America-Mono-Regular.OTF */; };
 		50FEB047FBD813EA82B0B9E8 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB705808CC6C27175E93BD23 /* ExpoModulesProvider.swift */; };
@@ -28,6 +27,10 @@
 		C959C5CA9F16407BAE06E3ED /* SourceSans3-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 568B2A4917CE4BA48C0ABCDB /* SourceSans3-Bold.ttf */; };
 		CB235E56048D4298812CEEBC /* GT-America-Bold.OTF in Resources */ = {isa = PBXBuildFile; fileRef = CA217BD1171D444992207F53 /* GT-America-Bold.OTF */; };
 		CED19FBD1CCA4673921EC20D /* SourceSans3-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FC00DDBB2AD4ED8A7C229DB /* SourceSans3-Semibold.ttf */; };
+		0BBEBB41294C46D989A8DC14 /* IBMPlexSans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E088C3574B30B02A1FD3507E /* IBMPlexSans.ttf */; };
+		281346A89BDEE9099936A58B /* IBMPlexSans-Medm.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EE90592986594E2EA8FCD492 /* IBMPlexSans-Medm.ttf */; };
+		F2C35AA339976758EBBD2F42 /* IBMPlexSans-SmBld.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0D04EE5D18DA3A2C27277230 /* IBMPlexSans-SmBld.ttf */; };
+		2340B3653D4A7853A88985BB /* Newsreader16pt-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E5B42C9EABAD4387EF3E77AF /* Newsreader16pt-Regular.ttf */; };
 		EDD6570FDD6D77A33D4D66CB /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 534BD67E637EC4D2A64DE527 /* Localizable.strings */; };
 		EE028E65A89D40D4879B36E0 /* GT-America-Regular.OTF in Resources */ = {isa = PBXBuildFile; fileRef = FAE9144464984615A799B578 /* GT-America-Regular.OTF */; };
 /* End PBXBuildFile section */
@@ -47,7 +50,11 @@
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* AriesBifoldTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AriesBifoldTests.m; sourceTree = "<group>"; };
 		0FC00DDBB2AD4ED8A7C229DB /* SourceSans3-Semibold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SourceSans3-Semibold.ttf"; path = "../src/assets/fonts/SourceSans3-Semibold.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* KeyRing.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeyRing.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E088C3574B30B02A1FD3507E /* IBMPlexSans.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = IBMPlexSans.ttf; path = "../src/assets/fonts/IBMPlexSans.ttf"; sourceTree = "<group>"; };
+		EE90592986594E2EA8FCD492 /* IBMPlexSans-Medm.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "IBMPlexSans-Medm.ttf"; path = "../src/assets/fonts/IBMPlexSans-Medm.ttf"; sourceTree = "<group>"; };
+		0D04EE5D18DA3A2C27277230 /* IBMPlexSans-SmBld.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "IBMPlexSans-SmBld.ttf"; path = "../src/assets/fonts/IBMPlexSans-SmBld.ttf"; sourceTree = "<group>"; };
+		E5B42C9EABAD4387EF3E77AF /* Newsreader16pt-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Newsreader16pt-Regular.ttf"; path = "../src/assets/fonts/Newsreader16pt-Regular.ttf"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* TesseroKeyring.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TesseroKeyring.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = AriesBifold/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = AriesBifold/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = AriesBifold/main.m; sourceTree = "<group>"; };
@@ -87,6 +94,8 @@
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		FAE9144464984615A799B578 /* GT-America-Regular.OTF */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "GT-America-Regular.OTF"; path = "../src/assets/fonts/GT-America-Regular.OTF"; sourceTree = "<group>"; };
 		FB705808CC6C27175E93BD23 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AriesBifold/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		9CF719C464C36624AE0BD908 /* AriesBifold.debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AriesBifold.debug.xcconfig; sourceTree = "<group>"; };
+		761325EBA4DC8CEF5162DE14 /* AriesBifold.release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AriesBifold.release.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -179,6 +188,10 @@
 				568B2A4917CE4BA48C0ABCDB /* SourceSans3-Bold.ttf */,
 				1518883F928D41DF9687C602 /* SourceSans3-Light.ttf */,
 				0FC00DDBB2AD4ED8A7C229DB /* SourceSans3-Semibold.ttf */,
+				E088C3574B30B02A1FD3507E /* IBMPlexSans.ttf */,
+				EE90592986594E2EA8FCD492 /* IBMPlexSans-Medm.ttf */,
+				0D04EE5D18DA3A2C27277230 /* IBMPlexSans-SmBld.ttf */,
+				E5B42C9EABAD4387EF3E77AF /* Newsreader16pt-Regular.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -206,6 +219,8 @@
 				1A157F452BACCDEA00E30CDB /* PrivacyInfo.xcprivacy */,
 				2F9994AD2A8D83CB004E773E /* GoogleService-Info.plist */,
 				566FB1F1273B158E003E9BEE /* Media.xcassets */,
+				9CF719C464C36624AE0BD908 /* AriesBifold.debug.xcconfig */,
+				761325EBA4DC8CEF5162DE14 /* AriesBifold.release.xcconfig */,
 				13B07FAE1A68108700A75B9A /* AriesBifold */,
 				00E356EF1AD99517003FC87E /* AriesBifoldTests */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -223,7 +238,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* KeyRing.app */,
+				13B07F961A680F5B00A75B9A /* TesseroKeyring.app */,
 				00E356EE1AD99517003FC87E /* AriesBifoldTests.xctest */,
 			);
 			name = Products;
@@ -283,6 +298,7 @@
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				4B7A1E2C9D3F5A6B8C0D1E2F /* Brand Firebase config */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				889B52BA36E6E01B35CF05F4 /* [CP] Embed Pods Frameworks */,
 				AA7FF1AD6E8AEBAA80FB700E /* [CP] Copy Pods Resources */,
@@ -294,7 +310,7 @@
 			);
 			name = AriesBifold;
 			productName = AriesBifold;
-			productReference = 13B07F961A680F5B00A75B9A /* KeyRing.app */;
+			productReference = 13B07F961A680F5B00A75B9A /* TesseroKeyring.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -347,7 +363,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2F9994AE2A8D83CB004E773E /* GoogleService-Info.plist in Resources */,
 				1A157F462BACCDEA00E30CDB /* PrivacyInfo.xcprivacy in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				EDD6570FDD6D77A33D4D66CB /* Localizable.strings in Resources */,
@@ -363,12 +378,31 @@
 				C959C5CA9F16407BAE06E3ED /* SourceSans3-Bold.ttf in Resources */,
 				51DF9B21480F42A9BD3A92CC /* SourceSans3-Light.ttf in Resources */,
 				CED19FBD1CCA4673921EC20D /* SourceSans3-Semibold.ttf in Resources */,
+				0BBEBB41294C46D989A8DC14 /* IBMPlexSans.ttf in Resources */,
+				281346A89BDEE9099936A58B /* IBMPlexSans-Medm.ttf in Resources */,
+				F2C35AA339976758EBBD2F42 /* IBMPlexSans-SmBld.ttf in Resources */,
+				2340B3653D4A7853A88985BB /* Newsreader16pt-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		4B7A1E2C9D3F5A6B8C0D1E2F /* Brand Firebase config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Brand Firebase config";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The brand pack's Firebase config, when it has one. scripts/brand/apply.mjs copies the\n# pack's GoogleService-Info.plist here at postinstall (git-ignored); a pack without one has\n# no Firebase and no push, the app bundles none and AppDelegate.mm starts no Firebase.\nSRC=\"${SRCROOT}/GoogleService-Info.plist\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"$SRC\" ]; then\n  cp -f \"$SRC\" \"$DEST\"\nelse\n  rm -f \"$DEST\"\nfi\n";
+		};
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 12;
@@ -677,16 +711,16 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D9115200158DE540A9B01BA2 /* Pods-AriesBifold.debug.xcconfig */;
+			baseConfigurationReference = 9CF719C464C36624AE0BD908 /* AriesBifold.debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(BRAND_APPICON_NAME)";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = AriesBifold/AriesBifold.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 444;
-				DEVELOPMENT_TEAM = 947XHQ9DVC;
+				DEVELOPMENT_TEAM = "$(BRAND_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = AriesBifold/Info.plist;
@@ -705,8 +739,8 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = asml.bkc.harvard.wallet;
-				PRODUCT_NAME = KeyRing;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BRAND_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = TesseroKeyring;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -720,16 +754,16 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2B0A69ADEAE9A3DCF7C7E51A /* Pods-AriesBifold.release.xcconfig */;
+			baseConfigurationReference = 761325EBA4DC8CEF5162DE14 /* AriesBifold.release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(BRAND_APPICON_NAME)";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = AriesBifold/AriesBifold.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = 947XHQ9DVC;
+				DEVELOPMENT_TEAM = "$(BRAND_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = AriesBifold/Info.plist;
@@ -748,8 +782,8 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = asml.bkc.harvard.wallet;
-				PRODUCT_NAME = KeyRing;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BRAND_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = TesseroKeyring;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

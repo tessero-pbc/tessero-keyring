@@ -85,7 +85,7 @@ describe('the request from someone who scanned a shared-connect code', () => {
   })
   afterEach(() => vrcFlowStore.clearProposalPrompt(prompt.connectionId))
 
-  test('says who is asking only as far as Keyring knows: nobody named, and their address', () => {
+  test('says who is asking only as far as Tessero Keyring knows: nobody named, and their address', () => {
     const tree = show()
     expect(tree.getByText('SharedConnectInvite.ConsentTitle')).toBeTruthy()
     expect(tree.getByTestId(testIdWithKey('ProposalWho')).props.children).toBe('SharedConnectInvite.ConsentWhoUnknown')

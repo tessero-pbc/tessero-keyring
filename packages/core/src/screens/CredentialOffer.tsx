@@ -50,6 +50,7 @@ import { attestedMethodLabel } from '../modules/vrc/utils/attestedMethod'
 import { useOpenIDCredentials } from '../modules/openid/context/OpenIDCredentialRecordProvider'
 import { isDTGCredential, isRelationshipCredential } from '../modules/vrc/credentialTypes'
 import { didHost } from '../modules/trust-tasks/screens/communityName'
+import { BrandColors } from '../brand-tokens'
 
 type CredentialOfferProps = {
   navigation: any
@@ -618,8 +619,8 @@ const CredentialOffer: React.FC<CredentialOfferProps> = ({ navigation, credentia
         {attestationValidation && attestationValidation.valid && (
           <View
             style={{
-              backgroundColor: 'rgba(77, 122, 139, 0.2)',
-              borderColor: '#4D7A8B',
+              backgroundColor: BrandColors.tint,
+              borderColor: BrandColors.primary,
               borderWidth: 1,
               borderRadius: 8,
               marginHorizontal: 15,
@@ -633,13 +634,13 @@ const CredentialOffer: React.FC<CredentialOfferProps> = ({ navigation, credentia
             testID={testIdWithKey('AttestationVerified')}
           >
             <View style={{ marginRight: 12 }}>
-              <Icon name="shield-check" size={28} color="#4D7A8B" />
+              <Icon name="shield-check" size={28} color={BrandColors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <ThemedText style={{ fontWeight: 'bold', fontSize: 14, color: '#4D7A8B', marginBottom: 2 }}>
+              <ThemedText style={{ fontWeight: 'bold', fontSize: 14, color: BrandColors.text, marginBottom: 2 }}>
                 Secure Exchange
               </ThemedText>
-              <ThemedText style={{ fontSize: 12, color: '#4D7A8B', opacity: 0.9 }}>
+              <ThemedText style={{ fontSize: 12, color: BrandColors.text, opacity: 0.9 }}>
                 Signed by{' '}
                 {attestationValidation.platform === 'ios'
                   ? 'Apple Secure Enclave'
@@ -654,7 +655,7 @@ const CredentialOffer: React.FC<CredentialOfferProps> = ({ navigation, credentia
                 )}
               </ThemedText>
             </View>
-            <Icon name="check-circle" size={20} color="#4D7A8B" />
+            <Icon name="check-circle" size={20} color={BrandColors.primary} />
           </View>
         )}
         {attestationValidation &&

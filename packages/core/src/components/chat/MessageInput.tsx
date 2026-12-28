@@ -3,6 +3,7 @@ import { Platform, Pressable, View } from 'react-native'
 import { Composer, InputToolbar, Send } from 'react-native-gifted-chat'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
+import { BrandColors } from '../../brand-tokens'
 import { testIdWithKey } from '../../utils/testable'
 
 import { ChatIds } from './Chat.ids'
@@ -45,7 +46,7 @@ export const renderInputToolbar = (props: any, _theme: any) => (
   <InputToolbar
     {...props}
     containerStyle={{
-      backgroundColor: '#F5F5F5', // Match chat background
+      backgroundColor: BrandColors.background, // Match chat background
       borderTopWidth: 0,
       paddingHorizontal: 6,
       paddingTop: 6,

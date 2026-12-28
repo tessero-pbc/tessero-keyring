@@ -415,7 +415,7 @@ describe("the vetter's desk records why a card was refused", () => {
 // 2. The session Keyring produces, and the card that answers it
 // ---------------------------------------------------------------------------
 
-describe('the session Keyring opens', () => {
+describe('the session Tessero Keyring opens', () => {
   it('names the request exchange as parentThreadId and closes in 15 minutes', async () => {
     sent.length = 0
     const { store } = memoryStore({
@@ -866,7 +866,7 @@ describe("the applicant reads a vetter's refusal", () => {
     expect(await refusal('0.3', after)).toMatchObject({ status: 'sent' })
   })
 
-  it('never in a version Keyring does not emit', async () => {
+  it('never in a version Tessero Keyring does not emit', async () => {
     expect(await refusal('0.4', before)).toMatchObject({ status: 'sent' })
     expect(await refusal('0.7', after)).toMatchObject({ status: 'sent' })
   })

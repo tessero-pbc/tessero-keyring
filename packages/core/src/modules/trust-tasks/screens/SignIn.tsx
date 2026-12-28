@@ -2,7 +2,7 @@
  * Signing in to a community's website from a scanned code (Trust Task
  * `auth/oob`, trigger-link sign-in): one screen, in steps.
  *
- *  1. Confirm — the community named from Keyring's own records, its host,
+ *  1. Confirm — the community named from Tessero Keyring's own records, its host,
  *     Continue and Cancel. Nothing is sent before Continue; a community this
  *     phone has not joined is said so, and nothing else is offered. A
  *     community where several identities hold a membership (on this phone or
@@ -201,9 +201,9 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
   // "Check and join" on a code from a community this phone has not joined (IN-406): idle, checking, not one, or
   // not checked (no answer in time: the offer stays, to try again).
   const [joinCheck, setJoinCheck] = useState<'idle' | 'checking' | 'notJoinable' | 'unchecked'>('idle')
-  // The review's two Details: who is signing in, and all the browser may do.
   // The identifier of an app's refusal was copied.
   const [copied, setCopied] = useState(false)
+  // The review's two Details: who is signing in, and all the browser may do.
   const [identityOpen, setIdentityOpen] = useState(false)
   const [scopeOpen, setScopeOpen] = useState(false)
 
@@ -968,7 +968,7 @@ export const SignInFlow: React.FC<SignInFlowProps> = ({ link, steps, now = nowSe
         </ThemedText>
         {/* 0.2 (IN-280): the browser's key may also sign these documents as the person, for this session, without
             asking the phone each time. The grant binds what the person was shown, so this stays with the buttons,
-            short; Details has it in full. Families Keyring has no words for are said once, as that, and never by
+            short; Details has it in full. Families Tessero Keyring has no words for are said once, as that, and never by
             their task names. The words are our own, so they are not escaped. */}
         {scopeWords.length ? (
           <>

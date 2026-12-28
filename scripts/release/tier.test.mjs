@@ -43,6 +43,8 @@ test('stored-data migrations are never OTA, by policy', () => {
 
 test('what the app never ships is none, even a manifest there', () => {
   assert.equal(tierOf('e2e/package.json', 'docs/plans/x.md', '.gitignore', 'app/.env.sample'), 'none');
+  assert.equal(tierOf('CODEOWNERS'), 'none');
+  assert.equal(tierOf('.github/CODEOWNERS'), 'none');
   assert.equal(tierOf('packages/witness-server/package.json', 'packages/core/jest.config.js'), 'none');
   // The e2e test-id manifest: a pin range that changes only it is `none`, like the wallet's own e2e manifests.
   assert.equal(tierOf('packages/core/testids.json'), 'none');
@@ -73,6 +75,10 @@ test('what the app never ships is none, even a manifest there', () => {
   // reads store.
   assert.equal(tierOf('packages/.prettierignore', 'packages/.gitignore', 'packages/.prettierrc', 'packages/tsconfig-base.json'), 'none');
   assert.equal(tierOf('eslint.config.mjs', 'eslint-rules/no-foo.js', 'packages/__mocks__/x.js'), 'none');
+  // The sync job's files (.sync/: path lists, the brand denylist, the job's settings) are read only by scripts/sync/.
+  assert.equal(tierOf('.sync/brand-denylist.json', '.sync/vti-sync.json', '.sync/shared-paths.txt'), 'none');
+  // The rule is the folder, not a prefix: a file merely named like it is not tooling.
+  assert.equal(tierOf('.syncrc.json'), 'store');
   assert.equal(tierOf('packages/.babelrc'), 'store');
   assert.equal(tierOf('packages/.env'), 'store');
   assert.equal(tierOf('packages/core/.prettierignore'), 'store');
@@ -110,6 +116,13 @@ test('a third react-native-* package is native too, specs in src included; the r
   }
 });
 
+test("a store build's signing files are store by their own rule, not as unknown paths", () => {
+  for (const f of ['release.xcconfig', 'export-options-keyring.plist']) {
+    assert.equal(classify([f]).tier, 'store', f);
+    assert.match(classify([f]).reasons[f], /store build's signing files/, f);
+  }
+});
+
 test('an unknown path is store, never OTA by default; a range marker and a bifold/… path too', () => {
   assert.equal(tierOf('app/assets/fonts/New.ttf'), 'store');
   assert.equal(tierOf('bifold@aaaaaaaa..bbbbbbbb (the range reaches back before the move of the framework into packages/)'), 'store');
@@ -118,6 +131,28 @@ test('an unknown path is store, never OTA by default; a range marker and a bifol
     assert.equal(tierOf(f), 'store', f);
     assert.match(classify([f]).reasons[f], /lives at packages\/ since the move/);
   }
+});
+
+test('brand packs: identity is store, bundled values are ota, the tests pack and the type view are none', () => {
+  // Which pack a build is, a pack's store identity and its native inputs: store.
+  for (const f of ['brands/active.json', 'brands/openvti/brand.json', 'brands/acme/brand.json', 'brands/openvti/native/android/res/values/colors.xml', 'brands/openvti/native/ios/AppIcon.appiconset/Contents.json', 'brands/openvti/fonts/Display.ttf']) assert.equal(tierOf(f), 'store', f);
+  // A pack's bundled values: ota.
+  for (const f of ['brands/openvti/index.ts', 'brands/openvti/theme.ts', 'brands/openvti/strings/fr.json', 'brands/openvti/images/logo.svg', 'brands/openvti/legal/terms.md', 'brands/openvti/legal/versions.json']) assert.equal(tierOf(f), 'ota', f);
+  // The tests' pack (never bundled), the type checker's view and the packs' formatting: none.
+  for (const f of ['brands/test/brand.json', 'brands/test/theme.ts', 'brands/test/index.ts', 'brands/index.ts', 'brands/.prettierrc', 'brands/openvti/published-identity.test.mjs', 'brands/acme/published-identity.test.mjs']) assert.equal(tierOf(f), 'none', f);
+  // CONTROL: anything else under brands/ is unknown, so store, never ota by default.
+  for (const f of ['brands/zzz.js', 'brands/openvti/zzz.ts', 'brands/openvti/config/x.json']) {
+    assert.equal(tierOf(f), 'store', f);
+    assert.match(classify([f]).reasons[f], /unknown path/, f);
+  }
+});
+
+test("the app's type-check and test config are none; metro.config.js's helpers are store", () => {
+  assert.equal(tierOf('app/tsconfig.json', 'app/jest.config.js', 'app/jestSetup.js'), 'none');
+  assert.equal(tierOf('app/metro/brandPack.js'), 'store');
+  assert.equal(tierOf('app/metro/isDemoProfilesImport.js'), 'store');
+  // A test of a helper is a test.
+  assert.equal(tierOf('app/__tests__/metro/brandPack.test.ts'), 'none');
 });
 
 test('the whole change takes its highest tier', () => {
@@ -166,7 +201,7 @@ test('review cases that need a store build (codegen specs, fonts, CMake, app-roo
   for (const f of [
     'packages/react-native-attestation/src/NativeAttestation.ts',
     'packages/react-native-locality-peripheral/src/NativeLocalityPeripheral.ts',
-    'app/src/assets/fonts/Keyring.ttf',
+    'app/src/assets/fonts/TesseroKeyring.ttf',
     'packages/core/src/assets/fonts/MaterialIcons.ttf',
     'packages/react-native-attestation/android/CMakeLists.txt',
     'app/android/app/src/main/assets/licenses.txt',
@@ -439,3 +474,87 @@ test('the VTI protocol line reads strict whatever the case of its file names', (
   // A module file outside the line stays plain ota.
   assert.equal(verdict([module + 'cardVault.ts'], { added: {} }).tier, 'ota')
 })
+
+// The shared test vectors (connected-agents/vectors/*.json) are none only while nothing that ships imports them.
+const VECTORS_DIR = 'packages/core/src/modules/connected-agents/vectors/';
+// Every way a source can pull a file in: `import … from` and `export … from`, a bare `import '…'`, a dynamic `import(…)`
+// and `require(…)`. The specifier is resolved against the importing file, so `../vectors/x.json` is caught wherever it
+// is written from; a non-relative one is caught by naming the folder.
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])([^'"`]+)\1/g;
+const isTestPath = (f) => /(^|\/)(__tests__|__mocks__)\/|\.(test|spec)\.[jt]sx?$/.test(f);
+function vectorImports(file, text) {
+  const hits = [];
+  for (const m of text.matchAll(SPECIFIER)) {
+    const spec = m[2];
+    const resolved = spec.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), spec)) : spec;
+    if (resolved.startsWith(VECTORS_DIR) || spec.includes('connected-agents/vectors/')) hits.push(`${file}: ${spec}`);
+  }
+  return hits;
+}
+/** The non-test sources under packages/<name>/src and app/src at `root`, as git lists them. */
+const shippedSources = (root) =>
+  execFileSync('git', ['-C', root, 'ls-files', '--', 'packages', 'app/src'], { encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => /^(packages\/[^/]+\/src|app\/src)\//.test(f) && /\.(m|c)?[jt]sx?$/.test(f) && !isTestPath(f));
+/** Every one of them that imports from the vectors folder. */
+function vectorImporters(root) {
+  return shippedSources(root).flatMap((f) => vectorImports(f, readFileSync(path.join(root, f), 'utf8')));
+}
+
+test('the shared test vectors are none, and anything else in or beside their folder is not', () => {
+  assert.equal(tierOf(`${VECTORS_DIR}hcp-binding.json`), 'none');
+  assert.equal(tierOf(`${VECTORS_DIR}control-messages.json`, `${VECTORS_DIR}README.md`), 'none');
+  // Controls: a nested file, a script in the folder and a sibling file still ship.
+  assert.equal(tierOf(`${VECTORS_DIR}nested/x.json`), 'ota');
+  assert.equal(tierOf(`${VECTORS_DIR}load.ts`), 'ota');
+  assert.equal(tierOf('packages/core/src/modules/connected-agents/vectors.json'), 'ota');
+  // Beside an app change the change is still ota.
+  assert.equal(tierOf(`${VECTORS_DIR}hcp-binding.json`, 'packages/core/src/screens/PINEnter.tsx'), 'ota');
+});
+
+test('nothing the app ships imports the shared test vectors (what keeps their rule true)', () => {
+  const root = path.resolve(here, '..', '..');
+  // The scan reads the real tree, not an empty list: core's source, beside the vectors, is in it.
+  const scanned = shippedSources(root);
+  assert.ok(scanned.includes('packages/core/src/modules/connected-agents/chat/envelope.ts'), `scanned ${scanned.length} files`);
+  assert.ok(scanned.length > 500, `scanned ${scanned.length} files`);
+  assert.deepEqual(vectorImporters(root), []);
+});
+
+test('control: the vectors guard catches every import form, and not a comment or another folder', () => {
+  const from = 'packages/core/src/modules/connected-agents/chat/envelope.ts';
+  for (const line of [
+    "import vectors from '../vectors/hcp-binding.json'",
+    "export { default } from '../vectors/hcp-binding.json'",
+    "import '../vectors/hcp-binding.json'",
+    "const v = require('../vectors/hcp-binding.json')",
+    'const v = await import(`../vectors/hcp-binding.json`)',
+    "import v from '@bifold/core/src/modules/connected-agents/vectors/hcp-binding.json'",
+  ]) assert.equal(vectorImports(from, line).length, 1, line);
+  for (const line of [
+    "// the vector is `vectors/hcp-binding.json` (PR #98)",
+    "import x from '../myvectors/a.json'",
+    "import x from './vectors/a.json'", // chat/vectors/, another folder
+  ]) assert.equal(vectorImports(from, line).length, 0, line);
+  // Planted in a real tree: a shipped source that imports a vector is found; the same import in a test is not.
+  const root = mkdtempSync(path.join(tmpdir(), 'tier-vectors-'));
+  try {
+    const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+    git('init', '-q');
+    const write = (f, text) => {
+      mkdirSync(path.join(root, path.dirname(f)), { recursive: true });
+      writeFileSync(path.join(root, f), text);
+    };
+    write(`${VECTORS_DIR}hcp-binding.json`, '{}');
+    write('packages/core/src/modules/connected-agents/chat/__tests__/hcpBinding.test.ts', "import v from '../../vectors/hcp-binding.json'\n");
+    write('packages/core/src/modules/connected-agents/chat/hcpBinding.ts', 'export const x = 1\n');
+    git('add', '.');
+    assert.deepEqual(vectorImporters(root), [], 'a test may read a vector');
+    write('packages/core/src/modules/connected-agents/chat/hcpBinding.ts', "import v from '../vectors/hcp-binding.json'\n");
+    assert.deepEqual(vectorImporters(root), [
+      'packages/core/src/modules/connected-agents/chat/hcpBinding.ts: ../vectors/hcp-binding.json',
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

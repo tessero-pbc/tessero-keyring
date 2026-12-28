@@ -69,7 +69,7 @@ const addAlphaToColor = (color: string, opacity: number): string => {
   )}, ${opacity})`
 }
 
-// KeyRing Brand Colors (gradient palette: #2E4953 → #622C62 → #6E121D)
+// Keyring Brand Colors (gradient palette: #2E4953 → #622C62 → #6E121D)
 // Primary Palette
 const BRAND_PURPLE = '#622C62' // Primary brand color (gradient purple)
 const HARVARD_BLUE = '#4D7A8B' // Secondary brand color

@@ -27,5 +27,7 @@ export const SHARED_CONNECT_REMOTE_OFF: {
   invite: boolean
 } = {
   connect: false,
-  invite: false,
+  // Off in Tessero Keyring: a shown code names a third party's relay (SHARED_CONNECT_INVITER_MEDIATOR_DID), and
+  // Tessero has no relay verified for it yet.
+  invite: true,
 }

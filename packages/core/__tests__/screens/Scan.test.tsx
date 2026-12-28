@@ -181,7 +181,7 @@ describe('Scan Screen', () => {
  * link has expired".
  */
 describe('what the scanner shows for a failed code', () => {
-  it('a Keyring link that cannot be used: its reason, in words, as the headline', () => {
+  it('a Tessero Keyring link that cannot be used: its reason, in words, as the headline', () => {
     const error = scanErrorOf(
       'did:webvh:Q:host:x',
       new KeyringLinkError("This is a mediator's code."),

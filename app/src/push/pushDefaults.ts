@@ -1,7 +1,8 @@
 /**
  * The app's own wiring for {@link enablePushWake}: this phone's token from
  * Firebase messaging, the linked agent from `vtaAgent`, the gateway from the
- * build's `PUSH_GATEWAY_URL`.
+ * build's `PUSH_GATEWAY_URL`. Or, with relay-native push (pushMode.ts), the
+ * same token handed to the message relay (relayPush.ts).
  *
  * Reading the token never asks for permission; asking is `setup` in
  * bifold's push framework ({@link appPushNotificationsConfig}), which a
@@ -23,15 +24,27 @@ import BCLogger from '@/utils/logger'
 
 import { setMediatorDeviceInfo } from './mediatorDeviceInfo'
 import { pushNotificationsConfig, type PermissionState, type PushNotificationsConfig } from './pushConfig'
+import { firebaseMessaging, pushGatewayUrl, pushMessaging } from './pushMessaging'
 import type { PushRegistration } from './pushGateway'
+import { pushMode } from './pushMode'
 import {
   startPlatformPush,
   stopPlatformPush,
+  stopRelayPlatformPush,
   waitForApnsToken,
   watchForToken,
   watchForTokenRefresh,
 } from './pushPlatform'
-import { enablePushWake, type KeptWakeHandle, type PushWakeDeps, type WakeHandleStore } from './pushWake'
+import {
+  enablePushWake,
+  unregisterPushHandles,
+  type KeptWakeHandle,
+  type PushUnregisterDeps,
+  type PushWakeDeps,
+  type UnregisterHandleStore,
+  type WakeHandleStore,
+} from './pushWake'
+import { createRelayPush, type RelayMarker, type RelayMarkerStore } from './relayPush'
 
 /** Whether an APNs token is for the sandbox or production service: a development-signed build is sandbox. */
 function apnsEnvironment(): 'sandbox' | 'production' {
@@ -60,7 +73,7 @@ export async function platformPushRegistration(): Promise<PushRegistration | und
     throw e
   }
   if (Platform.OS === 'ios') {
-    // The gateway sends to APNs directly with Keyring's own key, so it needs
+    // The gateway sends to APNs directly with Tessero Keyring's own key, so it needs
     // the APNs device token, not Firebase's. On a first registration it can
     // arrive just after registering returns: wait for it.
     const startedAt = Date.now()
@@ -93,6 +106,44 @@ export async function platformPushRegistration(): Promise<PushRegistration | und
   }
   BCLogger.info('push token: Firebase token present', { os: Platform.OS })
   return { platform: 'fcm', token }
+}
+
+/**
+ * The token relay-native push gives the relay: Firebase's on both platforms, so
+ * iOS notifications go through Firebase to Apple. The same permission check and
+ * registration as {@link platformPushRegistration}; on iOS Firebase issues its
+ * token only once Apple's has arrived.
+ */
+export async function relayPushToken(): Promise<string | undefined> {
+  const registration = await platformPushRegistration()
+  if (!registration) return undefined
+  if (registration.platform === 'fcm') return registration.token
+  return (await messaging().getToken()) || undefined
+}
+
+const RELAY_MARKER_KEY = 'keyring.push.relayToken'
+
+/** Whether the relay may hold a token of this phone (never the token itself). */
+export const appRelayMarker: RelayMarkerStore = {
+  get: async () => ((await AsyncStorage.getItem(RELAY_MARKER_KEY)) as RelayMarker | null) ?? undefined,
+  set: (marker) => AsyncStorage.setItem(RELAY_MARKER_KEY, marker),
+  remove: () => AsyncStorage.removeItem(RELAY_MARKER_KEY),
+}
+
+/** Relay-native push for the running app (relayPush.ts). */
+export const appRelayPush = createRelayPush({
+  token: relayPushToken,
+  platform: () => (Platform.OS === 'ios' ? 'apns' : 'fcm'),
+  send: setMediatorDeviceInfo,
+  marker: appRelayMarker,
+  log: (message) => BCLogger.info(message),
+})
+
+/** Delete the Firebase token relay-native push used. A build with no Firebase app holds none. */
+export async function stopRelayPush(): Promise<void> {
+  const source = firebaseMessaging()
+  if (!source) return
+  return stopRelayPlatformPush(Platform.OS, source)
 }
 
 /**
@@ -130,7 +181,7 @@ export function whenPlatformTokenArrives(arrived: () => void): () => void {
 const HANDLE_KEY_PREFIX = 'keyring.push.handle.'
 
 /** Each agent's wake handle, kept on this phone (see {@link WakeHandleStore}). */
-export const appWakeHandles: WakeHandleStore & { count(): Promise<number> } = {
+export const appWakeHandles: WakeHandleStore & UnregisterHandleStore & { count(): Promise<number> } = {
   get: async (agentDid) => {
     const raw = await AsyncStorage.getItem(HANDLE_KEY_PREFIX + agentDid)
     return raw ? (JSON.parse(raw) as KeptWakeHandle) : undefined
@@ -138,7 +189,46 @@ export const appWakeHandles: WakeHandleStore & { count(): Promise<number> } = {
   set: async (agentDid, kept) => {
     await AsyncStorage.setItem(HANDLE_KEY_PREFIX + agentDid, JSON.stringify(kept))
   },
+  remove: async (agentDid) => {
+    await AsyncStorage.removeItem(HANDLE_KEY_PREFIX + agentDid)
+  },
+  agents: async () =>
+    (await AsyncStorage.getAllKeys())
+      .filter((k) => k.startsWith(HANDLE_KEY_PREFIX))
+      .map((k) => k.slice(HANDLE_KEY_PREFIX.length)),
   count: async () => (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(HANDLE_KEY_PREFIX)).length,
+}
+
+/**
+ * The token this phone holds now, for naming to the gateway when it is asked to forget a handle. A read only: unlike
+ * {@link platformPushRegistration} it asks for no permission and starts nothing, so it never makes the platform issue
+ * a token. On Android that means nothing once Firebase's auto-initialisation is off (notifications turned off): a
+ * read would mint a new token. Never logged.
+ */
+export async function currentPlatformRegistration(): Promise<PushRegistration | undefined> {
+  const m = messaging()
+  if (Platform.OS === 'ios') {
+    const token = await m.getAPNSToken()
+    return token ? { platform: 'apns', token, topic: getBundleId(), environment: apnsEnvironment() } : undefined
+  }
+  if (!m.isAutoInitEnabled) return undefined
+  const token = await m.getToken()
+  return token ? { platform: 'fcm', token } : undefined
+}
+
+/** {@link PushUnregisterDeps} for the running app. */
+export function appPushUnregisterDeps(): PushUnregisterDeps {
+  return {
+    gatewayUrl: Config.PUSH_GATEWAY_URL,
+    handles: appWakeHandles,
+    currentRegistration: currentPlatformRegistration,
+    log: (message, data) => BCLogger.info(message, data),
+  }
+}
+
+/** Ask the push gateway to forget this phone's handles and token, for every agent or for the ones named. Never throws. */
+export function unregisterPhoneFromGateway(agents?: string[]): Promise<unknown> {
+  return unregisterPushHandles(appPushUnregisterDeps(), agents ? { agents } : 'all')
 }
 
 /**
@@ -163,7 +253,7 @@ export function showHandleLimit(): void {
 /** {@link PushWakeDeps} for the running app. */
 export function appPushWakeDeps(agent: Agent): PushWakeDeps {
   return {
-    gatewayUrl: Config.PUSH_GATEWAY_URL,
+    gatewayUrl: pushGatewayUrl(),
     agentDid: () => vtaAgent.agentAddress(),
     pushRegistration: platformPushRegistration,
     setWake: (wake, opts) => vtaAgent.setThisDeviceWake(agent, wake, opts),
@@ -221,7 +311,7 @@ export async function notificationPermissionStatus(): Promise<PermissionState> {
 }
 
 /**
- * Whether the phone lets Keyring show notifications right now, for a person
+ * Whether the phone lets Tessero Keyring show notifications right now, for a person
  * who has already turned them on. Not {@link notificationPermissionStatus}:
  * on Android, react-native-permissions' `checkNotifications` never answers
  * BLOCKED — it reads `areNotificationsEnabled()` and answers GRANTED or DENIED
@@ -244,19 +334,36 @@ export async function requestNotificationPermission(): Promise<PermissionState> 
 }
 
 /**
- * The app's `enablePushNotifications`, or undefined when the build names no
- * push gateway. Undefined is what a tester's build gets: bifold then shows no
+ * The app's `enablePushNotifications`, or undefined when the build has no push
+ * path (pushMode.ts). Undefined is what such a build gets: bifold then shows no
  * prompt and no Settings switch, and nothing registers.
  */
 export function appPushNotificationsConfig(): PushNotificationsConfig | undefined {
-  return pushNotificationsConfig({
-    gatewayUrl: Config.PUSH_GATEWAY_URL,
+  const common = {
     permissionStatus: notificationPermissionStatus,
     requestPermission: requestNotificationPermission,
+    log: (message: string, data?: Record<string, unknown>) => BCLogger.info(message, data),
+  }
+  // Relay-native push needs a Firebase app too (pushMessaging.ts): without one, no prompt and no switch.
+  if (pushMode(Config) === 'relay') {
+    if (!pushMessaging()) return undefined
+    return pushNotificationsConfig({
+      ...common,
+      relayNative: true,
+      enableWake: (agent) => appRelayPush.enable(agent),
+      clearWake: (agent) => appRelayPush.clear(agent),
+      // "Wipe this phone": the relay has no gateway to ask; the token is deleted at the platform.
+      unregister: stopRelayPush,
+      stopPlatformPush: stopRelayPush,
+    })
+  }
+  return pushNotificationsConfig({
+    ...common,
+    gatewayUrl: pushGatewayUrl(),
     enableWake: (agent) => enablePushWake(appPushWakeDeps(agent)),
     clearWake: clearPushWake,
+    unregister: () => unregisterPhoneFromGateway(),
     stopPlatformPush: () => stopPlatformPush(Platform.OS, messaging()),
-    log: (message, data) => BCLogger.info(message, data),
     onHandleLimit: showHandleLimit,
   })
 }

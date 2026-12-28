@@ -4,6 +4,7 @@
  * the browser, Approve or Decline, and every way it can end — against fake
  * steps, so no protocol runs here.
  */
+import { brand } from '@keyring/brand'
 import { useNavigation } from '@react-navigation/native'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import i18n from 'i18next'
@@ -15,6 +16,9 @@ import Clipboard from '@react-native-clipboard/clipboard'
 
 import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import en from '../../../localization/en/en.json'
+
+// The raw English with {{appName}} as the screen reads it: the brand pack's name (under jest, the tests' pack).
+const appNamed = (words: string) => words.split('{{appName}}').join(brand.identity.appName)
 import fr from '../../../localization/fr/fr.json'
 import ptBr from '../../../localization/pt-br/pt-br.json'
 import { hasOtaApplyBlockers, otaApplyBlockerReasons, resetOtaApplyBlockers } from '../../../utils/otaApply'
@@ -133,7 +137,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers())
 
 describe('1. confirm, before anything is sent', () => {
-  test("names the community from Keyring's records and its host; nothing goes out before Continue", async () => {
+  test("names the community from Tessero Keyring's records and its host; nothing goes out before Continue", async () => {
     const steps = fakeSteps()
     const tree = await show(steps)
     expect(steps.community).toHaveBeenCalledWith(VTC)
@@ -561,8 +565,9 @@ describe('5. the request, as the community reports it', () => {
 
     let lastShort = ''
 
-    // The app's own i18next: no `interpolation` option, so values are escaped (localization/index.ts). Most word
-    // tests here init with escapeValue off, which hides exactly this.
+    // i18next's own default: no `interpolation` option, so values are escaped. The app turns escaping off at init
+    // (localization/index.ts); this stays stricter, so the call's own flag is what passes it. Most word tests here
+    // init with escapeValue off, which would hide exactly that.
     const reviewIn = async (lng: string, resources: object, signingScope: string[]) => {
       const i = i18n.createInstance()
       await i.init({ lng, resources: { [lng]: { translation: resources } } })
@@ -586,13 +591,13 @@ describe('5. the request, as the community reports it', () => {
       expect(line).not.toMatch(/&#|&amp;|\/|git-ns|vtc/)
     })
 
-    test('a family Keyring has no words for is never shown raw, and is said once', async () => {
+    test('a family Tessero Keyring has no words for is never shown raw, and is said once', async () => {
       // Object.prototype keys must not reach t(): `constructor` is a valid family slug, and `__proto__` would answer
       // an object lookup with an object. signingScopeProblem refuses the second first; this holds the screen itself.
       const offered = ['vtc/directory', 'tasks/new-thing', 'other-family', 'constructor', '__proto__']
       const line = await reviewIn('en', en, offered)
       expect(line).toBe(
-        `For that time it also lets that browser act as you in: ${en.SignIn.ScopeDirectory}, ${en.SignIn.ScopeOther}.`
+        `For that time it also lets that browser act as you in: ${en.SignIn.ScopeDirectory}, ${appNamed(en.SignIn.ScopeOther)}.`
       )
       expect(lastShort).toBe('It can also act as you in the member directory and other parts of the community.')
     })
@@ -601,7 +606,7 @@ describe('5. the request, as the community reports it', () => {
       const line = await reviewIn('en', en, ['tasks/new-thing', 'vtc/directory', 'vtc/groups'])
       const { ScopeDirectory, ScopeGroups, ScopeOther } = en.SignIn
       expect(line).toBe(
-        `For that time it also lets that browser act as you in: ${ScopeDirectory}, ${ScopeGroups}, ${ScopeOther}.`
+        `For that time it also lets that browser act as you in: ${ScopeDirectory}, ${ScopeGroups}, ${appNamed(ScopeOther)}.`
       )
       expect(lastShort).toBe('It can also act as you in the member directory, groups and other parts of the community.')
     })

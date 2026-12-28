@@ -40,15 +40,14 @@ const translation = {
     "HideDetails": "Ocultar detalhes",
   },
   "CameraDisclosure": {
-    "CameraDisclosure": "A câmera é usada para escanear QR Codes para processamento imediato no dispositivo. Nenhuma informação sobre as imagens é armazenada, usada para análise, ou compartilhada.",
-    "ToContinueUsing": "Para continuar usando o recurso de digitalização do Keyring, permita as permissões da câmera.",
+    "ToContinueUsing": "Para continuar usando o recurso de digitalização do {{appName}}, permita as permissões da câmera.",
     "Allow": "Permitir",
   },
   "Biometry": {
-    "EnabledText1": "Use o Face ID ou a impressão digital para abrir o Keyring em vez do PIN.",
-    "EnabledText1Bold": "você precisará usar biometria para abrir seu Keyring.",
-    "EnabledText2": "Isso significa que todos os dados de impressão digital e facial adicionados neste telefone podem ser usados para acessar seu Keyring.",
-    "EnabledText3": "Qualquer pessoa que possa acessar seu telefone com biometria pode acessar seu Keyring.",
+    "EnabledText1": "Use o Face ID ou a impressão digital para abrir o {{appName}} em vez do PIN.",
+    "EnabledText1Bold": "você precisará usar biometria para abrir seu {{appName}}.",
+    "EnabledText2": "Isso significa que todos os dados de impressão digital e facial adicionados neste telefone podem ser usados para acessar seu {{appName}}.",
+    "EnabledText3": "Qualquer pessoa que possa acessar seu telefone com biometria pode acessar seu {{appName}}.",
     "EnabledText3Bold": "Ensure only you have access to your wallet. (PT-BR)",
   },
   "Credentials": {
@@ -57,59 +56,46 @@ const translation = {
     "AddFirstCredential": "Adicionar credencial"
   },
   "Onboarding": {
+    // Page 0: Demonstration app
+    "DemoHeading": "Aplicativo de demonstração",
+    "DemoParagraph": "O Tessero Keyring é uma demonstração de identidade e credenciais descentralizadas, não um serviço de produção. Use-o apenas para testes e não coloque nele informações pessoais, financeiras ou sensíveis reais. Os recursos podem mudar ou deixar de funcionar, e os dados podem ser perdidos.",
     // Page 1: Welcome
-    "WelcomeHeading": "Bem-vindo ao Keyring",
-    "WelcomeParagraph": "O Keyring dá a você controle sobre sua identidade digital. Você decide o que compartilhar e em quem confiar.\n\nCom esta carteira, você pode:\n• Receber e compartilhar credenciais de organizações\n• Criar conexões confiáveis com pessoas que você conhece\n• Construir sua própria rede de relacionamentos verificados",
-    "LearnMoreLink": "Saiba mais sobre o projeto Keyring",
-    // Page 2: Credentials
-    "CredentialsHeading": "Receba credenciais de organizações",
-    "CredentialsParagraph": "Credenciais são versões digitais de documentos que você já usa — como identidades, certificações e associações.\n\nOrganizações podem emitir credenciais diretamente para sua carteira. Você pode então compartilhá-las com outros que podem verificar sua autenticidade.\n\nSuas credenciais permanecem no seu dispositivo, sob seu controle.",
-    // Page 3: Connections
+    "WelcomeHeading": "Bem-vindo ao {{appName}}",
+    "WelcomeParagraph": "Sua identidade, seus contatos e suas credenciais, guardados no seu telefone e compartilhados só quando você quiser.",
+    "LearnMoreLink": "Saiba mais sobre o projeto {{appName}}",
+    // Page 2: Connections
     "ConnectionsHeading": "Crie conexões confiáveis",
-    "ConnectionsParagraph": "Construa relacionamentos diretos e mútuos com pessoas que você conhece. Ao contrário de seguir nas redes sociais, ambas as partes confirmam a conexão.\n\nSuas conexões ficam no seu dispositivo, sob seu controle — não gerenciadas por nenhuma plataforma.",
-    // Page 3b: Agent
-    "AgentHeading": "Seu próprio agente",
-    "AgentParagraph": "Nada de agente secreto: este trabalha para você online, mesmo com o telefone desligado. Ele guarda suas identidades e seus cartões, e pergunta a você antes de fazer qualquer coisa importante.",
-    // Page 4: Security
+    "ConnectionsParagraph": "Digitalize o código QR de um contato confiável, ou compartilhe o seu, para se conectar. Vocês dois confirmam, e o servidor que leva suas mensagens não consegue lê-las.",
+    // Page 3: Your AI agent
+    "AgentHeading": "Seu agente de IA",
+    "AgentParagraph": "Conecte um assistente de IA que você roda no seu próprio computador. Ele pode conversar com você e usar só as memórias que você permitir. Você escolhe por quanto tempo ele fica conectado e pode revogá-lo a qualquer momento.",
+    // Page 4: Communities and rooms
+    "CommunitiesHeading": "Comunidades e salas",
+    "CommunitiesParagraph": "Entre em comunidades e converse com os membros nas salas delas. Você escolhe o que o diretório de membros mostra sobre você.",
+    // Page 5: Polls and badges
+    "PollsHeading": "Votações e distintivos",
+    "PollsParagraph": "Participe das votações das comunidades e receba distintivos das comunidades em que você entrar.",
+    // Page 6: Security
     "SecurityHeading": "Proteja sua carteira",
     "SecurityParagraph": "Sua carteira é protegida por um PIN que você cria. Para conveniência, você também pode habilitar Face ID ou Touch ID para desbloquear sua carteira rapidamente e verificar ações como criar novas conexões.\n\nSeus dados biométricos nunca saem do seu dispositivo — são usados apenas para desbloquear o acesso e confirmar suas ações. Você pode habilitar ou desabilitar a qualquer momento nas Configurações.",
     "GetStarted": "Começar",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "A different smart wallet (PT-BR)",
-    "DifferentWalletParagraph": "Ao contrário de outras carteiras digitais, o Keyring ajuda você a provar quem você é pessoalmente ou online, armazenando e usando credenciais digitais emitidas por serviços participantes.\n\nInteraja com confiança com indivíduos e organizações que você",
+    "DifferentWalletParagraph": "Ao contrário de outras carteiras digitais, o {{appName}} ajuda você a provar quem você é pessoalmente ou online, armazenando e usando credenciais digitais emitidas por serviços participantes.\n\nInteraja com confiança com indivíduos e organizações que você",
     "DigitalCredentialsHeading": "Digital credentials (PT-BR)",
     "DigitalCredentialsParagraph": "Digital credentials are the electronic equivalent of physical credentials such as certifications and permits offered by participating services.\n\nServices are simplified and expedited as organisations and individuals can confirm who you are with trusted information from digital credentials. (PT-BR)",
     "PrivateConfidentialHeading": "Private and confidential (PT-BR)",
-    "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe Applied Social Media Lab doesn't know when you use digital credentials, unless you're interacting with them. No analytics are recorded.\n\nYou approve every use of your digital credentials, and only provide the information that's needed. (PT-BR)",
   },
   "Preface": {
-    "Paragraph1": "A maioria das pessoas não terá necessidade do Keyring porque muito poucas credenciais digitais estão atualmente disponíveis.",
-    "Link1": "Veja onde você pode usar o Keyring",
-    "Paragraph2": "Se o Keyring não for o que você está procurando, mas você está curioso, confira nossa",
-    "Link2": "Apresentação do Keyring",
+    "Paragraph1": "A maioria das pessoas não terá necessidade do {{appName}} porque muito poucas credenciais digitais estão atualmente disponíveis.",
+    "Link1": "Veja onde você pode usar o {{appName}}",
+    "Paragraph2": "Se o {{appName}} não for o que você está procurando, mas você está curioso, confira nossa",
+    "Link2": "Apresentação do {{appName}}",
   },
   "Screens": {
-    "Onboarding": "Keyring",
-    "Terms": "Termos de uso",
-    "Settings": "Menu",
-    "Preface": "Keyring",
-    "VerificationSteps": "Setup steps (PT-BR)",
-    "EvidenceCollectionStep": {
-      "Stage1": "Choose your identification (PT-BR)",
-      "Stage2": "Instructions (PT-BR)",
-      "Stage3": "Scan your identification (PT-BR)",
-      "Stage4": "Enter serial number (PT-BR)",
-      "Stage5": "Enter birthdate (PT-BR)",
-    },
-    "ResidentialAddressStep": {
-      "Stage1": "TODO",
-    },
-    "EmailStep": {
-      "Stage1": "TODO",
-    },
-    "VerifyIdentityStep": {
-      "Stage1": "TODO",
-    },
+    "Onboarding": "{{appName}}",
+    "Settings": "Configurações",
+    "Preface": "{{appName}}",
   },
   "PINCreate": {
     "Explainer": {
@@ -142,21 +128,19 @@ const translation = {
     "InitiatingAppToAppFlow": "Iniciando o fluxo de app para app...",
   },
   "NetInfo": {
-    "NoInternetConnectionMessage": "Você não consegue acessar serviços usando o Keyring ou receber credenciais até estar online novamente.\n\nPor favor, verifique sua conexão com a internet.",
+    "NoInternetConnectionMessage": "Você não consegue acessar serviços usando o {{appName}} ou receber credenciais até estar online novamente.\n\nPor favor, verifique sua conexão com a internet.",
   },
   "Tour": {
-    "GuideTitle": "Bem-vindo ao Keyring",
-    "WouldYouLike": "Gostaria de algumas orientações sobre como usar o Keyring?",
+    "GuideTitle": "Bem-vindo ao {{appName}}",
+    "WouldYouLike": "Gostaria de algumas orientações sobre como usar o {{appName}}?",
   },
   "Settings": {
     "Help": "Ajuda",
     "MoreInformation": "Mais informações",
-    "PlayWithKeyring": "Jogar com Keyring",
-    "HelpUsingKeyring": "Ajuda para usar o Keyring",
+    "PlayWithKeyring": "Jogar com {{appName}}",
+    "HelpUsingKeyring": "Ajuda para usar o {{appName}}",
     "GiveFeedback": "Enviar comentários",
     "ReportAProblem": "Relatar um problema",
-    "TermsOfUse": "Terms of use (PT-BR)",
-    "PrivacyStatement": "Privacy statement (PT-BR)",
     "VulnerabilityDisclosurePolicy": "Vulnerability disclosure policy (PT-BR)",
     "Accessibility": "Accessibility (PT-BR)",
     "IntroductionToTheApp": "Introdução ao app",
@@ -176,6 +160,10 @@ const translation = {
     "EnableV2Mailbox": "Caixa de correio DIDComm v2 (convites v2)",
     "EnableSharedConnect": "Conectar com um código compartilhado (experimental)",
     "EnableSharedConnectInvite": "Mostrar um código para outras pessoas escanearem (experimental; precisa da opção acima)",
+    "EnableD63Pairing": "Parear agentes com um número do terminal (experimental)",
+    "EnableOpenIdLinks": "Abrir ofertas de credenciais e pedidos de apresentação OpenID (experimental)",
+    "EnableRoomNameWriting": "Me dar um nome nas salas (experimental)",
+    "LinkedAgentsPreview": "Prévia dos agentes vinculados (dados de exemplo)",
     "EnableTrustedApprovers": "Aprovadores de confiança: alguém de confiança aprova por você (experimental). Ative nos dois telefones: enquanto estiver desativado, os pedidos para ser aprovador são ignorados.",
     "EnableStateVerifiedApprovers": "Aprovadores verificados pelo estado: verificar o cartão de guardião de um aprovador (experimental)",
     "EnableTrustTestState": "Confiar no estado de teste (K0), só para testes",
@@ -211,10 +199,10 @@ const translation = {
   "Tips": {
     "Header": "Dicas",
     "GettingReady": "Preparando sua carteira...",
-    "Tip1": "Para maior segurança, o Keyring bloqueia o aplicativo após 5 minutos de inatividade",
+    "Tip1": "Para maior segurança, o {{appName}} bloqueia o aplicativo após 5 minutos de inatividade",
     "Tip2": "Unlike showing physical cards, you share only what is necessary from your credentials (PT-BR)",
-    "Tip3": "Your credentials are stored only on this phone, nowhere else (PT-BR)",
-    "Tip4": "Information is sent and received over an untraceable encrypted connection (PT-BR)",
+    "Tip3": "Your credentials and chats are kept on this phone, and with your agent if you use one. The message relay holds only encrypted messages until your phone collects them (PT-BR)",
+    "Tip4": "Messages are encrypted from your phone to the person you message. The relay cannot read them, but it can see technical data such as when they are sent (PT-BR)",
     "Tip5": "Remember your PIN. If you forget it, you'll need to reinstall and re-add your credentials (PT-BR)",
     "Tip6": "Skip the PIN and unlock your wallet using your biometrics for a faster experience (PT-BR)",
     "Tip7": "Your most recently added credentials are placed at the top (PT-BR)",
@@ -227,8 +215,8 @@ const translation = {
     "Tip14": "Even revoked or expired credentials can be usable if the organisation doesn't request for it (PT-BR)",
   },
   "Init": {
-    "MessageServiceTitle": "O Keyring não conseguiu falar com o seu serviço de mensagens",
-    "MessageServiceBody": "Sua carteira e tudo o que há nela estão bem. O serviço que transporta as mensagens do Keyring não respondeu. Verifique se este telefone está online e tente de novo. Se estiver, o serviço pode ficar fora do ar por um tempo.",
+    "MessageServiceTitle": "O {{appName}} não conseguiu falar com o seu serviço de mensagens",
+    "MessageServiceBody": "Sua carteira e tudo o que há nela estão bem. O serviço que transporta as mensagens do {{appName}} não respondeu. Verifique se este telefone está online e tente de novo. Se estiver, o serviço pode ficar fora do ar por um tempo.",
     "Retry": "Tentar de novo",
     "Starting": "Iniciando...",
     "FetchingPreferences": "Buscando preferências...",
@@ -242,18 +230,18 @@ const translation = {
   },
   "PushNotifications": {
     "HandleLimitTitle": "As notificações ainda não chegam a este agente",
-    "HandleLimitBody": "Este telefone está registrado no serviço de notificações para tantos agentes quanto ele permite, então as notificações deste agente podem não chegar. O Keyring continua funcionando, e as solicitações continuam esperando em Solicitações.",
-    "NotificationsOffTitle": "As notificações para o Keyring estão desativadas",
+    "HandleLimitBody": "Este telefone está registrado no serviço de notificações para tantos agentes quanto ele permite, então as notificações deste agente podem não chegar. O {{appName}} continua funcionando, e as solicitações continuam esperando em Solicitações.",
+    "NotificationsOffTitle": "As notificações para o {{appName}} estão desativadas",
   },
   "AddCredentialSlider": {
     "Choose": "Escolher",
     "ScanQRCode": "Escanear um QR code",
   },
   "Scan": {
-    "ScanOnySpecial": "Apenas códigos QR especiais podem ser digitalizados pelo Keyring.",
-    "ScanOnlySpecial3": "O Keyring lê o código do seu agente, o de uma comunidade, o código de contato de outra pessoa que usa o Keyring ou o ticket de um verificador.",
-    "WhereToUseLink": "Veja onde você pode usar o Keyring",
-    "BadQRCodeDescription": "O Keyring não consegue usar este código QR. Ele lê o código do seu agente, o de uma comunidade, o código de contato de outra pessoa que usa o Keyring ou o ticket de um verificador.",
+    "ScanOnySpecial": "Apenas códigos QR especiais podem ser digitalizados pelo {{appName}}.",
+    "ScanOnlySpecial3": "O {{appName}} lê o código do seu agente, o de uma comunidade, o código de contato de outra pessoa que usa o {{appName}} ou o ticket de um verificador.",
+    "WhereToUseLink": "Veja onde você pode usar o {{appName}}",
+    "BadQRCodeDescription": "O {{appName}} não consegue usar este código QR. Ele lê o código do seu agente, o de uma comunidade, o código de contato de outra pessoa que usa o {{appName}} ou o ticket de um verificador.",
   },
   "Services": {
     "CatalogueTitle": "Services (PT-BR)",
@@ -274,235 +262,14 @@ const translation = {
     "PrivacyPolicy": "Privacy Policy (PT-BR)",
     "LoginErrorTitle": "Unable to quick login to service (PT-BR)"
   },
-  "Unified": {
-    "Steps": {
-      "ScanOrTakePhotos": "Scan or take photos of your ID. (PT-BR)",
-      "Step1": "Step 1 (PT-BR)",
-      "Step2": "Step 2 (PT-BR)",
-      "Step3": "Step 3 (PT-BR)",
-      "Step4": "Step 4 (PT-BR)"
-    },
-    "ChooseYourID": {
-      "WhatCardDoYou": "What BC Services Card do you have? (PT-BR)",
-      "SomePeopleStillCallIt": "Some people still call it a CareCard or a Health Card. It has your personal health number (PHN) on the back. (PT-BR)",
-      "CombinedCard": "Combined card (PT-BR)",
-      "CombinedCardActionText": "It's combined with my driver's licence (PT-BR)",
-      "CombinedCardDescription": "Use this card for a faster way to set up the app. (PT-BR)",
-      "PhotoCard": "Photo card (PT-BR)",
-      "PhotoCardActionText": "A card with my photo (PT-BR)",
-      "PhotoCardDescription": "Use this card for a faster way to set up the app. (PT-BR)",
-      "NoPhotoCard": "Non photo card (PT-BR)",
-      "NoPhotoCardActionText": "A card without a photo (PT-BR)",
-      "NoPhotoCardDescription": "Use this card + photo ID to set up the app. (PT-BR)",
-      "DontHaveOne": "Don't have one? (PT-BR)",
-      "CheckBefore": "Check before you continue. It's faster to set up with one of the above. (PT-BR)",
-      "CheckForServicesCard": "Check for BC Services Card (PT-BR)",
-      "CheckIfIHave": "Check if I have a BC Services Card (PT-BR)",
-      "OtherID": "Other ID (PT-BR)",
-      "OtherIDActionText": "Set up with other ID (PT-BR)",
-      "OtherIDDescription": "This option takes the longest to set up. You'll need 2 IDs to set up the app and have limited access to services. (PT-BR)",
-    },
-    "Instructions": {
-      "Heading": "Provide the card serial number on the back right side of your card. (PT-BR)",
-      "Paragraph": "When scanning, you should place the card in front of a white background for best results. (PT-BR)",
-      "ScanBarcode": "Scan Barcode with Camera (PT-BR)",
-      "EnterManually": "Enter Serial Number Manually (PT-BR)",
-    },
-    "Scan": {},
-    "ManualSerial": {
-      "InputLabel": "Serial number (PT-BR)",
-      "InputSubText": "Enter the letter and numbers by the barcode on the back of your card. (PT-BR)",
-      "EmptySerialError": "Required (PT-BR)",
-      "CharCountError": "Cannot exceed 15 characters (PT-BR)",
-    },
-    "Birthdate": {
-      "CardSerialNumber": "Card serial number: {{ serial }} (PT-BR)",
-      "Heading": "Enter your birthdate (PT-BR)",
-      "Paragraph": "Your birthdate is only used to to set up this app. It is not shared. (PT-BR)",
-      "InputLabel": "Birthdate (PT-BR)",
-    },
-    "AdditionalEvidence": {
-      "Heading": "Additional ID required (PT-BR)",
-      "PhotoRequired": "You must provide additional ID because your BC Services Card doesn't have a photo on it. (PT-BR)",
-      "PhotoRequiredDescription": "It's needed to verify your identity. You'll be asked to provide one or two government-issued IDs. (PT-BR)",
-      "CheckYourID": "Check your ID (PT-BR)",
-      "CheckYourIDBullet1": "Has the same name as on your BC Services Card (PT-BR)",
-      "CheckYourIDBullet2": "Has a recent photo (PT-BR)",
-      "CheckYourIDBullet3": "Is not expired (PT-BR)",
-      "LimitedAccess": "Limited access to services (PT-BR)",
-      "LimitedAccessDescription": "Some services only accept the app when it's set up with a BC Services Card with a photo. (PT-BR)",
-      "ChooseID": "Choose ID (PT-BR)",
-    },
-    "DualNonBCSCEvidence": {
-      "Heading": "You must provide two government-issued IDs (PT-BR)",
-      "Description": "It's needed to verify your identity. (PT-BR)",
-      "CheckYourID": "Check your IDs (PT-BR)",
-      "CheckYourIDBullet1": "Both IDs should have the same name (PT-BR)",
-      "CheckYourIDBullet2": "At least one must be issued in Canada (PT-BR)",
-      "CheckYourIDBullet3": "One must have a recent photo (PT-BR)",
-      "CheckYourIDBullet4": "Both must not be expired (PT-BR)",
-    },
-    "IDPhotoInformation": {
-      "Heading": "Take a photo of your ID. An agent will look at this photo when verifying your identity. (PT-BR)",
-      "IDPhotoInstructionsBullet1": "Center your ID within the frame (PT-BR)",
-      "IDPhotoInstructionsBullet2": "Have no other objects in the photo (PT-BR)",
-      "IDPhotoInstructionsBullet3": "Make sure the entire ID is visible (PT-BR)",
-      "IDPhotoInstructionsBullet4": "Make sure the image is clear without any glare or shadows (PT-BR)",
-      "TakePhoto": "Take photo of ID (PT-BR)",
-    },
-    "EvidenceTypeList": {
-      "Heading": "Choose photo ID (PT-BR)",
-      "Description": "Use an ID that has the same name as on your BC Services Card. (PT-BR)",
-      "NonBCSCDescription": "Use an ID that has the same name as your first ID. (PT-BR)",
-      "FirstID": "Choose your first ID (PT-BR)",
-      "SecondID": "Choose your second ID (PT-BR)"
-    },
-    "EvidenceIDCollection": {
-      "DocumentNumberSubtext": "For example: (PT-BR)",
-      "DocumentNumberError": "Please enter a valid document number (PT-BR)",
-
-      "FirstNameLabel": "First name (PT-BR)",
-      "FirstNameSubtext": "Your first given name (PT-BR)",
-      "FirstNameError": "Please enter a first name (PT-BR)",
-
-      "LastNameLabel": "Last name (PT-BR)",
-      "LastNameError": "Please enter a last name (PT-BR)",
-      "LastNameSubtext": "Also known as surname or family name (PT-BR)",
-
-      "BirthDateLabel": "Birth date (PT-BR)",
-      "BirthDateSubtext": "Enter your birth date in YYYY-MM-DD format (PT-BR)",
-      "BirthDateError": "Please enter a valid birth date (YYYY-MM-DD) (PT-BR)",
-
-      "MiddleNamesLabel": "Middle names (PT-BR)",
-      "MiddleNamesSubtext": "Additional given names. Only up to 2 are needed (PT-BR)",
-      "MiddleNamesError": "Please enter up to two middle names (PT-BR)",
-    },
-    "Address": {
-      "Heading": "Address (PT-BR)",
-      "Paragraph": "Enter the address of where you live. (PT-BR)",
-
-      "StreetAddressLabel": "Street Line 1 (PT-BR)",
-      "StreetAddressSubtext": "Your residential street address (PT-BR)",
-      "StreetAddressRequired": "Please enter a street address (PT-BR)",
-
-      "CityLabel": "City (PT-BR)",
-      "CitySubtext": "The city of your current address (PT-BR)",
-      "CityRequired": "Please enter a city (PT-BR)",
-
-      "ProvinceLabel": "Province or Territory (PT-BR)",
-      "ProvinceSubtext": "Province or territory. For example, BC or British Columbia (PT-BR)",
-      "ProvinceInvalid": "Please enter a valid Canadian province or territory (PT-BR)",
-
-      "PostalCodeLabel": "Postal Code (PT-BR)",
-      "PostalCodeSubtext": "Your postal code in format A1A 2B2 (PT-BR)",
-      "PostalCodeInvalid": "Please enter a valid postal code in A1A 2B2 format (PT-BR)"
-    },
-    "Account": {
-      "RemoveAccount": "Remove account (PT-BR)",
-      "RemoveAccountTitle": "Remove account from this app? (PT-BR)",
-      "RemoveAccountParagraph": "To use this app again, you'll need to provide your ID and verify your identity. (PT-BR)"
-    },
-    "VideoTips": {
-      "PrivatePlace": "Find a private place to talk (PT-BR)",
-      "OnlyPerson": "Be the only person in the video (PT-BR)",
-      "RemoveGlasses": "Remove your glasses (if possible) (PT-BR)"
-    },
-    "VideoCall": {
-      "ServiceBC": "Service BC (PT-BR)",
-      "BeforeYouCallTitle": "Before you call (PT-BR)",
-      "WiFiRecommended": "Wi-Fi Recommended (PT-BR)",
-      "StandardDataCharges": "Standard data charges may apply for calls over a cellular network. (PT-BR)",
-      "CellularNetworkWarning": "The app detected you're on a cellular network. (PT-BR)",
-      "FindPrivatePlace": "Find a Private Place to Talk (PT-BR)",
-      "MakeSureOnlyYou": "Make sure you'll be the only person in the video. (PT-BR)",
-      "HoursOfService": "Hours of Service (PT-BR)",
-      "DefaultHours": "Monday to Friday\n7:30am - 5:00pm Pacific Time (PT-BR)",
-      "ContactCentrePrivacy": "Contact Centre Privacy (PT-BR)",
-      "PrivacyNotice": "During a video call, Service BC will ask for and collect personal information. The personal information you will provide is collected for the purpose of verification of your BC Services Card. This information is collected under the authority of Section 26(c) and 26(e) of the Freedom of Information and Protection of Privacy Act (FIPPA). (PT-BR)",
-      "PrivacyContactInfo": "If you have further questions about privacy, please contact Chief Privacy Officer, 100 - 722 Johnson Street, Victoria, BC, V8W 1N1, or by phone\n250-405-3726 (PT-BR)",
-      "Assistance": "Need assistance? (PT-BR)",
-      "StartVideoCallDescription": "Start a video call with a Service BC agent. They will verify your identity to finish setting up this app. (PT-BR)",
-      "YouShould": "You should: (PT-BR)",
-      "StartCall": "Start call (PT-BR)",
-      "StartVideoCall": "Start video call (PT-BR)",
-      "OneMomentPlease": "One moment please... (PT-BR)",
-      "SettingThingsUp": "We're setting things up for you (PT-BR)",
-      "TakingLongerThanUsual": "This is taking longer than usual. Please be patient. (PT-BR)",
-      "CreatingSession": "Creating video session... (PT-BR)",
-      "ConnectingWebRTC": "Connecting to video service... (PT-BR)",
-      "WaitingForAgent": "Waiting for an agent to join... (PT-BR)",
-      "Initializing": "Initializing... (PT-BR)",
-      "ConnectionError": "Connection Error (PT-BR)",
-      "GenericError": "An error occurred (PT-BR)",
-      "TryAgain": "Try Again (PT-BR)",
-      "GoBack": "Go Back (PT-BR)",
-      "AllAgentsBusy": "All agents are busy (PT-BR)",
-      "CallUsLater": "Call us later (PT-BR)",
-      "AllAgentsBusyMessage": "We're sorry your call couldn't be answered. All of our agents are busy at the moment. Please call us back during our hours of service. (PT-BR)",
-      "CurrentlyClosedMessage": "We are currently closed. To talk to one of our agents to verify by video, call us during our hours of service. (PT-BR)",
-      "Reminder": "Reminder (PT-BR)",
-      "AddCardAgainReminder": "You'll need to add your card again if you don't finish verifying by {{date}}. (PT-BR)",
-      "SendVideoInstead": "Send video instead (PT-BR)",
-      "CallStates": {
-        "CreatingSession": "Creating video session... (PT-BR)",
-        "ConnectingWebRTC": "Connecting to video service... (PT-BR)",
-        "WaitingForAgent": "Waiting for an agent to join... (PT-BR)",
-        "Initializing": "Initializing... (PT-BR)",
-        "CallEnded": "Call ended, checking verification... (PT-BR)"
-      },
-      "Loading": {
-        "OneMomentPlease": "One moment please... (PT-BR)",
-        "SettingThingsUp": "We're setting things up for you (PT-BR)",
-        "TakingLongerThanUsual": "This is taking longer than usual. Please be patient. (PT-BR)",
-        "Cancel": "Cancel (PT-BR)"
-      },
-      "Banners": {
-        "VideoWillResume": "Video will resume when you return to this app (PT-BR)",
-        "AgentCantSeeYou": "Agent can't see you while your video is off (PT-BR)",
-        "AgentCantHearYou": "Agent can't hear you while your microphone is muted (PT-BR)",
-        "VolumeLow": "Your volume is low, you may need to turn it up to hear the agent (PT-BR)"
-      },
-      "Errors": {
-        "ConnectionError": "Connection Error (PT-BR)",
-        "ConnectionTimeout": "Connection to video service timed out. (PT-BR)",
-        "ConnectionFailed": "Failed to establish video connection. (PT-BR)",
-        "SessionFailed": "Service is unavailable. (PT-BR)",
-        "CallFailed": "Failed to initiate video call. (PT-BR)",
-        "NetworkError": "Network connection is unavailable. (PT-BR)",
-        "PermissionDenied": "Camera or microphone access was denied. (PT-BR)",
-        "UnexpectedError": "An unexpected error occurred. (PT-BR)",
-        "GenericError": "An error occurred (PT-BR)",
-        "TryAgain": "Try Again (PT-BR)",
-        "GoBack": "Go Back (PT-BR)"
-      },
-      "CallBusyOrClosed": {
-        "AllAgentsBusy": "All agents are busy (PT-BR)",
-        "CallUsLater": "Call us later (PT-BR)",
-        "AllAgentsBusyMessage": "We're sorry your call couldn't be answered. All of our agents are busy at the moment. Please call us back during our hours of service. (PT-BR)",
-        "CurrentlyClosedMessage": "We are currently closed. To talk to one of our agents to verify by video, call us during our hours of service. (PT-BR)",
-        "HoursOfService": "Hours of Service (PT-BR)",
-        "Reminder": "Reminder (PT-BR)",
-        "AddCardAgainReminder": "You'll need to add your card again if you don't finish verifying by {{date}}. (PT-BR)",
-        "SendVideoInstead": "Send video instead (PT-BR)"
-      },
-      "VerifyNotComplete": {
-        "Title": "Verify not complete (PT-BR)",
-        "NotVerifiedYet": "Your identity is not verified yet. (PT-BR)",
-        "HavingTrouble": "Having trouble? (PT-BR)",
-        "TroubleshootingTips": "If you are having issues with audio or video, try out the following tips. If you're still having trouble, call us. (PT-BR)",
-        "SendVideoInstead": "Send video instead (PT-BR)",
-        "TryAgain": "Try again (PT-BR)"
-      }
-    }
-  },
   "RemoteLogging": {
     "ScreenTitle": "Solução de problemas remota",
     "Heading": "Aviso de coleta",
     "CollectionNoticePart1": "Ativar a solução de problemas remota vai",
     "CollectionNoticeBold": " registrar o uso da Carteira e das Credenciais e quaisquer informações pessoais associadas",
-    "CollectionNoticePart2": " enquanto estiver ativada.\n\nA solução de problemas remota é desativada após 1 hora. As informações coletadas são excluídas após 3 dias.\n\nEssas informações são coletadas apenas para suporte ao cliente e solução de problemas.\n\nPara mais informações, incluindo quem contatar, leia a",
+    "CollectionNoticePart2": " enquanto estiver ativada.\n\nA solução de problemas remota se desativa sozinha após 1 hora, ou antes se você a desativar. O aplicativo remove endereços (DIDs), chaves e tokens que reconhece antes de os registros saírem do seu telefone, mas outros detalhes podem permanecer.\n\nOs registros vão para um servidor operado por quem opera este aplicativo, para ajudar a encontrar falhas. O tempo de retenção é definido lá, e este aplicativo não pode excluí-los.\n\nPara mais informações, incluindo quem contatar, leia a",
     "CollectionNoticeLink": "Política de Privacidade.",
-    "CollectionNoticeWarning": "Só ative a solução de problemas remota se você entrou em contato com o suporte antes e um agente de suporte pediu que a ativasse. Eles nunca entram em contato primeiro. Você nunca é obrigado a ativá-la.",
+    "CollectionNoticeWarning": "Só ative a solução de problemas remota se a pessoa que ajuda você com este aplicativo pediu. Você nunca é obrigado a ativá-la.",
     "CheckBoxTitle": "Entendo e quero ativar a solução de problemas remota.",
     "IAgree": "Concordo",
     "ButtonTitle": "Ativar",
@@ -510,8 +277,8 @@ const translation = {
     "Banner": "Solução de problemas remota ativada. ID: {{ sessionId }}",
   },
   "AppUpdate": {
-    "Heading": "Atualize o Keyring para a versão mais recente",
-    "Body": "O Keyring foi atualizado com novas melhorias. Atualize seu aplicativo agora para desfrutar dos recursos e aprimoramentos mais recentes.",
+    "Heading": "Atualize o {{appName}} para a versão mais recente",
+    "Body": "O {{appName}} foi atualizado com novas melhorias. Atualize seu aplicativo agora para desfrutar dos recursos e aprimoramentos mais recentes.",
   },
   "HelpCentre": {
     "Title": "Help Centre (PT-BR)",

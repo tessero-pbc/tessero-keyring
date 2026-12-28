@@ -42,9 +42,9 @@ import { PHONE_GRANT_POLL_WINDOW_MS } from '../clocks'
 import { vtaAgent } from '../module/vtaAgent'
 import { resumableFailure, type VtaLinkFailure } from '../module/vtaLinkMachine'
 
+import { addingAnotherVta, vtaBeingLeft } from './addingVta'
 import { agentDisplayName, agentDisplayNameStart, withAgentName } from './agentName'
 import { DeviceNameField } from './DeviceNamePrompt'
-import { HostSetupSteps } from './HostSetupSteps'
 import { defaultNameOf } from './deviceWords'
 import { SuggestedAccessLabel } from './SuggestedAccessLabel'
 import { useMeasuredKeyboardOffset } from './keyboardOffset'
@@ -126,6 +126,7 @@ const VtaLink: React.FC = () => {
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: ColorPalette.brand.primaryBackground },
     content: { flexGrow: 1, padding: 20, gap: 16 },
+    adding: { gap: 4 },
     card: {
       backgroundColor: ColorPalette.brand.secondaryBackground,
       borderRadius: 8,
@@ -158,6 +159,19 @@ const VtaLink: React.FC = () => {
     vtaAgent.cancelLink()
     navigation.goBack()
   }, [navigation])
+
+  // Another VTA being added (WJR2-5FZ8): this screen said only "link your VTA", with no word of the VTA left and no
+  // way back to it. Above the link, what is under way and "Back to <name>": the same cancel as Cancel, which goes back
+  // to the VTA before. Named only when it is the phone's only one; otherwise "Back to My VTA".
+  const vtaState = useSyncExternalStore(vtaAgent.subscribe, vtaAgent.getState)
+  const adding = addingAnotherVta(vtaState)
+  // Back through every step but linking (eb): the short step that writes the link has no Cancel of its own, and a tap
+  // there could leave half a link. Elsewhere it does exactly what the step's own Cancel does (`onCancel`).
+  const backOffered = adding && current.kind !== 'linking'
+  const leftName = vtaBeingLeft(vtaState)
+  const backWords = leftName
+    ? (t('VtaLink.BackToVta', { name: leftName, interpolation: { escapeValue: false } }) as string)
+    : (t('VtaLink.BackToMyVta') as string)
 
   // Adding another agent, and leaving this screen by the header's back or a
   // swipe before it is linked: given up, as Cancel is. "Add" leaves the
@@ -230,49 +244,6 @@ const VtaLink: React.FC = () => {
   switch (link.kind) {
     case 'confirming':
     case 'submitting':
-      if (link.via === 'host') {
-        // An agent host's QR: which agent, and the site the code came from,
-        // before this phone sends anything — accepting makes it an admin.
-        body = (
-          <View style={styles.card} testID={testIdWithKey(VtaLinkIds.confirm)}>
-            <ThemedText variant="headingThree" accessibilityRole="header">
-              {t('VtaLink.Host.ConfirmTitle', {
-                label: agentDisplayName(link, t),
-                interpolation: { escapeValue: false },
-              })}
-            </ThemedText>
-            <ThemedText>{t('VtaLink.Host.ConfirmBody')}</ThemedText>
-            <ThemedText testID={testIdWithKey(VtaLinkIds.hostSite)}>
-              {t('VtaLink.Host.CodeFrom', { site: link.offerUrl, interpolation: { escapeValue: false } })}
-            </ThemedText>
-            <ThemedText variant="labelTitle">{t('VtaLink.Host.AgentAddress')}</ThemedText>
-            <ThemedText style={styles.key} testID={testIdWithKey(VtaLinkIds.agentAddress)} selectable>
-              {link.vtaDid}
-            </ThemedText>
-          </View>
-        )
-        actions = (
-          <>
-            <Button
-              title={link.kind === 'submitting' ? t('VtaLink.Host.Connecting') : t('VtaLink.Host.Connect')}
-              buttonType={ButtonType.Primary}
-              onPress={onConfirm}
-              disabled={link.kind === 'submitting'}
-              testID={testIdWithKey(VtaLinkIds.button)}
-              accessibilityLabel={t('VtaLink.Host.Connect')}
-            >
-              {link.kind === 'submitting' ? <ActivityIndicator color={ColorPalette.grayscale.white} /> : null}
-            </Button>
-            <Button
-              title={t('VtaLink.Host.NotNow')}
-              buttonType={ButtonType.Secondary}
-              onPress={onCancel}
-              testID={testIdWithKey(VtaLinkIds.cancel)}
-            />
-          </>
-        )
-        break
-      }
       body = (
         <View style={styles.card} testID={testIdWithKey(VtaLinkIds.confirm)}>
           <ThemedText variant="headingThree" accessibilityRole="header">
@@ -305,38 +276,6 @@ const VtaLink: React.FC = () => {
       break
 
     case 'awaitingGrant':
-      if (link.via === 'host') {
-        // The host is setting the agent up; there is no code to compare.
-        body = (
-          <View style={styles.card} testID={testIdWithKey(VtaLinkIds.hostSettingUp)}>
-            <ThemedText variant="headingThree" accessibilityRole="header">
-              {t('VtaLink.Host.SettingUpTitle')}
-            </ThemedText>
-            <ThemedText>{t('VtaLink.Host.SettingUpBody')}</ThemedText>
-            {/* Named steps once the phone knows where the host has got to
-                (HostSetupSteps); the one sentence only until then. */}
-            {link.stage ? (
-              <HostSetupSteps stage={link.stage} />
-            ) : (
-              <View style={styles.row}>
-                <ActivityIndicator color={ColorPalette.brand.primary} />
-                <ThemedText style={{ flex: 1 }} testID={testIdWithKey(VtaLinkIds.state)}>
-                  {t('VtaLink.Host.SettingUpWaiting')}
-                </ThemedText>
-              </View>
-            )}
-          </View>
-        )
-        actions = (
-          <Button
-            title={t('VtaLink.StopLinking')}
-            buttonType={ButtonType.Secondary}
-            onPress={onCancel}
-            testID={testIdWithKey(VtaLinkIds.cancel)}
-          />
-        )
-        break
-      }
       body = (
         <View style={styles.card}>
           <ThemedText variant="headingThree" accessibilityRole="header">
@@ -734,6 +673,20 @@ const VtaLink: React.FC = () => {
         keyboardVerticalOffset={keyboard.offset}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {adding ? (
+            <View style={styles.adding} testID={testIdWithKey('VtaLinkAdding')}>
+              <ThemedText>{t('VtaLink.AddingBody')}</ThemedText>
+              {backOffered ? (
+                <Button
+                  title={backWords}
+                  buttonType={ButtonType.Tertiary}
+                  onPress={onCancel}
+                  testID={testIdWithKey('VtaLinkBackToVta')}
+                  accessibilityLabel={backWords}
+                />
+              ) : null}
+            </View>
+          ) : null}
           {body}
         </ScrollView>
         {actions ? <View style={styles.actions}>{actions}</View> : null}

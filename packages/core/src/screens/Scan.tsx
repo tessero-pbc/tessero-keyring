@@ -25,7 +25,7 @@ import { useToastAboveTabBar } from '../modules/trust-tasks/screens/aboveTabBar'
 export type ScanProps = StackScreenProps<ConnectStackParams>
 
 /**
- * What the scanner shows for a code that failed. A Keyring link that cannot be
+ * What the scanner shows for a code that failed. A Tessero Keyring link that cannot be
  * used says why, in words, as the headline — "This link has expired", "This is
  * a mediator's code" — instead of "Invalid QR code" with the reason nowhere a
  * person could read it. Anything else keeps the generic headline.
@@ -128,14 +128,13 @@ const Scan: React.FC<ScanProps> = ({ navigation, route }) => {
         setQrCodeScanError(new QrCodeScanError(t('Scan.NotADeviceCode'), value, t('Scan.NotADeviceCode')))
         return
       }
-      // "Scan" on Create my agent's address step: an agent's address, or a
-      // host's automatic-connection QR, goes back to that screen.
+      // "Scan" on Create my agent's address step: an agent's address goes back to that screen.
       // The scanner closes before the result is handed over: that screen may
       // navigate on from it, and a second goBack here would then leave it (229).
       const forAddress = agentAddressScan.claim(value, () => navigation.goBack())
       if (forAddress?.taken) return
       if (forAddress) {
-        const said = t(forAddress.why === 'hostNotAllowed' ? 'Scan.HostNotAllowed' : 'Scan.NotAnAgentAddress')
+        const said = t('Scan.NotAnAgentAddress')
         setQrCodeScanError(new QrCodeScanError(said, value, said))
         return
       }

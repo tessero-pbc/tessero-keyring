@@ -1,5 +1,5 @@
 import { createStackNavigator } from '@react-navigation/stack'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Animated, Easing } from 'react-native'
 
@@ -15,6 +15,8 @@ import ToggleHardwareAttestation from '../screens/ToggleHardwareAttestation'
 import ToggleLocalityConfirmation from '../screens/ToggleLocalityConfirmation'
 import ToggleWitnessReporting from '../screens/ToggleWitnessReporting'
 import ExportWallet from '../screens/ExportWallet'
+import DeleteMyData from '../screens/DeleteMyData'
+import WipePhone from '../screens/WipePhone'
 import ImportWallet from '../screens/ImportWallet'
 import EditRCard from '../modules/vrc/screens/EditRCard'
 import MyProfiles from '../modules/vrc/screens/MyProfiles'
@@ -27,24 +29,32 @@ import { Screens, SettingStackParams } from '../types/navigators'
 import { testIdWithKey } from '../utils/testable'
 
 import { useDefaultStackOptions } from './defaultStackOptions'
+import VtaStack from './VtaStack'
+import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'
 import { TOKENS, useServices } from '../container-api'
 import About from '../screens/About'
 import AutoLock from '../screens/AutoLock'
 import ConfigureMediator from '../screens/ConfigureMediator'
+import LinkedAgentsPreviewScreen from '../screens/agents/LinkedAgentsPreviewScreen'
 
 const SettingStack: React.FC = () => {
   const Stack = createStackNavigator<SettingStackParams>()
   const theme = useTheme()
   const { t } = useTranslation()
   const fadeAnim = useRef(new Animated.Value(0)).current
-  const [pages, { screen: terms }, ToggleBiometry, developer, ScreenOptionsDictionary] = useServices([
-    TOKENS.SCREEN_ONBOARDING_PAGES,
-    TOKENS.SCREEN_TERMS,
-    TOKENS.SCREEN_TOGGLE_BIOMETRY,
-    TOKENS.SCREEN_DEVELOPER,
-    TOKENS.OBJECT_SCREEN_CONFIG,
-  ])
+  const [pages, { screen: terms }, ToggleBiometry, developer, TermsOfUse, PrivacyNotice, ScreenOptionsDictionary] =
+    useServices([
+      TOKENS.SCREEN_ONBOARDING_PAGES,
+      TOKENS.SCREEN_TERMS,
+      TOKENS.SCREEN_TOGGLE_BIOMETRY,
+      TOKENS.SCREEN_DEVELOPER,
+      TOKENS.SCREEN_TERMS_OF_USE,
+      TOKENS.SCREEN_PRIVACY_NOTICE,
+      TOKENS.OBJECT_SCREEN_CONFIG,
+    ])
   const defaultStackOptions = useDefaultStackOptions(theme)
+  // Agent connect's developer switch, read once when the stack mounts: a change applies on the next launch.
+  const [agentConnect] = useState(isAgentConnectEnabled)
   const OnboardingTheme = theme.OnboardingTheme
   const carousel = createCarouselStyle(OnboardingTheme)
 
@@ -203,6 +213,24 @@ const SettingStack: React.FC = () => {
           }}
         />
         <Stack.Screen
+          name={Screens.TermsOfUse}
+          component={TermsOfUse}
+          options={{
+            title: t('Screens.TermsOfUse'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.TermsOfUse],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.PrivacyNotice}
+          component={PrivacyNotice}
+          options={{
+            title: t('Screens.PrivacyNotice'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.PrivacyNotice],
+          }}
+        />
+        <Stack.Screen
           name={Screens.Developer}
           component={developer}
           options={{
@@ -251,6 +279,24 @@ const SettingStack: React.FC = () => {
           }}
         />
         <Stack.Screen
+          name={Screens.DeleteMyData}
+          component={DeleteMyData}
+          options={{
+            title: t('DeleteMyData.Title'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.DeleteMyData],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.WipePhone}
+          component={WipePhone}
+          options={{
+            title: t('WipePhone.Title'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.WipePhone],
+          }}
+        />
+        <Stack.Screen
           name={Screens.ImportWallet}
           component={ImportWallet}
           options={{
@@ -275,6 +321,29 @@ const SettingStack: React.FC = () => {
             title: t('MyProfiles.Title'),
             headerBackTestID: testIdWithKey('Back'),
             ...ScreenOptionsDictionary[Screens.MyProfiles],
+          }}
+        />
+        {/* "My VTA" (§7.8, frame 20): the VTA's screens, moved here from the My Agent tab with agent connect on. Its
+            own stack draws the headers (the first one with this stack's back), so this one draws none. */}
+        {agentConnect ? (
+          <Stack.Screen
+            name={Screens.MyVta}
+            component={VtaStack}
+            options={{
+              title: t('ConnectedAgents.MyVta'),
+              headerShown: false,
+              ...ScreenOptionsDictionary[Screens.MyVta],
+            }}
+          />
+        ) : null}
+        {/* The linked agent views over example data (plan §11 Q11). Only the Developer options screen opens it. */}
+        <Stack.Screen
+          name={Screens.LinkedAgentsPreview}
+          component={LinkedAgentsPreviewScreen}
+          options={{
+            title: t('LinkedAgents.PreviewTitle'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.LinkedAgentsPreview],
           }}
         />
       </Stack.Navigator>

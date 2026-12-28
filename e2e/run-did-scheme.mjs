@@ -21,7 +21,7 @@
  *   UNKNOWN_DID            a did:webvh no host serves (default below)
  *   OTHER_DID              a non-webvh DID (default: a did:key)
  *
- *   PLATFORM=ios IOS_DEVICE_NAME="…" IOS_APP=…/KeyRing.app node run-did-scheme.mjs
+ *   PLATFORM=ios IOS_DEVICE_NAME="…" IOS_APP=…/TesseroKeyring.app node run-did-scheme.mjs
  *   PLATFORM=android ANDROID_AVD=… ANDROID_UDID=emulator-5560 ANDROID_APK=… node run-did-scheme.mjs
  */
 import "./lib/cli-guard.js";
@@ -60,7 +60,7 @@ async function expectToast(d, what, bodyPattern) {
       const title = (await textOf(d, "ToastTitle")).trim();
       const body = (await textOf(d, "ToastBody").catch(() => "")).trim();
       if (/^Reading this code/.test(title)) continue;
-      if (title !== "Keyring can't use this code") throw new Error(`${what}: the toast says "${title}"`);
+      if (title !== "Tessero Keyring can't use this code") throw new Error(`${what}: the toast says "${title}"`);
       if (bodyPattern && !bodyPattern.test(body)) throw new Error(`${what}: the reason reads "${body}"`);
       console.log(`[e2e] ${what}: "${title}" — "${body}"`);
       if (await existsTestId(d, "ToastClose", 1000)) await tapTestId(d, "ToastClose", 3000).catch(() => undefined);

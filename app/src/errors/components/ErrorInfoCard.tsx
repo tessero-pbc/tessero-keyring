@@ -1,6 +1,6 @@
 import { PressableOpacity } from '@/components/PressableOpacity'
 import { hitSlop } from '@/constants'
-import { testIdWithKey } from '@bifold/core'
+import { BrandColors, testIdWithKey } from '@bifold/core'
 import Clipboard from '@react-native-clipboard/clipboard'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +12,7 @@ import { ErrorModalAction } from './ErrorModal'
 
 // This component is used outside the theme provider in many cases (e.g. the
 // top-level ErrorBoundary fallback) and has style requirements the theme
-// doesn't support well, so the colours are defined here (Keyring brand).
+// doesn't support well, so the colours are defined here, from the Tessero brand tokens.
 export const colors = {
   cardBackground: '#FFFFFF',
   cardBorder: '#D3D3D3',
@@ -20,16 +20,16 @@ export const colors = {
   icon: '#313132',
   text: '#313132',
   textSecondary: '#606060',
-  link: '#622C62', // Keyring brand purple
-  primaryButton: '#622C62',
+  link: BrandColors.link,
+  primaryButton: BrandColors.primary,
   primaryButtonDisabled: '#757575',
   primaryButtonText: '#FFFFFF',
   primaryButtonTextDisabled: '#FFFFFF',
   successIcon: '#89CE00',
   secondaryButtonBackground: '#FFFFFF',
-  secondaryButtonBorder: '#622C62',
-  secondaryButtonText: '#622C62',
-  destructiveButton: '#D21E30', // Keyring bright crimson
+  secondaryButtonBorder: BrandColors.primary,
+  secondaryButtonText: BrandColors.primary,
+  destructiveButton: '#D21E30', // bright crimson (status colour, kept)
   destructiveButtonText: '#FFFFFF',
 }
 

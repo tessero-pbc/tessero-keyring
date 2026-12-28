@@ -1,17 +1,19 @@
-# Keyring push gateway
+# Tessero Keyring push gateway
 
 A Docker Compose package that runs OpenVTC's
 [push wake-up gateway](https://github.com/OpenVTC/vti-push-gateway) behind
 Caddy, with automatic HTTPS. The gateway is the implementation of the
 [`binding/push/0.1`](https://trusttasks.org/binding/push/0.1) doorbell: it
-holds Keyring's Apple and Google push credentials and sends a contentless push
+holds Tessero Keyring's Apple and Google push credentials and sends a contentless push
 when a person's agent asks it to. The design, and why this package holds only
 the gateway, are in
 [`docs/plans/push-notifications-plan.md`](../../docs/plans/push-notifications-plan.md).
 
-Keyring's mailbox (its DIDComm mediator) is **not** in this package. It keeps
+Tessero Keyring's mailbox (its DIDComm mediator) is **not** in this package. It keeps
 running where it runs today. The gateway receives agents' wake-ups through the
 shared VTI DIDComm v2 mediator named in its identity file.
+
+What the wallet mailbox (`mailbox/`) stores and logs, how long, and how to erase a DID from it: [`PRIVACY-OPERATIONS.md`](PRIVACY-OPERATIONS.md).
 
 > **Status: test.** Not deployed anywhere. The image is built by CI
 > (`.github/workflows/push-gateway-image.yml`), which also runs the checks in
@@ -58,7 +60,7 @@ Either option works:
   a GitHub runner and uploads it as an Actions artifact. Nothing is published
   to a registry. Load it with:
   ```sh
-  gh run download <run-id> -R berkmancenter/keyring-wallet -n vti-push-gateway-image-arm64   # or -amd64
+  gh run download <run-id> -R tessero-pbc/openvti-keyring -n vti-push-gateway-image-arm64   # or -amd64
   docker load -i vti-push-gateway.tar
   ```
 - **Build on the host:** `docker compose build gateway`. The Rust build needs
@@ -223,6 +225,12 @@ front of Caddy's HTTP port and set `GATEWAY_HOST` to the tunnel's hostname.
   file; `tools/gateway-identity` fills that gap.
 - **Which agents a shared gateway serves** (exact DIDs or `*`) is not decided
   (plan §5.4).
-- **No unregister.** A removed phone's token stays in the store (plan §8).
+- **Unregister and retention.** The gateway has a local `push/unregister`
+  (patch 0005): the phone sends its handle and token and the gateway drops the
+  handle. `GATEWAY_IDLE_TTL_SECS` (patch 0006; `.env.example` sets 30 days, blank
+  or 0 = off) also drops a handle with no sign of life for that long; the sweep
+  runs every 60 s. What remains: tokens sit in clear text in the 0600 store file,
+  and Apple and Google (and this gateway) still see when a wake goes out. The
+  wire format is in `gateway/patches/README.md`.
 - **Multi-arch.** The gateway builds for whatever the host or runner is. CI
   builds `linux/amd64`.

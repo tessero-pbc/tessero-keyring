@@ -1,6 +1,6 @@
 /**
  * Claim your agent (own_agent_subtask.md §1, §7): a person with only a phone
- * and an agent host's website makes an agent and owns it from Keyring.
+ * and an agent host's website makes an agent and owns it from Tessero Keyring.
  *
  * The steps follow the host's own wizard: the agent's address first (the
  * phone's key names the agent's mediator, so it cannot be made before), then
@@ -261,19 +261,12 @@ const VtaCreateAgent: React.FC = () => {
   }
 
   /**
-   * What Scan read: an agent's address fills the field, for Continue; a
-   * host's automatic-connection QR goes to that flow, which asks the person
-   * on the link screen before anything is sent.
+   * What Scan read: an agent's address fills the field, for Continue.
    */
   const onAddressScanned = (scanned: ScannedAgent) => {
-    if (scanned.kind === 'address') {
-      // Read: on to the next step straight away, with no Continue to press (IN-125).
-      setAddress(scanned.vtaDid)
-      void onAddressContinue(scanned.vtaDid)
-      return
-    }
-    vtaAgent.scanHostOffer(scanned.offer)
-    navigation.navigate(Screens.VtaLink as never)
+    // Read: on to the next step straight away, with no Continue to press (IN-125).
+    setAddress(scanned.vtaDid)
+    void onAddressContinue(scanned.vtaDid)
   }
 
   /** Step 2 → 3: resolve the agent and make this phone's key (it names the agent's mediator). */
@@ -388,7 +381,7 @@ const VtaCreateAgent: React.FC = () => {
   // inside the window. checkManualGrant skips while one is already in flight.
   const showingCode = link.kind === 'showingKey'
   const waiting = showingCode && pollUntil !== undefined && !pollExpired
-  // The window counts time in Keyring, not time asleep (IN-135): leaving the
+  // The window counts time in Tessero Keyring, not time asleep (IN-135): leaving the
   // app keeps what was left of it, and coming back starts that again. A
   // phone that slept through a slow setup came back to "Check again" with
   // the window spent.
@@ -541,8 +534,7 @@ const VtaCreateAgent: React.FC = () => {
             testID={testIdWithKey(VtaCreateAgentIds.createSwitchToExisting)}
           />
         ) : null}
-        {/* The host's page shows the agent's address as a QR, or its
-            automatic-connection QR: Scan takes either (228). */}
+        {/* The host's page shows the agent's address as a QR: Scan takes it (228). */}
         <Button
           title={t('CreateAgent.ScanAddress')}
           buttonType={ButtonType.Secondary}

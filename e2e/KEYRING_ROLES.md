@@ -1,6 +1,6 @@
 # Keyring role drivers (`lib/keyringRoles.js`)
 
-Keyring's half of a vetting ceremony, one step per function. The counterpart can be another Keyring (`run-vti-vetting.js`) or the openvtc TUI, which the interop harness drives (keyring-wallet#150). The caller owns the Appium sessions and the order of the steps.
+Tessero Keyring's half of a vetting ceremony, one step per function. The counterpart can be another Tessero Keyring (`run-vti-vetting.js`) or the openvtc TUI, which the interop harness drives (openvti-keyring#150). The caller owns the Appium sessions and the order of the steps.
 
 Each step does four things:
 - **Checks where the page is.** It asserts the vetting page's step testID, `VettingApplicantStep_<step>` or `VettingVetterStep_<step>` (keyring-bifold#115), and the words that show the step took effect.
@@ -39,7 +39,7 @@ Each step does four things:
 **`request` via:**
 - `field`: type the link into the ticket box.
 - `scanner-paste`: the scanner's paste screen.
-- `deeplink`: hand the link to the OS, as a tap on it in a message does (Android `am start … VIEW`, iOS `simctl openurl`). It needs the `vetting-ticket` scheme registered (keyring-wallet PR, after 223).
+- `deeplink`: hand the link to the OS, as a tap on it in a message does (Android `am start … VIEW`, iOS `simctl openurl`). It needs the `vetting-ticket` scheme registered (openvti-keyring PR, after 223).
 
 ## What openvtc does that the drivers must expect
 

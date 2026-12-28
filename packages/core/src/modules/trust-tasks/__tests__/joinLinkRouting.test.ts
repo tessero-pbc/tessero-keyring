@@ -114,7 +114,7 @@ describe('recognising a join code', () => {
     expect(keyringAgentLinkKind(inline(otherGoal()))).toBeUndefined()
     expect(keyringAgentLinkKind('didcomm://invite?_oob=eyJ0')).toBeUndefined()
     expect(keyringAgentLinkKind('https://mediator.example/?oob=eyJ0')).toBeUndefined()
-    expect(keyringAgentLinkKind('https://wallet.asml.berkmancenter.org/i/abc123')).toBeUndefined()
+    expect(keyringAgentLinkKind('https://invite.keyring.tessero.network/i/abc123')).toBeUndefined()
   })
 
   it('control: a trigger link stays a trigger link, whatever its query says', () => {

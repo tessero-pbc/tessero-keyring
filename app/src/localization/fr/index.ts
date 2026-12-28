@@ -41,14 +41,13 @@ const translation = {
   },
   "CameraDisclosure": {
     "AllowCameraUse": "Autoriser l'utilisation de la caméra",
-    "CameraDisclosure": "La caméra est utilisée pour scanner les codes QR pour un traitement immédiat sur l'appareil. Aucune information sur les images n'est conservé, utilisée à des fins d'analyse ou partagée.",
-    "ToContinueUsing": "Pour continuer à utiliser la fonction de scan de Keyring, veuillez activer les autorisations de la caméra.",
+    "ToContinueUsing": "Pour continuer à utiliser la fonction de scan de {{appName}}, veuillez activer les autorisations de la caméra.",
     "Allow": "Autoriser",
     "OpenSettings": "Ouvrir les paramètres",
   },
   "Biometry": {
     "Toggle": "Activer/Désactiver la biométrie",
-    "EnabledText1": "Connectez-vous avec les données biométriques de votre téléphone plutôt que votre code PIN Keyring.",
+    "EnabledText1": "Connectez-vous avec les données biométriques de votre téléphone plutôt que votre code PIN {{appName}}.",
     "EnabledText1Bold": "vous allez devoir utiliser vos données biométriques pour accéder à votre portefeuille numérique.",
     "EnabledText2": "Cela signifie que toutes les empreintes digitales et données faciales ajoutées sur ce téléphone peuvent être utilisées pour accéder à votre portefeuille numérique.",
     "EnabledText3": "N'importe quelle personne qui a accès à votre téléphone en utilisant la biométrie peut accéder à votre portefeuille.",
@@ -62,59 +61,46 @@ const translation = {
     "AddFirstCredential": "Ajouter votre premier identifiant"
   },
   "Onboarding": {
+    // Page 0: Demonstration app
+    "DemoHeading": "Application de démonstration",
+    "DemoParagraph": "Tessero Keyring est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
     // Page 1: Welcome
-    "WelcomeHeading": "Bienvenue sur Keyring",
-    "WelcomeParagraph": "Keyring vous donne le contrôle de votre identité numérique. Vous décidez ce que vous partagez et en qui vous avez confiance.\n\nAvec ce portefeuille, vous pouvez:\n• Recevoir et partager des identifiants d'organisations\n• Créer des connexions de confiance avec des personnes que vous connaissez\n• Construire votre propre réseau de relations vérifiées",
-    "LearnMoreLink": "En savoir plus sur le projet Keyring",
-    // Page 2: Credentials
-    "CredentialsHeading": "Recevoir des identifiants d'organisations",
-    "CredentialsParagraph": "Les identifiants sont des versions numériques de documents que vous utilisez déjà — comme les pièces d'identité, les certifications et les adhésions.\n\nLes organisations peuvent émettre des identifiants directement dans votre portefeuille. Vous pouvez ensuite les partager avec d'autres qui peuvent vérifier leur authenticité.\n\nVos identifiants restent sur votre appareil, sous votre contrôle.",
-    // Page 3: Connections
+    "WelcomeHeading": "Bienvenue sur {{appName}}",
+    "WelcomeParagraph": "Votre identité, vos contacts et vos identifiants, gardés sur votre téléphone et partagés seulement quand vous le choisissez.",
+    "LearnMoreLink": "En savoir plus sur le projet {{appName}}",
+    // Page 2: Connections
     "ConnectionsHeading": "Créer des connexions de confiance",
-    "ConnectionsParagraph": "Construisez des relations directes et mutuelles avec des personnes que vous connaissez. Contrairement aux abonnements sur les réseaux sociaux, les deux parties confirment la connexion.\n\nVos connexions vivent sur votre appareil, sous votre contrôle — pas gérées par une plateforme.",
-    // Page 3b: Agent
-    "AgentHeading": "Votre propre agent",
-    "AgentParagraph": "Rien d'un agent secret : celui-ci travaille pour vous en ligne, même quand votre téléphone est éteint. Il garde vos identités et vos cartes, et vous demande votre accord avant toute chose importante.",
-    // Page 4: Security
+    "ConnectionsParagraph": "Scannez le code QR d'un contact de confiance, ou partagez le vôtre, pour vous connecter. Vous confirmez tous les deux, et le relais qui transporte vos messages ne peut pas les lire.",
+    // Page 3: Your AI agent
+    "AgentHeading": "Votre agent IA",
+    "AgentParagraph": "Connectez un assistant IA que vous faites tourner sur votre propre ordinateur. Il peut discuter avec vous et utiliser uniquement les mémoires que vous autorisez. Vous choisissez combien de temps il reste connecté, et vous pouvez le révoquer à tout moment.",
+    // Page 4: Communities and rooms
+    "CommunitiesHeading": "Communautés et salons",
+    "CommunitiesParagraph": "Rejoignez des communautés et discutez avec leurs membres dans leurs salons. Vous choisissez ce que l'annuaire des membres montre de vous.",
+    // Page 5: Polls and badges
+    "PollsHeading": "Sondages et badges",
+    "PollsParagraph": "Votez aux sondages des communautés et recevez des badges des communautés que vous rejoignez.",
+    // Page 6: Security
     "SecurityHeading": "Sécurisez votre portefeuille",
     "SecurityParagraph": "Votre portefeuille est protégé par un code PIN que vous créez. Pour plus de commodité, vous pouvez également activer Face ID ou Touch ID pour déverrouiller rapidement votre portefeuille et vérifier des actions comme la création de nouvelles connexions.\n\nVos données biométriques ne quittent jamais votre appareil — elles sont utilisées uniquement pour déverrouiller l'accès et confirmer vos actions. Vous pouvez les activer ou les désactiver à tout moment dans les Paramètres.",
     "GetStarted": "Commencer",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "Un portefeuille intelligent unique",
-    "DifferentWalletParagraph": "Contrairement aux autres portefeuilles numériques, Keyring vous aide à prouver votre identité en personne ou en ligne en stockant et en utilisant des informations d'identification numériques émises par les services participants.\n\nInteragissez en toute confiance avec les individus et les organisations que vous avez confiance.",
+    "DifferentWalletParagraph": "Contrairement aux autres portefeuilles numériques, {{appName}} vous aide à prouver votre identité en personne ou en ligne en stockant et en utilisant des informations d'identification numériques émises par les services participants.\n\nInteragissez en toute confiance avec les individus et les organisations que vous avez confiance.",
     "DigitalCredentialsHeading": "Identifiants",
     "DigitalCredentialsParagraph": "Les titres numériques sont l'équivalent électronique des titres physiques tels que les certifications et les permis proposés par les services participants.\n\nLes services sont simplifiés et accélérés car les organisations et les individus peuvent confirmer leur identité à l'aide d'informations fiables provenant de titres numériques.",
     "PrivateConfidentialHeading": "Privé et confidentiel",
-    "PrivateConfidentialParagraph": "Votre vie privée est importante.\n\nKeyring ne sait pas quand vous utilisez des identifiants numériques, à moins que vous n'interagissiez avec eux. Aucune analyse n'est enregistrée.\n\nVous approuvez chaque utilisation de vos identifiants numériques et ne fournissez que les informations nécessaires.",
   },
   "Preface": {
-    "Paragraph1": "La plupart des gens n'auront pas besoin de Keyring car très peu de titres numériques sont actuellement disponibles.",
-    "Link1": "Voir où vous pouvez utiliser Keyring",
-    "Paragraph2": "Si Keyring ne correspond pas à ce que vous recherchez, mais que vous êtes curieux, consultez notre rubrique",
-    "Link2": "Présentation de Keyring",
+    "Paragraph1": "La plupart des gens n'auront pas besoin de {{appName}} car très peu de titres numériques sont actuellement disponibles.",
+    "Link1": "Voir où vous pouvez utiliser {{appName}}",
+    "Paragraph2": "Si {{appName}} ne correspond pas à ce que vous recherchez, mais que vous êtes curieux, consultez notre rubrique",
+    "Link2": "Présentation de {{appName}}",
   },
   "Screens": {
-    "Onboarding": "Keyring",
-    "Terms": "Conditions générales d'utilisation",
-    "Settings": "Menu",
-    "Preface": "Keyring",
-    "VerificationSteps": "Setup steps (FR)",
-    "EvidenceCollectionStep": {
-      "Stage1": "Choose your identification (FR)",
-      "Stage2": "Instructions (FR)",
-      "Stage3": "Scan your identification (FR)",
-      "Stage4": "Enter serial number (FR)",
-      "Stage5": "Enter birthdate (FR)",
-    },
-    "ResidentialAddressStep": {
-      "Stage1": "TODO",
-    },
-    "EmailStep": {
-      "Stage1": "TODO",
-    },
-    "VerifyIdentityStep": {
-      "Stage1": "TODO",
-    },
+    "Onboarding": "{{appName}}",
+    "Settings": "Réglages",
+    "Preface": "{{appName}}",
   },
   "PINCreate": {
     "Explainer": {
@@ -148,11 +134,11 @@ const translation = {
   },
   "NetInfo": {
     "NoInternetConnectionTitle": "Aucune connection internet",
-    "NoInternetConnectionMessage": "Vous ne pouvez pas accéder aux services en utilisant Keyring ou recevoir des informations d'identification jusqu'à ce que vous soyez de nouveau en ligne.\n\nVeuillez vérifier votre connexion internet.",
+    "NoInternetConnectionMessage": "Vous ne pouvez pas accéder aux services en utilisant {{appName}} ou recevoir des informations d'identification jusqu'à ce que vous soyez de nouveau en ligne.\n\nVeuillez vérifier votre connexion internet.",
   },
   "Tour": {
-    "GuideTitle": "Bienvenue sur Keyring",
-    "WouldYouLike": "Souhaitez vous obtenir des conseils sur l'utilisation de Keyring ?",
+    "GuideTitle": "Bienvenue sur {{appName}}",
+    "WouldYouLike": "Souhaitez vous obtenir des conseils sur l'utilisation de {{appName}} ?",
     "UseAppGuides": "Utiliser les guides de l'application",
     "DoNotUseAppGuides": "Ne pas utiliser les guides de l'application",
     "AddAndShare": "Ajouter et partager des identifiants",
@@ -175,8 +161,8 @@ const translation = {
   "Settings": {
     "Help": "Aide",
     "MoreInformation": "Plus d'informations",
-    "PlayWithKeyring": "Jouer avec Keyring",
-    "HelpUsingKeyring": "Aide à l'utilisation de Keyring",
+    "PlayWithKeyring": "Jouer avec {{appName}}",
+    "HelpUsingKeyring": "Aide à l'utilisation de {{appName}}",
     "GiveFeedback": "Donner votre avis",
     "ReportAProblem": "Signaler un problème",
     "TermsOfUse": "Conditions d'utilisation",
@@ -200,6 +186,10 @@ const translation = {
     "EnableV2Mailbox": "Boîte aux lettres DIDComm v2 (invitations v2)",
     "EnableSharedConnect": "Se connecter avec un code partagé (expérimental)",
     "EnableSharedConnectInvite": "Afficher un code à scanner par d'autres (expérimental ; nécessite l'option ci-dessus)",
+    "EnableD63Pairing": "Associer des agents avec un numéro du terminal (expérimental)",
+    "EnableOpenIdLinks": "Ouvrir les offres d'attestation et les demandes de présentation OpenID (expérimental)",
+    "EnableRoomNameWriting": "Me donner un nom dans les salons (expérimental)",
+    "LinkedAgentsPreview": "Aperçu des agents liés (données d'exemple)",
     "EnableTrustedApprovers": "Approbateurs de confiance : une personne de confiance approuve pour vous (expérimental). Activez-le sur les deux téléphones : tant qu'il est désactivé, les demandes pour devenir approbateur sont ignorées.",
     "EnableStateVerifiedApprovers": "Approbateurs vérifiés par l'État : vérifier la carte de tuteur d'un approbateur (expérimental)",
     "EnableTrustTestState": "Faire confiance à l'État de test (K0), pour les tests uniquement",
@@ -235,10 +225,10 @@ const translation = {
   "Tips": {
     "Header": "Conseils",
     "GettingReady": "Préparation de votre portefeuille en cours...",
-    "Tip1": "Pour plus de sécurité, Keyring verrouille l'application après 5 minutes d'inactivité.",
+    "Tip1": "Pour plus de sécurité, {{appName}} verrouille l'application après 5 minutes d'inactivité.",
     "Tip2": "Contrairement à la présentation de cartes physiques, vous partagez uniquement ce qui est nécessaire à partir de vos identifiants.",
-    "Tip3": "Vos identifiants sont stockés uniquement sur ce téléphone, nulle part ailleurs.",
-    "Tip4": "Les informations sont envoyées et reçues via une connexion chiffrée et non traçable.",
+    "Tip3": "Vos identifiants et vos conversations sont conservés sur ce téléphone, et chez votre agent si vous en utilisez un. Le relais de messages ne garde que des messages chiffrés jusqu'à ce que votre téléphone les récupère.",
+    "Tip4": "Les messages sont chiffrés de votre téléphone jusqu'à votre interlocuteur. Le relais ne peut pas les lire, mais il voit des données techniques, comme le moment de leur envoi.",
     "Tip5": "Souvenez-vous de votre code PIN. Si vous l'oubliez, vous devrez réinstaller et réajouter vos identifiants.",
     "Tip6": "Éviter le code PIN et déverrouiller votre portefeuille avec vos données biométriques pour une expérience plus rapide.",
     "Tip7": "Vos identifiants ajoutés le plus récemment sont placés en haut.",
@@ -251,8 +241,8 @@ const translation = {
     "Tip14": "Même les identifiants révoqués ou expirés peuvent être utilisables si l'organisation ne les demande pas.",
   },
   "Init": {
-    "MessageServiceTitle": "Keyring n'a pas pu joindre son service de messagerie",
-    "MessageServiceBody": "Votre portefeuille et tout ce qu'il contient vont bien. Le service qui transporte les messages de Keyring n'a pas répondu. Vérifiez que ce téléphone est en ligne, puis réessayez. S'il l'est, le service est peut-être indisponible pour un moment.",
+    "MessageServiceTitle": "{{appName}} n'a pas pu joindre son service de messagerie",
+    "MessageServiceBody": "Votre portefeuille et tout ce qu'il contient vont bien. Le service qui transporte les messages de {{appName}} n'a pas répondu. Vérifiez que ce téléphone est en ligne, puis réessayez. S'il l'est, le service est peut-être indisponible pour un moment.",
     "Retry": "Réessayer",
     "Starting": "Démarrage...",
     "FetchingPreferences": "Récupération des préférences...",
@@ -266,18 +256,18 @@ const translation = {
   },
   "PushNotifications": {
     "HandleLimitTitle": "Les notifications ne peuvent pas encore atteindre cet agent",
-    "HandleLimitBody": "Ce téléphone est enregistré auprès du service de notifications pour autant d'agents qu'il le permet : les notifications pour cet agent pourraient ne pas arriver. Keyring continue de fonctionner, et les demandes attendent toujours dans Demandes.",
-    "NotificationsOffTitle": "Les notifications pour Keyring sont désactivées",
+    "HandleLimitBody": "Ce téléphone est enregistré auprès du service de notifications pour autant d'agents qu'il le permet : les notifications pour cet agent pourraient ne pas arriver. {{appName}} continue de fonctionner, et les demandes attendent toujours dans Demandes.",
+    "NotificationsOffTitle": "Les notifications pour {{appName}} sont désactivées",
   },
   "AddCredentialSlider": {
     "Choose": "Choisir",
     "ScanQRCode": "Scanner un code QR",
   },
   "Scan": {
-    "ScanOnySpecial": "Seuls les codes QR spéciaux peuvent être scannés par Keyring.",
-    "ScanOnlySpecial3": "Keyring lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de Keyring ou le ticket d'un vérificateur.",
-    "WhereToUseLink": "Voyez où vous pouvez utiliser Keyring.",
-    "BadQRCodeDescription": "Keyring ne peut pas utiliser ce code QR. Il lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de Keyring ou le ticket d'un vérificateur."
+    "ScanOnySpecial": "Seuls les codes QR spéciaux peuvent être scannés par {{appName}}.",
+    "ScanOnlySpecial3": "{{appName}} lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de {{appName}} ou le ticket d'un vérificateur.",
+    "WhereToUseLink": "Voyez où vous pouvez utiliser {{appName}}.",
+    "BadQRCodeDescription": "{{appName}} ne peut pas utiliser ce code QR. Il lit le code de votre agent, celui d'une communauté, le code de contact d'un autre utilisateur de {{appName}} ou le ticket d'un vérificateur."
   },
   "Services": {
     "CatalogueTitle": "Services (FR)",
@@ -298,235 +288,14 @@ const translation = {
     "PrivacyPolicy": "Privacy Policy (FR)",
     "LoginErrorTitle": "Unable to quick login to service (FR)"
   },
-  "Unified": {
-    "Steps": {
-      "ScanOrTakePhotos": "Scan or take photos of your ID. (FR)",
-      "Step1": "Step 1 (FR)",
-      "Step2": "Step 2 (FR)",
-      "Step3": "Step 3 (FR)",
-      "Step4": "Step 4 (FR)"
-    },
-    "ChooseYourID": {
-      "WhatCardDoYou": "What BC Services Card do you have? (FR)",
-      "SomePeopleStillCallIt": "Some people still call it a CareCard or a Health Card. It has your personal health number (PHN) on the back. (FR)",
-      "CombinedCard": "Combined card (FR)",
-      "CombinedCardActionText": "It's combined with my driver's licence (FR)",
-      "CombinedCardDescription": "Use this card for a faster way to set up the app. (FR)",
-      "PhotoCard": "Photo card (FR)",
-      "PhotoCardActionText": "A card with my photo (FR)",
-      "PhotoCardDescription": "Use this card for a faster way to set up the app. (FR)",
-      "NoPhotoCard": "Non photo card (FR)",
-      "NoPhotoCardActionText": "A card without a photo (FR)",
-      "NoPhotoCardDescription": "Use this card + photo ID to set up the app. (FR)",
-      "DontHaveOne": "Don't have one? (FR)",
-      "CheckBefore": "Check before you continue. It's faster to set up with one of the above. (FR)",
-      "CheckForServicesCard": "Check for BC Services Card (FR)",
-      "CheckIfIHave": "Check if I have a BC Services Card (FR)",
-      "OtherID": "Other ID (FR)",
-      "OtherIDActionText": "Set up with other ID (FR)",
-      "OtherIDDescription": "This option takes the longest to set up. You'll need 2 IDs to set up the app and have limited access to services. (FR)",
-    },
-    "Instructions": {
-      "Heading": "Provide the card serial number on the back right side of your card. (FR)",
-      "Paragraph": "When scanning, you should place the card in front of a white background for best results. (FR)",
-      "ScanBarcode": "Scan Barcode with Camera (FR)",
-      "EnterManually": "Enter Serial Number Manually (FR)",
-    },
-    "Scan": {},
-    "ManualSerial": {
-      "InputLabel": "Serial number (FR)",
-      "InputSubText": "Enter the letter and numbers by the barcode on the back of your card. (FR)",
-      "EmptySerialError": "Required (FR)",
-      "CharCountError": "Cannot exceed 15 characters (FR)",
-    },
-    "Birthdate": {
-      "CardSerialNumber": "Card serial number: {{ serial }} (FR)",
-      "Heading": "Enter your birthdate (FR)",
-      "Paragraph": "Your birthdate is only used to to set up this app. It is not shared. (FR)",
-      "InputLabel": "Birthdate (FR)",
-    },
-    "AdditionalEvidence": {
-      "Heading": "Additional ID required (FR)",
-      "PhotoRequired": "You must provide additional ID because your BC Services Card doesn't have a photo on it. (FR)",
-      "PhotoRequiredDescription": "It's needed to verify your identity. You'll be asked to provide one or two government-issued IDs. (FR)",
-      "CheckYourID": "Check your ID (FR)",
-      "CheckYourIDBullet1": "Has the same name as on your BC Services Card (FR)",
-      "CheckYourIDBullet2": "Has a recent photo (FR)",
-      "CheckYourIDBullet3": "Is not expired (FR)",
-      "LimitedAccess": "Limited access to services (FR)",
-      "LimitedAccessDescription": "Some services only accept the app when it's set up with a BC Services Card with a photo. (FR)",
-      "ChooseID": "Choose ID (FR)",
-    },
-    "DualNonBCSCEvidence": {
-      "Heading": "You must provide two government-issued IDs (FR)",
-      "Description": "It's needed to verify your identity. (FR)",
-      "CheckYourID": "Check your IDs (FR)",
-      "CheckYourIDBullet1": "Both IDs should have the same name (FR)",
-      "CheckYourIDBullet2": "At least one must be issued in Canada (FR)",
-      "CheckYourIDBullet3": "One must have a recent photo (FR)",
-      "CheckYourIDBullet4": "Both must not be expired (FR)",
-    },
-    "IDPhotoInformation": {
-      "Heading": "Take a photo of your ID. An agent will look at this photo when verifying your identity. (FR)",
-      "IDPhotoInstructionsBullet1": "Center your ID within the frame (FR)",
-      "IDPhotoInstructionsBullet2": "Have no other objects in the photo (FR)",
-      "IDPhotoInstructionsBullet3": "Make sure the entire ID is visible (FR)",
-      "IDPhotoInstructionsBullet4": "Make sure the image is clear without any glare or shadows (FR)",
-      "TakePhoto": "Take photo of ID (FR)",
-    },
-    "EvidenceTypeList": {
-      "Heading": "Choose photo ID (FR)",
-      "Description": "Use an ID that has the same name as on your BC Services Card. (FR)",
-      "NonBCSCDescription": "Use an ID that has the same name as your first ID. (FR)",
-      "FirstID": "Choose your first ID (FR)",
-      "SecondID": "Choose your second ID (FR)"
-    },
-    "EvidenceIDCollection": {
-      "DocumentNumberSubtext": "For example: (FR)",
-      "DocumentNumberError": "Please enter a valid document number (FR)",
-
-      "FirstNameLabel": "First name (FR)",
-      "FirstNameSubtext": "Your first given name (FR)",
-      "FirstNameError": "Please enter a first name (FR)",
-
-      "LastNameLabel": "Last name (FR)",
-      "LastNameError": "Please enter a last name (FR)",
-      "LastNameSubtext": "Also known as surname or family name (FR)",
-
-      "BirthDateLabel": "Birth date (FR)",
-      "BirthDateSubtext": "Enter your birth date in YYYY-MM-DD format (FR)",
-      "BirthDateError": "Please enter a valid birth date (YYYY-MM-DD) (FR)",
-
-      "MiddleNamesLabel": "Middle names (FR)",
-      "MiddleNamesSubtext": "Additional given names. Only up to 2 are needed (FR)",
-      "MiddleNamesError": "Please enter up to two middle names (FR)",
-    },
-    "Address": {
-      "Heading": "Address (FR)",
-      "Paragraph": "Enter the address of where you live. (FR)",
-
-      "StreetAddressLabel": "Street Line 1 (FR)",
-      "StreetAddressSubtext": "Your residential street address (FR)",
-      "StreetAddressRequired": "Please enter a street address (FR)",
-
-      "CityLabel": "City (FR)",
-      "CitySubtext": "The city of your current address (FR)",
-      "CityRequired": "Please enter a city (FR)",
-
-      "ProvinceLabel": "Province or Territory (FR)",
-      "ProvinceSubtext": "Province or territory. For example, BC or British Columbia (FR)",
-      "ProvinceInvalid": "Please enter a valid Canadian province or territory (FR)",
-
-      "PostalCodeLabel": "Postal Code (FR)",
-      "PostalCodeSubtext": "Your postal code in format A1A 2B2 (FR)",
-      "PostalCodeInvalid": "Please enter a valid postal code in A1A 2B2 format (FR)"
-    },
-    "Account": {
-      "RemoveAccount": "Remove account (FR)",
-      "RemoveAccountTitle": "Remove account from this app? (FR)",
-      "RemoveAccountParagraph": "To use this app again, you'll need to provide your ID and verify your identity. (FR)"
-    },
-    "VideoTips": {
-      "PrivatePlace": "Find a private place to talk (FR)",
-      "OnlyPerson": "Be the only person in the video (FR)",
-      "RemoveGlasses": "Remove your glasses (if possible) (FR)"
-    },
-    "VideoCall": {
-      "ServiceBC": "Service BC (FR)",
-      "BeforeYouCallTitle": "Before you call (FR)",
-      "WiFiRecommended": "Wi-Fi Recommended (FR)",
-      "StandardDataCharges": "Standard data charges may apply for calls over a cellular network. (FR)",
-      "CellularNetworkWarning": "The app detected you're on a cellular network. (FR)",
-      "FindPrivatePlace": "Find a Private Place to Talk (FR)",
-      "MakeSureOnlyYou": "Make sure you'll be the only person in the video. (FR)",
-      "HoursOfService": "Hours of Service (FR)",
-      "DefaultHours": "Monday to Friday\n7:30am - 5:00pm Pacific Time (FR)",
-      "ContactCentrePrivacy": "Contact Centre Privacy (FR)",
-      "PrivacyNotice": "During a video call, Service BC will ask for and collect personal information. The personal information you will provide is collected for the purpose of verification of your BC Services Card. This information is collected under the authority of Section 26(c) and 26(e) of the Freedom of Information and Protection of Privacy Act (FIPPA). (FR)",
-      "PrivacyContactInfo": "If you have further questions about privacy, please contact Chief Privacy Officer, 100 - 722 Johnson Street, Victoria, BC, V8W 1N1, or by phone\n250-405-3726 (FR)",
-      "Assistance": "Need assistance? (FR)",
-      "StartVideoCallDescription": "Start a video call with a Service BC agent. They will verify your identity to finish setting up this app. (FR)",
-      "YouShould": "You should: (FR)",
-      "StartCall": "Start call (FR)",
-      "StartVideoCall": "Start video call (FR)",
-      "OneMomentPlease": "One moment please... (FR)",
-      "SettingThingsUp": "We're setting things up for you (FR)",
-      "TakingLongerThanUsual": "This is taking longer than usual. Please be patient. (FR)",
-      "CreatingSession": "Creating video session... (FR)",
-      "ConnectingWebRTC": "Connecting to video service... (FR)",
-      "WaitingForAgent": "Waiting for an agent to join... (FR)",
-      "Initializing": "Initializing... (FR)",
-      "ConnectionError": "Connection Error (FR)",
-      "GenericError": "An error occurred (FR)",
-      "TryAgain": "Try Again (FR)",
-      "GoBack": "Go Back (FR)",
-      "AllAgentsBusy": "All agents are busy (FR)",
-      "CallUsLater": "Call us later (FR)",
-      "AllAgentsBusyMessage": "We're sorry your call couldn't be answered. All of our agents are busy at the moment. Please call us back during our hours of service. (FR)",
-      "CurrentlyClosedMessage": "We are currently closed. To talk to one of our agents to verify by video, call us during our hours of service. (FR)",
-      "Reminder": "Reminder (FR)",
-      "AddCardAgainReminder": "You'll need to add your card again if you don't finish verifying by {{date}}. (FR)",
-      "SendVideoInstead": "Send video instead (FR)",
-      "CallStates": {
-        "CreatingSession": "Creating video session... (FR)",
-        "ConnectingWebRTC": "Connecting to video service... (FR)",
-        "WaitingForAgent": "Waiting for an agent to join... (FR)",
-        "Initializing": "Initializing... (FR)",
-        "CallEnded": "Call ended, checking verification... (FR)"
-      },
-      "Loading": {
-        "OneMomentPlease": "One moment please... (FR)",
-        "SettingThingsUp": "We're setting things up for you (FR)",
-        "TakingLongerThanUsual": "This is taking longer than usual. Please be patient. (FR)",
-        "Cancel": "Cancel (FR)"
-      },
-      "Banners": {
-        "VideoWillResume": "Video will resume when you return to this app (FR)",
-        "AgentCantSeeYou": "Agent can't see you while your video is off (FR)",
-        "AgentCantHearYou": "Agent can't hear you while your microphone is muted (FR)",
-        "VolumeLow": "Your volume is low, you may need to turn it up to hear the agent (FR)"
-      },
-      "Errors": {
-        "ConnectionError": "Connection Error (FR)",
-        "ConnectionTimeout": "Connection to video service timed out. (FR)",
-        "ConnectionFailed": "Failed to establish video connection. (FR)",
-        "SessionFailed": "Service is unavailable. (FR)",
-        "CallFailed": "Failed to initiate video call. (FR)",
-        "NetworkError": "Network connection is unavailable. (FR)",
-        "PermissionDenied": "Camera or microphone access was denied. (FR)",
-        "UnexpectedError": "An unexpected error occurred. (FR)",
-        "GenericError": "An error occurred (FR)",
-        "TryAgain": "Try Again (FR)",
-        "GoBack": "Go Back (FR)"
-      },
-      "CallBusyOrClosed": {
-        "AllAgentsBusy": "All agents are busy (FR)",
-        "CallUsLater": "Call us later (FR)",
-        "AllAgentsBusyMessage": "We're sorry your call couldn't be answered. All of our agents are busy at the moment. Please call us back during our hours of service. (FR)",
-        "CurrentlyClosedMessage": "We are currently closed. To talk to one of our agents to verify by video, call us during our hours of service. (FR)",
-        "HoursOfService": "Hours of Service (FR)",
-        "Reminder": "Reminder (FR)",
-        "AddCardAgainReminder": "You'll need to add your card again if you don't finish verifying by {{date}}. (FR)",
-        "SendVideoInstead": "Send video instead (FR)"
-      },
-      "VerifyNotComplete": {
-        "Title": "Verify not complete (FR)",
-        "NotVerifiedYet": "Your identity is not verified yet. (FR)",
-        "HavingTrouble": "Having trouble? (FR)",
-        "TroubleshootingTips": "If you are having issues with audio or video, try out the following tips. If you're still having trouble, call us. (FR)",
-        "SendVideoInstead": "Send video instead (FR)",
-        "TryAgain": "Try again (FR)"
-      }
-    }
-  },
   "RemoteLogging": {
     "ScreenTitle": "Dépannage à distance",
     "Heading": "Avis de collecte",
     "CollectionNoticePart1": "L'activation du dépannage à distance",
     "CollectionNoticeBold": " enregistrera l'utilisation du portefeuille et des identifiants ainsi que toute information personnelle associée",
-    "CollectionNoticePart2": " pendant qu'il est activé.\n\nLe dépannage à distance se désactive après 1 heure. Les informations collectées sont supprimées après 3 jours.\n\nCes informations sont collectées uniquement à des fins de support client et de dépannage.\n\nPour plus d'informations, y compris qui contacter, lisez la",
+    "CollectionNoticePart2": " pendant qu'il est activé.\n\nLe dépannage à distance se désactive de lui-même après 1 heure, ou plus tôt si vous le désactivez. L'application retire les adresses (DID), clés et jetons qu'elle reconnaît avant que les journaux ne quittent votre téléphone, mais d'autres détails peuvent subsister.\n\nLes journaux vont à un serveur géré par l'exploitant de cette application, pour aider à trouver les pannes. La durée de conservation y est fixée, et cette application ne peut pas les supprimer.\n\nPour plus d'informations, y compris qui contacter, lisez la",
     "CollectionNoticeLink": "Politique de confidentialité.",
-    "CollectionNoticeWarning": "Activez le dépannage à distance uniquement si vous avez d'abord contacté la ligne de support et qu'un agent de support vous a demandé de l'activer. Ils ne vous contacteront jamais en premier. Vous n'êtes jamais obligé de l'activer.",
+    "CollectionNoticeWarning": "Activez le dépannage à distance uniquement si la personne qui vous aide avec cette application vous l'a demandé. Vous n'êtes jamais obligé de l'activer.",
     "CheckBoxTitle": "Je comprends et je veux activer le dépannage à distance.",
     "IAgree": "J'accepte",
     "ButtonTitle": "Activer",
@@ -534,8 +303,8 @@ const translation = {
     "Banner": "Dépannage à distance activé. ID : {{ sessionId }}",
   },
   "AppUpdate": {
-    "Heading": "Mettez Keyring à jour vers la dernière version",
-    "Body": "Keyring a été amélioré. Mettez votre application à jour pour profiter des dernières fonctionnalités et améliorations."
+    "Heading": "Mettez {{appName}} à jour vers la dernière version",
+    "Body": "{{appName}} a été amélioré. Mettez votre application à jour pour profiter des dernières fonctionnalités et améliorations."
   },
   "Help Centre": {
     "Title": "Centre d'aide",

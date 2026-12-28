@@ -77,7 +77,7 @@ describe('a device as its row shows it', () => {
         source: 'registered',
         kind: 'keyring',
         displayName: 'Sam’s iPhone',
-        label: 'Keyring — old label',
+        label: 'Tessero Keyring — old label',
         platform: 'ios',
         lastSeenAt: '2026-09-28T11:00:00Z',
       },

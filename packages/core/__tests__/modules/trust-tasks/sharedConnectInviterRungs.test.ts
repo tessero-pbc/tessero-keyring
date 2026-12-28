@@ -28,7 +28,7 @@ import { Agent, W3cCredentialsModule } from '@credo-ts/core'
 import { agentDependencies } from '@credo-ts/node'
 import { askarNodeJS as askar } from '@openwallet-foundation/askar-nodejs'
 import { decodeEnvelope } from '@openvtc/vti-tsp-js-v1'
-import { mkdtempSync, rmSync } from 'fs'
+import { mkdtempSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
@@ -45,10 +45,12 @@ import {
   type InviterRelay,
   type SharedConnectInviter,
 } from '../../../src/modules/trust-tasks/module/sharedConnectInvite'
+import { SHARED_CONNECT_REMOTE_OFF } from '../../../src/modules/trust-tasks/module/sharedConnectRemoteOff'
 import type { VtiMediatorEndpoints } from '../../../src/modules/trust-tasks/module/VtiMediatorTransport'
 import { createVrcDocumentLoader } from '../../../src/modules/vrc/createVrcDocumentLoader'
 import { RelationshipDidModule } from '../../../src/modules/vrc/module/RelationshipDidModule'
 import { vrcFlowStore } from '../../../src/modules/vrc/witnessStatusStore'
+import { removeStoreDir } from '../../helpers/storeDir'
 
 const RELAY = 'did:web:relay.example.org'
 const MEDIATOR = { did: RELAY, wsEndpoint: 'wss://relay.example.org/ws' } as unknown as VtiMediatorEndpoints
@@ -67,7 +69,12 @@ type Shown = {
   relay: InviterRelay & { stopped: number }
 }
 
-describe('shared-connect inviter rungs: Keyring as shipped vs an independent spec scanner', () => {
+// Tessero Keyring ships the inviter remotely off (sharedConnectRemoteOff); these tests cover the flow itself.
+beforeAll(() => {
+  SHARED_CONNECT_REMOTE_OFF.invite = false
+})
+
+describe('shared-connect inviter rungs: Tessero Keyring as shipped vs an independent spec scanner', () => {
   let agent: Agent
   const storeDir = mkdtempSync(join(tmpdir(), 'shared-connect-inviter-rungs-'))
   const shown: Shown[] = []
@@ -104,7 +111,7 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
   })
   afterAll(async () => {
     await agent?.shutdown()
-    rmSync(storeDir, { recursive: true, force: true })
+    removeStoreDir(storeDir)
   })
 
   /** Keyring shows a code, on a fake relay that routes each frame by the receiver its envelope names. */
@@ -198,14 +205,14 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
       expect(s.relay.stopped).toBe(1)
     })
 
-    test("every frame Keyring sends is TSP 1.0 and every document passes the registry's schemas and proof checks", async () => {
+    test("every frame Tessero Keyring sends is TSP 1.0 and every document passes the registry's schemas and proof checks", async () => {
       const s = await show()
       const scanner = await scanAndPropose(s)
       await answer(s, scanner, true)
       expect(scanner.events.filter((e) => e.startsWith('dropped'))).toEqual([])
     })
 
-    test('the VRC Keyring issues as the scanner receives it: VC 2.0, eddsa-jcs-2022, no validUntil, about the scanner', async () => {
+    test('the VRC Tessero Keyring issues as the scanner receives it: VC 2.0, eddsa-jcs-2022, no validUntil, about the scanner', async () => {
       const s = await show()
       const scanner = await scanAndPropose(s)
       await answer(s, scanner, true)
@@ -241,8 +248,8 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
     })
   })
 
-  describe('decision 3: where Keyring binds its document proofs', () => {
-    test('every document Keyring sends is signed under its encounter VID, and a scanner accepting only that key completes', async () => {
+  describe('decision 3: where Tessero Keyring binds its document proofs', () => {
+    test('every document Tessero Keyring sends is signed under its encounter VID, and a scanner accepting only that key completes', async () => {
       const s = await show()
       const scanner = await scanAndPropose(s, { strictVidProofs: true })
       await answer(s, scanner, true)
@@ -343,7 +350,7 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
   })
 
   describe('the scanner side refused', () => {
-    test('a scanner VRC whose own proof fails is refused, and Keyring stores nothing', async () => {
+    test('a scanner VRC whose own proof fails is refused, and Tessero Keyring stores nothing', async () => {
       const before = (await agent.w3cCredentials.getAll()).length
       const s = await show()
       const scanner = await scanAndPropose(s, { vcBadProof: true })
@@ -353,7 +360,7 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
       expect(s.inviter.state).toBe('failed')
     })
 
-    test('a receipt naming something Keyring never sent does not complete the exchange', async () => {
+    test('a receipt naming something Tessero Keyring never sent does not complete the exchange', async () => {
       const s = await show()
       const scanner = await scanAndPropose(s, { receiptWrongDigest: true })
       await answer(s, scanner, true)
@@ -372,7 +379,7 @@ describe('shared-connect inviter rungs: Keyring as shipped vs an independent spe
       expect(s.inviter.state).toBe('connecting')
     })
 
-    test('a scanner VRC about someone else is refused in words the scanner can read, and Keyring stores nothing', async () => {
+    test('a scanner VRC about someone else is refused in words the scanner can read, and Tessero Keyring stores nothing', async () => {
       const before = (await agent.w3cCredentials.getAll()).length
       const s = await show()
       const scanner = await scanAndPropose(s, { vcSubjectWrong: true })

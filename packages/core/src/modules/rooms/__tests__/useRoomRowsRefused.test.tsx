@@ -169,7 +169,7 @@ describe('a room whose host does not serve the version the agent asks it in', ()
     expect(row('integration').lastPost?.text).toBe('the words of i1')
   })
 
-  test('where the refusal has details that say it, the row names the side: the agent, Keyring, or the community', async () => {
+  test('where the refusal has details that say it, the row names the side: the agent, Tessero Keyring, or the community', async () => {
     const details = (own: string, task: string, asked: string, served: string[], inner?: string) =>
       refusal(own, 'unsupported version', {
         ...(inner ? { code: inner } : {}),

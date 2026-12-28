@@ -94,8 +94,8 @@ const apkSha = createHash('sha256')
 if (!a['no-install']) {
   if (a.platform === 'ios') throw new Error('iOS runs need --no-install: the simulator is prepared beforehand');
   // Never on a person's own phone with the production id (prodGuard.js).
-  assertResetAllowed({ platform: 'android', udid: a.udid, bundleId: 'asml.bkc.harvard.wallet', action: 'uninstall' });
-  execFileSync('adb', ['-s', a.udid, 'uninstall', 'asml.bkc.harvard.wallet'], { stdio: 'ignore' });
+  assertResetAllowed({ platform: 'android', udid: a.udid, bundleId: 'network.tessero.openvti.keyring', action: 'uninstall' });
+  execFileSync('adb', ['-s', a.udid, 'uninstall', 'network.tessero.openvti.keyring'], { stdio: 'ignore' });
   execFileSync('adb', ['-s', a.udid, 'install', '-r', a.apk], { stdio: 'inherit' });
 }
 report.apkSha = apkSha;
@@ -147,7 +147,7 @@ try {
   const tuiCode = await tuiRoles.openSession(tui);
   const keyringCode = (await applicant.readMatchCode(d, {}, opts)).value;
   report.matchCode = { tui: tuiCode, keyring: keyringCode };
-  if (tuiCode !== keyringCode) throw new Error(`match codes differ: TUI ${tuiCode}, Keyring ${keyringCode}`);
+  if (tuiCode !== keyringCode) throw new Error(`match codes differ: TUI ${tuiCode}, Tessero Keyring ${keyringCode}`);
   await applicant.confirmMatch(d, { match: true }, opts);
   const { cardSentMs } = (await applicant.sendCard(d, opts)).value ?? {};
   await tuiRoles.awaitCard(tui);
@@ -156,7 +156,7 @@ try {
   const outcome = (await applicant.apply(d, {}, opts)).value;
   report.keyringOutcome = outcome;
   report.communityHasMember = communityListsMember();
-  if (!report.communityHasMember) throw new Error(`Keyring says "${outcome}", but the community lists no new member`);
+  if (!report.communityHasMember) throw new Error(`Tessero Keyring says "${outcome}", but the community lists no new member`);
 } catch (e) {
   failure = e;
   report.failedAt = e.record ? `${e.record.role}.${e.record.step}` : e.message.split('\n')[0];

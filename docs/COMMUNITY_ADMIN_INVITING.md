@@ -39,7 +39,7 @@ In **Issued invitations**, on the invitation's row:
 - **QR offer** shows a QR code. The invitee scans it with Keyring.
 
 The waiting screen then shows **Join**. Keyring 224 and earlier accept
-neither: they take only a `keyring://vti/invitation` link, which the console
+neither: they take only a `<urlScheme>://vti/invitation` link, which the console
 does not produce.
 
 **Revoke** withdraws an invitation that has not been used.

@@ -95,6 +95,19 @@ describe('Developer options layout', () => {
     expect(ids).not.toContain('ToggleEnableProxy')
   })
 
+  test('a release build has no remote logging switch', () => {
+    const flags = global as unknown as { __DEV__: boolean }
+    const dev = flags.__DEV__
+    flags.__DEV__ = false
+    try {
+      const ids = testIdsInOrder(show())
+      expect(ids).toContain('ProbeVtaMediatorButton')
+      expect(ids).not.toContain('ToggleRemoteLoggingSwitch')
+    } finally {
+      flags.__DEV__ = dev
+    }
+  })
+
   test('the probe says it sends a join request', () => {
     const tree = show()
     expect(tree.getByText('Probe VTA mediator (sends a join request)')).toBeTruthy()

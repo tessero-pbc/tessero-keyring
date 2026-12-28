@@ -1,6 +1,6 @@
-# Releasing Keyring
+# Releasing Tessero Keyring
 
-How a change reaches testers. Testers install Keyring through TestFlight (iOS)
+How a change reaches testers. Testers install Tessero Keyring through TestFlight (iOS)
 and Google Play open testing (Android). There is no public store listing.
 
 What changed in each release is in [CHANGELOG.md](CHANGELOG.md).
@@ -37,7 +37,9 @@ can go over the air.
 2. A maintainer approves the publish. It can go to the maintainers' own phones
    first, then to everyone.
 3. After it ships, the post-release workflow smoke-tests it on both platforms.
-   A red smoke withdraws the update automatically.
+   A red smoke withdraws the update automatically. This needs the post-release
+   and test-build workflows enabled; while they are disabled, check the update
+   on a phone yourself.
 4. Any update can be withdrawn by hand.
 
 The update server is described in

@@ -10,6 +10,7 @@ import React from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
+import { BrandFonts } from '../../../brand-tokens'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { useTheme } from '../../../contexts/theme'
 import { testIdWithKey } from '../../../utils/testable'
@@ -46,19 +47,33 @@ export interface ContactPhotoProps {
   initials?: 1 | 2
   /** Initials in white on a muted tone of their own (the Messages list), instead of on the plain circle. */
   muted?: boolean
+  /** Drawn on a dark ground (the chat header): an initial or the placeholder icon gets the light brand tint behind it. */
+  onDark?: boolean
 }
 
-export const ContactPhoto: React.FC<ContactPhotoProps> = ({ photo, name, fallbackUrl, size, initials = 1, muted }) => {
+export const ContactPhoto: React.FC<ContactPhotoProps> = ({
+  photo,
+  name,
+  fallbackUrl,
+  size,
+  initials = 1,
+  muted,
+  onDark,
+}) => {
   const { ColorPalette, ListItems } = useTheme()
   const own = photo.known ? photo.value : undefined
   const logo = photo.known && !own ? fallbackUrl : undefined
   const initial = name?.trim() ? initialsOf(name, initials) : undefined
   const tinted = Boolean(muted && photo.known && !own && !logo && initial)
+  // On a dark ground an initial or the placeholder icon sits on the light brand tint; transparent, the letter (ink)
+  // vanished into the header.
+  const plain = Boolean(onDark) && !own && !logo && !tinted
   const circle = {
     width: size,
     height: size,
     borderRadius: size / 2,
     borderColor: ListItems.avatarCircle.borderColor,
+    ...(plain ? { backgroundColor: ColorPalette.brand.primaryLight } : {}),
   }
   return (
     <View
@@ -89,8 +104,8 @@ export const ContactPhoto: React.FC<ContactPhotoProps> = ({ photo, name, fallbac
           allowFontScaling={false}
           style={{
             fontSize: size * (initial.length > 1 ? 0.36 : 0.42),
-            fontWeight: '600',
-            ...(tinted ? { color: '#FFFFFF' } : {}),
+            fontFamily: BrandFonts.semiBold,
+            ...(tinted ? { color: '#FFFFFF' } : plain ? { color: ColorPalette.brand.text } : {}),
           }}
           testID={testIdWithKey('ContactPhotoInitial')}
         >

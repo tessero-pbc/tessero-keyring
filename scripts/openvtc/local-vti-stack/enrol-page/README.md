@@ -59,7 +59,7 @@ dependencies; `pnm` is replaced by a stub script).
 
 - `n`: 16 random bytes, base64url without padding. It is also the offer id.
 - `exp`: now + `OFFER_TTL`.
-- **Link** = `keyring://vta/enrol?o=` + base64url-no-pad(UTF-8 of
+- **Link** = `tessero://vta/enrol?o=` + base64url-no-pad(UTF-8 of
   `JSON.stringify(offer)`). The QR encodes exactly the link string.
 
 ### Submit (phone)

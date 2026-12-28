@@ -1,6 +1,6 @@
-# Keyring wallet mailbox
+# Tessero Keyring wallet mailbox
 
-The Affinidi messaging mediator that Keyring phones sign in to: each phone opens
+The Affinidi messaging mediator that Tessero Keyring phones sign in to: each phone opens
 one wallet mailbox (a DID that signs in here over DIDComm v2, holds one live
 WebSocket, and receives every v2 contact's mail through it). This folder is its
 deploy package: the image, the mediator's configuration, Redis and Caddy.
@@ -125,6 +125,65 @@ needs the previous one under its own. The first is
 A change to `mailbox.toml` needs only a restart of the mediator. A change of
 hostname needs a new identity (above).
 
+## Privacy operations
+
+Full detail, with the upstream version each statement was checked against, is in
+[`../PRIVACY-OPERATIONS.md`](../PRIVACY-OPERATIONS.md). The settings that matter day to day (all checked at
+v0.53.0, the mailbox build; the bundled `../mediator/` is v0.33.1 and is not changed by any of this):
+
+- **Logging.** `mailbox.toml` sets `log_level = "warn"`. At info the mediator logs DID hashes on every sign-in and
+  plaintext sender DIDs on pickup, discover-features and ping. Do not set `RUST_LOG` in compose: it replaces
+  `log_level`. Caddy has no access log; keep it so.
+- **Redis erasure.** A deleted message stays in the AOF until it is rewritten. Compose lowers the automatic
+  rewrite triggers (50 % and 4 MB, stock is 100 % and 64 MB) and turns RDB snapshots off (`--save ""`). Force a
+  rewrite daily from the host's cron (the VM's startup scripts are in the infrastructure repo), run in this directory:
+
+  ```sh
+  17 4 * * *  cd /path/to/mailbox && docker compose exec -T redis redis-cli BGREWRITEAOF
+  ```
+
+  Check it ran and finished (what this proves, and does not, is in PRIVACY-OPERATIONS.md section 5):
+
+  ```sh
+  docker compose exec -T redis redis-cli info persistence | grep -E 'aof_enabled|aof_rewrite_in_progress|aof_last_bgrewrite_status|aof_rewrites:|aof_current_size|aof_base_size'
+  docker compose exec -T redis ls -l /data/appendonlydir
+  ```
+
+  Expect `aof_last_bgrewrite_status:ok`, `aof_rewrite_in_progress:0`, a high `aof_rewrites` that grows daily, and an
+  `*.incr.aof` file that is small and newly dated just after the run.
+- **Backups.** A backup of `data/redis` holds every queued message and live session, so keep none longer than the
+  queue lifetime: **at most 7 days** (`message_expiry_seconds = 604800`), and delete earlier ones, because a message the
+  mediator deleted today is still in last week's backup.
+- **Delivered-but-unacknowledged mail** expires 2 days after first handover (`delivered_expiry_seconds = "172800"`),
+  not 7. Assumption: phones acknowledge on receipt; if testers see mail reappear and vanish, raise it or set `"0"`.
+- **Dormant accounts.** `../tools/prune-dormant-accounts.ts` plans (dry run by default) and removes accounts idle for
+  N days. See the header of the file and PRIVACY-OPERATIONS.md section 7. It needs a `--transport-cmd` that carries
+  the signed tasks over DIDComm as the admin; none ships yet.
+
+## Capping the pilot (`explicit_allow`)
+
+The mailbox is open to sign-up (`mediator_acl_mode = "explicit_deny"`): any DID that completes the sign-in challenge
+gets an account, so there is no user cap, and in this mode any signed-in DID may also pre-register other DIDs with
+`account/add` (always with `global_acl_default`, never wider; upstream conf/mediator.toml at v0.53.0). To bound the
+pilot to a named set of phones, set `[security] mediator_acl_mode = "explicit_allow"` (the key and value are upstream's;
+other values refuse to start, so a typo cannot open it). Then, at v0.53.0:
+
+- an unknown DID is refused at `/authenticate/challenge` with `403 authentication.blocked`, and no account is created
+  for it (docs/acls.md; lab row E below measured this, and that an existing account signs in again);
+- only an admin may add accounts: Trust Task `messaging/account/add` (0.1 or 0.2), signed by the admin.
+
+What it costs:
+
+- **An enrolment step per phone.** The phone mints its mailbox DID on first open (walletMailbox.ts), so the DID must
+  reach an admin out of band, and the admin creates the account before the phone can sign in. This branch has no
+  screen for handing the DID over; adding one (or an invite step) is app work.
+- **The ACL must be given at `account/add`.** Today the open default carries `LOCAL, SEND_MESSAGES, RECEIVE_MESSAGES,
+  RECEIVE_FORWARDED, ANON_RECEIVE, SEND_FORWARDED_CHANGE, MODE_EXPLICIT_DENY` (`global_acl_default`); an admin-created
+  account needs the same, or the phone's own `SEND_FORWARDED` switch-on is refused and every send fails. Creating an
+  account with this ACL for a real phone was not measured; row E only measured the refusal and the existing-account case.
+- **Reinstalls and new devices are new DIDs**, so each is a new enrolment (and the old account is dormant: prune it).
+- **No effect on mail between enrolled phones** and no change to retention.
+
 ## Still being measured
 
 The `PENDING` values in `mailbox.toml` and `docker-compose.yml`:
@@ -189,6 +248,22 @@ Findings applied to `mailbox.toml`: `ANON_RECEIVE` in the default (without it A3
 accepting anonymous messages": Credo's inner forward layer is anoncrypt, while the forward's outer sender stays
 authenticated and gated by `SEND_FORWARDED`); `trust_task_verification = "enforce"` (every row's Trust Task is
 signed and accepted under it); `enable_inter_mediator_relay = "false"` (the lab ran closed).
+
+**The settled send (2026-11-27).** `VtiMediatorSession.sendToSettled` reads the mediator's refusal of a forward and
+uses a pickup `status-request` sent right after it as a fence. The mediator answers a forward it takes with nothing,
+and one it refuses with a problem-report threaded to it by `pthid`. Measured on the same commit (`f6ed8159`, debug
+build) with this directory's settings, through `tsp-reference/ref-25-agent-pairing/lab/mediator.sh up mailbox` on its
+own loopback port and Redis; the harness is `evidence/settled-send-probe.mjs`, which numbers frames in wire order
+before any decrypt, and its output is `evidence/run-settled-send-f6ed8159.txt`. 20 trials a row:
+
+| Row | Result |
+|---|---|
+| R CONTROL refused | a DID that never set its flag: the refusal `e.p.authorization.send_forwarded` comes before the fence's `status` in 20 of 20 |
+| D CONTROL refused later | flag on, the next hop has no account here: the refusal `e.p.delivery.refused` comes first in 20 of 20 |
+| A CONTROL accepted | flag on, the next hop an account here: the fence answers in 20 of 20 (9 to 41 ms, median 11), no refusal within 5 s, and the addressee receives all 20 |
+| P plain bound | a refusal comes 4 to 13 ms after the forward (median 5, 40 refusals); an accepted forward without a fence draws none within 5 s |
+
+On loopback, so the times are this machine's, not a phone's over a network. The order is what the fence rests on.
 
 Not measured here, and not reachable in this configuration: the real push-gateway path. At v0.53.0 `wake/set`, which only an
 account on this mediator may send (`src/wake/set.rs` requires the `Local` capability), accepts any gateway DID whose

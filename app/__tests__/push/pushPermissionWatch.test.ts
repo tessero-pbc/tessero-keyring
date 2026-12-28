@@ -44,7 +44,7 @@ describe('notifications blocked in the phone settings', () => {
     expect(d.clearWake).toHaveBeenCalledTimes(1)
   })
 
-  it('does nothing while Keyring is not linked to an agent', async () => {
+  it('does nothing while Tessero Keyring is not linked to an agent', async () => {
     const { d } = deps({ permission: 'denied', linked: false })
     await expect(reconcilePushPermission(d)).resolves.toBe('none')
     expect(d.clearWake).not.toHaveBeenCalled()
@@ -82,7 +82,7 @@ describe('notifications allowed again', () => {
   })
 })
 
-describe("Keyring's own switch", () => {
+describe("Tessero Keyring's own switch", () => {
   it('switched off: nothing is done, and a remembered clear is forgotten', async () => {
     const { d, cleared } = deps({ optedIn: false, permission: 'denied', cleared: true })
     await expect(reconcilePushPermission(d)).resolves.toBe('none')

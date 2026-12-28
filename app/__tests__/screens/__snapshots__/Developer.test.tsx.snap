@@ -19,7 +19,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
   <RCTScrollView
     style={
       {
-        "backgroundColor": "#F5F5F5",
+        "backgroundColor": "#F0F0F0",
         "width": "100%",
       }
     }
@@ -28,7 +28,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -43,10 +43,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -99,20 +99,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -129,7 +129,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -150,7 +150,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -168,10 +168,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -185,7 +184,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -200,10 +199,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -257,7 +256,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
               style={
                 [
                   {
-                    "color": "#4A4A4A",
+                    "color": "#101010",
                     "fontSize": 24,
                   },
                   undefined,
@@ -288,11 +287,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "#4D7A8B",
+                "color": "#204080",
                 "flexShrink": 1,
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-Regular",
                 "fontSize": 18,
-                "fontWeight": "normal",
                 "marginRight": 16,
               }
             }
@@ -336,8 +334,8 @@ exports[`Developer Screen screen renders correctly 1`] = `
             <Text
               style={
                 {
-                  "color": "#4D7A8B",
-                  "fontFamily": "SourceSans3-Regular",
+                  "color": "#204080",
+                  "fontFamily": "TestSans-Regular",
                   "fontSize": 18,
                   "fontWeight": "bold",
                 }
@@ -351,14 +349,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -368,7 +366,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -383,10 +381,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -439,20 +437,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -461,14 +459,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -478,7 +476,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -493,10 +491,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -549,20 +547,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -571,14 +569,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -588,7 +586,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -603,10 +601,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -659,20 +657,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -681,14 +679,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -698,7 +696,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -713,10 +711,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -769,20 +767,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -791,14 +789,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -808,7 +806,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -823,10 +821,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -879,20 +877,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -901,14 +899,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -918,7 +916,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -933,10 +931,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -989,20 +987,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -1011,14 +1009,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -1028,7 +1026,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1043,10 +1041,451 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
+                "fontSize": 21,
+                "fontWeight": "normal",
+              }
+            }
+          >
+            Developer.EnableD63Pairing
+          </Text>
+          <View
+            accessibilityLabel="Developer.EnableD63Pairing"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+              }
+            }
+            testID="com.ariesbifold:id/ToggleEnableD63Pairing"
+          >
+            <RCTSwitch
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="rgba(16, 16, 16, 0.35)"
+              style={
+                [
+                  {
+                    "alignSelf": "flex-start",
+                  },
+                  {
+                    "backgroundColor": "#C0C0C0",
+                    "borderRadius": 16,
+                  },
+                ]
+              }
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#F0F0F0",
+              "borderBottomWidth": 1,
+              "marginHorizontal": 24,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+            "padding": 24,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "flexDirection": "row",
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#101010",
+                "flex": 1,
+                "flexWrap": "wrap",
+                "fontFamily": "TestSans-SemiBold",
+                "fontSize": 21,
+                "fontWeight": "normal",
+              }
+            }
+          >
+            Developer.EnableOpenIdLinks
+          </Text>
+          <View
+            accessibilityLabel="Developer.EnableOpenIdLinks"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+              }
+            }
+            testID="com.ariesbifold:id/ToggleEnableOpenIdLinks"
+          >
+            <RCTSwitch
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="rgba(16, 16, 16, 0.35)"
+              style={
+                [
+                  {
+                    "alignSelf": "flex-start",
+                  },
+                  {
+                    "backgroundColor": "#C0C0C0",
+                    "borderRadius": 16,
+                  },
+                ]
+              }
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#F0F0F0",
+              "borderBottomWidth": 1,
+              "marginHorizontal": 24,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+            "padding": 24,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "flexDirection": "row",
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#101010",
+                "flex": 1,
+                "flexWrap": "wrap",
+                "fontFamily": "TestSans-SemiBold",
+                "fontSize": 21,
+                "fontWeight": "normal",
+              }
+            }
+          >
+            Developer.EnableRoomNameWriting
+          </Text>
+          <View
+            accessibilityLabel="Developer.EnableRoomNameWriting"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+              }
+            }
+            testID="com.ariesbifold:id/ToggleEnableRoomNameWriting"
+          >
+            <RCTSwitch
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="rgba(16, 16, 16, 0.35)"
+              style={
+                [
+                  {
+                    "alignSelf": "flex-start",
+                  },
+                  {
+                    "backgroundColor": "#C0C0C0",
+                    "borderRadius": 16,
+                  },
+                ]
+              }
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#F0F0F0",
+              "borderBottomWidth": 1,
+              "marginHorizontal": 24,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+            "padding": 24,
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Developer.LinkedAgentsPreview"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "flexDirection": "row",
+            }
+          }
+          testID="com.ariesbifold:id/DeveloperLinkedAgentsPreview"
+        >
+          <Text
+            style={
+              {
+                "color": "#101010",
+                "flex": 1,
+                "flexWrap": "wrap",
+                "fontFamily": "TestSans-SemiBold",
+                "fontSize": 21,
+                "fontWeight": "normal",
+              }
+            }
+          >
+            Developer.LinkedAgentsPreview
+          </Text>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+              }
+            }
+          >
+            <Text
+              allowFontScaling={false}
+              selectable={false}
+              style={
+                [
+                  {
+                    "color": "#101010",
+                    "fontSize": 24,
+                  },
+                  undefined,
+                  {
+                    "fontFamily": "Material Icons",
+                    "fontStyle": "normal",
+                    "fontWeight": "normal",
+                  },
+                  {},
+                ]
+              }
+            >
+              
+            </Text>
+          </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#F0F0F0",
+              "borderBottomWidth": 1,
+              "marginHorizontal": 24,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+            "padding": 24,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "flexDirection": "row",
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#101010",
+                "flex": 1,
+                "flexWrap": "wrap",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -1099,20 +1538,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -1121,7 +1560,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1136,10 +1575,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -1192,20 +1631,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -1222,7 +1661,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -1243,7 +1682,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -1261,10 +1700,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -1286,10 +1724,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
         <Text
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 18,
-              "fontWeight": "normal",
             }
           }
         >
@@ -1299,7 +1736,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1321,10 +1758,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
             <Text
               style={
                 {
-                  "color": "#4A4A4A",
+                  "color": "#101010",
                   "flex": 1,
                   "flexWrap": "wrap",
-                  "fontFamily": "SourceSans3-Regular",
+                  "fontFamily": "TestSans-SemiBold",
                   "fontSize": 21,
                   "fontWeight": "normal",
                 }
@@ -1336,10 +1773,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
               style={
                 [
                   {
-                    "color": "#4A4A4A",
-                    "fontFamily": "SourceSans3-Regular",
+                    "color": "#101010",
+                    "fontFamily": "TestSans-Regular",
                     "fontSize": 14,
-                    "fontWeight": "normal",
                   },
                   {
                     "marginTop": 4,
@@ -1396,21 +1832,21 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
               testID="com.ariesbifold:id/SediDemoGuardianSwitch"
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -1419,14 +1855,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -1436,7 +1872,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1458,10 +1894,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
             <Text
               style={
                 {
-                  "color": "#4A4A4A",
+                  "color": "#101010",
                   "flex": 1,
                   "flexWrap": "wrap",
-                  "fontFamily": "SourceSans3-Regular",
+                  "fontFamily": "TestSans-SemiBold",
                   "fontSize": 21,
                   "fontWeight": "normal",
                 }
@@ -1473,10 +1909,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
               style={
                 [
                   {
-                    "color": "#4A4A4A",
-                    "fontFamily": "SourceSans3-Regular",
+                    "color": "#101010",
+                    "fontFamily": "TestSans-Regular",
                     "fontSize": 14,
-                    "fontWeight": "normal",
                   },
                   {
                     "marginTop": 4,
@@ -1533,21 +1968,21 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
               testID="com.ariesbifold:id/SediDemoWardSwitch"
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -1564,7 +1999,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -1585,7 +2020,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -1603,10 +2038,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -1620,7 +2054,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1635,10 +2069,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -1691,23 +2125,89 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#F0F0F0",
+              "borderBottomWidth": 1,
+              "marginHorizontal": 24,
+            }
+          }
+        />
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#FFFFFF",
+            "padding": 24,
+          }
+        }
+        testID="com.ariesbifold:id/DeveloperVtaRow"
+      >
+        <Text
+          style={
+            {
+              "color": "#101010",
+              "flex": 1,
+              "flexWrap": "wrap",
+              "fontFamily": "TestSans-SemiBold",
+              "fontSize": 21,
+              "fontWeight": "normal",
+            }
+          }
+        >
+          VTA
+        </Text>
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "flexDirection": "row",
+              "marginTop": 10,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#101010",
+                "flex": 1,
+                "flexWrap": "wrap",
+                "fontFamily": "TestSans-SemiBold",
+                "fontSize": 21,
+                "fontWeight": "normal",
+              }
+            }
+            testID="com.ariesbifold:id/DeveloperVtaNone"
+          >
+            no VTA linked
+          </Text>
         </View>
       </View>
       <View
@@ -1721,7 +2221,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -1742,7 +2242,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -1760,10 +2260,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -1777,7 +2276,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -1816,7 +2315,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#622C62",
+                "backgroundColor": "#101010",
                 "borderRadius": 8,
                 "flexDirection": "row",
                 "justifyContent": "center",
@@ -1875,7 +2374,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#622C62",
+                "backgroundColor": "#101010",
                 "borderRadius": 8,
                 "marginTop": 12,
                 "paddingHorizontal": 20,
@@ -1931,7 +2430,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#622C62",
+                "backgroundColor": "#101010",
                 "borderRadius": 8,
                 "marginTop": 12,
                 "paddingHorizontal": 20,
@@ -1987,7 +2486,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#622C62",
+                "backgroundColor": "#101010",
                 "borderRadius": 8,
                 "marginTop": 8,
                 "paddingHorizontal": 20,
@@ -2022,7 +2521,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -2043,7 +2542,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -2061,10 +2560,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -2078,7 +2576,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2117,7 +2615,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#622C62",
+                "backgroundColor": "#101010",
                 "borderRadius": 8,
                 "flexDirection": "row",
                 "justifyContent": "center",
@@ -2146,7 +2644,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2185,7 +2683,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
             [
               {
                 "alignItems": "center",
-                "backgroundColor": "#666666",
+                "backgroundColor": "#606060",
                 "borderRadius": 8,
                 "flexDirection": "row",
                 "justifyContent": "center",
@@ -2221,7 +2719,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -2242,7 +2740,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -2260,10 +2758,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -2277,7 +2774,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2285,10 +2782,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
         <Text
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2299,10 +2795,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           accessibilityLabel="store build 1"
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2314,10 +2809,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           accessibilityLabel="embedded (00000000-0000-0000-0000-000000000000)"
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2328,10 +2822,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
         <Text
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2342,10 +2835,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           accessibilityLabel="ring2"
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2356,10 +2848,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
         <Text
           style={
             {
-              "color": "#4A4A4A",
-              "fontFamily": "SourceSans3-Regular",
+              "color": "#101010",
+              "fontFamily": "TestSans-Regular",
               "fontSize": 14,
-              "fontWeight": "normal",
               "marginTop": 6,
             }
           }
@@ -2378,7 +2869,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
         style={
           [
             {
-              "backgroundColor": "#F5F5F5",
+              "backgroundColor": "#FFFFFF",
               "padding": 24,
             },
             {
@@ -2399,7 +2890,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
                 "fontSize": 24,
               },
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "marginRight": 10,
               },
               {
@@ -2417,10 +2908,9 @@ exports[`Developer Screen screen renders correctly 1`] = `
           style={
             [
               {
-                "color": "#4A4A4A",
-                "fontFamily": "SourceSans3-Regular",
+                "color": "#101010",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 26,
-                "fontWeight": "bold",
               },
               {
                 "flexShrink": 1,
@@ -2434,7 +2924,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2449,10 +2939,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -2505,20 +2995,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -2527,14 +3017,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -2544,7 +3034,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2559,10 +3049,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -2615,20 +3105,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -2637,14 +3127,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -2654,7 +3144,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2669,10 +3159,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -2725,20 +3215,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -2747,14 +3237,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -2764,7 +3254,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2779,10 +3269,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -2835,20 +3325,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -2857,14 +3347,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -2874,7 +3364,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2889,10 +3379,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -2945,20 +3435,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -2967,14 +3457,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -2984,7 +3474,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -2999,10 +3489,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -3056,20 +3546,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>
@@ -3078,14 +3568,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -3095,7 +3585,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -3110,10 +3600,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -3166,20 +3656,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#622C62"
-              tintColor="#D3D3D3"
+              thumbTintColor="#101010"
+              tintColor="#C0C0C0"
               value={true}
             />
           </View>
@@ -3188,14 +3678,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -3205,7 +3695,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -3220,10 +3710,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -3275,13 +3765,12 @@ exports[`Developer Screen screen renders correctly 1`] = `
               style={
                 [
                   {
-                    "color": "#4A4A4A",
-                    "fontFamily": "SourceSans3-Regular",
+                    "color": "#101010",
+                    "fontFamily": "TestSans-SemiBold",
                     "fontSize": 21,
-                    "fontWeight": "bold",
                   },
                   {
-                    "color": "#4D7A8B",
+                    "color": "#204080",
                     "fontWeight": "normal",
                   },
                 ]
@@ -3295,14 +3784,14 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
           }
         }
       >
         <View
           style={
             {
-              "borderBottomColor": "#F5F5F5",
+              "borderBottomColor": "#F0F0F0",
               "borderBottomWidth": 1,
               "marginHorizontal": 24,
             }
@@ -3312,7 +3801,7 @@ exports[`Developer Screen screen renders correctly 1`] = `
       <View
         style={
           {
-            "backgroundColor": "#F5F5F5",
+            "backgroundColor": "#FFFFFF",
             "padding": 24,
           }
         }
@@ -3327,10 +3816,10 @@ exports[`Developer Screen screen renders correctly 1`] = `
           <Text
             style={
               {
-                "color": "#4A4A4A",
+                "color": "#101010",
                 "flex": 1,
                 "flexWrap": "wrap",
-                "fontFamily": "SourceSans3-Regular",
+                "fontFamily": "TestSans-SemiBold",
                 "fontSize": 21,
                 "fontWeight": "normal",
               }
@@ -3383,20 +3872,20 @@ exports[`Developer Screen screen renders correctly 1`] = `
               onChange={[Function]}
               onResponderTerminationRequest={[Function]}
               onStartShouldSetResponder={[Function]}
-              onTintColor="rgba(98, 44, 98, 0.7)"
+              onTintColor="rgba(16, 16, 16, 0.35)"
               style={
                 [
                   {
                     "alignSelf": "flex-start",
                   },
                   {
-                    "backgroundColor": "#D3D3D3",
+                    "backgroundColor": "#C0C0C0",
                     "borderRadius": 16,
                   },
                 ]
               }
-              thumbTintColor="#666666"
-              tintColor="#D3D3D3"
+              thumbTintColor="#606060"
+              tintColor="#C0C0C0"
               value={false}
             />
           </View>

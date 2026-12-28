@@ -10,6 +10,7 @@ import React, {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View, Text, useWindowDimensions, FlatList, ListRenderItem, AccessibilityInfo } from 'react-native'
+import { BrandFonts } from '@bifold/core'
 
 // used for randomizng tip order
 const shuffleArray = (arr: number[]) => {
@@ -56,14 +57,12 @@ const Comp: FunctionComponent<TipProps> = ({ item, width, header }) => {
     tipHeader: {
       paddingBottom: 3,
       fontSize: 26,
-      fontFamily: 'SourceSans3-Regular',
-      fontWeight: 'bold',
+      fontFamily: BrandFonts.semiBold,
       color: 'white',
     },
     tipText: {
       fontSize: 26,
-      fontFamily: 'SourceSans3-Regular',
-      fontWeight: 'bold',
+      fontFamily: BrandFonts.semiBold,
       color: 'white',
       marginTop: 10,
       textAlign: 'center',

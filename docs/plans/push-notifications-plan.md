@@ -1,6 +1,6 @@
 # Push notifications — waking a backgrounded phone without telling Apple or Google anything
 
-**Roadmap epic:** [keyring-wallet#697](https://github.com/berkmancenter/keyring-wallet/issues/697)
+**Roadmap epic:** [openvti-keyring#697](https://github.com/berkmancenter/keyring-wallet/issues/697)
 
 **Scope.** How Keyring tells a person that something is waiting when the app is
 in the background or closed. It uses a Signal-style contentless push sent by
@@ -39,6 +39,7 @@ that later carries message notifications.
 | Companion | Contents |
 |---|---|
 | [2026-09-28-al.md](./push-notifications-plan/2026-09-28-al.md) | The review of the first draft (2026-09-26), and the decisions of 2026-09-28: which v2 mediator, iPhone phase scope, no mailbox swap, test isolation, hosting. Also the superseded positions: a bundled Credo mediator, silent-push-only iPhone, "simulators cannot receive pushes", and two earlier cost figures. Its Part 3 answers the review below: the register path (F2), the background handler (F3), the gateway pin move to `e542a9d7`, unregister, and `binding/push/0.1` |
+| [2026-12-08-bam.md](./push-notifications-plan/2026-12-08-bam.md) | Relay-native push, a temporary mode for tester builds behind `PUSH_RELAY_NATIVE`, in which the relay sees both messages and devices; what the relay needs, what a person sees, and how it is turned off |
 | [2026-09-28-bam.md](./push-notifications-plan/2026-09-28-bam.md) | The review of the plan against the code it lands in: the lock behaviour, the registration anchor, background execution, iOS signing, the test app ID, the dormant-code scope, Firebase compatibility, privacy metadata, and the testing and coverage requirements |
 
 ---
@@ -63,6 +64,12 @@ already knows which connections deliver to which phone. Handing it the platform
 token would put routing and device identity with one party. The gateway sees
 tokens but no messages. The mediator sees messages but no tokens. For the same
 reason, Credo's own mediator push path is not used (§5.2).
+
+One temporary exception, for tester builds only and off by default:
+relay-native push (`PUSH_RELAY_NATIVE`) gives the message relay the phone's
+Firebase token, so the relay sees both messages and devices. It is to be turned
+off once the gateway path works
+([2026-12-08-bam.md](./push-notifications-plan/2026-12-08-bam.md)).
 
 **How the gateway receives wake-ups.** At the pinned commit the gateway does not
 listen for DIDComm. With a provisioned identity it connects **out** to its
@@ -167,7 +174,7 @@ commit with the sign-off trailer last (root `CLAUDE.md`).
 | # | Step | Done when |
 | --- | --- | --- |
 | 2.1 | Gateway change: a visible `mutable-content` push with fixed generic text and no server address | The push payload holds only the fixed text and flags. A patch against the pinned commit is carried in the package, with a gateway-side test that the payload holds only the fixed text and flags |
-| 2.2 | iOS notification service extension: a new Xcode target and bundle ID (`asml.bkc.harvard.wallet.<ext>`), an App ID with push, a signing profile, a Podfile target entry so the extension links without the app's pods and builds against the same Firebase `modular_headers` setup (`app/ios/Podfile`), and a second profile secret alongside `BUILD_PROVISION_PROFILE_BASE64` in `.github/workflows/staging.yaml` | After a force-quit, a wake still shows the generic notification on a real iPhone, attended, on `yarn e2e:vrc:devices`. The extension builds in CI with both profiles. The release flow's signing step accepts two profiles (§8) |
+| 2.2 | iOS notification service extension: a new Xcode target and bundle ID (`network.tessero.openvti.keyring.<ext>`), an App ID with push, a signing profile, a Podfile target entry so the extension links without the app's pods and builds against the same Firebase `modular_headers` setup (`app/ios/Podfile`), and a second profile secret alongside `BUILD_PROVISION_PROFILE_BASE64` in `.github/workflows/staging.yaml` | After a force-quit, a wake still shows the generic notification on a real iPhone, attended, on `yarn e2e:vrc:devices`. The extension builds in CI with both profiles. The release flow's signing step accepts two profiles (§8) |
 
 ### 4.3 Phase 3 steps and acceptance criteria
 
@@ -365,7 +372,7 @@ gateway runs.
 Push is tested apart from the release app and from the rest of the project's
 test infrastructure, until it works end to end on a real device:
 
-- **A separate app ID**, `asml.bkc.harvard.wallet.pushtest`, with a matching
+- **A separate app ID**, `network.tessero.openvti.keyring.pushtest`, with a matching
   Android application ID, built by the variant step 1.0 creates. The project has
   no switch for it today: both bundle and application IDs are literals and there
   are no flavors. It has its own development provisioning profile and
@@ -485,11 +492,15 @@ Phase 3 stays inside these limits by design:
   agent-side stop is what ends its wakes.
 - **Push tokens are stored in clear text** in the gateway's store. Its volume
   and backups are protected like credentials.
-- **No unregister at the gateway, so removal is Keyring's job.**
-  - The gateway's API has `push/register`, `push/provision` and `push/wake`
-    only. A revoked phone's handle and token stay in its store: harmless once
-    no trigger uses them, but still a stored token. A provisioned handle is
-    never swept.
+- **Upstream's gateway has no unregister, so removal is Keyring's job.**
+  - Upstream's API has `push/register`, `push/provision` and `push/wake` only.
+    Our local patches add a non-registry `push/unregister/0.2` (the phone sends
+    its handle and token; `deploy/keyring-messaging/gateway/patches/`
+    0005) and an optional idle sweep, `GATEWAY_IDLE_TTL_SECS` (0006). On a
+    gateway without them, or when the call fails, a revoked phone's handle and
+    token stay in the store: harmless once no trigger uses them, but still a
+    stored token. A provisioned handle is never swept unless the idle TTL is
+    set.
   - Keyring's device-removal flow therefore ends a removed device's wakes at
     the agent:
     - **Removing this phone:** it sends `device/set-wake/0.2` with no

@@ -19,7 +19,12 @@ import {
   setTspCarriageEnabled,
   setDidCommV2Enabled,
   openWalletMailbox,
+  acknowledgeAfterStorage,
   vtaAgent,
+  isWalletStoreMissing,
+  startAgentOverItsStore,
+  thenWalletMadeHere,
+  useWalletMadeHere,
 } from '@bifold/core'
 import { Agent } from '@credo-ts/core'
 import {
@@ -168,7 +173,7 @@ export const applyDidCommSwitches = (switches: DidCommSwitches): void => {
 /**
  * Open the wallet mailbox (bifold walletMailbox.ts): one mailbox DID per phone at an Affinidi mediator, through which
  * this phone mints and answers DIDComm v2 invitations. Testers first: only with the Developer "DIDComm v2 mailbox"
- * switch on (off as shipped) and a mediator named by MAILBOX_MEDIATOR_DID, which is blank until Keyring's own
+ * switch on (off as shipped) and a mediator named by MAILBOX_MEDIATOR_DID, which is blank until Tessero Keyring's own
  * Affinidi mediator is deployed. Without both, nothing opens and the phone mints v1 invitations. Never throws: a
  * mediator that cannot be reached is one warning, and the phone carries on over v1.
  */
@@ -219,6 +224,7 @@ const useBCAgentSetup = () => {
   const [agent, setAgent] = useState<Agent | null>(null)
   const agentInstanceRef = useRef<Agent | null>(null)
   const [store, dispatch] = useStore<BCState>()
+  const walletMadeHere = useWalletMadeHere()
   const container = useContainer()
   const [logger, indyLedgers, credDefs, schemas] = useServices([
     TOKENS.UTIL_LOGGER,
@@ -231,9 +237,12 @@ const useBCAgentSetup = () => {
     async (agent: Agent): Promise<Agent | undefined> => {
       try {
         // credo 0.6: the askar store config (id/key) lives on the AskarModule,
-        // so re-initializing reopens the wallet
-        await agent.initialize()
+        // so re-initializing reopens the wallet. A wallet store missing after setup is reported, not recreated
+        // (bifold's utils/walletStoreAtStart.ts).
+        await startAgentOverItsStore(agent, await walletMadeHere.whenKnown())
       } catch (error) {
+        // No other agent would find the store either: this is the start's answer.
+        if (isWalletStoreMissing(error)) throw error
         logger.warn(`Agent restart failed with error ${error}`)
         // if the existing agents wallet cannot be opened or initialize() fails it was
         // again not a clean shutdown and the agent should be replaced, not restarted
@@ -242,7 +251,7 @@ const useBCAgentSetup = () => {
 
       return agent
     },
-    [logger]
+    [logger, walletMadeHere]
   )
 
   const createNewAgent = useCallback(
@@ -391,7 +400,8 @@ const useBCAgentSetup = () => {
       }
 
       logger.info('Checking for cached ledgers...')
-      const cachedLedgers = await loadCachedLedgers()
+      // A build with no ledgers uses none: an older build's cached list must not bring them back.
+      const cachedLedgers = indyLedgers.length ? await loadCachedLedgers() : undefined
       const ledgers = cachedLedgers ?? indyLedgers
 
       logger.info('Creating new agent...')
@@ -402,7 +412,7 @@ const useBCAgentSetup = () => {
 
       logger.info('Initializing agent...')
       try {
-        await newAgent.initialize()
+        await startAgentOverItsStore(newAgent, await walletMadeHere.whenKnown())
       } catch (error) {
         // Credo wraps module-init failures ("Error during call to
         // 'onInitializeContext' method in module 'didcomm'") and puts the
@@ -425,12 +435,16 @@ const useBCAgentSetup = () => {
       await migrateRCardTemplateProofs(newAgent)
 
       logger.info(`configuring message pickup for ${mediatorUrl}`)
+      // The mediator deletes what the phone acknowledges: only after the message is stored (pickupAckAfterStore.ts).
+      acknowledgeAfterStorage(newAgent)
       await configureMessagePickup(newAgent)
       // Not awaited: an unreachable mailbox mediator must never hold up start-up (a sign-in is several round trips).
       void openWalletMailboxIfConfigured(newAgent, v2MailboxOn(didcommSwitches))
 
-      logger.info('Warming up cache...')
-      await warmUpCache(newAgent, cachedLedgers)
+      if (ledgers.length) {
+        logger.info('Warming up cache...')
+        await warmUpCache(newAgent, cachedLedgers)
+      }
 
       logger.info('Creating link secret if required...')
       await createLinkSecretIfRequired(newAgent)
@@ -470,6 +484,7 @@ const useBCAgentSetup = () => {
       warmUpCache,
       restartExistingAgent,
       container,
+      walletMadeHere,
     ]
   )
 
@@ -483,7 +498,13 @@ const useBCAgentSetup = () => {
   // The guard is kept in a ref here, outside the rebuilt callback: a call made
   // while a start is in flight waits for that start instead of beginning one.
   const initializeInFlight = useRef<Promise<void> | null>(null)
-  const initializeAgent = useMemo(() => singleFlight(initializeInFlight, initializeAgentOnce), [initializeAgentOnce])
+  //
+  // The whole start, and only when it has resolved: this phone's wallet is made, and from now on its store must be
+  // there (bifold's hooks/useWalletMadeHere.ts). Written nowhere else, so no failed or half-finished start writes it.
+  const initializeAgent = useMemo(
+    () => singleFlight(initializeInFlight, thenWalletMadeHere(walletMadeHere, initializeAgentOnce)),
+    [initializeAgentOnce, walletMadeHere]
+  )
 
   const shutdownAndClearAgentIfExists = useCallback(async () => {
     if (agent) {

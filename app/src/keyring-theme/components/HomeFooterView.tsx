@@ -1,18 +1,16 @@
 import { Button, ButtonType, testIdWithKey, useTheme } from '@bifold/core'
-import React, { PropsWithChildren, useState } from 'react'
+import React, { PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
-import { surveyMonkeyUrl, surveyMonkeyExitUrl } from '@/constants'
-import WebDisplay from '@screens/WebDisplay'
+import { offerFeedbackReport } from '@/utils/problemReport'
 
 interface HomeFooterViewProps extends PropsWithChildren {}
 
 const HomeFooterView = ({ children }: HomeFooterViewProps) => {
   const { ColorPalette } = useTheme()
   const { t } = useTranslation()
-  const [surveyVisible, setSurveyVisible] = useState(false)
 
   const styles = StyleSheet.create({
     feedbackContainer: {
@@ -26,15 +24,13 @@ const HomeFooterView = ({ children }: HomeFooterViewProps) => {
     },
   })
 
-  const toggleSurveyVisibility = () => setSurveyVisible(!surveyVisible)
-
   return (
     <View style={styles.feedbackContainer}>
       <Button
         title={t('Feedback.GiveFeedback')}
         accessibilityLabel={t('Feedback.GiveFeedback')}
         testID={testIdWithKey('GiveFeedback')}
-        onPress={toggleSurveyVisibility}
+        onPress={offerFeedbackReport}
         buttonType={ButtonType.Secondary}
       >
         <Icon
@@ -44,12 +40,6 @@ const HomeFooterView = ({ children }: HomeFooterViewProps) => {
           color={ColorPalette.grayscale.white}
         />
       </Button>
-      <WebDisplay
-        destinationUrl={surveyMonkeyUrl}
-        exitUrl={surveyMonkeyExitUrl}
-        visible={surveyVisible}
-        onClose={toggleSurveyVisibility}
-      />
       {children}
     </View>
   )

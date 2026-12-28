@@ -25,6 +25,7 @@ import { defaultAutoLockTime } from '../constants'
 import { effectiveDefaultAutoLockMinutes } from '../utils/e2eClocks'
 import { AutoLockTime } from '../contexts/activity'
 import { KEEP_MESSAGES_DEFAULT, KEEP_MESSAGES_OPTIONS, KeepMessages } from '../modules/chat/retention'
+import { isAgentConnectEnabled } from '../modules/connected-agents/agentConnectFlag'
 import { DispatchAction } from '../contexts/reducers/store'
 import { useStore } from '../contexts/store'
 import { useTheme } from '../contexts/theme'
@@ -60,7 +61,18 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
       customAutoLockTimes,
     },
     historyEnabled,
-  ] = useServices([TOKENS.CONFIG, TOKENS.HISTORY_ENABLED])
+    appUpdate,
+  ] = useServices([TOKENS.CONFIG, TOKENS.HISTORY_ENABLED, TOKENS.UTIL_APP_UPDATE])
+  // The update installed over the store build, if any (testers' IN-1205, IN-1207): read once when the screen mounts.
+  const [updateRelease] = useState(() => {
+    try {
+      return appUpdate?.()
+    } catch {
+      return undefined
+    }
+  })
+  // Agent connect's developer switch, read once when the screen mounts (the stacks read it the same way).
+  const [agentConnect] = useState(isAgentConnectEnabled)
   const [expandedDropdown, setExpandedDropdown] = useState<'language' | 'autolock' | 'keepmessages' | null>(null)
   const keepMessages: KeepMessages = store.preferences.keepMessages ?? KEEP_MESSAGES_DEFAULT
   // The lock time in force: the person's choice, else the build's default — the
@@ -101,7 +113,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
     },
     itemSeparator: {
       borderBottomWidth: 1,
-      borderBottomColor: ColorPalette.brand.primaryBackground,
+      borderBottomColor: ColorPalette.grayscale.lightGrey,
       marginHorizontal: 25,
     },
     footer: {
@@ -180,7 +192,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
           toggle: {
             value: store.preferences.useBiometry,
             onValueChange: () => navigation.navigate(Screens.ToggleBiometry),
-            activeColor: '#A349A4',
+            activeColor: ColorPalette.brand.primary,
           },
         },
         {
@@ -191,7 +203,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
           toggle: {
             value: store.preferences.useHardwareAttestation,
             onValueChange: () => navigation.navigate(Screens.ToggleHardwareAttestation),
-            activeColor: '#A349A4',
+            activeColor: ColorPalette.brand.primary,
           },
         },
         {
@@ -202,7 +214,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
           toggle: {
             value: store.preferences.useLocalityConfirmation,
             onValueChange: () => navigation.navigate(Screens.ToggleLocalityConfirmation),
-            activeColor: '#A349A4',
+            activeColor: ColorPalette.brand.primary,
           },
         },
         // TODO: Re-add witness toggle — users manage witnessing from the witness connection screen icon section
@@ -219,7 +231,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
         //         payload: [!(store.preferences.useWitnessing ?? true)],
         //       })
         //     },
-        //     activeColor: '#A349A4',
+        //     activeColor: ColorPalette.brand.primary,
         //   },
         // },
         {
@@ -230,7 +242,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
           toggle: {
             value: store.witness.enableReporting,
             onValueChange: () => navigation.navigate(Screens.ToggleWitnessReporting),
-            activeColor: '#A349A4',
+            activeColor: ColorPalette.brand.primary,
           },
         },
         {
@@ -272,7 +284,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
   }
 
   // The notifications switch, only when the app supplies a push configuration
-  // (Keyring does so only in a build that names a push gateway).
+  // (Tessero Keyring does so only in a build that names a push gateway).
   if (enablePushNotifications) {
     settingsSections
       .find((item) => item.header.title === t('Settings.AppSettings'))
@@ -315,7 +327,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
                 payload: [!store.tours.enableTours],
               })
             },
-            activeColor: '#A349A4',
+            activeColor: ColorPalette.brand.primary,
           },
         },
       ]
@@ -399,6 +411,28 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
     ],
   })
 
+  // Erasing what the relay holds, and wiping this phone: always offered, whatever the build's other switches.
+  settingsSections.push({
+    header: {
+      icon: { name: 'delete-outline' },
+      title: t('Settings.YourData'),
+    },
+    data: [
+      {
+        title: t('DeleteMyData.Title'),
+        accessibilityLabel: t('DeleteMyData.Title'),
+        testID: testIdWithKey('DeleteMyData'),
+        onPress: () => navigation.navigate(Screens.DeleteMyData),
+      },
+      {
+        title: t('WipePhone.Title'),
+        accessibilityLabel: t('WipePhone.Title'),
+        testID: testIdWithKey('WipePhone'),
+        onPress: () => navigation.navigate(Screens.WipePhone),
+      },
+    ],
+  })
+
   if (store.preferences.useConnectionInviterCapability) {
     const section = settingsSections.find((item) => item.header.title === store.preferences.walletName)
     if (section) {
@@ -414,6 +448,20 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
       })
     }
   }
+
+  // "My VTA" (§7.8, frame 20): the VTA's screens, moved here from the My Agent tab, first in App Settings. Put in after
+  // every other row, so the rows placed above by position (Data retention's) keep the places they had.
+  if (agentConnect)
+    settingsSections
+      .find((item) => item.header.title === t('Settings.AppSettings'))
+      ?.data.unshift({
+        title: t('ConnectedAgents.MyVta'),
+        // The helper line (Alberto, 2026-12-02, with agent features leaving Developer options): what My VTA is for.
+        subtitle: t('Settings.MyVtaHelper'),
+        accessibilityLabel: t('ConnectedAgents.MyVta'),
+        testID: testIdWithKey('MyVtaRow'),
+        onPress: () => navigation.navigate(Screens.MyVta),
+      })
 
   const SectionHeader: React.FC<{
     icon: SettingIcon
@@ -502,7 +550,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
 
     const trackBg = animVal.interpolate({
       inputRange: [0, 1],
-      outputRange: ['#AAAAAA', '#622C62'],
+      outputRange: ['#AAAAAA', ColorPalette.brand.primary],
     })
 
     return (
@@ -709,7 +757,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
                           paddingVertical: 12,
                           paddingHorizontal: 8,
                           borderTopWidth: 1,
-                          borderTopColor: ColorPalette.brand.primaryBackground,
+                          borderTopColor: ColorPalette.grayscale.lightGrey,
                         }}
                         onPress={async () => {
                           await i18n.changeLanguage(lang)
@@ -747,7 +795,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
                           paddingVertical: 12,
                           paddingHorizontal: 8,
                           borderTopWidth: 1,
-                          borderTopColor: ColorPalette.brand.primaryBackground,
+                          borderTopColor: ColorPalette.grayscale.lightGrey,
                         }}
                         onPress={() => {
                           dispatch({
@@ -786,7 +834,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
                           paddingVertical: 12,
                           paddingHorizontal: 8,
                           borderTopWidth: 1,
-                          borderTopColor: ColorPalette.brand.primaryBackground,
+                          borderTopColor: ColorPalette.grayscale.lightGrey,
                         }}
                         onPress={() => {
                           // A shorter period deletes messages for good, so it is confirmed first; Forever deletes nothing.
@@ -833,7 +881,9 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
             >
               <View>
                 <ThemedText testID={testIdWithKey('Version')}>
-                  {`${t('Settings.Version')} ${getVersion()} ${t('Settings.Build')} (${getBuildNumber()})`}
+                  {`${t('Settings.Version')} ${getVersion()} ${t('Settings.Build')} (${getBuildNumber()})${
+                    updateRelease ? ` · ${t('Settings.Update')} ${updateRelease}` : ''
+                  }`}
                 </ThemedText>
                 <Assets.svg.logo style={{ alignSelf: 'center' }} width={150} height={75} />
               </View>

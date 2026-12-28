@@ -35,7 +35,7 @@ try {
   await unlockToHome(d).catch(async (e) => {
     if (!(await existsTestId(d, "MyAgent", 10000))) throw e;
   });
-  await pasteLinkFromHome(d, `keyring://vti/community?d=${encodeURIComponent(DID)}`);
+  await pasteLinkFromHome(d, `tessero://vti/community?d=${encodeURIComponent(DID)}`);
   const ways = Boolean(await scrollToTestId(d, "JoinWays", 6, { from: 0.5 }).catch(() => undefined)) || (await existsTestId(d, "JoinWays", 30000));
   await sleep(2000);
   let src = await d.getPageSource();

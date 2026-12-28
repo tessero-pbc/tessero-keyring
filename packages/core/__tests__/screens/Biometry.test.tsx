@@ -451,7 +451,7 @@ describe('Biometry Screen, when biometrics read as unavailable', () => {
     ;(Linking.openSettings as jest.Mock).mockClear()
   })
 
-  test('says Keyring is not allowed to use Face ID, and opens Settings, when the phone has Face ID', async () => {
+  test('says Tessero Keyring is not allowed to use Face ID, and opens Settings, when the phone has Face ID', async () => {
     mockedCheck.mockResolvedValue(RESULTS.BLOCKED)
     const tree = open()
 

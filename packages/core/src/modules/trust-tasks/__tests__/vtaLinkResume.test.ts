@@ -118,7 +118,7 @@ describe('a link left part-way picks back up with the same key', () => {
 
   // linkwait's create-window-paused: the code is out, then Keyring locks and the unlock hands over a new agent. The
   // key is still the one shown, with nothing failed: "Continue linking" picks it up, no Try again or error.
-  it('a key showing when Keyring locks: after the unlock the same key is still shown, nothing failed', async () => {
+  it('a key showing when Tessero Keyring locks: after the unlock the same key is still shown, nothing failed', async () => {
     const { vta } = controller()
     await vta.restore({ tag: 'A' } as never)
     await vta.startManualLink({ tag: 'A' } as never, VTA, 'home')
@@ -201,7 +201,6 @@ describe('a link left part-way picks back up with the same key', () => {
   it.each([
     ['a community agent', { reason: 'communityAgent' }],
     ['a swap the agent refused', { reason: 'failed', swap: 'refused' }],
-    ['an expired host code', { reason: 'failed', hostReason: 'expired' }],
   ])('after %s, a foreground does not pick the link up, and the key is dropped', async (_, failure) => {
     const { vta, forgetManager } = controller([temporary(5 * 60 * 1000)])
     failWhileShowingKey(vta, failure)

@@ -105,7 +105,7 @@ for (const k of ['label', 'apk', 'openvtc-bin', 'openvtc-version', 'fixture-dir'
 if (!['red', 'green'].includes(a.expect)) throw new Error('--expect red|green');
 // The Keyring vetter needs a vetter grant from the community, which only its
 // own tooling sets up (onboard, link, grant): a fresh install could not vet.
-if (!a['no-install']) throw new Error('--no-install is required: the Keyring vetter is installed, linked and granted beforehand');
+if (!a['no-install']) throw new Error('--no-install is required: the Tessero Keyring vetter is installed, linked and granted beforehand');
 if (Boolean(a['persona-label']) !== Boolean(a['persona-did'])) throw new Error('--persona-label and --persona-did go together (reuse), or neither (a new persona)');
 
 const ADMIN = fileURLToPath(new URL('../../tsp-reference/ref-20-local-vetting/vtc-admin.mjs', import.meta.url));
@@ -234,21 +234,21 @@ try {
     if (!a['vetter-did']) return { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); the community's grant not checked (no --vetter-did)` };
     const live = vetterGrants().filter((v) => v.memberDid === a['vetter-did'] && v.live && !v.revoked);
     return live.length
-      ? { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); C lists a live vetter grant for the Keyring vetter` }
-      : { ok: false, detail: `desk open, but C lists no live vetter grant for the Keyring vetter (…${a['vetter-did'].slice(-24)})` };
+      ? { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); C lists a live vetter grant for the Tessero Keyring vetter` }
+      : { ok: false, detail: `desk open, but C lists no live vetter grant for the Tessero Keyring vetter (…${a['vetter-did'].slice(-24)})` };
   });
 
   await step('p2-ticket-issued', async () => {
     const ticketLink = (await vetter.issueTicket(d, opts)).value;
     say(`ticket ${ticketLink.slice(0, 60)}…`);
     report.vetterDid = await tuiRoles.requestVetter(tui, { ticketLink, personaDid });
-    return { ok: true, detail: `Keyring issued a ticket (${ticketLink.length} chars); the TUI sent its request` };
+    return { ok: true, detail: `Tessero Keyring issued a ticket (${ticketLink.length} chars); the TUI sent its request` };
   });
 
   await step('p2-request-received', async () => {
     await vetter.awaitRequest(d, {}, opts);
     const accepted = await tuiRoles.awaitAccepted(tui, { personaDid, debugLog });
-    return { ok: true, detail: `Keyring's desk shows the request; the TUI reads "${String(accepted ?? '').slice(0, 80)}"` };
+    return { ok: true, detail: `Tessero Keyring's desk shows the request; the TUI reads "${String(accepted ?? '').slice(0, 80)}"` };
   });
 
   await step('p2-session-opened', async () => {
@@ -257,8 +257,8 @@ try {
     report.matchCode = { keyring: keyringCode, tui: tuiCode };
     // The two read their codes to each other: the vetter says whether they match.
     await vetter.confirmMatch(d, { match: tuiCode === keyringCode }, opts);
-    if (tuiCode !== keyringCode) return { ok: false, detail: `match codes differ: Keyring ${keyringCode}, TUI ${tuiCode}` };
-    return { ok: true, detail: 'both show the same match code; Keyring confirmed it' };
+    if (tuiCode !== keyringCode) return { ok: false, detail: `match codes differ: Tessero Keyring ${keyringCode}, TUI ${tuiCode}` };
+    return { ok: true, detail: 'both show the same match code; Tessero Keyring confirmed it' };
   });
 
   await step('p2-card-received', async () => {
@@ -266,13 +266,13 @@ try {
     const claim = (await vetter.awaitCard(d, {}, opts)).value ?? '';
     report.cardClaimOnKeyring = claim;
     const named = report.face?.legalName ? `; legal name shown: ${claim.includes(report.face.legalName) ? 'yes' : 'no'}` : '';
-    return { ok: true, detail: `the TUI sent its card; Keyring's desk shows "${claim.slice(0, 80)}"${named}` };
+    return { ok: true, detail: `the TUI sent its card; Tessero Keyring's desk shows "${claim.slice(0, 80)}"${named}` };
   });
 
   await step('p2-statement-signed', async () => {
     const issued = (await vetter.attest(d, opts))?.observed?.statementIssued ?? '';
     await tuiRoles.awaitStatement(tui, { personaDid, debugLog });
-    return { ok: true, detail: `Keyring signed and sent it ("${issued.slice(0, 60)}"); the TUI received it` };
+    return { ok: true, detail: `Tessero Keyring signed and sent it ("${issued.slice(0, 60)}"); the TUI received it` };
   });
 
   // The verdict: the community's own member list, not either side's screen.

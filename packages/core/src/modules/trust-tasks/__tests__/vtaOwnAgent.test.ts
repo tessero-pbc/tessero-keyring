@@ -226,7 +226,9 @@ jest.mock('../module/VtiMediatorTransport', () => ({
           if (payload.expectedVersion !== undefined && payload.expectedVersion !== current) {
             refuse({
               code: 'taskFailed',
-              message: `conflict: policy \`approvals\` is at version ${current}, not the expected ${String(payload.expectedVersion)}`,
+              message: `conflict: policy \`approvals\` is at version ${current}, not the expected ${String(
+                payload.expectedVersion
+              )}`,
               details: { reason: 'conflict' },
             })
             return
@@ -1829,7 +1831,7 @@ describe('"Ask me before…": the agent\'s approval rules', () => {
     expect((await vta.approvalRules(agent)).canChange).toBe(false)
   })
 
-  it('a row Keyring cannot read whole is never written back', async () => {
+  it('a row Tessero Keyring cannot read whole is never written back', async () => {
     mockVta.policy = {
       version: 2,
       module: 'elsewhere',
@@ -1861,7 +1863,7 @@ describe('"Ask me before…": the agent\'s approval rules', () => {
   it('an agent that enforces nothing lets the test through; the context is deleted again', async () => {
     const { vta } = await linkedPhone()
     expect(await vta.sendTestRequest(agent)).toEqual({ kind: 'letThrough', cleanedUp: true })
-    expect(sentOf(CREATE)[0].payload).toMatchObject({ name: 'Keyring test request' })
+    expect(sentOf(CREATE)[0].payload).toMatchObject({ name: 'Tessero Keyring test request' })
     // An agent before vta-service v0.67.0 refuses 1.2 and 1.1 and is asked 1.0.
     expect(sentOf(CONTEXTS_DELETE_12)).toHaveLength(1)
     expect(sentOf(CONTEXTS_DELETE_11)).toHaveLength(1)

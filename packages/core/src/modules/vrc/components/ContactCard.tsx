@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { ThemedText } from '../../../components/texts/ThemedText'
 import { ContactCardProps } from '../../../types/contact-card'
 import { testIdWithKey } from '../../../utils/testable'
+import { BrandColors, BrandFonts } from '../../../brand-tokens'
 
 /**
  * The default drawing of one exchanged R-Card in the contacts list: a row with
@@ -16,12 +17,12 @@ import { testIdWithKey } from '../../../utils/testable'
  * R-Card as something else entirely — see
  * `app/src/demo-profiles/trading-card/` for a worked example.
  */
-const CARD_BG = '#F5F5F5'
+const CARD_BG = BrandColors.background
 const CARD_BORDER = 'rgba(170, 170, 170, 0.4)'
-const AVATAR_BG = '#E8E0E8'
+const AVATAR_BG = BrandColors.tint
 const NAME_COLOR = '#010B13'
-const BADGE_HW_TEAL = '#4D7A8B'
-const BADGE_WITNESS_PURPLE = '#A349A4'
+const BADGE_HW_TEAL = BrandColors.primary
+const BADGE_WITNESS_PURPLE = BrandColors.primary
 const BADGE_LOCALITY_GREEN = '#2E8540'
 
 const styles = StyleSheet.create({
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     height: 36,
   },
   itemText: {
-    fontFamily: 'SourceSans3-Regular',
+    fontFamily: BrandFonts.regular,
     fontSize: 16,
     color: NAME_COLOR,
     flex: 1,

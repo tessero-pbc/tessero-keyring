@@ -21,8 +21,9 @@ import type { PollWaiting } from '../pollsWaiting'
 import { isLargeText } from '../screens/Poll'
 
 import { PollsIds } from './Polls.ids'
+import { BrandColors } from '../../../brand-tokens'
 
-const CARD_BORDER = '#B99BBA'
+const CARD_BORDER = BrandColors.textMuted
 const asWritten = { interpolation: { escapeValue: false } }
 
 /** "Closes today", else "Closes <date>". */

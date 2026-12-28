@@ -245,7 +245,7 @@ export async function pickRCardPhoto(driver) {
     // of label casing/localization, so prefer that.
     try {
       const cropButton = driver.$(
-        'android=new UiSelector().resourceId("asml.bkc.harvard.wallet:id/crop_image_menu_crop")'
+        'android=new UiSelector().resourceId("network.tessero.openvti.keyring:id/crop_image_menu_crop")'
       );
       if (await cropButton.isExisting()) {
         await cropButton.click();
@@ -1156,7 +1156,7 @@ export async function ensureAppForeground(driver) {
   try {
     const state = await driver.queryAppState(APP_ID);
     if (state === 4) return false;
-    console.log(`[e2e] ${driver.e2ePlatform}: Keyring was not in the foreground (state ${state}) — reactivating`);
+    console.log(`[e2e] ${driver.e2ePlatform}: Tessero Keyring was not in the foreground (state ${state}) — reactivating`);
     await driver.activateApp(APP_ID);
     await sleep(3000);
     await unlockIfLocked(driver);
@@ -2033,7 +2033,7 @@ export async function startIosLogCapture(driver, deviceUdid) {
     "xcrun",
     [
       "simctl", "spawn", sim, "log", "stream", "--level", "info", "--style", "compact",
-      "--predicate", 'process == "KeyRing" AND subsystem == "com.facebook.react.log"',
+      "--predicate", 'process == "TesseroKeyring" AND subsystem == "com.facebook.react.log"',
     ],
     { stdio: ["ignore", fd, fd] }
   );
@@ -2070,7 +2070,7 @@ async function startIosDeviceLogCapture(driver, udid) {
     const parts = (partial + chunk.toString()).split("\n");
     partial = parts.pop();
     for (const line of parts) {
-      if (/^[A-Z][a-z]{2} +\d+ \d\d:\d\d:\d\d/.test(line)) keeping = /\bKeyRing\(KeyRing/.test(line);
+      if (/^[A-Z][a-z]{2} +\d+ \d\d:\d\d:\d\d/.test(line)) keeping = /\bTesseroKeyring\(TesseroKeyring/.test(line);
       if (keeping) out.write(line + "\n");
     }
   });
@@ -2486,7 +2486,7 @@ export async function leaveCommunityInApp(driver, { allowInProgress = false } = 
   // A LINKED phone lands on the agent home (keyring-bifold's one-agent
   // screen): it has no operator panel at all, so read the home directly.
   // AgentSeat is always there on it, and says what the phone is.
-  await (await waitForTestId(driver, "MyAgent", 30000)).click()
+  await openMyVta(driver, 30000)
   await sleep(2000)
   // AgentSeat is the one-agent screen's line; a build before it shows the
   // agent home without it, and cannot show AgentContinueVetting either.
@@ -2672,6 +2672,48 @@ export async function pasteLinkFromHome(driver, link) {
 }
 
 /**
+ * Open My VTA: the Settings tab, then its "My VTA" row (MyVtaRow). With agent
+ * connect on in every build (2026-12-02) the My Agent tab opens AI agents, and
+ * the VTA's screens live here (§7.8). This stands in for the old tap on the My
+ * Agent tab and does what that tap did: it lands on the VTA stack's FIRST
+ * screen (the link panel with no VTA, which hands over to Your agent once
+ * linked), even from inside that stack. From the Settings root that is the two
+ * taps. When Settings' stack is already deep in My VTA, the Settings tap
+ * either pops it to the Settings root (Settings was the focused tab: React
+ * Navigation pops a focused tab's stack to top on a re-tap), or shows the deep
+ * screen (another tab was focused); then MyVtaRow is not there, and a second
+ * tap of the now-focused tab pops to the root. Returns once the row's screen
+ * has opened (MyVtaRow gone); it waits for no VTA id, as callers wait for
+ * what they need.
+ */
+export async function openMyVta(driver, timeoutMs = 30000) {
+  await tapTestId(driver, "Settings", timeoutMs);
+  if (!(await existsTestId(driver, "MyVtaRow", 3000))) await tapTestId(driver, "Settings", timeoutMs);
+  await tapTestId(driver, "MyVtaRow", timeoutMs);
+  const until = Date.now() + timeoutMs;
+  while (await byTestId(driver, "MyVtaRow").isDisplayed().catch(() => false)) {
+    if (Date.now() > until) throw new Error(`[${deviceTag(driver)}] tapped MyVtaRow, and Settings still shows it after ${timeoutMs} ms: My VTA did not open`);
+    await sleep(250);
+  }
+}
+
+/**
+ * Whether the AI agents screen is on screen: the My Agent tab's first screen. Requests lives in the My Agent tab,
+ * where the tab's badge counts what waits, so Back from Requests lands here, not on Your agent. My VTA's Requests
+ * card and banner open that same Requests screen, so they switch to the My Agent tab. The screen shows its
+ * "Connect an agent" button once its list is drawn, and its loading view while it still asks the VTA which lists
+ * it serves.
+ */
+export async function onAiAgents(driver, timeoutMs = 8000) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    if (await existsTestId(driver, "AgentListConnect", 500)) return true;
+    if (await existsTestId(driver, "AiAgentsChecking", 500)) return true;
+  }
+  return false;
+}
+
+/**
  * Tap the My Agent tab and land on the OPERATOR PANEL — the screen that
  * carries the `MyAgent*` ids.
  *
@@ -2707,7 +2749,7 @@ export async function openMyAgentSurface(driver) {
 }
 
 export async function openMyAgentPanel(driver) {
-  await (await waitForTestId(driver, "MyAgent", 30000)).click()
+  await openMyVta(driver, 30000)
   await sleep(2500)
   // "No AgentOpenCommunities" is NOT proof of being on the panel — it is also
   // what a linked phone looks like once that button goes away (keyring-bifold

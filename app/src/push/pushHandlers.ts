@@ -4,7 +4,7 @@
  * `urgency`), and the handler never opens the agent, starts message pickup or
  * reads the wallet: the approval itself is fetched when the person opens the
  * app. The wake is logged; the visible notification itself is shown by the
- * system from the app's own `KEYRING_WAKE` string (Localizable.strings on iOS,
+ * system from the app's own `TESSERO_KEYRING_WAKE` string (Localizable.strings on iOS,
  * a string resource on Android), so no code here displays anything.
  */
 
@@ -73,6 +73,19 @@ export function openApprovalsOnTap(
   const unsubscribe = source.onNotificationOpenedApp((message) => openLink(tapKind(message)))
   void source.getInitialNotification().then((message) => {
     if (message) openLink(tapKind(message))
+  })
+  return unsubscribe
+}
+
+/**
+ * Relay-native push (pushMode.ts): the relay's notification is only ever for a
+ * waiting message, so a tap opens Messages. It is sent through Firebase on both
+ * platforms, so Firebase's own tap callbacks report it, also on iOS.
+ */
+export function openMessagesOnTap(source: NotificationOpenSource, openMessages: () => void): () => void {
+  const unsubscribe = source.onNotificationOpenedApp(() => openMessages())
+  void source.getInitialNotification().then((message) => {
+    if (message) openMessages()
   })
   return unsubscribe
 }

@@ -101,7 +101,7 @@ describe('which identities a sign-in can use', () => {
 
   // Gate 1019-1815: a fresh phone joined through a runner earlier phones had signed in through, and the picker
   // listed their leftover "Keyring sign-in · <community>" entries beside its own persona.
-  it("the phone's persona, its own sign-in entry and another persona's Keyring entry: one identity, no picker", () => {
+  it("the phone's persona, its own sign-in entry and another persona's Tessero Keyring entry: one identity, no picker", () => {
     const persona = {
       communityDid: VTC,
       vtaDid: AGENTS[0].vtaDid,
@@ -109,7 +109,7 @@ describe('which identities a sign-in can use', () => {
       contextId: 'ctx-j',
       label: 'keyring-mvfmgsvu',
     }
-    const keyringLabel = `Keyring sign-in · ${VTC}`
+    const keyringLabel = `Tessero Keyring sign-in · ${VTC}`
     const counts = {}
     const found = signInIdentitiesFrom(
       VTC,
@@ -152,8 +152,8 @@ describe('which identities a sign-in can use', () => {
 
   // 276.10: an admin console invited the agent's own DID; an earlier sign-in made its Keyring entry. The phone no
   // longer holds the agent as an identity, so the entry is the only way to it, and the agent signs as itself.
-  it("the agent's own DID, in an entry Keyring made: offered, where another persona's Keyring entry is not", () => {
-    const keyringLabel = `Keyring sign-in · ${VTC}`
+  it("the agent's own DID, in an entry Tessero Keyring made: offered, where another persona's Tessero Keyring entry is not", () => {
+    const keyringLabel = `Tessero Keyring sign-in · ${VTC}`
     const counts = {}
     const found = signInIdentitiesFrom(
       VTC,

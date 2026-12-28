@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { NavigationProp, ParamListBase } from '@react-navigation/native'
 import { useStore } from '../../../contexts/store'
 import { testIdWithKey } from '../../../utils/testable'
+import { BrandColors } from '../../../brand-tokens'
 
 interface WitnessChatBannerProps {
   connectionId: string
   navigation?: NavigationProp<ParamListBase>
 }
 
-const TOGGLE_ACTIVE_COLOR = '#A349A4'
+const TOGGLE_ACTIVE_COLOR = BrandColors.primary
 const TOGGLE_INACTIVE_COLOR = '#9CA3AF'
 
 export const WitnessChatBanner: React.FC<WitnessChatBannerProps> = ({ connectionId: _connectionId, navigation: _navigation }) => {
@@ -67,7 +68,7 @@ export const WitnessChatBanner: React.FC<WitnessChatBannerProps> = ({ connection
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(98, 44, 98, 0.15)',
+    backgroundColor: BrandColors.tint,
     paddingHorizontal: 16,
     paddingVertical: 10,
     zIndex: -1,

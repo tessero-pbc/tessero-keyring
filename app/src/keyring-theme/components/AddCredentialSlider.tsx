@@ -1,4 +1,4 @@
-import { SafeAreaModal, Screens, Stacks, testIdWithKey } from '@bifold/core'
+import { BrandColors, SafeAreaModal, Screens, Stacks, testIdWithKey } from '@bifold/core'
 import { AnonCredsCredentialMetadataKey } from '@credo-ts/anoncreds'
 import { DidCommCredentialState } from '@credo-ts/didcomm'
 import { useCredentialByState } from '@bifold/react-hooks'
@@ -10,9 +10,10 @@ import { DeviceEventEmitter, StyleSheet, Text, TouchableOpacity, View } from 're
 import { showPersonCredentialSelector } from '@/keyring-theme/features/person-flow/utils/BCIDHelper'
 import { KeyRingEventTypes } from '@events/eventTypes'
 
-const BG_COLOR = '#010B13'
-const PURPLE = '#A349A4'
-const PURPLE_BG = 'rgba(163, 73, 164, 0.3)'
+// A dark sheet: ink ground, buttons on the seam colour with a soft outline so they stay visible on ink.
+const BG_COLOR = BrandColors.ink
+const BUTTON_BORDER = BrandColors.soft
+const BUTTON_BG = BrandColors.seam
 
 export default function AddCredentialSlider() {
   const navigation = useNavigation()
@@ -135,8 +136,8 @@ const styles = StyleSheet.create({
   },
   purpleButton: {
     borderWidth: 2,
-    borderColor: PURPLE,
-    backgroundColor: PURPLE_BG,
+    borderColor: BUTTON_BORDER,
+    backgroundColor: BUTTON_BG,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 20,

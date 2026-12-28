@@ -42,7 +42,7 @@ export const ChatHeaderTitle: React.FC<ChatHeaderTitleProps> = ({
   const { viewContact } = useChatContact(connectionId)
   const title = (
     <View style={styles.row} testID={testIdWithKey('ChatHeaderTitle')}>
-      <ContactPhoto photo={facts.photo} name={label} fallbackUrl={fallbackUrl} size={CHAT_HEADER_PHOTO} />
+      <ContactPhoto photo={facts.photo} name={label} fallbackUrl={fallbackUrl} size={CHAT_HEADER_PHOTO} onDark />
       <HeaderTitle tintColor={tintColor} style={[styles.name, style]} numberOfLines={1}>
         {label ?? ''}
       </HeaderTitle>

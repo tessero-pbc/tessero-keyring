@@ -218,7 +218,7 @@ describe('a vetted/1 statement, as written', () => {
     )
   })
 
-  it("passes Keyring's own shape check", () => {
+  it("passes Tessero Keyring's own shape check", () => {
     expect(vettingStatementShapeProblem(written, Date.parse('2026-10-02T00:00:00Z'))).toBeUndefined()
   })
 })
@@ -243,7 +243,7 @@ describe('the desk with the flag on', () => {
     expect(sent).toHaveLength(0)
   })
 
-  it("is taken by Keyring's applicant, through the full check, digest binding included", async () => {
+  it("is taken by Tessero Keyring's applicant, through the full check, digest binding included", async () => {
     setDtgV1WritingEnabled(true)
     const digest = taskDigestMultibase(sessionDocument)
     await deskWith(digest).attest('r', decision)

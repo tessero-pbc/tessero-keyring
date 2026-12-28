@@ -51,7 +51,7 @@ describe('the identity commitment', () => {
   })
 })
 
-describe('the card Keyring sends', () => {
+describe('the card Tessero Keyring sends', () => {
   const COMMUNITY = 'did:webvh:Qm:dids.example:firstperson-vtc'
   const VETTER = 'did:webvh:Qm:dids.example:brush-say'
   const JOIN = 'did:webvh:Qm:dids.example:page-myth'

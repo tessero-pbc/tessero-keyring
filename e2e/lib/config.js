@@ -52,8 +52,8 @@ export function resolveWitnessMediatorInvitationUrl() {
   );
 }
 
-// E2E_APP_ID: a build installed under another id (the push-test build, asml.bkc.harvard.wallet.pushtest).
-export const APP_ID = process.env.E2E_APP_ID || "asml.bkc.harvard.wallet";
+// E2E_APP_ID: a build installed under another id (the push-test build, network.tessero.openvti.keyring.pushtest).
+export const APP_ID = process.env.E2E_APP_ID || "network.tessero.openvti.keyring";
 export const TEST_ID_PREFIX = "com.ariesbifold:id/";
 export const APPIUM_PORT = Number(process.env.APPIUM_PORT || 4723);
 export const PIN = process.env.E2E_PIN || "123456";
@@ -70,7 +70,7 @@ export const IOS_APP =
   process.env.IOS_APP ||
   path.join(
     repoRoot,
-    "app/ios/build/e2e-dd/Build/Products/Debug-iphonesimulator/KeyRing.app"
+    "app/ios/build/e2e-dd/Build/Products/Debug-iphonesimulator/TesseroKeyring.app"
   );
 
 export const ANDROID_AVD = process.env.ANDROID_AVD || "Pixel_8_API_33";
@@ -89,13 +89,14 @@ export const IOS_UDID2 = process.env.IOS_UDID2 || "";
 // (two phones can't share one udid).
 export const ANDROID_UDID2 = process.env.ANDROID_UDID2 || "";
 // Apple team used to sign WebDriverAgent onto the physical iPhone.
-export const IOS_TEAM_ID = process.env.IOS_TEAM_ID || "947XHQ9DVC";
+// The Apple team a device run signs the app's WebDriverAgent with: the developer's own. No default.
+export const IOS_TEAM_ID = process.env.IOS_TEAM_ID || "";
 // Device build (Debug-iphoneos, FORCE_BUNDLING=1 so it doesn't need metro) — see e2e/README.md
 export const IOS_DEVICE_APP =
   process.env.IOS_DEVICE_APP ||
   path.join(
     repoRoot,
-    "app/ios/build/device-dd/Build/Products/Debug-iphoneos/KeyRing.app"
+    "app/ios/build/device-dd/Build/Products/Debug-iphoneos/TesseroKeyring.app"
   );
 
 // UiAutomator2 waits for the UI thread to go "idle" before every action; RN
@@ -133,6 +134,11 @@ const systemPortCaps = () => ({
   "appium:systemPort": Number(process.env.ANDROID_SYSTEM_PORT || 8200),
 });
 
+// A machine where each user runs their own adb server sets ANDROID_ADB_SERVER_PORT (adb's own variable). Appium
+// ignores it and asks port 5037, which may be another user's server, with other devices: name the port.
+const adbPortCaps = () =>
+  process.env.ANDROID_ADB_SERVER_PORT ? { "appium:adbPort": Number(process.env.ANDROID_ADB_SERVER_PORT) } : {};
+
 export function androidCaps(avd = ANDROID_AVD) {
   return {
     platformName: "Android",
@@ -152,6 +158,7 @@ export function androidCaps(avd = ANDROID_AVD) {
     "appium:autoGrantPermissions": process.env.E2E_NO_AUTOGRANT !== "1",
     "appium:adbExecTimeout": 120000,
     "appium:uiautomator2ServerLaunchTimeout": 120000,
+    ...adbPortCaps(),
     ...systemPortCaps(),
     ...ANDROID_SETTINGS,
     ...keepStateCaps(),
@@ -173,6 +180,7 @@ export function androidDeviceCaps(udid) {
     "appium:autoGrantPermissions": true,
     "appium:adbExecTimeout": 120000,
     "appium:uiautomator2ServerLaunchTimeout": 120000,
+    ...adbPortCaps(),
     ...systemPortCaps(),
     ...ANDROID_SETTINGS,
   };
@@ -241,6 +249,10 @@ function prebuiltWdaCaps(platform, ownPath) {
 }
 
 export function iosDeviceCaps(udid, ports = {}) {
+  const team = process.env.IOS_TEAM_ID || IOS_TEAM_ID;
+  if (!team) {
+    throw new Error("IOS_TEAM_ID is not set: a run on a real iPhone signs WebDriverAgent with your own Apple team id");
+  }
   return {
     platformName: "iOS",
     "appium:automationName": "XCUITest",
@@ -251,16 +263,16 @@ export function iosDeviceCaps(udid, ports = {}) {
     // rungs do: E2E_KEEP_APP on the first, E2E_KEEP_STATE on the rest.
     "appium:fullReset": !keepApp(),
     "appium:enforceAppInstall": !keepApp(),
-    "appium:xcodeOrgId": IOS_TEAM_ID,
+    "appium:xcodeOrgId": team,
     "appium:xcodeSigningId": "Apple Development",
     // unique WDA bundle id so provisioning under the team doesn't collide
-    "appium:updatedWDABundleId": "asml.bkc.harvard.WebDriverAgentRunner",
+    "appium:updatedWDABundleId": process.env.IOS_WDA_BUNDLE_ID || `${APP_ID}.WebDriverAgentRunner`,
     // appium doesn't pass -allowProvisioningUpdates to xcodebuild; if WDA has
     // never been provisioned for this team on this machine, prime it once:
     //   cd ~/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent
     //   xcodebuild -project WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \
     //     -destination "id=<IOS_UDID>" DEVELOPMENT_TEAM=<team> \
-    //     PRODUCT_BUNDLE_IDENTIFIER=asml.bkc.harvard.WebDriverAgentRunner \
+    //     PRODUCT_BUNDLE_IDENTIFIER=<app id>.WebDriverAgentRunner \
     //     -allowProvisioningUpdates build-for-testing
     "appium:allowProvisioningDeviceRegistration": true,
     // default 8100 can be taken by other tooling on the host; WDA_LOCAL_PORT

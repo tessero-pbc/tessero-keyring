@@ -41,7 +41,7 @@ describe('vtiInvitation: the role a community grants rides in credentialSubject.
     expect(inv.validUntil).toBe('2026-11-15T22:58:13Z')
   })
 
-  it('a role invitation survives the keyring://vti/invitation link', () => {
+  it('a role invitation survives the <scheme>://vti/invitation link', () => {
     const credential = vic({ id: PERSONA, scopes: ['role:vetter'] })
     const inv = parseVtiInvitationLink(buildVtiInvitationLink(credential))
     expect(inv.role).toBe('vetter')

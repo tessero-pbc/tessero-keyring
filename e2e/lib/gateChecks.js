@@ -111,7 +111,7 @@ export async function assertQrTabSaysWhatItIs(driver) {
     console.log("[e2e] gate: the scanner header is the one line");
     // The shutter's "not recognized" box: one plain line and what Keyring
     // reads — not "Ths QR code…" and photos of physical credentials (219,
-    // keyring-bifold#107, keyring-wallet#143: the app overrides the words).
+    // keyring-bifold#107, openvti-keyring#143: the app overrides the words).
     if (await existsTestId(driver, "ScanNow", 3000)) {
       await tapTestId(driver, "ScanNow", 5000);
       if (!(await existsTestId(driver, "BodyText", 8000))) throw new Error('the scanner\'s "not recognized" box did not open');
@@ -120,7 +120,7 @@ export async function assertQrTabSaysWhatItIs(driver) {
         await screenshot(driver, "gate-scan-failure-copy");
         throw new Error(`the "not recognized" box reads "${body.slice(0, 120)}"`);
       }
-      console.log("[e2e] gate: the scanner's \"not recognized\" box says what Keyring reads");
+      console.log("[e2e] gate: the scanner's \"not recognized\" box says what Tessero Keyring reads");
       if (await existsTestId(driver, "Okay", 3000)) await tapTestId(driver, "Okay", 5000);
       await sleep(1000);
     }

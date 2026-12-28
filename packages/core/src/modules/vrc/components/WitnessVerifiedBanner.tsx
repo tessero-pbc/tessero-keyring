@@ -16,6 +16,7 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { useTheme } from '../../../contexts/theme'
 import { witnessStatusStore, WitnessStatusMessage } from '../witnessStatusStore'
 import { testIdWithKey } from '../../../utils/testable'
+import { BrandColors } from '../../../brand-tokens'
 
 export interface WitnessVerifiedBannerProps {
   /** The connection ID to check for witness verification */
@@ -71,8 +72,8 @@ const WitnessVerifiedBanner: React.FC<WitnessVerifiedBannerProps> = ({ connectio
 
   const styles = StyleSheet.create({
     banner: {
-      backgroundColor: 'rgba(163, 73, 164, 0.15)',
-      borderColor: '#A349A4',
+      backgroundColor: BrandColors.tint,
+      borderColor: BrandColors.primary,
       borderWidth: 1,
       borderRadius: 8,
       marginHorizontal: 15,
@@ -92,13 +93,13 @@ const WitnessVerifiedBanner: React.FC<WitnessVerifiedBannerProps> = ({ connectio
     title: {
       ...TextTheme.bold,
       fontSize: 14,
-      color: '#A349A4',
+      color: BrandColors.text,
       marginBottom: 2,
     },
     subtitle: {
       ...TextTheme.normal,
       fontSize: 12,
-      color: '#A349A4',
+      color: BrandColors.text,
       opacity: 0.9,
     },
   })
@@ -112,7 +113,7 @@ const WitnessVerifiedBanner: React.FC<WitnessVerifiedBannerProps> = ({ connectio
         <Icon
           name="check-decagram"
           size={28}
-          color="#A349A4"
+          color={BrandColors.primary}
           testID={testIdWithKey('WitnessVerifiedIcon')}
         />
       </View>
@@ -124,7 +125,7 @@ const WitnessVerifiedBanner: React.FC<WitnessVerifiedBannerProps> = ({ connectio
           Verified by {witnessName}
         </ThemedText>
       </View>
-      <Icon name="check-circle" size={20} color="#A349A4" />
+      <Icon name="check-circle" size={20} color={BrandColors.primary} />
     </View>
   )
 }

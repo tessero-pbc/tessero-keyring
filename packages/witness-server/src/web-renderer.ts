@@ -30,7 +30,7 @@ let cachedLogoBuffer: Buffer | null = null
 export function getLogoBuffer(): Buffer | null {
   if (cachedLogoBuffer) return cachedLogoBuffer
   try {
-    const logoPath = path.resolve(__dirname, '..', 'assets', 'asml-logo.png')
+    const logoPath = path.resolve(__dirname, '..', 'assets', 'tessero-keyring-logo.png')
     cachedLogoBuffer = fs.readFileSync(logoPath)
     return cachedLogoBuffer
   } catch {

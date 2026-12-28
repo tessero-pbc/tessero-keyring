@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe('the remote off for connecting from a shared code', () => {
   it('is not set in this release', () => {
-    expect(SHARED_CONNECT_REMOTE_OFF).toEqual({ connect: false, invite: false })
+    expect(SHARED_CONNECT_REMOTE_OFF).toEqual({ connect: false, invite: true })
   })
 
   it('beats a saved "on", and the label switch with it', () => {

@@ -316,7 +316,7 @@ const peerDocs = {
   response: { type: RESPONSE, payload: { requestId: 'r' }, after: 'accepted' },
 } as const
 
-describe("Keyring's applicant opens every peer document before acting on it", () => {
+describe("Tessero Keyring's applicant opens every peer document before acting on it", () => {
   beforeEach(() => logger.warn.mockClear())
 
   it.each([['response'], ['session'], ['decline'], ['error']] as const)(
@@ -421,7 +421,7 @@ async function vetterDesk(extra: { desk?: VettingDeskRequest[] } = {}) {
 
 const requestPayload = (joinDid: string) => ({ community: community.did, joinDid, ticket: { code: 'AAAA-BBBB' } })
 
-describe("Keyring's vetter opens a request before it spends a ticket on it", () => {
+describe("Tessero Keyring's vetter opens a request before it spends a ticket on it", () => {
   beforeEach(() => {
     sent.length = 0
   })
@@ -499,7 +499,7 @@ describe("Keyring's vetter opens a request before it spends a ticket on it", () 
 // Keyring to Keyring: what the shipping producers send, the check accepts
 // ---------------------------------------------------------------------------
 
-describe('Keyring to Keyring, through the shipping producers', () => {
+describe('Tessero Keyring to Tessero Keyring, through the shipping producers', () => {
   it('a request, its acceptance, a session and a decline all open', async () => {
     sent.length = 0
     const { vti, inbound: applicantInbound, request } = applicant()

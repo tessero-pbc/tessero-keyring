@@ -129,7 +129,7 @@ describe('Ask me before…', () => {
       return show()
     }
 
-    test('on iOS: a notification even with Keyring open, and real requests when it is closed', async () => {
+    test('on iOS: a notification even with Tessero Keyring open, and real requests when it is closed', async () => {
       Platform.OS = 'ios'
       const tree = await withTest()
       expect(tree.getByTestId(id('AskMeTestHintOpen'))).toHaveTextContent('AskMe.TestHintOpen')

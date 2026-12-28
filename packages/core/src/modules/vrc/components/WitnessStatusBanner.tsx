@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
 import { testIdWithKey } from '../../../utils/testable'
 import { useWitnessConnection } from '../context/WitnessConnectionProvider'
+import { BrandColors } from '../../../brand-tokens'
 
 export interface WitnessStatusBannerProps {
   /** Optional: callback when details are tapped */
@@ -94,7 +95,7 @@ const WitnessStatusBanner: React.FC<WitnessStatusBannerProps> = ({ onDetailsPres
             {/* Connection Details */}
             <View style={styles.detailsContainer}>
               <View style={styles.detailRow}>
-                <Icon name="shield-check" size={20} color="#622C62" style={styles.detailIcon} />
+                <Icon name="shield-check" size={20} color={BrandColors.primary} style={styles.detailIcon} />
                 <View style={styles.detailTextContainer}>
                   <Text style={styles.detailLabel}>Name</Text>
                   <Text style={styles.detailValue}>{connectedWitness.name}</Text>
@@ -156,8 +157,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    backgroundColor: '#622C62',
-    borderBottomColor: '#4A1F4B',
+    backgroundColor: BrandColors.primary,
+    borderBottomColor: BrandColors.seam,
   },
   bannerContent: {
     flexDirection: 'row',

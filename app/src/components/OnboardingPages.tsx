@@ -1,24 +1,23 @@
-import { ITheme, createStyles, GenericFn, Link } from '@bifold/core'
+import { BrandColors, ITheme, createStyles, GenericFn, Link } from '@bifold/core'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
 import OnboardingIcon from '../assets/img/onboarding-handshake.svg'
-import PassIcon from '../assets/img/onboarding-pass.svg'
 import NetworkIcon from '../assets/img/onboarding-network.svg'
 import AccessControlIcon from '../assets/img/onboarding-access-control.svg'
 
-const KEYRING_PROJECT_URL = 'https://www.appliedtechnologylab.org/projects#keyring'
+const KEYRING_PROJECT_URL = 'https://www.tessero.network'
 
 const ICON_SIZE = 88
 /**
- * The agent slide's shield, a little larger in the same circle (Alberto,
+ * The AI agent slide's robot, a little larger in the same circle (Alberto,
  * 10-07). 38 points still clear it from the circle's edge.
  */
 const AGENT_ICON_SIZE = 104
 const CIRCLE_SIZE = 180
-const CIRCLE_COLOR = 'rgba(163, 73, 164, 0.18)'
+const CIRCLE_COLOR = BrandColors.tint
 
 const slideStyles = StyleSheet.create({
   scrollView: {
@@ -99,9 +98,24 @@ const WelcomePage = (theme: ITheme['OnboardingTheme'], iconStrokeProps?: Record<
   )
 }
 
-/** The My Agent tab's own icon, drawn at the size and colour of the other slides' icons. */
+/** The AI agent slide's icon: a robot, drawn at the size and colour of the other slides' icons. */
 const AgentIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = ICON_SIZE }) => (
-  <Icon name="shield-account-outline" size={width} color={fill} />
+  <Icon name="robot-outline" size={width} color={fill} />
+)
+
+/** The communities and rooms slide's icon: a group of people. */
+const CommunitiesIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = ICON_SIZE }) => (
+  <Icon name="account-group-outline" size={width} color={fill} />
+)
+
+/** The polls and badges slide's icon: a ballot going into a box. */
+const PollsIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = ICON_SIZE }) => (
+  <Icon name="vote-outline" size={width} color={fill} />
+)
+
+/** The demonstration slide's icon: an "i" in a circle, drawn at the size and colour of the other slides' icons. */
+const DemoIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = ICON_SIZE }) => (
+  <Icon name="information-outline" size={width} color={fill} />
 )
 
 const strokeProps = (viewBoxSize: number, fill: string) => ({
@@ -114,14 +128,9 @@ const strokeProps = (viewBoxSize: number, fill: string) => ({
 export const pages = (_onTutorialCompleted: GenericFn, theme: ITheme['OnboardingTheme']): Array<Element> => {
   const fill = theme.imageDisplayOptions.fill
   return [
+    // First: this is a demonstration, not a production service.
+    CreatePage('Onboarding.DemoHeading', 'Onboarding.DemoParagraph', theme, DemoIcon),
     WelcomePage(theme, strokeProps(512, fill)),
-    CreatePage(
-      'Onboarding.CredentialsHeading',
-      'Onboarding.CredentialsParagraph',
-      theme,
-      PassIcon,
-      strokeProps(24, fill)
-    ),
     CreatePage(
       'Onboarding.ConnectionsHeading',
       'Onboarding.ConnectionsParagraph',
@@ -129,11 +138,14 @@ export const pages = (_onTutorialCompleted: GenericFn, theme: ITheme['Onboarding
       NetworkIcon,
       strokeProps(536, fill)
     ),
-    // After trusted connections: the agent that acts for the person (Alberto, 10-05).
+    // After trusted connections, the newer features (Alberto, 12-15): an AI agent the person runs and
+    // connects, then communities and rooms, then polls and badges. Credentials are on the welcome slide.
     CreatePage('Onboarding.AgentHeading', 'Onboarding.AgentParagraph', theme, AgentIcon, {
       width: AGENT_ICON_SIZE,
       height: AGENT_ICON_SIZE,
     }),
+    CreatePage('Onboarding.CommunitiesHeading', 'Onboarding.CommunitiesParagraph', theme, CommunitiesIcon),
+    CreatePage('Onboarding.PollsHeading', 'Onboarding.PollsParagraph', theme, PollsIcon),
     CreatePage(
       'Onboarding.SecurityHeading',
       'Onboarding.SecurityParagraph',

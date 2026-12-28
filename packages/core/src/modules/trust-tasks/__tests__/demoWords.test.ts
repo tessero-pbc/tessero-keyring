@@ -12,7 +12,7 @@ import { join } from 'path'
 
 import { K0_TEST_ROOT, K1_NAME, k1Root } from '../../sedi/guardian/stateRoots'
 
-const WIRE_NAME = 'Keyring test request'
+const WIRE_NAME = 'Tessero Keyring test request'
 /** The K0 preload's label and words, the only keys that may say "test" (Alberto, 2026-11-13). */
 const TEST_KEYS = [
   'Approver.TestPill',

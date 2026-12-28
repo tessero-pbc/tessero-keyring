@@ -275,7 +275,7 @@ describe('no way this phone meets', () => {
    * credential to answer a criterion's query. The row says so; it is not
    * something the person is missing, and there is nothing to press for it.
    */
-  it('a credential way: the row says Keyring cannot present one yet; nothing to press', () => {
+  it('a credential way: the row says Tessero Keyring cannot present one yet; nothing to press', () => {
     const card = joinCard({ wire: '0.3', accepting: true, ways: [memberCredential] })
     if (card.mode !== 'ways') throw new Error('ways')
     expect(card.rows[0]).toMatchObject({ credentialNotYet: true, cannotUse: false })
@@ -325,7 +325,7 @@ describe('no way this phone meets', () => {
   })
 })
 
-describe('a way Keyring cannot read as published', () => {
+describe('a way Tessero Keyring cannot read as published', () => {
   it.each([
     ['idMissing', 'incomplete'],
     ['admissionMissing', 'incomplete'],
@@ -514,7 +514,7 @@ describe('vetting this version cannot do', () => {
       }
     }
     expect((enCopy as unknown as { Join: { Ways: Record<string, string> } }).Join.Ways.PrivateVetting).toMatch(
-      /this version of Keyring doesn't support yet/
+      /this version of \{\{appName\}\} doesn't support yet/
     )
   })
 })

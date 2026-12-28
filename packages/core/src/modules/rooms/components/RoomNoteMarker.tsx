@@ -20,6 +20,7 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { useTheme } from '../../../contexts/theme'
 import { testIdWithKey } from '../../../utils/testable'
 import type { InertText } from '../inertText'
+import { BrandColors } from '../../../brand-tokens'
 
 /** The text size from which the line wraps. Android reports 1.3 as 1.2999…: compared to two decimals. */
 const WRAPS_FROM = 1.3
@@ -47,8 +48,8 @@ export const RoomNoteMarker: React.FC<RoomNoteMarkerProps> = ({ title, onOpen })
       paddingVertical: 6,
       paddingHorizontal: 12,
       borderRadius: 12,
-      // The day pill's colours: #4A4A4A on #E6E0E6 is 6.8:1, which clears AA. Fixed, so light only, as the pill's are.
-      backgroundColor: '#E6E0E6',
+      // The day pill's colours: #4A4A4A on the brand tint (#EFE8DC) is 7.3:1, which clears AA. Fixed, so light only, as the pill's are.
+      backgroundColor: BrandColors.tint,
     },
     words: { flex: 1, minWidth: 0 },
     text: { color: '#4A4A4A', fontSize: 15, lineHeight: 20 },

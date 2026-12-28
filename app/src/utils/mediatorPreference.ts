@@ -17,8 +17,12 @@
  * Settings → Mediator. Anything else is replaced by the build's mediator,
  * which Credo then provisions with and sets as the default mediator.
  */
-/** Mediators that no longer run. A stored invitation to one of them is replaced. */
-export const RETIRED_MEDIATOR_HOSTS: readonly string[] = ['aries-mediator.asml.berkmancenter.org']
+/** Mediators this app no longer uses. A stored invitation to one of them is replaced by the build's. */
+export const RETIRED_MEDIATOR_HOSTS: readonly string[] = [
+  'aries-mediator.asml.berkmancenter.org',
+  // The original project's Credo mediator: Tessero Keyring uses only Tessero's own.
+  'credo-mediator.asml.berkmancenter.org',
+]
 
 export type MediatorProblem = 'missing' | 'unparseable' | 'retired' | 'notOffered'
 

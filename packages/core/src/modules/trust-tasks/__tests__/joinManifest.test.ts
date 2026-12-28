@@ -322,7 +322,7 @@ describe('vetting this wallet cannot do fails closed', () => {
     expect(wayFor({ extCritical: [HIDDEN_VETTING_EXT] })).toMatchObject({ unusableBecause: 'vettingPrivate' })
   })
 
-  it('another critical extension Keyring does not implement: not offered, and named', () => {
+  it('another critical extension Tessero Keyring does not implement: not offered, and named', () => {
     expect(wayFor({ ext: { 'org.example.other': {} }, extCritical: ['org.example.other'] })).toMatchObject({
       usable: false,
       unusableBecause: 'vettingExtUnsupported',

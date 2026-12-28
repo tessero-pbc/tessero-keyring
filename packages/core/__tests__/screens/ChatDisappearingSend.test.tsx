@@ -98,7 +98,7 @@ beforeEach(() => {
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
 })
 
-describe('disappearing messages on, and a contact whose Keyring cannot honour them', () => {
+describe('disappearing messages on, and a contact whose Tessero Keyring cannot honour them', () => {
   beforeEach(() => {
     ;(useChatEvents as jest.Mock).mockReturnValue([timer(3600)])
     ;(counterpartySpeaksChat as jest.Mock).mockResolvedValue(false)
@@ -134,7 +134,7 @@ describe('disappearing messages on, and a contact whose Keyring cannot honour th
 
 // Positive controls: with nothing to warn of, a message goes at once.
 describe('nothing to ask', () => {
-  test('disappearing messages on, and a contact whose Keyring honours them', async () => {
+  test('disappearing messages on, and a contact whose Tessero Keyring honours them', async () => {
     ;(useChatEvents as jest.Mock).mockReturnValue([timer(3600)])
     ;(counterpartySpeaksChat as jest.Mock).mockResolvedValue(true)
     await typeAndSend(renderChat(), 'see you at noon')

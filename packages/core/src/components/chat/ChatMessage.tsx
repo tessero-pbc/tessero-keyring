@@ -19,6 +19,7 @@ import { ChatIds } from './Chat.ids'
 import { PendingPhotoBubble, type PhotoSending } from './PendingPhotoBubble'
 import { ReactionChips } from './ReactionChips'
 import { timeLabel, useDateWords, useUses24HourClock } from '../../utils/localDay'
+import { BrandColors } from '../../brand-tokens'
 
 // Date separator color as per design
 const DATE_SEPARATOR_COLOR = '#888888'
@@ -134,7 +135,7 @@ const MessageTime: React.FC<{ message: ExtendedChatMessage }> = ({ message }) =>
 }
 
 const EVENT_CIRCLE_COLOR = '#F1D2D6'
-const EVENT_ICON_COLOR = '#622C62'
+const EVENT_ICON_COLOR = BrandColors.primary
 const EVENT_CARD_BG = '#FFFFFF'
 const EVENT_CARD_BORDER = 'rgba(170, 170, 170, 0.4)'
 

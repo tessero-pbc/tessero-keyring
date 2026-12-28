@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Keyring</string>
+	<string>$(BRAND_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>keyring</string>
+				<string>$(BRAND_URL_SCHEME)</string>
 				<string>vetting-ticket</string>
 			</array>
 		</dict>
@@ -56,12 +56,18 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED</key>
 	<true/>
 	<key>GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED</key>
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>KeyringURLScheme</key>
+	<string>$(BRAND_URL_SCHEME)</string>
+	<key>KeyringLegacyWakeKeys</key>
+	<string>$(BRAND_LEGACY_WAKE_KEYS)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>ca.bc.gov.id.servicescard</string>
@@ -95,15 +101,15 @@
 		<string>_witness._tcp.local.</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera used for QR Code scanning and video calls</string>
+	<string>$(PRODUCT_NAME) uses the camera to scan QR codes, such as an invitation from your agent, a community or another person. Nothing is recorded or kept.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>$(PRODUCT_NAME) wants to use your FaceID/TouchID to authenticate your identity</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>$(PRODUCT_NAME) needs access to the local network to discover witness servers for credential verification</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We include this permission because a library our app uses references it, even though we don't use it directly</string>
+	<string>$(PRODUCT_NAME) does not use your location and never asks for it. This text is here only because a camera library bundled with the app contains location-tagging code that the app never turns on.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>$(PRODUCT_NAME) needs access to your microphone to enable video calls</string>
+	<string>$(PRODUCT_NAME) does not record audio and never asks to use the microphone. This text is here only because a calling library bundled with the app refers to the microphone, and the app never starts it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>$(PRODUCT_NAME) needs access to your photo library so you can choose a profile picture for your relationship card</string>
 	<key>RCTNewArchEnabled</key>
@@ -123,12 +129,14 @@
 		<string>SourceSans3-Semibold.ttf</string>
 		<string>SourceSans3-It.ttf</string>
 		<string>SourceSans3-Light.ttf</string>
+		<string>IBMPlexSans.ttf</string>
+		<string>IBMPlexSans-Medm.ttf</string>
+		<string>IBMPlexSans-SmBld.ttf</string>
+		<string>Newsreader16pt-Regular.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
-		<string>audio</string>
-		<string>voip</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

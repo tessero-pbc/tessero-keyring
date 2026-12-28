@@ -1,6 +1,6 @@
 /**
  * The link page: VtaLink and the screens around it — the way in from My Agent,
- * the host's code, a scanned or pasted address, the address path through
+ * the enrolment page's offer link, a scanned or pasted address, the address path through
  * VtaCreateAgent, a resumed link, "Linked", the agent's introduction, the
  * "added" card's Keep (238) and the chips' Add — one function per step, for
  * run-vta-link.js and the legs that link a phone before their own rows.
@@ -17,7 +17,7 @@
  *
  *   const link = createLinkPage(driver);
  *   await link.open();                                 // My Agent → "Scan your agent's code" (or "Link again")
- *   await link.pasteCode(offer.link);                  // the host's code → VtaLinkConfirm
+ *   await link.pasteCode(offer.link);                  // the enrolment page's offer link → VtaLinkConfirm
  *   await link.pressLink();                            // VtaLinkButton
  *   const { value: code } = await link.awaitCode();    // VtaLinkCode
  *   … the host grants …
@@ -52,7 +52,7 @@ import {
   tapTestId,
   waitForTestId,
 } from "../driver.js";
-import { dismissTourIfPresent, passNewPhoneOfferIfShown, pasteLinkOnScanScreen } from "../flows.js";
+import { dismissTourIfPresent, openMyVta, passNewPhoneOfferIfShown, pasteLinkOnScanScreen } from "../flows.js";
 
 export class StepError extends Error {
   constructor(message, record) {
@@ -74,6 +74,7 @@ export const defaultIo = {
   sleep,
   deviceTag,
   dismissTourIfPresent,
+  openMyVta,
   passNewPhoneOfferIfShown,
   pasteLinkOnScanScreen,
   autoUnlockIfLocked,
@@ -341,12 +342,12 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
 
     // ------------------------------------------------------------ the way in
 
-    /** My Agent → the scanner: "Link again" (VtaLinkScanAgain) when the agent no longer accepts this phone, else "Scan your agent's code". */
+    /** My VTA (Settings → MyVtaRow) → the scanner: "Link again" (VtaLinkScanAgain) when the agent no longer accepts this phone, else "Scan your agent's code". */
     open: () =>
       step("open", async () => {
         // A first-run tour overlays the tabs and swallows the first tap.
         await io.dismissTourIfPresent(d);
-        await (await io.waitForTestId(d, "MyAgent", 30000)).click();
+        await io.openMyVta(d, 30000);
         await io.sleep(1500);
         // From 283.7 (#1424, 2026-12-02) agent connect is on for everyone, so My Agent lands an unlinked phone on
         // "AI agents", which says "Link your VTA first" and offers "Open My VTA" (AgentOpenMyVta). Go through it to
@@ -365,7 +366,7 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
         return { value: viaAiAgents ? { entry, viaAiAgents } : { entry } };
       }),
 
-    /** The host's code, pasted on the scanner (the QR's text twin) → "Link this phone?" (VtaLinkConfirm). */
+    /** The enrolment page's offer link, pasted on the scanner (the QR's text twin) → "Link this phone?" (VtaLinkConfirm). */
     pasteCode: (link) =>
       step("pasteCode", async () => {
         await io.pasteLinkOnScanScreen(d, link);
@@ -564,10 +565,10 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
         if (onCentre) await onCentre(centre);
         for (let i = 0; i < 3; i++) {
           // After an unlock (a test build's 30 s auto-lock, driver.js autoUnlockIfLocked) a 261 app comes back on its
-          // home tabs, not on the introduction (1017-0154: Contacts after the unlock): go back to My Agent, where the
+          // home tabs, not on the introduction (1017-0154: Contacts after the unlock): go back to My VTA, where the
           // introduction shows again or, if the app counts it seen, the agent's home.
           if (!(await io.existsTestId(d, "AgentIntroNext", 3000))) {
-            if (await io.existsTestId(d, "MyAgent", 2000)) await io.tapTestId(d, "MyAgent", 10000);
+            if (await io.existsTestId(d, "MyAgent", 2000)) await io.openMyVta(d, 10000);
             if ((await awaitStep(["AgentIntro", "AgentHome"], 30000)) === "AgentHome") break;
           }
           await io.tapTestId(d, "AgentIntroNext", 15000);

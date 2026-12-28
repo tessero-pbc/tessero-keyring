@@ -16,6 +16,7 @@ jest.mock('@bifold/core', () => {
   const { Pressable, Text } = jest.requireActual('react-native')
   const mockReact = jest.requireActual('react')
   return {
+    BrandColors: jest.requireActual('../../../packages/core/src/brand-tokens').BrandColors,
     useTheme: () => ({ Spacing: { md: 16 } }),
     testIdWithKey: (key: string) => `com.ariesbifold:id/${key}`,
     ThemedText: ({ children }: { children: React.ReactNode }) => mockReact.createElement(Text, null, children),

@@ -120,7 +120,7 @@ Keyring is Apache 2.0 licensed open source software, built with React Native to 
 
 **Source Code:**
 
-- [Keyring Wallet](https://github.com/berkmancenter/keyring-wallet) – The wallet interface and user experience
+- [Keyring Wallet](https://github.com/OpenVTC/openvti-keyring) – The wallet interface and user experience
 - [Keyring Bifold](https://github.com/berkmancenter/keyring-bifold) – Core logic and reusable components
 
 The application builds on proven open source foundations:

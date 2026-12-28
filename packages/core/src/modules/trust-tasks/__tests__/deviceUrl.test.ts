@@ -53,7 +53,7 @@ describe("the phone's URL (the control: without it nothing here could fail)", ()
   })
 })
 
-describe('the code Keyring shows, built on a phone', () => {
+describe('the code Tessero Keyring shows, built on a phone', () => {
   test.each([
     ['Node', () => undefined],
     ['React Native', onDevice],
@@ -64,7 +64,7 @@ describe('the code Keyring shows, built on a phone', () => {
     )
   })
 
-  test("and Keyring's own reader, also on the phone, takes it as shared-connect", () => {
+  test("and Tessero Keyring's own reader, also on the phone, takes it as shared-connect", () => {
     onDevice()
     setSharedConnectEnabled(true)
     const read = readTrigger(buildSharedConnectLink({ from: ME, id: ENACTMENT, exp: EXP }), {
@@ -201,7 +201,7 @@ describe('a crafted `_type` is refused, the same under both URLs', () => {
       expect(readTrigger(link(type), { channel: 'scan', now: EXP - 300 })).toMatchObject({ outcome: 'reject', reason })
     })
 
-    test('and the link as Keyring builds it, relative or absolute, is accepted (the control for the rows above)', () => {
+    test('and the link as Tessero Keyring builds it, relative or absolute, is accepted (the control for the rows above)', () => {
       install()
       setSharedConnectEnabled(true)
       for (const type of [`${PATH}/0.1`, `https://${HOST}${PATH}/0.1`]) {
@@ -214,7 +214,7 @@ describe('a crafted `_type` is refused, the same under both URLs', () => {
   })
 })
 
-describe("Keyring's own flow URIs read as Node's URL reads them (what main compared against)", () => {
+describe("Tessero Keyring's own flow URIs read as Node's URL reads them (what main compared against)", () => {
   const bases = [
     SIGN_IN_FLOW,
     VTA_CLAIM_FLOW,

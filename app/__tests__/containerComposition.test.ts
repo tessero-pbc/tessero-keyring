@@ -12,10 +12,12 @@
  */
 import { defaultMessagePickupLifecycle, MainContainer, TOKENS } from '@bifold/core'
 import { DidCommMediatorPickupStrategy } from '@credo-ts/didcomm'
+import { HotUpdater } from '@hot-updater/react-native'
 import path from 'path'
 import { container } from 'tsyringe'
 
 import { composeContainers } from '../container-compose'
+import { currentUpdateRelease } from '../src/ota/otaStatus'
 import { disarmLivePickup, setLivePickupEnabled } from '../src/utils/livePickup'
 import BCLogger from '../src/utils/logger'
 
@@ -84,6 +86,14 @@ describe('container composition', () => {
     }
   }, 60_000)
 
+  // The Menu's version line (IN-1205, IN-1207): core reads the installed update through UTIL_APP_UPDATE.
+  it("the composed container gives the app's update reader; a bare bifold one answers no update", () => {
+    const { app } = composeContainers(((key: string) => key) as any, jest.fn(), jest.fn())
+    expect(app.resolve(TOKENS.UTIL_APP_UPDATE)).toBe(currentUpdateRelease)
+    const bare = new MainContainer(container.createChildContainer()).init()
+    expect(bare.resolve(TOKENS.UTIL_APP_UPDATE)()).toBeUndefined()
+  }, 60_000)
+
   it("a bare bifold container gives bifold's default (the control)", async () => {
     const bare = new MainContainer(container.createChildContainer()).init()
     const lifecycle = bare.resolve(TOKENS.UTIL_MESSAGE_PICKUP)
@@ -94,4 +104,27 @@ describe('container composition', () => {
     expect(recipient.stopMessagePickup).toHaveBeenCalled()
     expect(recipient.initiateMessagePickup).toHaveBeenCalled()
   }, 60_000)
+})
+
+// After a wallet import, Android restarts the app's JavaScript through TOKENS.UTIL_RESTART_APP (bifold's ImportWallet).
+// The app gives it HotUpdater's reload, native code every build has; bifold registers none, so another host leaves as
+// before.
+describe('the restart a wallet import asks for', () => {
+  it("the composed container gives one, and it is HotUpdater's reload", async () => {
+    const reload = jest.spyOn(HotUpdater, 'reload').mockResolvedValue(undefined)
+    try {
+      const { app } = composeContainers(((key: string) => key) as any, jest.fn(), jest.fn())
+      const restart = app.resolve(TOKENS.UTIL_RESTART_APP)
+      expect(typeof restart).toBe('function')
+      await restart?.()
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      reload.mockRestore()
+    }
+  }, 60_000)
+
+  it('CONTROL: a bare bifold container has none', () => {
+    const bare = new MainContainer(container.createChildContainer()).init()
+    expect(() => bare.resolve(TOKENS.UTIL_RESTART_APP)).toThrow()
+  })
 })

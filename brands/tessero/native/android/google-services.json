@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "625682115026",
+    "project_id": "keyring-9c764",
+    "storage_bucket": "keyring-9c764.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:625682115026:android:e3822d827b3b79dec3800b",
+        "android_client_info": {
+          "package_name": "network.tessero.openvti.keyring"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDi1GZizJRQv7oqMHv9wFyFo6osS67YPgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

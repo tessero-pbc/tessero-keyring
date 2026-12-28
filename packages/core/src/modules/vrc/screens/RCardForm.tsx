@@ -33,6 +33,7 @@ import { ThemedText } from '../../../components/texts/ThemedText'
 import { testIdWithKey } from '../../../utils/testable'
 import RCardPhotoCropModal from './RCardPhotoCropModal'
 import { KeyboardSpace } from '../../../components/views/KeyboardPaddedView'
+import { BrandColors } from '../../../brand-tokens'
 
 /** Adapts expo-image-manipulator's manipulateAsync to the injectable shape processRCardPhoto expects. */
 const rcardManipulateAsync: ManipulateAsyncFn = (uri, actions, saveOptions) =>
@@ -216,7 +217,7 @@ const RCardForm: React.FC<RCardFormProps> = ({ initialValues, title, legend, sub
           width: 96,
           height: 96,
           borderRadius: 48,
-          backgroundColor: '#E8E0E8',
+          backgroundColor: BrandColors.tint,
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',

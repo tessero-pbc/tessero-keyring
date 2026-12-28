@@ -2,13 +2,17 @@
  * Telling the mediator how to ring this phone when a message waits for it
  * (peer message notifications plan §3, step 5).
  *
- * The Keyring mediator (didcomm-mediator-credo) keeps one "device token" per
+ * The Tessero Keyring mediator (didcomm-mediator-credo) keeps one "device token" per
  * connection, set with Aries RFC 0734 `set-device-info`, and posts it to its
  * push webhook for every message it queues while the phone is away. The
  * webhook is the push gateway, so the "token" this phone sends is its opaque
  * wake **handle**, never the platform push token: the mediator learns nothing
  * it could push to on its own. The gateway rings the handle only if the agent
  * allowlisted the gateway (pushWake.ts sends it as a suggested trigger).
+ *
+ * The one exception is relay-native push (`PUSH_RELAY_NATIVE`, relayPush.ts), a
+ * temporary mode for tester builds: there the "token" really is this phone's
+ * Firebase token, and the relay sends the notification itself.
  */
 import type { Agent } from '@credo-ts/core'
 import {

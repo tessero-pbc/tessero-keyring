@@ -11,6 +11,7 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import Toast from 'react-native-toast-message'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { BrandColors } from '../brand-tokens'
 import ChatHeaderTitle from '../modules/vrc/components/ChatHeaderTitle'
 import InfoIcon from '../modules/vrc/components/InfoIcon'
 // Temporarily removed for cleaner witness chat UI
@@ -394,7 +395,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
 
   // A chat event to a contact that speaks chat, a plain BasicMessage otherwise (sendChatText decides). gifted-chat
   // attaches the reply target it was showing, and clears it after this.
-  // With disappearing messages on, a contact whose Keyring cannot honour them would get a plain message that never
+  // With disappearing messages on, a contact whose Tessero Keyring cannot honour them would get a plain message that never
   // disappears: the person is asked first, and their text and reply are put back if they would rather not.
   const chatEvents = useChatEvents(connectionId)
   const timerOn = useMemo(() => (chatEvents ? (timerOf(chatEvents)?.expiresIn ?? 0) > 0 : false), [chatEvents])
@@ -729,7 +730,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
   }, [])
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: BrandColors.background }}>
       {/* Temporarily removed for cleaner witness chat UI */}
       {/* {isWitnessConnection && <WitnessChatBanner connectionId={connectionId} />} */}
       {/*
@@ -748,7 +749,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
        * wrong for a screen inside a navigation header. Give it the real header
        * height instead and it behaves.
        */}
-      <View style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
+      <View style={{ flex: 1, backgroundColor: BrandColors.background }}>
         {/* "Is this you?" waits here until it is answered, even if it arrived while the app was closed. */}
         <ContinuityRequestCard connectionId={connectionId} />
         <GiftedChat<ExtendedChatMessage>
@@ -805,7 +806,7 @@ const ChatScreen: React.FC<ChatProps> = ({ route }) => {
           onPressActionButton={actions ? () => setShowActionSlider(true) : undefined}
           listProps={{
             keyboardShouldPersistTaps: 'handled',
-            style: { backgroundColor: '#F5F5F5' },
+            style: { backgroundColor: BrandColors.background },
             onViewableItemsChanged,
             viewabilityConfig: { itemVisiblePercentThreshold: 50 },
           }}

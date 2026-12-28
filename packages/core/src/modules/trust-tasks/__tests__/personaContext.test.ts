@@ -38,7 +38,7 @@ describe("a new persona's context on the agent", () => {
     expect(task).not.toHaveBeenCalled()
   })
 
-  it('a context named for Keyring wins over the default', async () => {
+  it('a context named for Tessero Keyring wins over the default', async () => {
     const { vta, mint } = client([{ id: 'did-git-sign' }, { id: 'vta' }, { id: PERSONA_CONTEXT_ID }])
     await vta.ensurePersona({ communityDid: COMMUNITY, label: 'x' })
     expect(mint).toHaveBeenCalledWith(expect.objectContaining({ contextId: PERSONA_CONTEXT_ID }))

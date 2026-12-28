@@ -54,6 +54,8 @@ export enum Screens {
   MyProfiles = 'My Profiles',
   TogglePushNotifications = 'Toggle Push Notifications',
   Developer = 'Developer',
+  TermsOfUse = 'Terms of Use',
+  PrivacyNotice = 'Privacy Notice',
   CustomNotification = 'Custom Notification',
   ProofChangeCredential = 'Choose a credential',
   ProofRequests = 'Proof Requests',
@@ -77,6 +79,8 @@ export enum Screens {
   About = 'About',
   ExportWallet = 'Export Wallet',
   ImportWallet = 'Import Wallet',
+  DeleteMyData = 'Delete My Data',
+  WipePhone = 'Wipe This Phone',
   MyAgent = 'My Agent',
   VtiCommunity = 'Community',
   VtiVetting = 'Vetting',
@@ -98,6 +102,7 @@ export enum Screens {
   SignIn = 'Sign in to a community',
   VtaClaim = 'Set up your agent',
   SharedConnect = 'Connect with someone',
+  VtaAsk = 'Which VTA?',
   GuardianCardReceive = 'Guardian card from a state office',
   StateOfficeCodes = 'Your codes for a state office',
   SharedConnectInvite = 'Show a code',
@@ -112,6 +117,25 @@ export enum Screens {
   CommunityMembers = 'Community members',
   CommunityCard = 'Your community card',
   CommunityMemberCard = 'Member card',
+  // Agent connect (docs/plans/agent-connect-plan.md §6), registered only with its developer switch on.
+  AiAgents = 'AI agents',
+  AgentDetails = 'Agent details',
+  ConnectAgent = 'Connect an agent',
+  HcpConnect = 'Connect an agent (HCP)',
+  HcpNewMemory = 'New memory (HCP)',
+  HcpWhatItSaw = 'What it saw (HCP)',
+  HcpAgentDetails = 'Agent details (HCP)',
+  // What is on the person's profile (their HCP notes) and who can read it: every HCP reader, never an AI agent row.
+  YourProfile = 'Your profile',
+  AgentMemories = 'Your memories',
+  // One memory's items, read only (step 7.31 part 2), opened from a row of "Your memories".
+  MemoryItems = 'Memory items',
+  // An agent's chat (§7.9), in Messages and in My Agent.
+  AgentChat = 'Agent chat',
+  // The VTA's own screens, under Settings once agent connect is on (§7.8).
+  MyVta = 'My VTA',
+  // The linked agent views over example data (plan §11 Q11), opened only from Developer options.
+  LinkedAgentsPreview = 'Linked agents preview',
 }
 
 export enum Stacks {
@@ -215,6 +239,7 @@ export type MyAgentStackParams = {
   [Screens.VtaClaim]: { link: string; scanId: string } | undefined
   // A shared-connect link (developer flag), and the scan it came from.
   [Screens.SharedConnect]: { link: string; scanId: string } | undefined
+  [Screens.VtaAsk]: { link: string; scanId: string } | undefined
   // A Guardian card link from a state office (SEDI switches), and the scan it came from.
   [Screens.GuardianCardReceive]: { link: string; scanId: string } | undefined
   // This phone's holder and ward codes for a state office (SEDI switches).
@@ -222,6 +247,31 @@ export type MyAgentStackParams = {
   [Screens.EditRCard]: { profileId: string } | undefined
   // Every room and offer the member has (rooms flag on only).
   [Screens.RoomsHome]: undefined
+  // Agent connect (developer switch on only): the owner's AI agents, one of them, connecting one, and the memories.
+  [Screens.AiAgents]: undefined
+  [Screens.AgentDetails]: { agentId: string; name: string }
+  // `againFrom`: "Connect again", from an expired or revoked agent's id.
+  [Screens.ConnectAgent]: { againFrom?: string; actingAs?: string; link?: string } | undefined
+  /**
+   * `label`: the name a "which VTA?" code gave (`VtaAsk`), unverified, offered as the agent's name; `site`: that code
+   * said `_c=site` (a website, not an AI agent). Both only from that code, and only as the code's own word.
+   * `fromOwnScan`: set only by the AI agents camera's scan on this phone (the approve warning goes under Details);
+   * never by Requests, a pasted link or a link from outside. A request held for a scan folds the warning too.
+   * `fromRequests`: set only by Requests, where nothing was scanned: the name is not asked for (HcpConnectScreen).
+   */
+  [Screens.HcpConnect]: { link: string; site?: true; label?: string; fromOwnScan?: true; fromRequests?: true }
+  // The HCP lane's new memory, for the agent named (HCP switch on only).
+  [Screens.HcpNewMemory]: { id?: string; name?: string } | undefined
+  // What the HCP agent named read, and what happened to its grant (HCP switch on only).
+  [Screens.HcpWhatItSaw]: { id: string; name: string }
+  // An HCP connection's details (HCP on only): `connectionId` is the record's id, the client's VID.
+  [Screens.HcpAgentDetails]: { connectionId: string; name: string }
+  // The person's profile (HCP on, and the VTA serves it): their notes, and every app or school that can read them.
+  [Screens.YourProfile]: undefined
+  [Screens.AgentMemories]: { agentId?: string } | undefined
+  // The memory's context id, and its name for the title (absent: "Unnamed memory"; never its id).
+  [Screens.MemoryItems]: { memoryId: string; name?: string }
+  [Screens.AgentChat]: { agentId: string; name: string }
 } & RoomScreenParams
 
 /** What a room opens on, in My Agent and in Messages alike (rooms in Messages, R2). */
@@ -265,6 +315,9 @@ export interface ContactCredentialDetails {
 
 export type ContactStackParams = {
   [Screens.Contacts]: undefined
+  // Agent connect (developer switch on only): an agent's chat, from its row in Contacts, and its details from the chat.
+  [Screens.AgentChat]: { agentId: string; name: string }
+  [Screens.AgentDetails]: { agentId: string; name: string }
   [Screens.Chat]: { connectionId: string }
   [Screens.ContactDetails]: { contact: ContactCredentialDetails }
   [Screens.RenameContact]: { connectionId: string }
@@ -292,6 +345,10 @@ export type MessageStackParams = {
   [Screens.ProofDetails]: { recordId: string; isHistory?: boolean }
   [Screens.ProofRequest]: { proofId: string }
   [Screens.JSONDetails]: { jsonBlob: any }
+  // Agent connect (developer switch on only): an agent's chat, from its row in Messages (§7.9), and its details from
+  // the chat.
+  [Screens.AgentChat]: { agentId: string; name: string }
+  [Screens.AgentDetails]: { agentId: string; name: string }
 } & RoomScreenParams
 
 export type ProofRequestsStackParams = {
@@ -347,11 +404,19 @@ export type SettingStackParams = {
   [Screens.ToggleWitnessing]: undefined
   [Screens.ToggleLocalityConfirmation]: undefined
   [Screens.About]: undefined
+  [Screens.TermsOfUse]: undefined
+  [Screens.PrivacyNotice]: undefined
   [Screens.ExportWallet]: undefined
   [Screens.ImportWallet]: undefined
+  [Screens.DeleteMyData]: undefined
+  [Screens.WipePhone]: undefined
   // profileId given: edit that profile. Omitted: create a new one.
   [Screens.EditRCard]: { profileId: string } | undefined
   [Screens.MyProfiles]: undefined
+  // "My VTA" (agent connect on only): the VTA's screens, moved here from the My Agent tab (§7.8).
+  [Screens.MyVta]: NavigatorScreenParams<MyAgentStackParams> | undefined
+  // The linked agent views over example data (Developer options only).
+  [Screens.LinkedAgentsPreview]: undefined
 }
 
 export type NotificationStackParams = {

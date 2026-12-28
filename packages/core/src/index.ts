@@ -57,6 +57,8 @@ import { TourProvider } from './contexts/tour/tour-provider'
 import { useDeveloperMode } from './hooks/developer-mode'
 import usePreventScreenCapture from './hooks/screen-capture'
 import useBifoldAgentSetup from './hooks/useBifoldAgentSetup'
+import { setAgentConnectEnabled as setAgentConnectFlag } from './modules/connected-agents/agentConnectFlag'
+import { setAgentRoomsEnabled as setAgentRoomsFlag } from './modules/connected-agents/agentRoomsFlag'
 import { OpenIDCredentialRecordProvider } from './modules/openid/context/OpenIDCredentialRecordProvider'
 import { RefreshOrchestrator } from './modules/openid/refresh/refreshOrchestrator'
 import { DefaultScreenLayoutOptions } from './navigators/defaultLayoutOptions'
@@ -73,6 +75,8 @@ import Splash from './screens/Splash'
 import Terms from './screens/Terms'
 import UpdateAvailable from './screens/UpdateAvailable'
 import ExportWallet from './screens/ExportWallet'
+import DeleteMyData from './screens/DeleteMyData'
+import WipePhone from './screens/WipePhone'
 import ImportWallet from './screens/ImportWallet'
 import { AbstractBifoldLogger } from './services/AbstractBifoldLogger'
 import { AgentBridge } from './services/AgentBridge'
@@ -89,12 +93,20 @@ export { animatedComponents } from './animated-components'
 export { EventTypes, LocalStorageKeys } from './constants'
 export { AnimatedComponentsProvider, useAnimatedComponents } from './contexts/animated-components'
 export { useAuth } from './contexts/auth'
+export { thenWalletMadeHere, useWalletMadeHere } from './hooks/useWalletMadeHere'
+export {
+  isWalletStoreMissing,
+  startAgentOverItsStore,
+  WalletStartTooEarlyError,
+  WalletStoreMissingError,
+} from './utils/walletStoreAtStart'
 export { useNetwork } from './contexts/network'
 export { DispatchAction, reducer, default as Store } from './contexts/reducers/store'
 export { defaultState, mergeReducers, StoreContext, StoreProvider, useStore } from './contexts/store'
 export { ThemeProvider, useTheme } from './contexts/theme'
 export { openAppLink, useDeepLinks } from './hooks/deep-links'
 export { APPROVALS_LINK, MESSAGES_LINK } from './modules/trust-tasks/module/vtiLinks'
+export { VTA_UNLINKING_EVENT } from './modules/trust-tasks/module/unlinkEvent'
 export { roomsSwitchAvailable } from './modules/rooms/useRoomsService'
 export { useConnectionDisplayName } from './hooks/connections'
 export { useRCardCredential } from './modules/vrc/hooks/useRCardCredential'
@@ -105,6 +117,9 @@ export * from './navigators'
 export { createStyles } from './screens/OnboardingPages'
 export * from './services/storage'
 export { bifoldTheme, ColorPalette, Assets as ImageAssets } from './theme'
+export { BrandPalette, BrandDerived, BrandStatus, BrandColors, BrandFonts } from './brand-tokens'
+export type { BrandColorName, BrandFontName } from './brand-tokens'
+export type { BrandConfig, BrandTheme } from './brand/BrandConfig'
 export * from './types/attestation'
 export * from './types/auto-credential'
 export { BifoldError } from './types/error'
@@ -147,6 +162,9 @@ export { isProtocolMessage } from './utils/protocolMessage'
 export type { CacheDataFile } from './utils/fileCache'
 export { defaultMessagePickupLifecycle } from './utils/messagePickupLifecycle'
 export type { MessagePickupLifecycle } from './utils/messagePickupLifecycle'
+export { acknowledgeAfterStorage } from './utils/pickupAckAfterStore'
+export { wipeThisPhone } from './utils/wipePhone'
+export type { WipeResult, WipeStep } from './utils/wipePhone'
 export { seedTestContacts, clearTestContacts } from './utils/seedTestCredentials'
 export {
   DTG_CONTEXT,
@@ -281,6 +299,16 @@ export type {
   ChatMessageIds,
 } from './modules/chat'
 export { EnforcementCheckCard, EnforcementCheckIds } from './modules/trust-tasks'
+// The agent-connect developer switches, for the app's Developer settings and its start-up apply (backlog 2, R4). In
+// every build, store builds included, and off by default (Alberto, 2026-11-30).
+export const setAgentConnectEnabled = (enabled: boolean): void => setAgentConnectFlag(enabled)
+export { setHcpEnabled } from './modules/connected-agents/hcp/hcpFlag'
+export { isD63PairingEnabled, setD63PairingEnabled } from './modules/connected-agents/d63Flag'
+export { isOpenIdLinksEnabled, OPENID_LINKS_OFF, setOpenIdLinksEnabled } from './modules/openid/openIdLinksFlag'
+export { isRoomNameWritingOn, setRoomNameWritingEnabled } from './modules/rooms/roomNameWritingSwitch'
+// P1's rooms switch, for the Developer screen's "Agents in rooms (P1)" row and the start-up apply (backlog 3, B3-Z).
+// In every build too, off by default; it reads on only while agent connect is on.
+export const setAgentRoomsEnabled = (enabled: boolean): void => setAgentRoomsFlag(enabled)
 export {
   setupTrustTasksInbound,
   setTspCarriageEnabled,
@@ -383,6 +411,10 @@ export {
   membershipFromVerdict,
   vtaAgent,
 } from './modules/trust-tasks'
+// Read-only, for the Developer screen's VTA line under Diagnostics: the administered VTA's version and whether it
+// serves the HCP lane, as already kept. Nothing here asks the VTA anything new.
+export { administeredVtaDid } from './modules/connected-agents/ConnectedAgentsRoot'
+export { hcpServedKnown, subscribeHcpServed } from './modules/connected-agents/hcp/hcpServed'
 export { setStateCardEnabled, isStateCardEnabled, STATE_CARD_REMOTE_OFF } from './modules/sedi/holder/stateCardFlag'
 // The SEDI State roots' demo and test marks, for screens that show the "Demo" or "Test" label (Who approves, the
 // holder's state card).
@@ -597,6 +629,8 @@ export {
   ErrorBoundaryWrapper,
   ErrorModal,
   ExportWallet,
+  DeleteMyData,
+  WipePhone,
   FauxHeader,
   ImportWallet,
   HomeFooterView as HomeContentView,

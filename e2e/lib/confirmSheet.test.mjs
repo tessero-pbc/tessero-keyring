@@ -32,7 +32,7 @@ function io(screen, onTap = {}) {
   };
 }
 
-test("the sheet asks for the Keyring PIN: Confirm, the PIN typed, its Confirm, and the entry closes", async () => {
+test("the sheet asks for the Tessero Keyring PIN: Confirm, the PIN typed, its Confirm, and the entry closes", async () => {
   const s = io(SHEET, {
     ConfirmBiometric: (shown) => {
       shown.delete("ConfirmBiometric");
@@ -64,7 +64,7 @@ test("the biometric key not there: the first Confirm leaves the sheet up offerin
   assert.deepEqual(s.taps, ["ConfirmBiometric", "ConfirmBiometric", "ConfirmActionWithPIN"]);
 });
 
-test("only Cancel on the sheet (Keyring can't check the PIN here): the step fails in words, nothing is tapped", async () => {
+test("only Cancel on the sheet (Tessero Keyring can't check the PIN here): the step fails in words, nothing is tapped", async () => {
   const s = io({ CancelBiometric: {} });
   await assert.rejects(answerConfirmSheet(s, { pin: "135790" }), /offers only Cancel/);
   assert.deepEqual(s.taps, []);

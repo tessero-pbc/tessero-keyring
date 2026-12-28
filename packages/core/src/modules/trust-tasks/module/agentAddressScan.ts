@@ -5,23 +5,20 @@
  * routed as a link — a bare agent address routed as a link starts the
  * "add this phone" link, not the owner's setup.
  *
- * An agent host's page shows either the agent's address as a QR, or its
- * automatic-connection QR (`{ vta_did, callback_url }`); both are taken. One
- * request at a time; the screen that asked cancels it when it goes away.
+ * An agent host's page shows the agent's address as a QR, and that is what is
+ * taken. One request at a time; the screen that asked cancels it when it goes away.
  *
  * @module trust-tasks/module/agentAddressScan
  */
 
-import { AgentHostConnectionError, parseAgentHostQr, type AgentHostOffer } from './agentHostConnection'
-
-export type ScannedAgent = { kind: 'address'; vtaDid: string } | { kind: 'host'; offer: AgentHostOffer }
+export type ScannedAgent = { kind: 'address'; vtaDid: string }
 
 const AGENT_ADDRESS = /^did:webvh:[^\s]+:[^\s]+$/
 
 let waiting: ((scanned: ScannedAgent) => void) | undefined
 
 export const agentAddressScan = {
-  /** The next agent address or host QR the scanner reads goes to `deliver`. */
+  /** The next agent address the scanner reads goes to `deliver`. */
   request(deliver: (scanned: ScannedAgent) => void): void {
     waiting = deliver
   },
@@ -44,24 +41,12 @@ export const agentAddressScan = {
    * navigator, whose "back" is its first tab: Contacts, with no message (229).
    * The scanner must not go back again after a taken claim.
    */
-  claim(
-    value: string,
-    close?: () => void
-  ): { taken: true } | { taken: false; why: 'notAnAgent' | 'hostNotAllowed' } | undefined {
+  claim(value: string, close?: () => void): { taken: true } | { taken: false; why: 'notAnAgent' } | undefined {
     if (!waiting) return undefined
     const text = value.trim()
     let scanned: ScannedAgent | undefined
     if (AGENT_ADDRESS.test(text)) {
       scanned = { kind: 'address', vtaDid: text }
-    } else {
-      try {
-        const offer = parseAgentHostQr(text)
-        if (offer) scanned = { kind: 'host', offer }
-      } catch (error) {
-        if (error instanceof AgentHostConnectionError && error.reason === 'hostNotAllowed') {
-          return { taken: false, why: 'hostNotAllowed' }
-        }
-      }
     }
     if (!scanned) return { taken: false, why: 'notAnAgent' }
     const deliver = waiting

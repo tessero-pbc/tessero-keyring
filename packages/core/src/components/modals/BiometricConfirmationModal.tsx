@@ -4,6 +4,7 @@
  * Bottom sheet modal for VRC biometric confirmation.
  */
 
+import { brand } from '@keyring/brand'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -75,20 +76,26 @@ const BiometricConfirmationModal: React.FC = () => {
     !isHardwareSigningFlow &&
     (pendingRequest?.authMode === 'keyringPin' ||
       pendingRequest?.authMode === 'keyringPinNoBiometrics' ||
+      pendingRequest?.authMode === 'keyringPinFallback' ||
       pinAfterMissingKey)
 
   const noBiometrics = pendingRequest?.authMode === 'keyringPinNoBiometrics'
+  // The phone could not ask for its own lock: the words name no switch and no missing biometric, either of which may be
+  // wrong here.
+  const pinFallback = pendingRequest?.authMode === 'keyringPinFallback'
 
   const modalCopy = useMemo(() => {
     if (isKeyringPinMode) {
       return {
         // On a phone with no biometrics, "Biometric Unlock is off" would point at a switch that
         // cannot be turned on: the words say what the phone lacks instead.
-        securityNote: pinUnavailable
-          ? t(noBiometrics ? 'Biometry.ConfirmPinUnavailableNoBiometrics' : 'Biometry.ConfirmPinUnavailable')
-          : pinAfterMissingKey
-            ? t('Biometry.ConfirmPinAfterMissingKey')
-            : t(noBiometrics ? 'Biometry.ConfirmPinNoBiometricsNote' : 'Biometry.ConfirmPinNote'),
+        securityNote: pinFallback
+          ? t(pinUnavailable ? 'Biometry.ConfirmNobodyAsked' : 'Biometry.ConfirmPinAfterMissingKey')
+          : pinUnavailable
+            ? t(noBiometrics ? 'Biometry.ConfirmPinUnavailableNoBiometrics' : 'Biometry.ConfirmPinUnavailable')
+            : pinAfterMissingKey
+              ? t('Biometry.ConfirmPinAfterMissingKey')
+              : t(noBiometrics ? 'Biometry.ConfirmPinNoBiometricsNote' : 'Biometry.ConfirmPinNote'),
         confirmLabel: t('Biometry.ConfirmWithKeyringPIN'),
       }
     }
@@ -111,7 +118,16 @@ const BiometricConfirmationModal: React.FC = () => {
       ),
       confirmLabel: String(t('Biometry.ConfirmWithBiometrics') || 'Confirm with Biometrics'),
     }
-  }, [isHardwareSigningFlow, isKeyringPinMode, isPasscodeMode, noBiometrics, pinAfterMissingKey, pinUnavailable, t])
+  }, [
+    isHardwareSigningFlow,
+    isKeyringPinMode,
+    isPasscodeMode,
+    noBiometrics,
+    pinFallback,
+    pinAfterMissingKey,
+    pinUnavailable,
+    t,
+  ])
 
   const styles = StyleSheet.create({
     overlay: {
@@ -199,7 +215,7 @@ const BiometricConfirmationModal: React.FC = () => {
   // it, a PIN could not be told right from wrong, so the sheet says so instead.
   const openPin = useCallback(() => {
     if (!walletSecret) {
-      logger.info(`${LOG_PREFIX} confirm: the Keyring PIN cannot be checked here`)
+      logger.info(`${LOG_PREFIX} confirm: the ${brand.identity.appName} PIN cannot be checked here`)
       setPinUnavailable(true)
       return
     }
@@ -211,7 +227,7 @@ const BiometricConfirmationModal: React.FC = () => {
       // PINVerify reports false when its wrong-PIN notice is closed: the entry stays open.
       if (verified !== true) return
       setPinOpen(false)
-      logger.info(`${LOG_PREFIX} confirm: confirmed with the Keyring PIN`)
+      logger.info(`${LOG_PREFIX} confirm: confirmed with the ${brand.identity.appName} PIN`)
       onConfirm()
     },
     [logger, onConfirm]
@@ -249,7 +265,7 @@ const BiometricConfirmationModal: React.FC = () => {
         // The keychain answers "nothing here" only when the biometric copy of the
         // key is gone (it rejects on a cancel or a failed scan): no prompt was
         // shown, so closing would look like nothing happened. Offer the PIN.
-        logger.info(`${LOG_PREFIX} confirm: the biometric key is not there, offering the Keyring PIN`)
+        logger.info(`${LOG_PREFIX} confirm: the biometric key is not there, offering the ${brand.identity.appName} PIN`)
         setPinAfterMissingKey(true)
       } else {
         logger.info(`${LOG_PREFIX} confirm: the biometric key is not there and the PIN cannot be checked`)

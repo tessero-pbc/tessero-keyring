@@ -1,29 +1,40 @@
 /**
  * Mounted with the main tabs (bifold's app-global listener slot), where the
  * agent exists: runs {@link watchLinkForPush} and {@link watchPushPermission}
- * for this agent. It renders nothing, and does nothing in a build that names no
- * push gateway.
+ * for this agent. It renders nothing.
+ *
+ * With relay-native push (pushMode.ts) it runs {@link watchRelayPush} and the
+ * permission watch instead. In a build with no push path it only withdraws a
+ * token an earlier relay-native build left at the relay.
  */
-import { useStore, vtaAgent } from '@bifold/core'
+import { useStore, vtaAgent, VTA_UNLINKING_EVENT } from '@bifold/core'
 import { useAgent } from '@bifold/react-hooks'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useEffect, useRef } from 'react'
-import { AppState } from 'react-native'
+import { AppState, DeviceEventEmitter } from 'react-native'
 import { Config } from 'react-native-config'
 
 import BCLogger from '@/utils/logger'
 
 import { watchLinkForPush } from './pushAfterLink'
+import { pushGatewayUrl, pushMessaging } from './pushMessaging'
 import {
   appPushWakeDeps,
+  appRelayMarker,
+  appRelayPush,
   clearPushWake,
   linkedAgentsWithoutWake,
   notificationsAllowedNow,
   showHandleLimit,
+  stopRelayPush,
+  unregisterPhoneFromGateway,
   whenPlatformTokenArrives,
 } from './pushDefaults'
+import { pushMode } from './pushMode'
+import { watchUnlinkForUnregister } from './pushOnUnlink'
 import { watchPushPermission } from './pushPermissionWatch'
 import { enablePushWake } from './pushWake'
+import { watchRelayPush, withdrawLeftoverRelayToken } from './relayPush'
 
 /** Whether the wake channel was cleared because notifications were blocked in the phone's settings. */
 const CLEARED_FOR_DENIAL_KEY = 'keyring.push.clearedForDenial'
@@ -42,7 +53,7 @@ const PushLinkListener: React.FC = () => {
   optedIn.current = store.preferences.usePushNotifications
 
   useEffect(() => {
-    if (!agent || !Config.PUSH_GATEWAY_URL?.trim()) return
+    if (!agent || !pushGatewayUrl()) return
     return watchLinkForPush({
       source: vtaAgent,
       since: Date.now(),
@@ -55,8 +66,14 @@ const PushLinkListener: React.FC = () => {
     })
   }, [agent])
 
+  // An agent removed from this phone: the gateway forgets the handle kept for it (the agent is told in core).
   useEffect(() => {
-    if (!agent || !Config.PUSH_GATEWAY_URL?.trim()) return
+    if (!Config.PUSH_GATEWAY_URL?.trim()) return
+    return watchUnlinkForUnregister(DeviceEventEmitter, VTA_UNLINKING_EVENT, unregisterPhoneFromGateway)
+  }, [])
+
+  useEffect(() => {
+    if (!agent || !pushGatewayUrl()) return
     return watchPushPermission(
       {
         optedIn: () => optedIn.current,
@@ -74,6 +91,52 @@ const PushLinkListener: React.FC = () => {
       AppState,
       vtaAgent.subscribe
     )
+  }, [agent])
+
+  useEffect(() => {
+    if (!agent) return
+    const mode = pushMode(Config)
+    const log = (message: string, data?: Record<string, unknown>) => BCLogger.info(message, data)
+    if (mode === 'off') {
+      withdrawLeftoverRelayToken({
+        marker: appRelayMarker,
+        clear: () => appRelayPush.clear(agent),
+        stopPlatformPush: stopRelayPush,
+        log,
+      }).catch((e) => log('push relay: leftover check failed', { error: e instanceof Error ? e.message : String(e) }))
+      return
+    }
+    // Relay-native push needs a Firebase app as well (pushMessaging.ts): a pack without one has nothing to watch.
+    const source = mode === 'relay' ? pushMessaging() : undefined
+    if (!source) return
+    const stopToken = watchRelayPush(
+      {
+        optedIn: () => optedIn.current,
+        enable: () => appRelayPush.enable(agent),
+        clear: () => appRelayPush.clear(agent),
+        marker: appRelayMarker,
+        onTokenRefresh: (listener) => source.onTokenRefresh(listener),
+        log,
+      },
+      AppState
+    )
+    // Blocked in the phone's settings: withdraw. No agent link to wait for.
+    const stopPermission = watchPushPermission(
+      {
+        optedIn: () => optedIn.current,
+        linked: () => true,
+        permission: notificationsAllowedNow,
+        clearedForDenial,
+        clearWake: () => appRelayPush.clear(agent),
+        enableWake: () => appRelayPush.enable(agent),
+        log,
+      },
+      AppState
+    )
+    return () => {
+      stopToken()
+      stopPermission()
+    }
   }, [agent])
 
   return null

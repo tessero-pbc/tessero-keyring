@@ -14,10 +14,11 @@ import LimitedTextInput from '../inputs/LimitedTextInput'
 import { InfoBoxType } from '../misc/InfoBox'
 import PopupModal from '../modals/PopupModal'
 import { ThemedText } from '../texts/ThemedText'
+import { BrandColors } from '../../brand-tokens'
 
 const CARD_MARGIN = 20
 const CIRCLE_SIZE = 140
-const CIRCLE_COLOR = 'rgba(163, 73, 164, 0.18)'
+const CIRCLE_COLOR = BrandColors.tint
 const ICON_SIZE = 72
 
 type ErrorState = {

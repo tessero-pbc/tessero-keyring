@@ -1,8 +1,8 @@
-# Keyring push gateway: handover
+# Tessero Keyring push gateway: handover
 
-This document is for a backend engineer who will run Keyring's push wake-up
+This document is for a backend engineer who will run Tessero Keyring's push wake-up
 gateway, and the mediator it receives wake-ups through, on a server. It assumes you know Linux, Docker and DNS. It assumes no
-background in Keyring or in the identity technology it uses: §1 defines every
+background in Tessero Keyring or in the identity technology it uses: §1 defines every
 term. It is self-contained, so you can read it without the repository.
 Secrets are not in it; each one says where it comes from.
 
@@ -47,7 +47,7 @@ Secrets are not in it; each one says where it comes from.
 >   agent's wake went through the bundled mediator to the gateway and on to
 >   Apple:
 >   - with the app in the background, the banner "Something is waiting for you
->     in Keyring." showed 6.5 s after the request. Do Not Disturb had hidden
+>     in Tessero Keyring." showed 6.5 s after the request. Do Not Disturb had hidden
 >     it until it was turned off;
 >   - with the app force-quit, the banner showed 11.4 s after the request;
 >   - tapping the banner opens the app, but not yet on the waiting request.
@@ -93,11 +93,11 @@ Secrets are not in it; each one says where it comes from.
 
 ## 1. What the gateway is, and the terms used here
 
-Keyring is a wallet app for phones. Each person using it has an **agent**: a
+Tessero Keyring is a wallet app for phones. Each person using it has an **agent**: a
 server-side service that acts for them. Sometimes the agent needs the person,
 for example to approve a request. If the app is closed, the agent can't reach
 it. The gateway solves that one problem: it is a **doorbell**. The agent rings
-it, the phone shows a notification, and the person opens Keyring, which then
+it, the phone shows a notification, and the person opens Tessero Keyring, which then
 fetches the actual request from the agent directly.
 
 ```
@@ -111,7 +111,7 @@ fetches the actual request from the agent directly.
   └────────┘                  └──────────┘       └──────────────┘ └─────────┘ thing is └───┬───┘
                                                   (this package: both boxes)  waiting"    │
        ▲                                                                        │
-       └──────────── the phone opens Keyring and fetches the real request ──────┘
+       └──────────── the phone opens Tessero Keyring and fetches the real request ──────┘
                          directly from its agent, over its own encrypted channel
 ```
 
@@ -134,18 +134,18 @@ fetches the actual request from the agent directly.
 ### What it holds, sends and does
 
 **It holds:**
-- Keyring's Apple (APNs) and Google (FCM) push credentials;
+- Tessero Keyring's Apple (APNs) and Google (FCM) push credentials;
 - the phones' push tokens, each behind a handle.
 
-**It sends** a push with **no content**. Apple and Google see that a Keyring
+**It sends** a push with **no content**. Apple and Google see that a Tessero Keyring
 push went to a phone at a certain time, and nothing else. The phone shows one
-fixed line from its own strings ("Something is waiting for you in Keyring."),
+fixed line from its own strings ("Something is waiting for you in Tessero Keyring."),
 then gets the actual request from its agent.
 
 **It doesn't:**
 - carry messages;
 - hold user data beyond push tokens;
-- replace Keyring's mailbox, the mediator the app itself uses.
+- replace Tessero Keyring's mailbox, the mediator the app itself uses.
 
 **Who may use it.** The three Trust Tasks, in order:
 1. **`push/register`**: a phone registers itself over HTTPS, anonymously and
@@ -196,7 +196,7 @@ they change which values go into `.env` and who runs §8.
 
 | Decision | What it means | Recommendation |
 | --- | --- | --- |
-| **Which VTA issues the gateway's identity** | An admin of that VTA runs §8 step 2 | The VTA service that hosts Keyring's agents in production. Its admin runs step 2 (the project lead, or that service's operator), so you don't need to run a VTA yourself |
+| **Which VTA issues the gateway's identity** | An admin of that VTA runs §8 step 2 | The VTA service that hosts Tessero Keyring's agents in production. Its admin runs step 2 (the project lead, or that service's operator), so you don't need to run a VTA yourself |
 | **Which DID host (`WEBVH_SERVER`)** | Where the gateway's `did:webvh` document is published. Anyone resolving the gateway's DID fetches it from there | The DID host that VTA already publishes its own DIDs on |
 | **Whether the production agents' mediator relays** | A wake-up leaves the agent's own mediator as a relay to the bundled one, and the gateway's reply comes back the same way. Remote agents need **no account** on the bundled mediator, but their own mediator must have the settings listed below | Nothing for you to set. Measured on 2026-09-30: the VTI lab's mediator and the OpenVTC hosted service's mediator both do this. Another service's mediator is checked once it is known |
 | **Which agents it serves (`GATEWAY_ALLOWED_CONTROLLERS`, `GATEWAY_ALLOWED_CONTROLLER_HOSTS`)** | An exact list of agent DIDs, the DID hosts the agents live on, or `*` for any agent. More below | We recommend the **DID hosts** for production (for example `dids.example.org` or `*.example.org`): the hosts are closed, so only agents the operators create can be on them. To be confirmed with the project lead |
@@ -207,10 +207,10 @@ registration is refused.
 | Option | What it means | Limits |
 | --- | --- | --- |
 | **An exact list** of agent DIDs | Only those agents' phones can register or be woken. No wildcards or patterns, by upstream's design | Every new person's agent means a configuration change and a restart |
-| **DID hosts** (`GATEWAY_ALLOWED_CONTROLLER_HOSTS`, Keyring's patch 0002) | Any `did:webvh` or `did:web` agent whose DID is published on a listed host: an exact host, or `*.` plus a domain for its subdomains (never the domain itself). Works next to the exact list | Safe only while the host is closed: if anyone could publish a DID there, this is as open as `*`. Agents with other DID methods (`did:key`, `did:peer`) still need the exact list. Cannot be combined with `*` |
+| **DID hosts** (`GATEWAY_ALLOWED_CONTROLLER_HOSTS`, Tessero Keyring's patch 0002) | Any `did:webvh` or `did:web` agent whose DID is published on a listed host: an exact host, or `*.` plus a domain for its subdomains (never the domain itself). Works next to the exact list | Safe only while the host is closed: if anyone could publish a DID there, this is as open as `*`. Agents with other DID methods (`did:key`, `did:peer`) still need the exact list. Cannot be combined with `*` |
 | **`*` (open mode)** | Any agent may register phones | The gateway logs a warning at startup. The bounds still hold: at most 4096 live handles per agent, a handle no agent provisions is dropped after 1 hour, and per-sender and per-handle budgets apply |
 
-Why we recommend the DID hosts: each Keyring user has their own agent, so an
+Why we recommend the DID hosts: each Tessero Keyring user has their own agent, so an
 exact list would need a change and a restart for every new user. The agents'
 DID hosts are closed (nobody can publish a DID there except through the
 operators), and an agent's host is part of its DID and is where its document
@@ -265,13 +265,13 @@ come from its default for strangers (§7). Narrowing it further cuts them off.
 ## 4. Getting the package and the image
 
 **The package** is the folder `deploy/keyring-messaging/` in the public
-repository `berkmancenter/keyring-wallet`. It isn't on `main` yet: it lives on
+repository `tessero-pbc/openvti-keyring`. It isn't on `main` yet: it lives on
 the branch `deploy/push-gateway-test` (draft pull request #241). Either clone
 that branch, which needs no GitHub access rights:
 
 ```sh
-git clone -b deploy/push-gateway-test https://github.com/berkmancenter/keyring-wallet.git
-cd keyring-wallet/deploy/keyring-messaging
+git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-keyring.git
+cd openvti-keyring/deploy/keyring-messaging
 ```
 
 or ask the project lead for a tarball of the folder. It contains:
@@ -282,7 +282,7 @@ or ask the project lead for a tarball of the folder. It contains:
 | `Caddyfile` | The HTTPS proxy's one site |
 | `.env.example` | The settings template (§6) |
 | `gateway/Dockerfile`, `gateway/entrypoint.sh` | Builds the gateway from upstream source at a pinned commit, with our patch |
-| `gateway/patches/0001-…visible-alert…patch` | Our one patch (below) |
+| `gateway/patches/0001-…visible-alert…patch` | Our patches (below) |
 | `mediator/Dockerfile` | Builds the mediator from upstream source at a pinned commit |
 | `mediator/mediator.toml` | The mediator's settings (§7) |
 | `mediator/setup-identity.sh`, `mediator/mediator-build.toml` | Create the mediator's own identity (§8) |
@@ -291,7 +291,7 @@ or ask the project lead for a tarball of the folder. It contains:
 
 **The image.** The gateway is OpenVTC's
 [`vti-push-gateway`](https://github.com/OpenVTC/vti-push-gateway), pinned at
-commit **`e542a9d77a7369f4f3da01d573107ea155c80691`**, plus two patches of ours.
+commit **`e542a9d77a7369f4f3da01d573107ea155c80691`**, plus six patches of ours (`gateway/patches/`).
 Upstream publishes no image, so there are two ways to get one:
 
 | Way | How |
@@ -303,7 +303,7 @@ To load a CI build (`gh` is GitHub's CLI, logged in with `gh auth login`; pick
 `amd64` for most servers):
 
 ```sh
-gh run download <run-id> -R berkmancenter/keyring-wallet -n vti-push-gateway-image-amd64
+gh run download <run-id> -R tessero-pbc/openvti-keyring -n vti-push-gateway-image-amd64
 docker load -i vti-push-gateway.tar
 docker image ls keyring-messaging/vti-push-gateway
 ```
@@ -400,8 +400,8 @@ Expected: this server's public IP, twice.
 **4. Get the package** (§4) into `/opt`:
 
 ```sh
-sudo git clone -b deploy/push-gateway-test https://github.com/berkmancenter/keyring-wallet.git /opt/keyring-wallet
-sudo ln -s /opt/keyring-wallet/deploy/keyring-messaging /opt/keyring-messaging
+sudo git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-keyring.git /opt/openvti-keyring
+sudo ln -s /opt/openvti-keyring/deploy/keyring-messaging /opt/keyring-messaging
 cd /opt/keyring-messaging && ls
 ```
 
@@ -537,7 +537,7 @@ GATEWAY_COMMIT=e542a9d77a7369f4f3da01d573107ea155c80691
 # The image's tag: the commit plus the patch set (-pN). Our patches change the
 # image without changing the commit, so the tag has to tell the images apart.
 # Change it only as part of an update the project gives you (§12).
-GATEWAY_IMAGE_TAG=e542a9d77a7369f4f3da01d573107ea155c80691-p4
+GATEWAY_IMAGE_TAG=e542a9d77a7369f4f3da01d573107ea155c80691-p6
 
 # Which agents the gateway serves: exact DIDs separated by commas or spaces,
 # or * for any agent (§3). Unset or empty (and no hosts below) = every phone
@@ -563,7 +563,7 @@ GATEWAY_APNS_TEAM_ID=<TEAMID>
 # The app bundle IDs registrations may name, comma-separated. A registration
 # naming any other is refused. The test app only, until the production test
 # passes; then add the release app (§10).
-GATEWAY_APNS_TOPICS=asml.bkc.harvard.wallet.pushtest
+GATEWAY_APNS_TOPICS=network.tessero.openvti.keyring.pushtest
 
 # Google: the service-account key file. Blank = FCM off.
 GATEWAY_FCM_SERVICE_ACCOUNT_FILE=/run/secrets/gateway/fcm-service-account.json
@@ -572,7 +572,11 @@ GATEWAY_FCM_SERVICE_ACCOUNT_FILE=/run/secrets/gateway/fcm-service-account.json
 # shown by the phone's system as a notification, using the app's own string
 # for this key, in the phone's language. Background wakes stay silent.
 # Blank = every wake silent (upstream behaviour).
-GATEWAY_ALERT_LOC_KEY=KEYRING_WAKE
+# The app now also defines the neutral KEYRING_WAKE. Keep TESSERO_KEYRING_WAKE
+# until testers' phones run a store build that defines KEYRING_WAKE (an app
+# without the key shows the raw key, or no text, as the notification); moving
+# the gateway is a separate decision.
+GATEWAY_ALERT_LOC_KEY=TESSERO_KEYRING_WAKE
 GATEWAY_ALERT_TITLE_LOC_KEY=
 # Repeated wakes replace each other on the phone instead of stacking up.
 GATEWAY_ALERT_COLLAPSE_ID=keyring-wake
@@ -982,7 +986,7 @@ file from the machine where you ran steps 1–3, if that wasn't the server.
 | --- | --- |
 | `data/gateway/gateway-store.json` | The handle registry, with raw push tokens in clear text. Copy it with its 0600 mode, encrypt the backup, and restrict who can read it |
 | `secrets/` | The APNs key, the FCM key, the gateway identity, and in `secrets/mediator/` the mediator's keys and admin identity |
-| `data/redis/` | Optional. Messages waiting for the gateway, and sessions. Losing it loses only wake-ups in flight at that moment |
+| `data/redis/` | Optional. Messages waiting for the gateway, and sessions. Losing it loses only wake-ups in flight at that moment. If you keep a backup, keep none longer than 7 days (the queue lifetime, `message_expiry_seconds = 604800` in `mediator/mediator.toml`): a backup still holds mail the mediator has since deleted. This mediator holds no phone's mail (README), so it is the lowest-risk store here; the wallet mailbox's retention and Redis erasure settings are in `mailbox/README.md` and `PRIVACY-OPERATIONS.md` |
 | `.env` | The configuration: no secret values, but needed to restore |
 | `data/caddy/` | Optional. Certificates are re-issued, but keeping them avoids Let's Encrypt rate limits |
 
@@ -991,7 +995,7 @@ with the modes from §5, and `secrets/mediator/` owned by 10002. Then load the i
 
 Losing the store is survivable but disruptive. Every phone's handle is gone,
 so wakes stop until each phone turns notifications off and on again in
-Keyring. Losing the gateway's identity file means a new identity (§8). Agents then
+Tessero Keyring. Losing the gateway's identity file means a new identity (§8). Agents then
 refuse to wake the new DID, so every phone has to register again too. Losing
 the mediator's keys means a new mediator DID, and so a new gateway identity as
 well.
@@ -1038,7 +1042,7 @@ well.
      ones you were sent);
    - `FCM (Firebase Cloud Messaging) sender enabled`;
    - `visible alert mode: interactive wakes are shown as notifications`, with
-     `loc_key=KEYRING_WAKE`;
+     `loc_key=TESSERO_KEYRING_WAKE`;
    - `APNs topic allow-list`, naming the test app;
    - `controller allowlist` with `controllers=N listed` (and
      `, hosts …` when DID hosts are set), or the open-mode warning if `*`
@@ -1069,7 +1073,7 @@ well.
    it relayed a stranger's message: stop, and tell us.
 4. Send us the gateway's URL, the gateway's DID and the mediator's DID. **The production test**, which we
    run with you:
-   - We build Keyring's push-test app with `https://<host>` as its gateway, and
+   - We build Tessero Keyring's push-test app with `https://<host>` as its gateway, and
      install it on a test iPhone and a test Android phone.
    - Each phone links to our test agent (its DID is in your allowlist) and
      turns notifications on. `gateway_register_total` and
@@ -1081,11 +1085,11 @@ well.
 5. After the test passes, add the release app's bundle ID to the topics and
    restart:
    ```sh
-   # in .env: GATEWAY_APNS_TOPICS=asml.bkc.harvard.wallet.pushtest,asml.bkc.harvard.wallet
+   # in .env: GATEWAY_APNS_TOPICS=network.tessero.openvti.keyring.pushtest,network.tessero.openvti.keyring
    sudo docker compose up -d gateway
    ```
    If you chose an exact allowlist, keep adding agents' DIDs as the project
-   sends them (agents on a listed DID host need nothing). Keyring then ships a release pointing at this URL; when is the
+   sends them (agents on a listed DID host need nothing). Tessero Keyring then ships a release pointing at this URL; when is the
    project's call. Push goes live for users only then.
 
 **You're done when** the production test passes on both phones and the release
@@ -1158,7 +1162,7 @@ else is a `WARN` or `ERROR` line while the gateway keeps running.
 | `rate limit exceeded; refusing the request` | More registrations than `GATEWAY_HTTP_PER_SEC`/`_BURST` allow | Raise them in `.env` |
 | `refusing push/* document`, with a reason | An agent's `push/provision` or `push/wake` failed a check: its signature, the addressee, a replay, or not being allowed | One-offs are expected. A steady stream from one agent means that agent and the gateway disagree, often after an update (§12). Tell us, with the time |
 | Caddy log: certificate errors, `NXDOMAIN`, or `timeout during connect` | DNS doesn't point here yet, or port 80 is closed | Fix DNS or the firewall. Caddy retries by itself |
-| A phone shows nothing, but the wake shows `delivered` | Notifications are off for Keyring on the phone, or the app was open (by design, nothing shows then) | Check the phone's notification settings for Keyring |
+| A phone shows nothing, but the wake shows `delivered` | Notifications are off for Tessero Keyring on the phone, or the app was open (by design, nothing shows then) | Check the phone's notification settings for Tessero Keyring |
 
 If you're stuck, send the project lead the component (`gateway` or `caddy`),
 the UTC time window, and the relevant log lines. Log lines contain DIDs and
@@ -1276,10 +1280,22 @@ The project decides when, and sends you the steps for that mediator.
 - **The agents' mediator must relay.** The production agents' mediator needs
   the settings in §3's table. The project checks its configuration once it is
   known.
-- **No unregister.** A removed phone's handle and token stay in the store. They
-  can't be used once no agent wakes them, but they are still stored tokens.
+- **Unregister and retention.** Our patch 0005 adds `push/unregister`: the
+  phone sends its handle and token and the gateway removes the handle (the
+  agent's controller proof also works). Where the app does not call it
+  (an older app, or a failed call), a removed phone's handle and token stay in
+  the store. Patch 0006
+  adds `GATEWAY_IDLE_TTL_SECS`: a handle with no sign of life (issue,
+  provision, delivered wake) for that long is dropped, provisioned or not.
+  `.env.example` sets 30 days, the period the app's Privacy Notice states, and
+  the app registers again when next launched. Blank or 0 turns it off, and then a
+  provisioned handle never expires. The sweep runs every 60 s. **What remains:**
+  the tokens are still in clear text in the gateway's 0600 store file (protect
+  the volume and backups like credentials), and the gateway, Apple and Google
+  still see when a wake goes out. The wire format is in
+  `gateway/patches/README.md`.
 - **Disabling or wiping a device at the agent doesn't clear its wake channel**
-  (tracked as VTI-Q37). Only the phone clearing its own channel does. Keyring's
+  (tracked as VTI-Q37). Only the phone clearing its own channel does. Tessero Keyring's
   app clears it when it unlinks; a phone that is lost can't.
 - **Timing is visible.** The gateway, Apple and Google see *when* a wake goes
   out, and that correlates with the agent's activity. The content is never

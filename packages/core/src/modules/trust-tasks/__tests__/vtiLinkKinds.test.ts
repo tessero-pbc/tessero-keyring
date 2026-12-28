@@ -29,9 +29,9 @@ const oobInvitation = Buffer.from(
 
 const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   [
-    'agent host QR (JSON with a callback)',
+    'an old agent host QR (JSON with a callback): no longer ours',
     '{"vta_did":"did:webvh:Qm:a","callback_url":"https://h.example/cb"}',
-    'agentHost',
+    undefined,
   ],
   [
     'trigger link (a community sign-in)',
@@ -45,7 +45,7 @@ const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   ],
   ['approvals link', APPROVALS_LINK, 'approvals'],
   ['enrolment offer', encodeEnrolmentLink(offer), 'enrolment'],
-  ['invitation', 'keyring://vti/invitation?c=abc', 'invitation'],
+  ['invitation', 'tessero://vti/invitation?c=abc', 'invitation'],
   [
     'invitation offer (OID4VCI, DID issuer)',
     `openid-credential-offer://?credential_offer=${credentialOffer}`,
@@ -71,7 +71,7 @@ const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   ['garbage', 'not a link at all', undefined],
   ['empty', '', undefined],
   // The one row that is the SEDI demo's: claimed by its prefix before every other rule.
-  ['keyring://guardian-card', 'keyring://guardian-card?u=https%3A%2F%2Foffice.example%2Fcard', 'guardianCard'],
+  ['tessero://guardian-card', 'tessero://guardian-card?u=https%3A%2F%2Foffice.example%2Fcard', 'guardianCard'],
 ]
 
 describe('the kind of each link', () => {

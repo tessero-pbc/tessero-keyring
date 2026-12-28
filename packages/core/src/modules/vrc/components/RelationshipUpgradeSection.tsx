@@ -27,6 +27,7 @@ import {
   type RelationshipUpgradeResult,
 } from '../../trust-tasks/ceremony'
 import { getConnectedWitnessConnectionId } from '../vrc-manager'
+import { BrandColors } from '../../../brand-tokens'
 
 export interface RelationshipUpgradeSectionProps {
   /** The relationship's connection, or null while there is none on this phone: then nothing can be asked. */
@@ -71,7 +72,7 @@ const Tile: React.FC<TileProps> = ({ label, icon, onPress, disabled, primary, te
         minHeight: 68,
         borderRadius: 14,
         borderWidth: filled ? 0 : 1,
-        borderColor: '#E3DEE3',
+        borderColor: BrandColors.line,
         backgroundColor: filled ? ColorPalette.brand.primary : ColorPalette.grayscale.white,
         alignItems: 'center',
         justifyContent: 'center',

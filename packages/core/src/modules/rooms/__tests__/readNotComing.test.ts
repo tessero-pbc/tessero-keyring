@@ -16,7 +16,9 @@ const byHost = (hostCode: string, reason: string) =>
 const hostServes = (asked: string, served: string[]) =>
   byHost(
     'unsupportedVersion',
-    `unsupported version: ${SPEC}rooms/records/list/${asked} — this VTC serves ${served.map((v) => `${SPEC}rooms/records/list/${v}`).join(', ')}`
+    `unsupported version: ${SPEC}rooms/records/list/${asked} — this VTC serves ${served
+      .map((v) => `${SPEC}rooms/records/list/${v}`)
+      .join(', ')}`
   )
 // The agent's own refusal of what Keyring asked, with the framework's details.
 const byAgent = (asked: string, served: string[]) =>
@@ -55,11 +57,11 @@ const hostDetails = (asked: string, served: string[]) =>
   })
 
 describe('who needs the update, where the refusal says it in details that mean it', () => {
-  test('the agent serves only older versions than Keyring asked for: the agent', () => {
+  test('the agent serves only older versions than Tessero Keyring asked for: the agent', () => {
     expect(readNotComing(byAgent('0.6', ['0.4', '0.5']))).toBe('agentNeedsUpdate')
   })
 
-  test('the agent serves only newer versions than Keyring asked for: Keyring', () => {
+  test('the agent serves only newer versions than Tessero Keyring asked for: Tessero Keyring', () => {
     expect(readNotComing(byAgent('0.6', ['0.7']))).toBe('appNeedsUpdate')
   })
 

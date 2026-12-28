@@ -1,6 +1,6 @@
 import BulletPointWithText from '@/components/BulletPointWithText'
 import SetupCard, { ICON_SIZE, ICON_FILL } from '@/components/SetupCard'
-import { useTheme, testIdWithKey, ThemedText, Button, ButtonType } from '@bifold/core'
+import { BrandColors, useTheme, testIdWithKey, ThemedText, Button, ButtonType } from '@bifold/core'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -39,8 +39,8 @@ const PINExplainer: React.FC<PINExplainerProps> = ({ continueCreatePIN }) => {
         {t('PINCreate.Explainer.PrimaryHeading')}
       </ThemedText>
       <View style={{ marginTop: Spacing.sm }}>
-        <BulletPointWithText translationKey={'PINCreate.Explainer.Bullet1'} iconColor="#A349A4" />
-        <BulletPointWithText translationKey={'PINCreate.Explainer.Bullet2'} iconColor="#A349A4" />
+        <BulletPointWithText translationKey={'PINCreate.Explainer.Bullet1'} iconColor={BrandColors.primary} />
+        <BulletPointWithText translationKey={'PINCreate.Explainer.Bullet2'} iconColor={BrandColors.primary} />
       </View>
     </SetupCard>
   )
