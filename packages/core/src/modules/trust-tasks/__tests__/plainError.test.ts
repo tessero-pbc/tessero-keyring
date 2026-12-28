@@ -133,3 +133,32 @@ describe('what a community said about a join request', () => {
     ).toBe('Errors.NoAnswer')
   })
 })
+
+describe('the message service socket not opening', () => {
+  const said = (rest: string) => plainError(new Error(`[TrustTasks:VtiMediatorTransport] ${rest}`))
+
+  it.each([401, 403])('refused with HTTP %s: said as a refusal, not the agent, and not worth retrying', (status) => {
+    expect(said(`socket failed to open: the service answered HTTP ${status}`)).toMatchObject({
+      line: 'Errors.MessageServiceRefused',
+      retry: false,
+    })
+  })
+
+  it.each([
+    'socket failed to open',
+    'socket failed to open: network connection lost',
+    'socket failed to open: the service answered HTTP 503',
+    'socket closed during handshake (1006)',
+    'socket did not open after 8000 ms',
+  ])('"%s": could not connect, worth trying again', (text) => {
+    expect(said(text)).toMatchObject({ line: 'Errors.MessageServiceUnreachable', retry: true })
+  })
+
+  it('has its words in every language', () => {
+    for (const lang of ['en', 'fr', 'pt-br']) {
+      const words = require(`../../../localization/${lang}/${lang}.json`)
+      expect(words.Errors.MessageServiceRefused).toBeTruthy()
+      expect(words.Errors.MessageServiceUnreachable).toBeTruthy()
+    }
+  })
+})

@@ -2534,6 +2534,8 @@
     "NotAllowed": "Seu agente não permitiu isso. Pergunte ao administrador dele se este telefone ainda tem acesso.",
     "NoDidHost": "Seu agente não tem onde publicar uma nova identidade. Peça ao administrador dele para registrar um host de DID, depois tente de novo.",
     "Unreachable": "Nada respondeu nesse endereço. Verifique sua conexão e tente de novo.",
+    "MessageServiceRefused": "O serviço de mensagens recusou a conexão deste aplicativo. Avise quem administra seu agente e envie os detalhes abaixo. Tentar de novo não vai adiantar até que essa pessoa mude isso.",
+    "MessageServiceUnreachable": "Não foi possível conectar ao serviço de mensagens. Verifique se este telefone está online e tente de novo. Se continuar, avise quem administra seu agente e envie os detalhes abaixo.",
     "Unknown": "Não funcionou, e o aplicativo não sabe por quê. Tente de novo; se continuar, envie os detalhes abaixo.",
     "DirectoryUnreadable": "Não foi possível ler os termos do diretório desta comunidade, então o {{appName}} não vai enviar seu pedido. Tente mais tarde ou fale com a comunidade.",
     "DirectoryNotShown": "O {{appName}} ainda não mostrou os termos atuais do diretório desta comunidade. Leia-os e envie seu pedido de novo.",

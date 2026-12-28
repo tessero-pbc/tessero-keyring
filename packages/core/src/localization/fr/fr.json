@@ -2621,6 +2621,8 @@
     "NotAllowed": "Votre agent n'a pas autorisé cette action. Demandez à son administrateur si ce téléphone a toujours accès.",
     "NoDidHost": "Votre agent n'a aucun endroit où publier une nouvelle identité. Demandez à son administrateur d'y enregistrer un hébergeur de DID, puis réessayez.",
     "Unreachable": "Rien n'a répondu à cette adresse. Vérifiez votre connexion, puis réessayez.",
+    "MessageServiceRefused": "Le service de messagerie a refusé la connexion de cette application. Prévenez la personne qui gère votre agent et envoyez-lui les détails ci-dessous. Réessayer ne servira à rien tant qu’elle n’aura rien changé.",
+    "MessageServiceUnreachable": "Impossible de se connecter au service de messagerie. Vérifiez que ce téléphone est en ligne, puis réessayez. Si cela persiste, prévenez la personne qui gère votre agent et envoyez-lui les détails ci-dessous.",
     "Unknown": "Cela n'a pas fonctionné et l'application ne sait pas pourquoi. Réessayez ; si cela persiste, envoyez-nous les détails ci-dessous.",
     "DirectoryUnreadable": "Les conditions de l’annuaire de cette communauté n’ont pas pu être lues, donc {{appName}} n’enverra pas votre demande. Réessayez plus tard, ou contactez la communauté.",
     "DirectoryNotShown": "{{appName}} ne vous a pas encore montré les conditions actuelles de l’annuaire de cette communauté. Lisez-les, puis renvoyez votre demande.",

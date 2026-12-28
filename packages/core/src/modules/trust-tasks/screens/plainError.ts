@@ -21,6 +21,7 @@
  */
 
 import { busyLine, isBusyRefusal } from '../module/refusalRetry'
+import { messageSocketFailure } from '../module/socketFailure'
 
 export interface PlainError {
   /** The i18n key of the sentence to show. */
@@ -114,6 +115,10 @@ export function plainError(error: unknown): PlainError {
   if ((error instanceof Error && error.name === 'VtiSentNoAnswer') || SENT_NO_ANSWER.test(bare)) {
     return { line: 'Errors.SentNoAnswer', detail, retry: false }
   }
+  // Before the word rules below: the message service's socket not opening is not the agent saying anything.
+  const socket = messageSocketFailure(bare)
+  if (socket === 'refused') return { line: 'Errors.MessageServiceRefused', detail, retry: false }
+  if (socket === 'unreachable') return { line: 'Errors.MessageServiceUnreachable', detail, retry: true }
   if (NOT_ALLOWED.test(bare)) return { line: 'Errors.NotAllowed', detail, retry: false }
   if (NO_DID_HOST.test(bare)) return { line: 'Errors.NoDidHost', detail, retry: false }
   if (BUSY.test(bare)) return { line: 'Errors.AgentBusy', detail, retry: true }
