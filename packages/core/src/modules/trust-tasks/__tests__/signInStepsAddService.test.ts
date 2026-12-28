@@ -245,7 +245,7 @@ describe('a sign-in service this phone has not met', () => {
     expect(mockEnsure.mock.calls[0][1]).toMatchObject({
       did: MINTED,
       contextId: 'ctx-1',
-      label: `Tessero Keyring sign-in service · ${SERVICE}`,
+      label: `Keyring sign-in service · ${SERVICE}`,
     })
     expect(found).toEqual([expect.objectContaining({ did: MINTED, entryId: 'entry-new', addedApp: true })])
     expect(await steps.community(SERVICE)).toMatchObject({ member: true })
