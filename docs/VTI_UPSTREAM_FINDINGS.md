@@ -2578,7 +2578,7 @@ file store.
 
 | Version | Date | Change |
 | --- | --- | --- |
-| (docs/camp-nine) | 2026-12-23 | **VTI-Q103** (new, from agent_access_subtask, the changes Brendan and Alberto agreed on 2026-12-22): approving less than an HCP grant request asked for. Read at VTI main `7dc6564ff`. |
+| (docs/camp-nine) | 2026-12-23 | **VTI-Q103** (new, from agent_access_subtask, the changes agreed on 2026-12-22): approving less than an HCP grant request asked for. Read at VTI main `7dc6564ff`. |
 | (docs/plans-delegated-access-and-web-space) | 2026-12-15 | **VTI-Q55** to **VTI-Q59** (new, from agent_access_subtask and web_space_subtask): revoking derived entries, only-phone recovery, a one-use HCP grant, directives, rules and audit checks served, and a VTA-issued web space capability. Read at `dtgwg-vti-spec` `416899c` and `external/hcp-spec` `b790561`. |
 | (docs/plans-delegated-access-and-web-space) | 2026-12-15 | **VTI-Q64** (new, from web_space_subtask): a per-request status check or a 60-second revocation list in the W3C CCG PWS draft, addressed to the draft's editors. Read at `w3c-ccg/portable-web-spaces-spec` `f5239966c22d`. |
 | (docs/plans-delegated-access-and-web-space) | 2026-12-15 | **VTI-Q60** to **VTI-Q63** and **VTI-Q65** (new, from agent_access_subtask): a tool's `model-inferred` write under a grant, and the extension contracts X-1 to X-4; **VTI-Q57** extended with a structured recipient. Read at upstream `OpenVTC/verifiable-trust-infrastructure` main `7dc6564ff`. |

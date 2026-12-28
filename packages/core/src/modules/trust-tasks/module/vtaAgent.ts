@@ -48,6 +48,7 @@ import {
 } from './trustedApprovers'
 import { isUnsupportedVersionRefusal } from './taskVersions'
 import { VtiRefusal, vtiAgent } from './vtiAgent'
+import { collectionClaims } from './vtiCollectionClaims'
 import {
   ManagerKeyUnresolved,
   SwapDoneSignInFailed,
@@ -1714,6 +1715,7 @@ export class VtaAgentController {
       await this.unlinkOther(agent, vtaDid)
       gone = !this.state.agents?.some((a) => a.vtaDid === vtaDid)
     } finally {
+      collectionClaims.agentBack(vtaDid)
       this.markUnlinkingOther(vtaDid, gone ? undefined : 'failed')
       DeviceEventEmitter.emit(VTA_UNLINK_OVER_EVENT, pair)
     }
@@ -1742,6 +1744,13 @@ export class VtaAgentController {
     await Promise.race([
       (async () => {
         await client.connect()
+        // Its identities' collection claims released first, once their connections close, so the agent collects for
+        // them again (VTI-NTF-084): this phone stops listening as them.
+        const releases = (client as Partial<Pick<VtaClient, 'collectionRelease'>>).collectionRelease?.bind(client)
+        await collectionClaims.releaseAgent(
+          vtaDid,
+          releases && ((target) => releases({ contextId: target.contextId, identifier: target.did }))
+        )
         await tellAgentLeaving(client)
       })().catch(() => undefined),
       deadline,
@@ -1887,6 +1896,7 @@ export class VtaAgentController {
     try {
       await this.unlinkCurrent(agent, vtaDid)
     } finally {
+      if (vtaDid) collectionClaims.agentBack(vtaDid)
       this.set({ unlinking: false })
       DeviceEventEmitter.emit(VTA_UNLINK_OVER_EVENT, pair)
     }
@@ -1894,6 +1904,7 @@ export class VtaAgentController {
 
   private async unlinkCurrent(agent: Agent, vtaDid: string | undefined): Promise<void> {
     this.cancelResumeRetry()
+    if (vtaDid) await this.releaseCollectionClaims(vtaDid)
     await this.tellAgentBeforeUnlink()
     this.attemptToken++
     this.offer = undefined
@@ -1926,6 +1937,26 @@ export class VtaAgentController {
     // Another linked agent is now current (the store's oldest): it comes up.
     await this.takeUpCurrent(agent, { not: vtaDid })
     if (this.state.link.kind === 'notLinked') vtiAgent.clearFailure()
+  }
+
+  /**
+   * Before the agent is told and its session ends: the collection claims this phone holds for the agent's identities
+   * are released, each once its connections have closed (VTI-NTF-084), so the agent collects for them again; this phone
+   * no longer listens as them. Each release waits at most `RELEASE_WAIT_MS`. Offline, they are only forgotten here and
+   * end at their ends. Never throws.
+   */
+  private async releaseCollectionClaims(vtaDid: string): Promise<void> {
+    const link = this.state.link
+    const client = this.current?.vtaDid === vtaDid ? this.current.client : undefined
+    const online = link.kind === 'linked' && link.vtaDid === vtaDid && link.connection.kind === 'online'
+    await collectionClaims
+      .releaseAgent(
+        vtaDid,
+        online && client
+          ? (target) => client.collectionRelease({ contextId: target.contextId, identifier: target.did })
+          : undefined
+      )
+      .catch(() => undefined)
   }
 
   /**
@@ -4177,7 +4208,11 @@ export class VtaAgentController {
     id: string,
     decision: 'approve' | 'deny',
     reason?: string,
-    options?: { skipHook?: boolean }
+    options?: {
+      skipHook?: boolean
+      /** The phone prompt's title for the owner check, in the person's language; `APPROVE_REASON` when left out. */
+      ownerPrompt?: string
+    }
   ): Promise<void> {
     const client = this.current?.client
     const approval = this.state.approvals.find((a) => a.id === id)
@@ -4194,7 +4229,7 @@ export class VtaAgentController {
     // passcode first (Alberto's iPhone, 10-06: Approve asked for nothing).
     // Declining grants nothing and stays one tap. Not confirmed: nothing is
     // sent, and the request still waits — it did not fail.
-    if (decision === 'approve') await this.confirmOwner(APPROVE_REASON)
+    if (decision === 'approve') await this.confirmOwner(options?.ownerPrompt ?? APPROVE_REASON)
     // A module that keeps its own record of what it approves (HCP) is asked before the approval and told after it.
     // A caller that writes the record itself (the scan) passes `skipHook`.
     const hook = decision === 'approve' && !options?.skipHook ? this.decideHooks.get(approval.taskType) : undefined
