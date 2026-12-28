@@ -11,7 +11,6 @@ import { agentSignInSteps, signInCommunityOf, type PersonaSignInIdentity } from 
 const SERVICE = 'did:webvh:QmSvc:login.example.org'
 const AGENT = 'did:webvh:QmA:dids.example:agent-a'
 const PERSONA = { vtaDid: AGENT, did: 'did:webvh:QmP:host:persona-1', contextId: 'ctx-1', label: 'Alberto' }
-const OTHER_AGENT_DID = 'did:webvh:QmB:dids.example:agent-b'
 const LINK = `https://link.trustoverip.org/t#_from=${SERVICE}&_id=XOcGXOQTCHb5iz4T2JD2RQ&_exp=${Math.floor(Date.now() / 1000) + 300}&_type=/vti/flow/sign-in/0.1`
 
 // What the service publishes, and what the agent's vault holds (made by the entry the consent adds).

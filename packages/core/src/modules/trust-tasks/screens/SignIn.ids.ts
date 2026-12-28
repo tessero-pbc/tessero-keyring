@@ -17,12 +17,6 @@ export const SignInIds = {
   notJoinable: 'SignInNotJoinable',
   joinUnchecked: 'SignInJoinUnchecked',
   // A sender this phone has not met, and the consent screen that adds it to the phone's records (VTI-LNK-101).
-  addService: 'SignInAddService',
-  addConsent: 'SignInAddConsent',
-  addIdentity: 'SignInAddIdentity',
-  addNoIdentity: 'SignInAddNoIdentity',
-  addConfirm: 'SignInAddConfirm',
-  addDecline: 'SignInAddDecline',
   adding: 'SignInAdding',
   // §3.7: a code from an app the phone has not met: unchecked, checked, then added on Continue.
   unchecked: 'SignInUnchecked',
