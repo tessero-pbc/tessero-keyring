@@ -2,6 +2,7 @@
  * Sign-in apps: what is listed (the apps added from their sign-in codes, by the rule a sign-in follows) and what Remove
  * does (deletes the app's entries on every linked agent, and says when an agent may still keep it).
  */
+import { KEYRING_SIGN_IN_LABEL } from '../module/oobSignInAgent'
 import { listSignInApps, removeSignInApp } from '../module/signInApps'
 import { VAULT_LIST_WAIT_MS } from '../module/signInSteps'
 import type { VtaVaultEntry } from '../module/VtaClient'
@@ -117,9 +118,9 @@ describe('listSignInApps', () => {
 
   it('lists no community, Farm, plain Keyring sign-in, plugin or deleted entry', async () => {
     mockVault[A] = [
-      entry(COMMUNITY, { id: 'c', label: `Tessero Keyring sign-in · ${COMMUNITY}` }),
+      entry(COMMUNITY, { id: 'c', label: `${KEYRING_SIGN_IN_LABEL} · ${COMMUNITY}` }),
       entry(FARM, { id: 'f', label: 'Farm' }),
-      entry(APP, { id: 'k', label: `Tessero Keyring sign-in · ${APP}` }),
+      entry(APP, { id: 'k', label: `${KEYRING_SIGN_IN_LABEL} · ${APP}` }),
       entry(APP, { id: 'p', label: 'browser' }),
       entry(OTHER_APP, { id: 'd', status: 'deleted' }),
     ]
