@@ -7,6 +7,7 @@
  */
 import type { TFunction } from 'i18next'
 
+import { messageSocketFailure } from '../module/socketFailure'
 import type { VtaLinkFailure } from '../module/vtaLinkMachine'
 
 import { plainError } from './plainError'
@@ -14,6 +15,8 @@ import { plainError } from './plainError'
 export function linkFailureText(failure: VtaLinkFailure | undefined, t: TFunction): string {
   // The agent kept this phone's first key: say why, not "doesn't know why" (#287, Run A).
   if (failure?.swap) return t(`VtaLink.SwapFailed.${failure.swap}`)
+  // The message service's socket, under whatever reason it was recorded: not the agent's page, and not its answer.
+  if (failure?.detail && messageSocketFailure(failure.detail)) return t(plainError(failure.detail).line)
   switch (failure?.reason) {
     case 'expired':
       return t('VtaLink.FailedExpired')

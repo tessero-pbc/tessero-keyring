@@ -60,6 +60,7 @@ import { tsp, TRUST_TASK_V2_ENVELOPE_TYPE } from '@bifold/trust-tasks'
 
 import { didPrefix } from './didPrefix'
 import { isProblemReport, problemReportWords } from './problemReportWords'
+import { socketFailureReason } from './socketFailure'
 import { releaseWarn } from './releaseLog'
 import { isTspFrameUnopenable } from './tspFrameUnopenable'
 import { isPeerRouteReadOnceOn, PEER_ROUTE_TRIES_FOR_WEBS, VtiPeerRouteUnread } from './peerRouteSwitch'
@@ -954,17 +955,26 @@ export class VtiMediatorSession {
         cleanup()
         resolve()
       }
-      // React Native's error event carries the reason as `message`, and a
-      // handshake the mediator rejects arrives as a close rather than an error —
-      // so both are reported, or the failure reads as a bare "it didn't open".
-      const onError = (event: unknown) => {
+      // React Native's error event is bare: what went wrong (a refused upgrade's status, a network error) is the
+      // `reason` of the close event it dispatches straight after. So an error with no message of its own waits for
+      // that close. A close with no error before it is a handshake the mediator ended.
+      let errored = false
+      let noClose: ReturnType<typeof setTimeout> | undefined
+      const failedToOpen = (reason: string | undefined) => {
         cleanup()
-        const detail = (event as { message?: string } | undefined)?.message
+        const detail = socketFailureReason(reason)
         reject(new Error(`${LOG_PREFIX} socket failed to open${detail ? `: ${detail}` : ''}`))
       }
+      const onError = (event: unknown) => {
+        const message = (event as { message?: string } | undefined)?.message
+        if (message) return failedToOpen(message)
+        errored = true
+        noClose = setTimeout(() => failedToOpen(undefined), 0)
+      }
       const onClose = (event: unknown) => {
-        cleanup()
         const { code, reason } = (event ?? {}) as { code?: number; reason?: string }
+        if (errored) return failedToOpen(reason)
+        cleanup()
         reject(new Error(`${LOG_PREFIX} socket closed during handshake (${code ?? '?'}${reason ? ` ${reason}` : ''})`))
       }
       // Neither: give up on this socket, and close it so a late open cannot
@@ -980,6 +990,7 @@ export class VtiMediatorSession {
       }, SOCKET_OPEN_TIMEOUT_MS)
       const cleanup = () => {
         clearTimeout(timer)
+        clearTimeout(noClose)
         socket.removeEventListener('open', onOpen)
         socket.removeEventListener('error', onError)
         socket.removeEventListener('close', onClose)

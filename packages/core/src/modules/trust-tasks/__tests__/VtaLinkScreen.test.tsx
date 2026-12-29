@@ -479,12 +479,28 @@ describe('a link that failed', () => {
         <VtaLink />
       </BasicAppContext>
     )
-    expect(tree.getByTestId(testIdWithKey('VtaLinkError'))).toHaveTextContent('Errors.Unreachable')
+    expect(tree.getByTestId(testIdWithKey('VtaLinkError'))).toHaveTextContent('Errors.MessageServiceUnreachable')
     expect(tree.queryByText(raw)).toBeNull()
     await act(async () => {
       fireEvent.press(tree.getByTestId(testIdWithKey('VtaLinkErrorDetailsToggle')))
     })
     expect(tree.getByTestId(testIdWithKey('VtaLinkErrorDetail'))).toHaveTextContent(raw)
+  })
+
+  // 2026-12-28: a mediator answered the upgrade 403 to the app's Origin, and the screen did not know why.
+  test.each(['failed', 'unreachable'])('a message service that refused the connection (%s): says so', (reason) => {
+    const mockUseAgent = useAgent as jest.Mock
+    mockUseAgent.mockReturnValue({ agent: {} })
+    failed({
+      reason,
+      detail: '[TrustTasks:VtiMediatorTransport] socket failed to open: the service answered HTTP 403',
+    })
+    const tree = render(
+      <BasicAppContext>
+        <VtaLink />
+      </BasicAppContext>
+    )
+    expect(tree.getByTestId(testIdWithKey('VtaLinkError'))).toHaveTextContent('Errors.MessageServiceRefused')
   })
 
   // Alberto, 10-05: "block it" — and the admin is told to clean up the key.
