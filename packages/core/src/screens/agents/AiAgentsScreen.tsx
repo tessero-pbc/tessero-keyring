@@ -52,6 +52,7 @@ import { useOpenJoinCommunity, useOpenMyVta } from './AgentNoVta'
 import { openConnectFor, openWaitingVtaAsk } from './connectRoute'
 import { type AgentCodeRefusal, useAgentCodeArrival } from './useAgentCodeArrival'
 import { BrandFonts } from '../../brand-tokens'
+import { useRefreshWhenWaitingEnds } from './useRefreshWhenWaitingEnds'
 
 /**
  * How long the list spins with nothing to show before it says it couldn't load. Longer than one VTA ask through the
@@ -215,6 +216,8 @@ const BaseAgentList: React.FC<AiAgentsScreenProps & HcpLaneListProps> = ({ navig
   useEffect(() => {
     if (read && !loading) settleGone(new Set(listed.map((a) => a.id)))
   }, [read, loading, listed])
+  // D63 (frame D13): a "Waiting for the agent" row is read again when its ten minutes are up, while this is focused.
+  useRefreshWhenWaitingEnds(listed, refresh, navigation)
   // The first-time tab (eb, 283.x): the setup steps, or, with no identity on this VTA, how to get one.
   const noIdentity = useNoIdentity(navigation)
   const pairCommand = usePairCommand()

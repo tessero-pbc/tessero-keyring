@@ -102,7 +102,7 @@ import { GenericRecordsTspProbeStore, runTspProbe, type TspProbeOutcome, type Ts
 import { purposeForDocumentType } from './proofPurpose'
 import { checkVtaReply } from './vtaReplyProof'
 import { releaseWarn } from './releaseLog'
-import { CLAIM_DURATION_SECS, collectionClaims } from './vtiCollectionClaims'
+import { CLAIM_DURATION_SECS, collectionClaims, NOT_CLAIMABLE_RECHECK_MS } from './vtiCollectionClaims'
 import { isConnectDrainEarlyOn } from './connectDrainSwitch'
 import { isKeyCopiesTogetherOn } from './keyCopySweep'
 import { isReplacedSessionStopsOn } from './replacedSessionSwitch'
@@ -1184,6 +1184,19 @@ export class ManagerKeyUnresolved extends Error {
  * key the VTA knows. For a probe this is conclusive: the key is not (or no
  * longer) on the ACL.
  *
+ * A device the agent disabled or wiped is refused the same way, as
+ * `forbidden: device is disabled` / `forbidden: device has been wiped`
+ * (vta-service `auth/backend.rs` `device_access_gate`, over every transport
+ * from vta-service 0.115.0 and VTI-Fig-R4). Neither can be undone at the
+ * agent: no task clears `disabledAt` or `wipedAt`, so both end the link as a
+ * removal does. Only the wipe changes the words the removed phone shows
+ * (`revocationCause`).
+ *
+ * Two refusals of the same kind are left out on purpose: `ACL entry
+ * suspended` and `ACL entry not in force` (vti-common `acl/mod.rs`,
+ * VTI-ACL-075). They mean the entry's writer departed and an administrator
+ * may re-establish it, so they are a pause, not an end.
+ *
  * The one test for "this phone's agent no longer accepts this phone" (IN-350):
  * the link, the device screens and the persona inbox all read it from here.
  * It reads any error's message, so a refusal wrapped by the caller (the persona
@@ -1192,7 +1205,7 @@ export class ManagerKeyUnresolved extends Error {
  * it only to an error from a call to this phone's own agent, never to one from
  * a community.
  */
-const NOT_ON_ACL = /not in (the )?ACL|ACL entry expired/i
+const NOT_ON_ACL = /not in (the )?ACL|ACL entry expired|\bdevice is disabled\b|\bdevice has been wiped\b/i
 export function refusedAsNotOnAcl(error: unknown): boolean {
   return error instanceof Error && NOT_ON_ACL.test(error.message)
 }
@@ -3492,20 +3505,33 @@ export class VtaClient {
    * vtiCollectionClaims). Both tasks are optional: an agent older than vta-service 0.78.0 serves neither, and there a
    * claim is a quiet no-op (`notServed`), since such an agent never collects for an identity and there is nothing to
    * agree with it. Whether it serves them is read from its own discovery answer (`supportedTypes`), as `servesPcs`
-   * reads it; an agent that lists nothing is asked anyway, and its `unsupportedType` refusal is the same no-op. The
-   * verdict is kept for the life of this client, so discovery is asked once, not before every claim.
+   * reads it; an agent that lists nothing is asked anyway, and its `unsupportedType` refusal is the same no-op. A yes
+   * is kept for the life of this client, so discovery is asked once, not before every claim. A no is kept for
+   * {@link NOT_CLAIMABLE_RECHECK_MS}, as vtiCollectionClaims keeps it, and asked again after that: the agent may be
+   * upgraded while the app stays open, and a no kept for the client's life left such a phone never claiming.
    *
    * Both are the phone's own housekeeping, so one held for consent is refused at once, as `memoryDelete` is, rather
    * than waited on.
    */
 
-  /** Whether this agent serves collection claims: undefined until known. */
-  private collectionServed?: boolean
+  /** This agent serves collection claims, known for the life of this client. */
+  private collectionServed = false
+  /** It does not, as last asked: kept until this time, by this phone's clock. */
+  private collectionNotServedUntil = 0
 
+  private collectionNotServed(): void {
+    this.collectionServed = false
+    this.collectionNotServedUntil = Date.now() + NOT_CLAIMABLE_RECHECK_MS
+  }
+
+  /** Whether this agent serves collection claims: undefined when it cannot be told. */
   private async servesCollection(): Promise<boolean | undefined> {
-    if (this.collectionServed !== undefined) return this.collectionServed
+    if (this.collectionServed) return true
+    if (Date.now() < this.collectionNotServedUntil) return false
     const uris = await this.supportedTypes()
-    if (uris) this.collectionServed = uris.includes(VTA_TASK.collectionClaim01)
+    if (!uris) return undefined
+    if (uris.includes(VTA_TASK.collectionClaim01)) this.collectionServed = true
+    else this.collectionNotServed()
     return this.collectionServed
   }
 
@@ -3521,7 +3547,7 @@ export class VtaClient {
       return answer
     } catch (error) {
       if (isUnsupportedVersionRefusal(error)) {
-        this.collectionServed = false
+        this.collectionNotServed()
         return undefined
       }
       throw error

@@ -18,8 +18,15 @@ const styles = StyleSheet.create({
   title: { fontFamily: BrandFonts.semiBold, fontSize: 24, lineHeight: 30, color: AGENT_COLORS.text },
   line: { fontFamily: BrandFonts.regular, fontSize: 17, lineHeight: 23, color: AGENT_COLORS.text },
   cells: { flexDirection: 'row', gap: 12, paddingHorizontal: 14 },
+  // Six cells: closer together and to the edges, so each keeps its full 56 on a 411 point wide phone and 41 on 320.
+  cellsTight: { gap: 8, paddingHorizontal: 0 },
+  // 56 wide where the row has room; narrower, all alike, where it has not: six cells at 56 with the four-cell gaps and
+  // padding needed 456 points, more than a 360 or 411 point wide phone has (D63's six, on a 1080 px emulator, 2026-12-29).
   cell: {
-    width: 56,
+    flexBasis: 56,
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: 56,
     height: 66,
     borderRadius: 10,
     borderWidth: 1.5,
@@ -43,7 +50,12 @@ export const DigitCells: React.FC<{ value: string; cells: number; wrong?: boolea
   wrong,
   current,
 }) => (
-  <View style={styles.cells} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  <View
+    style={[styles.cells, cells > 4 && styles.cellsTight]}
+    accessibilityElementsHidden
+    importantForAccessibility="no-hide-descendants"
+    testID={testIdWithKey('ConnectNumberCells')}
+  >
     {Array.from({ length: cells }, (_, i) => (
       <View
         key={i}
@@ -60,7 +72,7 @@ export interface ConnectNumberViewProps {
   /** Sends the digits once (`enterNumber`); the view then holds, since there is one try (§6). */
   onSubmit: (digits: string) => void
   onCancel: () => void
-  /** The cell count. One constant, MATCH_NUMBER_DIGITS (the plan's Q8: two today). */
+  /** The cell count: MATCH_NUMBER_DIGITS (the plan's Q8: two today), or D63's six (frame D4). */
   cells?: number
   /**
    * The step's title. Left out, the base pairing's "Enter the number from your terminal" (`ConnectedAgents.NumberTitle`);
@@ -71,6 +83,8 @@ export interface ConnectNumberViewProps {
   body?: string
   /** The field's screen-reader label. Left out, the base pairing's "Number from your terminal". */
   fieldLabel?: string
+  /** D63 (bam-5 R10): a line under the body naming the agent by its own name, which nothing vouches for. */
+  note?: string
 }
 
 /**
@@ -86,6 +100,7 @@ const ConnectNumberView: React.FC<ConnectNumberViewProps> = ({
   title,
   body,
   fieldLabel,
+  note,
 }) => {
   const { t } = useTranslation()
   const input = useRef<TextInput>(null)
@@ -112,7 +127,12 @@ const ConnectNumberView: React.FC<ConnectNumberViewProps> = ({
     onSubmit(value)
   }
 
-  const bodyKey = cells === 4 ? 'ConnectedAgents.NumberBodyFourDigits' : 'ConnectedAgents.NumberBodyTwoDigits'
+  const bodyKey =
+    cells === 6
+      ? 'ConnectedAgents.NumberBodySixDigits'
+      : cells === 4
+        ? 'ConnectedAgents.NumberBodyFourDigits'
+        : 'ConnectedAgents.NumberBodyTwoDigits'
   return (
     <KeyboardAvoidingView
       ref={keyboard.ref}
@@ -127,6 +147,7 @@ const ConnectNumberView: React.FC<ConnectNumberViewProps> = ({
           {title ?? t('ConnectedAgents.NumberTitle')}
         </ThemedText>
         <ThemedText style={styles.line}>{body ?? t(bodyKey)}</ThemedText>
+        {note ? <ThemedText style={styles.line}>{note}</ThemedText> : null}
         <Pressable onPress={() => input.current?.focus()} accessible={false}>
           <DigitCells value={value} cells={cells} current={value.length} />
         </Pressable>
