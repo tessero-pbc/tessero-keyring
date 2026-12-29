@@ -6,6 +6,7 @@
  * on the portal, the Trust Task endpoint or the DID, sends nothing; and a joined community is read as before.
  */
 import { claimSignIn, SignInError } from '../module/oobSignIn'
+import { removeSignInApp } from '../module/signInApps'
 import { agentSignInSteps, signInCommunityOf, type PersonaSignInIdentity } from '../module/signInSteps'
 
 const SERVICE = 'did:webvh:QmSvc:login.example.org'
@@ -16,6 +17,12 @@ const LINK = `https://link.trustoverip.org/t#_from=${SERVICE}&_id=XOcGXOQTCHb5iz
 // What the service publishes, and what the agent's vault holds (made by the entry the consent adds).
 let mockDocument: Record<string, unknown> | Error
 const mockVault: Record<string, unknown[]> = {}
+/** The agent stops answering. */
+let mockSilent = false
+const mockList = async (vtaDid: string) => {
+  if (mockSilent) throw new Error('the VTA did not answer')
+  return mockVault[vtaDid] ?? []
+}
 const mockEnsure = jest.fn(async (...args: unknown[]) => {
   const [vtcDid, persona] = args as [string, { did: string; contextId: string; label?: string }]
   const entry = {
@@ -56,7 +63,13 @@ jest.mock('../module/vtaAgent', () => ({
     linkedAgents: async () => mockAgents,
     getState: () => ({ linkRestored: true, link: { kind: 'linked' } }),
     withAgentSession: async (_a: unknown, vtaDid: string, use: (c: unknown) => Promise<unknown>) =>
-      use({ vaultList: async () => mockVault[vtaDid] ?? [], ensurePersona: (o: unknown) => mockMint(o) }),
+      use({
+        vaultList: () => mockList(vtaDid),
+        vaultDelete: async ({ id }: { id: string }) => {
+          mockVault[vtaDid] = (mockVault[vtaDid] ?? []).filter((e) => (e as { id: string }).id !== id)
+        },
+        ensurePersona: (o: unknown) => mockMint(o),
+      }),
   },
 }))
 let mockPersonas: unknown[] = []
@@ -73,7 +86,14 @@ const mockMint = jest.fn(async (options: unknown) => {
 })
 jest.mock('../module/VtiIdentityStore', () => ({
   ...jest.requireActual('../module/VtiIdentityStore'),
-  GenericRecordsIdentityStore: jest.fn(() => ({ listPersonas: async () => mockPersonas })),
+  GenericRecordsIdentityStore: jest.fn(() => ({
+    listPersonas: async () => mockPersonas,
+    setPersona: async (persona: { communityDid: string }) => {
+      mockPersonas = mockPersonas.map((p) =>
+        (p as { communityDid: string }).communityDid === persona.communityDid ? persona : p
+      )
+    },
+  })),
 }))
 jest.mock('../module/VtiCommunityStore', () => ({
   ...jest.requireActual('../module/VtiCommunityStore'),
@@ -96,6 +116,7 @@ const serviceDocument = (extra: unknown[] = []) => ({
 })
 
 beforeEach(() => {
+  mockSilent = false
   mockEnsure.mockClear()
   for (const k of Object.keys(mockVault)) delete mockVault[k]
   mockPersonas = [{ ...PERSONA, communityDid: 'did:webvh:QmC:some.community', vtaKeyIds: {}, createdAt: '' }]
@@ -335,6 +356,32 @@ describe('a sign-in service this phone has not met', () => {
     const identity = { vtaDid: AGENT, did: MINTED, contextId: 'ctx-1', addedApp: true, source: 'thisPhone' }
     await steps.identifyAndProve({ requestId: 'r', vtcDid: SERVICE } as never, '42', identity as never)
     expect(mockEnsure.mock.calls[0][1]).toMatchObject({ onlyExisting: true })
+  })
+
+  describe('VTI-LNK-101: an app removed on Sign-in apps is asked about again', () => {
+    it.each([
+      ['with the agent answering', false],
+      ['with the agent silent', true],
+    ])('%s: the next code is not a member, and the claim posts nothing', async (_name, silent) => {
+      await agentSignInSteps(agent as never).addService?.(SERVICE)
+      await expect(removeSignInApp(agent as never, SERVICE)).resolves.toEqual({ kind: 'removed' })
+      mockSilent = silent
+      mockPost.mockClear()
+      const steps = agentSignInSteps(agent as never)
+      expect(await steps.community(SERVICE)).toMatchObject({ member: false, identities: [] })
+      await expect(steps.claim(LINK)).rejects.toMatchObject({ reason: 'notAMember' })
+      expect(mockPost).not.toHaveBeenCalled()
+    })
+
+    it('a remove the silent agent never got: still asked again while it is silent', async () => {
+      await agentSignInSteps(agent as never).addService?.(SERVICE)
+      mockSilent = true
+      await expect(removeSignInApp(agent as never, SERVICE)).resolves.toEqual({
+        kind: 'partial',
+        agents: ['Home agent'],
+      })
+      expect(await agentSignInSteps(agent as never).community(SERVICE)).toMatchObject({ member: false })
+    })
   })
 
   describe('a joined community behaves exactly as before', () => {
