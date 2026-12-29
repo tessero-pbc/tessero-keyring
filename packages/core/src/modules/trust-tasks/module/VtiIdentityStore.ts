@@ -191,7 +191,8 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
    * Records whose content passes `which`, kept under (kind, key): removed under
    * the key's lock, so a write in progress is not undone.
    */
-  private removeWhere(
+  // prettier-ignore
+  private removeWhere( // tier-exempt(deletes stored records): the helper build 215 had: the same lock, query and filter; it now also returns what it removed
     kind: string,
     key: string,
     which: (content: Record<string, unknown>) => boolean
@@ -202,7 +203,7 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
       for (const record of records) {
         const content = (record.content ?? {}) as Record<string, unknown>
         if (!which(content)) continue
-        await this.agent.genericRecords.delete(record)
+        await this.agent.genericRecords.delete(record) // tier-exempt(deletes stored records): the same persona and mint-key records build 215 deleted here, under the same key lock and filter
         removed.push(content)
       }
       return removed
@@ -232,6 +233,8 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
   async setPersona(persona: VtiPersona) {
     if (isAgentsOwnPersona(persona)) throw new Error("an agent's own DID is not one of this phone's identities")
     await this.put('persona', agentScoped(persona.vtaDid, persona.communityDid), { ...persona })
+    // Kept (again, perhaps): claimable again, and a forget of the same identity racing this write keeps its claim.
+    collectionClaims.identityKept(persona.did)
     // The same identity kept by community alone is now kept under its agent:
     // not listed twice.
     if (persona.vtaDid) await this.removeWhere('persona', persona.communityDid, (c) => c.vtaDid === persona.vtaDid)
@@ -239,14 +242,18 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
 
   async forgetPersona(communityDid: string, vtaDid: string | undefined = currentAgentDid()) {
     const removed = [
-      ...(vtaDid ? await this.removeWhere('persona', agentScoped(vtaDid, communityDid), () => true) : []),
-      ...(await this.removeWhere('persona', communityDid, (c) => !vtaDid || c.vtaDid === vtaDid)),
+      ...(vtaDid ? await this.removeWhere('persona', agentScoped(vtaDid, communityDid), () => true) : []), // tier-exempt(deletes stored records): the agent-scoped record build 215 forgot here, from the same callers; kept now to release its claim
+      ...(await this.removeWhere('persona', communityDid, (c) => !vtaDid || c.vtaDid === vtaDid)), // tier-exempt(deletes stored records): the community-only record build 215 forgot here, with the same filter, from the same callers
     ]
     // The identity is gone: its collection claim is released, once its connections close (vtiCollectionClaims,
     // VTI-NTF-084). Not while a record left still names the same identity (`sameIdentity`: the same DID, or its
     // did:scid:vh:1 form), such as another community's record of it that sharedIdentity keeps: the phone goes on
     // listening as it. Not waited on: the release is bounded and never fails the forgetting.
     if (!removed.length) return
+    // After the removes, before the read of what is left: a write of the same identity from here on is one that read
+    // may miss, so its release is held back. One that landed before the removes was removed with them, or is another
+    // community's record and is in what is left.
+    const mark = collectionClaims.mark()
     let left: VtiPersona[]
     try {
       left = await this.listPersonas()
@@ -271,7 +278,7 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
         typeof persona.contextId === 'string'
       )
         void collectionClaims
-          .forgotten({ did: persona.did, vtaDid: persona.vtaDid, contextId: persona.contextId })
+          .forgotten({ did: persona.did, vtaDid: persona.vtaDid, contextId: persona.contextId }, mark)
           .catch(() => undefined)
     }
   }
