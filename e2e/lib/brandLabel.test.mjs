@@ -9,7 +9,7 @@ import { activeAppName, testIdFromLabel } from "./brandLabel.js";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 test("a label becomes the testID the app gives it", () => {
-  assert.equal(testIdFromLabel("Learn more about the OpenVTI Keyring project"), "LearnMoreAboutTheOpenVTIKeyringProject");
+  assert.equal(testIdFromLabel("Learn more about the Example Keyring project"), "LearnMoreAboutTheExampleKeyringProject");
   assert.equal(testIdFromLabel("Learn more about the Example Wallet project"), "LearnMoreAboutTheExampleWalletProject");
   assert.equal(testIdFromLabel(""), "");
 });
