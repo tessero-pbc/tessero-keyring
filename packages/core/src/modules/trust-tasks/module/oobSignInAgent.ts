@@ -680,7 +680,7 @@ export async function approveSignInWithUvKey(
     // The key this phone names, sent as it is: refused by an agent that would refuse a new one too.
     await enrolUvKey(deps)
     if (lost) {
-      await forgetUvKey(deps, 'an approval read it as lost')
+      await forgetUvKey(deps, 'an approval read it as lost') // tier-exempt(deletes stored records): an approval key the OS reports lost at an approval, as build 215 forgot it, now only after the agent took this phone's key again
       await enrolUvKey(deps)
     }
     return approveSignIn(proved, deps)
@@ -728,7 +728,7 @@ async function dropLostUvKey(deps: Pick<SignInAgentDeps, 'uvStoredDid' | 'uvSign
   } catch (error) {
     const failure = uvFailure(error)
     if (failure.reason !== 'uvKeyLost') throw failure
-    await forgetUvKey(deps, "it read as lost before an approval, with none named by the agent's heartbeat")
+    await forgetUvKey(deps, "it read as lost before an approval, with none named by the agent's heartbeat") // tier-exempt(deletes stored records): a stored approval key that reads as lost, only while the agent's heartbeat names no key for this phone; a read that fails or a cancel keeps it
   }
 }
 
@@ -736,7 +736,8 @@ async function dropLostUvKey(deps: Pick<SignInAgentDeps, 'uvStoredDid' | 'uvSign
  * Forget the UV key, or stop: a reset reports no failure (uvKey.resetUvKey), and a DID left behind is the dead key's,
  * which would then be the one enrolled.
  */
-async function forgetUvKey(deps: Pick<SignInAgentDeps, 'uvStoredDid' | 'uvReset'>, why: string): Promise<void> {
+// prettier-ignore
+async function forgetUvKey(deps: Pick<SignInAgentDeps, 'uvStoredDid' | 'uvReset'>, why: string): Promise<void> { // tier-exempt(deletes stored records): the one place the approval key is forgotten; it logs the reason, and a key left behind stops the sign-in
   // The reason only: no DID and no key material, since this line reaches problem reports.
   releaseWarn(`[SignIn] approval key forgotten: ${why}`)
   await deps.uvReset()

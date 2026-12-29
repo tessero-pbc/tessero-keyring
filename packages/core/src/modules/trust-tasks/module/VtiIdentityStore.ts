@@ -191,7 +191,8 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
    * Records whose content passes `which`, kept under (kind, key): removed under
    * the key's lock, so a write in progress is not undone.
    */
-  private removeWhere(
+  // prettier-ignore
+  private removeWhere( // tier-exempt(deletes stored records): the helper build 215 had: the same lock, query and filter; it now also returns what it removed
     kind: string,
     key: string,
     which: (content: Record<string, unknown>) => boolean
@@ -202,7 +203,7 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
       for (const record of records) {
         const content = (record.content ?? {}) as Record<string, unknown>
         if (!which(content)) continue
-        await this.agent.genericRecords.delete(record)
+        await this.agent.genericRecords.delete(record) // tier-exempt(deletes stored records): the same persona and mint-key records build 215 deleted here, under the same key lock and filter
         removed.push(content)
       }
       return removed
@@ -241,8 +242,8 @@ export class GenericRecordsIdentityStore implements VtiIdentityStore {
 
   async forgetPersona(communityDid: string, vtaDid: string | undefined = currentAgentDid()) {
     const removed = [
-      ...(vtaDid ? await this.removeWhere('persona', agentScoped(vtaDid, communityDid), () => true) : []),
-      ...(await this.removeWhere('persona', communityDid, (c) => !vtaDid || c.vtaDid === vtaDid)),
+      ...(vtaDid ? await this.removeWhere('persona', agentScoped(vtaDid, communityDid), () => true) : []), // tier-exempt(deletes stored records): the agent-scoped record build 215 forgot here, from the same callers; kept now to release its claim
+      ...(await this.removeWhere('persona', communityDid, (c) => !vtaDid || c.vtaDid === vtaDid)), // tier-exempt(deletes stored records): the community-only record build 215 forgot here, with the same filter, from the same callers
     ]
     // The identity is gone: its collection claim is released, once its connections close (vtiCollectionClaims,
     // VTI-NTF-084). Not while a record left still names the same identity (`sameIdentity`: the same DID, or its
