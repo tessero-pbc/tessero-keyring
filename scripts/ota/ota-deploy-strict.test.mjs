@@ -10,12 +10,15 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, test } from 'node:test'
 
+import { POD_INSTALL_PATHS } from './clean-checkout.mjs'
+
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..')
 const COPIED = [
   'app/scripts/ota-deploy.mjs',
   'scripts/release/tier.mjs',
   'scripts/ota/strict-proof.mjs',
   'scripts/ota/check-fingerprint.mjs',
+  'scripts/ota/clean-checkout.mjs',
   'scripts/ota/fingerprint-report.mjs',
   'scripts/ota/release-stamp.mjs',
 ]
@@ -46,7 +49,7 @@ console.log(JSON.stringify(slurp ? [out] : out))
  * tier.mjs that prints this verdict and exits with this code, for the outcomes a real change can't be made to give.
  * The framework is packages/ of the repository (since Phase 2 of the fold): the fixture carries one source file there.
  */
-const repoWith = (file, { tier } = {}) => {
+const repoWith = (file, { tier, tracked = [] } = {}) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ota-deploy-strict-'))
   dirs.push(dir)
   const git = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' }).trim()
@@ -65,6 +68,10 @@ const repoWith = (file, { tier } = {}) => {
   // ota-deploy reads HEAD:packages, the framework's tree id (what the manifests call "bifold").
   mkdirSync(path.join(dir, 'packages/core/src'), { recursive: true })
   writeFileSync(path.join(dir, 'packages/core/src/index.ts'), 'export const core = 1\n')
+  for (const f of tracked) {
+    mkdirSync(path.dirname(path.join(dir, f)), { recursive: true })
+    writeFileSync(path.join(dir, f), 'as committed\n')
+  }
   git('add', '.')
   git('commit', '-q', '-m', 'base')
   const base = git('rev-parse', 'HEAD')
@@ -79,8 +86,8 @@ const repoWith = (file, { tier } = {}) => {
   chmodSync(path.join(bin, 'gh'), 0o755)
   // The fake gh lives in the repository, so it is untracked there: the publisher's clean-tree check must not see it.
   writeFileSync(path.join(dir, '.git', 'info', 'exclude'), '.bin/\n')
-  return (gh, { githubSha = head, env = {} } = {}) =>
-    spawnSync('node', [path.join(dir, 'app/scripts/ota-deploy.mjs'), '--base', base, '--channel', 'production'], {
+  const run = (gh, { githubSha = head, env = {}, flags = [] } = {}) =>
+    spawnSync('node', [path.join(dir, 'app/scripts/ota-deploy.mjs'), '--base', base, '--channel', 'production', ...flags], {
       encoding: 'utf8',
       env: {
         ...process.env,
@@ -94,6 +101,7 @@ const repoWith = (file, { tier } = {}) => {
         ...env,
       },
     })
+  return Object.assign(run, { dir })
 }
 
 const PASSED_THE_GATE = /no signing key at/
@@ -141,4 +149,50 @@ test('only exit 0 with ota, or exit 5 with ota-strict, publishes; a tier error o
     assert.match(r.stderr, new RegExp(`tier is "${tier}" \\(exit ${exit}\\)`), `exit ${exit} ${tier}`)
     assert.doesNotMatch(r.stderr, PASSED_THE_GATE, `exit ${exit} ${tier}`)
   }
+})
+
+// pod install rewrites three tracked files before an iOS publish, as it does before the store build.
+const PODS = ['--platform', 'ios', '--after-native-config', '--after-pod-install', '--expect-fingerprint', 'ios=abc']
+const screen = 'app/src/screens/New.tsx'
+const afterPodInstall = () => {
+  const run = repoWith(screen, { tracked: [...POD_INSTALL_PATHS, 'app/ios/Podfile'] })
+  for (const f of POD_INSTALL_PATHS) writeFileSync(path.join(run.dir, f), 'as pod install leaves it\n')
+  return run
+}
+
+test('an iOS publish after pod install takes exactly the files it rewrites', () => {
+  const run = afterPodInstall()
+  assert.match(run('met', { flags: PODS }).stderr, PASSED_THE_GATE)
+  // CONTROL: without the flag the same checkout is refused, each file named.
+  const refused = run('met', { flags: PODS.filter((f) => f !== '--after-pod-install') }).stderr
+  for (const f of POD_INSTALL_PATHS) assert.ok(refused.includes(f), f)
+  assert.doesNotMatch(refused, PASSED_THE_GATE)
+})
+
+test('after pod install, any other change, a deletion or a new file still stops the publish', () => {
+  for (const [what, spoil, named] of [
+    ['another native file', (d) => writeFileSync(path.join(d, 'app/ios/Podfile'), 'edited\n'), 'app/ios/Podfile'],
+    ['app code', (d) => writeFileSync(path.join(d, screen), 'export const x = 2\n'), screen],
+    ['a new file', (d) => writeFileSync(path.join(d, 'app/src/extra.ts'), 'x\n'), 'app/src/extra.ts'],
+    ['a deleted lock', (d) => rmSync(path.join(d, 'app/ios/Podfile.lock')), 'app/ios/Podfile.lock'],
+  ]) {
+    const run = afterPodInstall()
+    spoil(run.dir)
+    const r = run('met', { flags: PODS })
+    assert.match(r.stderr, /the working tree has changes/, what)
+    assert.ok(r.stderr.includes(named), what)
+  }
+})
+
+test('--after-pod-install is refused without iOS alone, the native settings and an iOS fingerprint', () => {
+  const run = afterPodInstall()
+  for (const flags of [
+    ['--platform', 'android', ...PODS.slice(2)],
+    ['--platform', 'both', ...PODS.slice(2)],
+    PODS.filter((f) => f !== '--after-native-config'),
+    PODS.slice(0, 4),
+    [...PODS.slice(0, 5), 'android=abc'],
+    [...PODS.slice(0, 5), 'ios='],
+  ])
+    assert.match(run('met', { flags }).stderr, /--after-pod-install needs --platform ios/, flags.join(' '))
 })
