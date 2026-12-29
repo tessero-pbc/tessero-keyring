@@ -77,7 +77,7 @@ const RemoveSignInAppSheet: React.FC<Props> = ({ visible, app, onRemove, onKeep 
             <ThemedText style={styles.muted}>{t('SignInApps.RemoveNotTold')}</ThemedText>
             <ThemedText style={styles.muted}>{t('SignInApps.RemoveIdentity')}</ThemedText>
             <Button
-              title={t('Global.Remove')}
+              title={t('Devices.Remove')}
               buttonType={ButtonType.Critical}
               onPress={onRemove}
               testID={testIdWithKey(RemoveSignInAppSheetIds.remove)}

@@ -143,7 +143,7 @@ const VtaSignInApps: React.FC = () => {
         ))}
         {reachable ? (
           <Button
-            title={t('Global.Remove')}
+            title={t('Devices.Remove')}
             accessibilityLabel={t('SignInApps.RemoveLabel', { app: address(app.did), ...plain })}
             buttonType={ButtonType.Secondary}
             onPress={() => setAsked(app)}

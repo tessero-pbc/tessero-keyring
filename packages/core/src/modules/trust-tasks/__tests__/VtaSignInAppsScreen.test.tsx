@@ -120,6 +120,17 @@ describe.each([
     expect(tree.queryByText(/Home agent/)).toBeNull()
   })
 
+  it('Remove reads as its title and spoken name do, on the card and on the sheet', async () => {
+    const tree = await show()
+    const card = tree.getByTestId(id(`SignInAppRemove_${KEY}`))
+    const verb = words.Devices.Remove
+    expect(card).toHaveTextContent(verb)
+    expect(card.props.accessibilityLabel.startsWith(verb)).toBe(true)
+    await press(tree, `SignInAppRemove_${KEY}`)
+    expect(tree.getByTestId(id('RemoveSignInAppSheetRemove'))).toHaveTextContent(verb)
+    expect(words.SignInApps.RemoveTitle.startsWith(verb)).toBe(true)
+  })
+
   it("the sheet says what removing doesn't do; Keep it sends nothing", async () => {
     const tree = await show()
     await press(tree, `SignInAppRemove_${KEY}`)
