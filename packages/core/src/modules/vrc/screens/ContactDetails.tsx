@@ -26,6 +26,7 @@ import {
 } from '../utils/witnessCredentialUtils'
 import RelationshipLayers from '../components/RelationshipLayers'
 import RelationshipUpgradeSection from '../components/RelationshipUpgradeSection'
+import { useWitnessFeedback } from '../hooks/useWitnessFeedback'
 import ContactMergeSection from '../components/ContactMergeSection'
 import { relationshipLayers } from '../utils/relationshipLayers'
 import { resolveContactDisplayInfo } from '../utils/rcardDisplayUtils'
@@ -115,11 +116,10 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
     return witnessCredentials.map(extractWitnessInfo).filter((record): record is WitnessRecord => record !== null)
   }, [witnessCredentials])
 
-  // Any confirmed VWC is enough for the glanceable badge — same "any, not
-  // all" rule as the Witnessed badge above; the per-record breakdown below
-  // still shows every record's own state.
+  const witnessMessage = useWitnessFeedback(relationships, w3cCredentialRecords)
+
   const hasLocalityConfirmed = useMemo(
-    () => witnessRecords.some((record) => record.locality?.outcome === 'confirmed'),
+    () => witnessRecords.some((record) => record.metInPerson === true),
     [witnessRecords]
   )
 
@@ -398,6 +398,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ route, navigation }) =>
           connectionId={connectionId}
           name={displayName}
           hardwareSigned={hwVerified}
+          witnessFeedback={witnessMessage}
           onMessage={messageConnectionId ? handleViewMessages : undefined}
         />
 
