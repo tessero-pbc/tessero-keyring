@@ -100,6 +100,24 @@ describe('rotating a persona', () => {
     expect(saved[0].vtaKeyIds).toEqual(persona.vtaKeyIds)
   })
 
+  it('sends the acknowledgement an agent from 0.110.0 takes', async () => {
+    const saved: VtiPersona[] = []
+    await rotatePersonaKeys(
+      {
+        task: async (_type, payload) => {
+          const ext = payload.ext as Record<string, { acknowledge?: boolean }> | undefined
+          if (ext?.['org.openvtc.holder-break']?.acknowledge !== true)
+            throw new Error("vta/webvh:heldElsewhere: the DID's keys are held outside this VTA")
+          return {} as never
+        },
+        borrowKey: async (id: string) => ({ keyId: `kms-new-${id}`, curve: 'Ed25519' as const }),
+      },
+      { setPersona: async (p: VtiPersona) => void saved.push(p) },
+      persona
+    )
+    expect(saved).toHaveLength(1)
+  })
+
   it('keeps the persona as it was when the agent refuses', async () => {
     const saved: VtiPersona[] = []
     await expect(
