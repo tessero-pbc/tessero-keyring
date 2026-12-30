@@ -1,4 +1,4 @@
-// Path lists for the VTI Keyring sync (docs/plans/vti-keyring-sync-plan.md §3.2).
+// Path lists for the VTI Keyring sync (the sync plan §3.2; .sync/shared-paths.txt gives its path).
 //
 // Two versioned files, read from the commit being synced:
 //   .sync/shared-paths.txt  globs that sync

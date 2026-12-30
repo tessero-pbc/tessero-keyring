@@ -97,6 +97,7 @@ export enum Screens {
   // One person on Who approves: their detail and what can be done (design B, 11-14).
   VtaApproverPerson = 'Approver',
   VtaAgentSettings = 'Agent settings',
+  VtaSignInApps = 'Sign-in apps',
   VtiInvited = 'Invited',
   VtiJoin = 'Join',
   SignIn = 'Sign in to a community',
@@ -228,6 +229,7 @@ export type MyAgentStackParams = {
   // One person on Who approves: `id` is the approver's DID for 'approver', else the relationship's connectionId.
   [Screens.VtaApproverPerson]: { kind: 'approver' | 'yes' | 'setAside' | 'approving'; id: string }
   [Screens.VtaAgentSettings]: { unlink?: boolean } | undefined
+  [Screens.VtaSignInApps]: undefined
   [Screens.VtiInvited]: undefined
   [Screens.VtaCreateAgent]: { addDevice?: boolean; byAddress?: boolean } | undefined
   [Screens.VtaDevices]: undefined
@@ -248,7 +250,9 @@ export type MyAgentStackParams = {
   // Every room and offer the member has (rooms flag on only).
   [Screens.RoomsHome]: undefined
   // Agent connect (developer switch on only): the owner's AI agents, one of them, connecting one, and the memories.
-  [Screens.AiAgents]: undefined
+  // `notFinished`: the name of an agent whose connect ended "Not finished" while its connecting step was open; the list
+  // says so until it is closed or the list is left.
+  [Screens.AiAgents]: { notFinished?: string } | undefined
   [Screens.AgentDetails]: { agentId: string; name: string }
   // `againFrom`: "Connect again", from an expired or revoked agent's id.
   [Screens.ConnectAgent]: { againFrom?: string; actingAs?: string; link?: string } | undefined

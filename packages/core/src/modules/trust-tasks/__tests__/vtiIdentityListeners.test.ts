@@ -108,6 +108,9 @@ describe('which identities get a listener', () => {
     expect(listenerTargets([a, noKey, other], {}, 'did:webvh:vta')).toEqual([a])
     expect(listenerTargets([a], {}, undefined)).toEqual([])
   })
+  it("not a sign-in app's identity: nothing is sent to it, so it has no mailbox to watch", () => {
+    expect(listenerTargets([a, persona('app', { forApp: true })], {}, 'did:webvh:vta')).toEqual([a])
+  })
   it("never the agent's own DID, which would take the agent's inbox from it", () => {
     const agentItself = persona('vta', { did: 'did:webvh:vta' })
     expect(listenerTargets([a, agentItself], {}, 'did:webvh:vta')).toEqual([a])

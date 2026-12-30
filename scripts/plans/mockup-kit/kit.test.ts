@@ -36,7 +36,8 @@ test('a mockup records its title, theme, components, tokens and the token finger
 
 test('fragments use the theme values', () => {
   assert.ok(sample.includes(`fill="${tok('button.primary.fill')}"`))
-  assert.ok(sample.includes(`stop-color="${tok('header.gradient.0')}"`))
+  assert.ok(sample.includes(`width="360" height="100" fill="${tok('header.fill')}"`))
+  assert.doesNotMatch(sample, /linearGradient/)
   assert.ok(sample.includes(`height="48" rx="10"`)) // primary: 12 + 24 + 12
   assert.ok(sample.includes(`stroke="${tok('button.secondary.borderColor')}" stroke-width="2"`))
   assert.ok(sample.includes(`fill="${tok('color.background')}"`))
@@ -82,7 +83,10 @@ test('writeMockups enforces the file name and writes each file', () => {
 test('previewHtml lays SVGs out side by side with the app font, captioned with file name and title', () => {
   const html = previewHtml([{ name: '01-a.svg', svg: '<svg><title>A: one &amp; two</title></svg>' }], '/fonts', 3)
   assert.match(html, /repeat\(3,640px\)/)
-  assert.match(html, /SourceSans3-Regular\.ttf/)
+  for (const f of ['IBMPlexSans', 'IBMPlexSans-SmBld', 'Newsreader16pt-Regular']) {
+    assert.ok(html.includes(`/fonts/${f}.ttf`), f)
+    assert.ok(fs.existsSync(path.join(root, 'app', 'src', 'assets', 'fonts', `${f}.ttf`)), f)
+  }
   assert.match(html, /<figcaption><b>01-a\.svg<\/b><br>A: one &amp; two<\/figcaption>/)
   assert.equal(svgTitle('<svg><title>x &lt;y&gt;</title></svg>'), 'x <y>')
   assert.equal(svgTitle('<svg/>'), '')
@@ -153,13 +157,13 @@ const assertNotesFit = (svg: string, name: string): void => {
 
 test('no note or legend line exceeds the notes column, measured as the widest system font', () => {
   assert.ok(NOTE_X + NOTE_W <= 640)
-  // the note that clipped at 'the plan names the prompt anc' when notes were measured as Source Sans
+  // the note that clipped at 'the plan names the prompt anc' when notes were measured in the app font
   const long = 'Drawn as a bottom sheet, a mockup choice: the plan names the prompt and its two buttons only.'
   const svg = render({ file: '03-z.svg', title: 'Z', omits: { title: 'x', tabBar: 'x' }, draw: (s) => s.bottomSheet((sheet, y) => sheet.primaryButton('Go', y)), notes: [long, 'Supercalifragilistic expialidocious words.'] })
   assertNotesFit(svg, 'sample')
   assert.ok(noteBlocks(svg)[0].lines.join(' ').includes('the plan names the prompt and its two buttons only.'))
-  // the bound is conservative: the system measure is the Source Sans one scaled up
-  assert.equal(textWidth(long, 13, false, 'system'), textWidth(long, 13) * SYSTEM_WIDTH)
+  // the bound is conservative: the system measure is wider than the app one
+  assert.ok(textWidth(long, 13, false, 'system') > textWidth(long, 13) && SYSTEM_WIDTH > 1)
 })
 
 test('every committed mockup keeps its notes inside the column', () => {
@@ -187,7 +191,8 @@ test('the tab bar, InfoBox error and contact card draw the app\'s chrome', () =>
   })
   assert.ok(svg.includes(`fill="${tok('tab.fill')}"`))
   for (const label of ['Contacts', 'Message', 'QR Code', 'Wallet', 'My Agent', 'Settings']) assert.ok(svg.includes(`>${label}<`), label)
-  assert.match(svg, /font-weight="700" fill="#FFFFFF" text-anchor="middle">Contacts</)
+  // the focused tab differs by colour only
+  assert.match(svg, new RegExp(`font-size="[\\d.]+" fill="${tok('tab.active')}" text-anchor="middle">Contacts<`))
   assert.match(svg, /fill="#FFFFFF" opacity="0\.6"/) // the home indicator turns light over the tab bar
   assert.ok(svg.includes(`fill="${tok('notice.error.icon')}"`))
   assert.ok(svg.includes('>Something failed.<') && svg.includes('A longer body'))
@@ -200,9 +205,9 @@ test('the tab bar, InfoBox error and contact card draw the app\'s chrome', () =>
   assert.match(svg, /InfoBox \(error\)/)
 })
 
-test('the header title is centred, white and bold in the system font, from the headerTitle tokens', () => {
-  assert.match(sample, new RegExp(`font-family="system-ui, sans-serif" font-size="${tok('text.headerTitle.size')}" font-weight="700" fill="${tok('text.headerTitle.color')}" text-anchor="middle">A title<`))
-  assert.match(sample, /Tokens: [^<]*text\.headerTitle\.weight/)
+test('the header title is centred, cream and semiBold in the app font, from the headerTitle tokens', () => {
+  assert.match(sample, new RegExp(`<text x="200" y="110" font-size="${tok('text.headerTitle.size')}" font-weight="600" fill="${tok('text.headerTitle.color')}" text-anchor="middle">A title<`))
+  assert.match(sample, /Tokens: [^<]*text\.headerTitle\.font/)
 })
 
 test('the primary button has its theme shadow, drawn as a separate blurred rect', () => {

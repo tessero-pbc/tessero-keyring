@@ -40,7 +40,7 @@
  * @module trust-tasks/module/VtiMediatorTransport
  */
 
-import type { Agent } from '@credo-ts/core'
+import type { Agent, DidDocument } from '@credo-ts/core'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 import {
@@ -60,6 +60,7 @@ import { tsp, TRUST_TASK_V2_ENVELOPE_TYPE } from '@bifold/trust-tasks'
 
 import { didPrefix } from './didPrefix'
 import { isProblemReport, problemReportWords } from './problemReportWords'
+import { socketFailureReason } from './socketFailure'
 import { releaseWarn } from './releaseLog'
 import { isTspFrameUnopenable } from './tspFrameUnopenable'
 import { isPeerRouteReadOnceOn, PEER_ROUTE_TRIES_FOR_WEBS, VtiPeerRouteUnread } from './peerRouteSwitch'
@@ -397,8 +398,23 @@ export async function peerMediatorRoute(
 }
 
 export async function resolveVtiMediator(agent: Agent, mediatorDid: string): Promise<VtiMediatorEndpoints> {
-  const doc = await resolveDidDocumentRetrying(agent, mediatorDid)
+  return mediatorEndpointsOf(mediatorDid, await resolveDidDocumentRetrying(agent, mediatorDid))
+}
 
+/**
+ * Which address schemes {@link mediatorEndpointsOf} takes. The default is every caller's but D63 pairing's: http or
+ * https, ws or wss. D63 pairing (`connected-agents/pairClaim/channel.ts`) asks for https and wss only.
+ */
+export type MediatorSchemes = { http: readonly string[]; ws: readonly string[] }
+
+const ANY_SCHEMES: MediatorSchemes = { http: ['http://', 'https://'], ws: ['ws://', 'wss://'] }
+
+/** {@link resolveVtiMediator}'s reading of a mediator's DID document, given the document. */
+export function mediatorEndpointsOf(
+  mediatorDid: string,
+  doc: DidDocument,
+  schemes: MediatorSchemes = ANY_SCHEMES
+): VtiMediatorEndpoints {
   /**
    * A `serviceEndpoint` is a string, an object with `uri`, or — for a
    * `did:peer:2` mediator, which is the common case — an **array of objects**,
@@ -420,8 +436,8 @@ export async function resolveVtiMediator(agent: Agent, mediatorDid: string): Pro
   const didCommUris = services.filter((s) => isDidComm(String(s.type))).flatMap((s) => urisOf(s.serviceEndpoint))
   const authUris = services.filter((s) => String(s.type) === 'Authentication').flatMap((s) => urisOf(s.serviceEndpoint))
 
-  const httpUri = didCommUris.find((u) => u.startsWith('http://') || u.startsWith('https://'))
-  const wsUri = didCommUris.find((u) => u.startsWith('ws://') || u.startsWith('wss://'))
+  const httpUri = didCommUris.find((u) => schemes.http.some((scheme) => u.startsWith(scheme)))
+  const wsUri = didCommUris.find((u) => schemes.ws.some((scheme) => u.startsWith(scheme)))
   if (!httpUri || !wsUri) {
     throw new Error(
       `${LOG_PREFIX} ${mediatorDid} advertises no usable DIDCommMessaging pair (http: ${httpUri ?? 'none'}, ws: ${wsUri ?? 'none'})`
@@ -954,17 +970,26 @@ export class VtiMediatorSession {
         cleanup()
         resolve()
       }
-      // React Native's error event carries the reason as `message`, and a
-      // handshake the mediator rejects arrives as a close rather than an error —
-      // so both are reported, or the failure reads as a bare "it didn't open".
-      const onError = (event: unknown) => {
+      // React Native's error event is bare: what went wrong (a refused upgrade's status, a network error) is the
+      // `reason` of the close event it dispatches straight after. So an error with no message of its own waits for
+      // that close. A close with no error before it is a handshake the mediator ended.
+      let errored = false
+      let noClose: ReturnType<typeof setTimeout> | undefined
+      const failedToOpen = (reason: string | undefined) => {
         cleanup()
-        const detail = (event as { message?: string } | undefined)?.message
+        const detail = socketFailureReason(reason)
         reject(new Error(`${LOG_PREFIX} socket failed to open${detail ? `: ${detail}` : ''}`))
       }
+      const onError = (event: unknown) => {
+        const message = (event as { message?: string } | undefined)?.message
+        if (message) return failedToOpen(message)
+        errored = true
+        noClose = setTimeout(() => failedToOpen(undefined), 0)
+      }
       const onClose = (event: unknown) => {
-        cleanup()
         const { code, reason } = (event ?? {}) as { code?: number; reason?: string }
+        if (errored) return failedToOpen(reason)
+        cleanup()
         reject(new Error(`${LOG_PREFIX} socket closed during handshake (${code ?? '?'}${reason ? ` ${reason}` : ''})`))
       }
       // Neither: give up on this socket, and close it so a late open cannot
@@ -980,6 +1005,7 @@ export class VtiMediatorSession {
       }, SOCKET_OPEN_TIMEOUT_MS)
       const cleanup = () => {
         clearTimeout(timer)
+        clearTimeout(noClose)
         socket.removeEventListener('open', onOpen)
         socket.removeEventListener('error', onError)
         socket.removeEventListener('close', onClose)
@@ -1608,14 +1634,14 @@ export class VtiMediatorSession {
     await this.sendOnSocket(plaintext)
   }
 
-  /** Pack and send on the socket as it is now; never reopens it. */
-  private async sendOnSocket(plaintext: DidCommV2PlaintextMessage): Promise<void> {
-    if (!this.socket || this.socket.readyState !== 1) {
+  /** Pack and send on the socket as it is now; never reopens it. With `only`: on that socket, or not at all. */
+  private async sendOnSocket(plaintext: DidCommV2PlaintextMessage, only?: WebSocket): Promise<void> {
+    if (!this.socket || this.socket.readyState !== 1 || (only !== undefined && this.socket !== only)) {
       throw new Error(`${LOG_PREFIX} socket is not open`)
     }
     const packed = JSON.stringify(await this.packForMediator(plaintext))
-    // Packing takes time; the mediator may have closed the socket meanwhile.
-    if (!this.socket || this.socket.readyState !== 1) {
+    // Packing takes time; the mediator may have closed the socket meanwhile, or a reopen replaced it.
+    if (!this.socket || this.socket.readyState !== 1 || (only !== undefined && this.socket !== only)) {
       throw new Error(`${LOG_PREFIX} socket closed while the message was packed`)
     }
     this.socket.send(packed)
@@ -1744,18 +1770,29 @@ export class VtiMediatorSession {
       const fenceId = uuid()
       waiting.fenceId = fenceId
       this.settling.set(fenceId, waiting)
-      // The forward has left: a fence that cannot be sent leaves the bound to decide, never a failed send.
-      await this.send({
-        id: fenceId,
-        typ: PLAIN,
-        type: PICKUP_STATUS_REQUEST,
-        from: this.identity.did,
-        to: [this.mediator.did],
-        created_time: nowSec(),
-        expires_time: nowSec() + MEDIATOR_REQUEST_EXPIRY_SECS,
-        return_route: 'all',
-        body: { recipient_did: this.identity.did },
-      }).catch(() => {
+      // On the socket the forward left on, as it is now: never a reopen. A fence answered on a new socket says nothing
+      // of a forward on the old one (a refusal of it is lost with that socket), yet it counted as fenced. And not
+      // waited for: the forward has left, and the fence's answer or the bound decides, so a send whose fence is still
+      // being packed (or never can be) does not hold up the result. A fence that cannot be sent leaves the bound to
+      // decide, never a failed send.
+      const forwardSocket = this.socket
+      const fenceSent = forwardSocket
+        ? this.sendOnSocket(
+            {
+              id: fenceId,
+              typ: PLAIN,
+              type: PICKUP_STATUS_REQUEST,
+              from: this.identity.did,
+              to: [this.mediator.did],
+              created_time: nowSec(),
+              expires_time: nowSec() + MEDIATOR_REQUEST_EXPIRY_SECS,
+              return_route: 'all',
+              body: { recipient_did: this.identity.did },
+            },
+            forwardSocket
+          )
+        : Promise.reject(new Error(`${LOG_PREFIX} socket is not open`))
+      void fenceSent.catch(() => {
         if (this.settling.get(fenceId) === waiting) this.settling.delete(fenceId)
         waiting.fenceId = undefined
       })

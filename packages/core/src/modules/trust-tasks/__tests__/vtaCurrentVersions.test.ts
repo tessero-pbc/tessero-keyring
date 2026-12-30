@@ -46,7 +46,10 @@ beforeEach(() => {
 describe('vault/list and vault/upsert: 0.4, then 0.3', () => {
   it('asks list at 0.4 in a payload 0.4 takes, with pageSize spelled limit', async () => {
     const vta = client()
-    const task = jest.spyOn(vta, 'task').mockResolvedValueOnce({ entries: [], nextCursor: 'c1' })
+    const task = jest
+      .spyOn(vta, 'task')
+      .mockResolvedValueOnce({ entries: [], nextCursor: 'c1' })
+      .mockResolvedValueOnce({ entries: [] })
     await vta.vaultList({ contextId: 'ctx', secretKind: 'did-self-issued', pageSize: 10 })
     const [type, payload] = task.mock.calls[0]
     expect(type).toBe(VTA_TASK.vaultList04)

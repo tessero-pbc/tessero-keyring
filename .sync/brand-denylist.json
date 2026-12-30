@@ -1,5 +1,5 @@
 {
-  "about": "Brand vocabulary of both products, for scripts/sync/brand-leak.mjs (docs/plans/vti-keyring-sync-plan.md §3.5). Neither brand may appear in shared paths. Entries are tried in order and a matched span is not matched again, so the most specific entry for each brand comes first. Each sample must be matched by its own entry; the tests check that. This file is not on a shared path, so it never syncs and is never scanned.",
+  "about": "Brand vocabulary of both products, for scripts/sync/brand-leak.mjs (docs/plans/tessero/vti-keyring-sync-plan.md §3.5). Neither brand may appear in shared paths. Entries are tried in order and a matched span is not matched again, so the most specific entry for each brand comes first. Each sample must be matched by its own entry; the tests check that. This file is not on a shared path, so it never syncs and is never scanned.",
   "entries": [
     {
       "id": "tessero-host",

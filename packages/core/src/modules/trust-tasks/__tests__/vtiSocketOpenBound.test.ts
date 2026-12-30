@@ -13,6 +13,7 @@ import {
   type VtiClientIdentity,
   type VtiMediatorEndpoints,
 } from '../module/VtiMediatorTransport'
+import { connectFailureRevokes } from '../module/vtaAgent'
 
 const identity: VtiClientIdentity = {
   did: 'did:peer:2:member',
@@ -30,9 +31,12 @@ const agent = {
   config: { logger: { info: () => undefined, debug: () => undefined, warn: () => undefined, error: () => undefined } },
 } as never
 
-/** A WebSocket whose open is scripted per construction: 'never', 'open' or 'error'. */
+/**
+ * A WebSocket whose open is scripted per construction: 'never', 'open', 'error' (with a message), or React Native's
+ * failure: a bare `error` and then a `close` carrying the reason.
+ */
 class ScriptedSocket {
-  static script: Array<'never' | 'open' | 'error'> = []
+  static script: Array<'never' | 'open' | 'error' | { failed: string }> = []
   static made: ScriptedSocket[] = []
   readyState = 0
   closed = false
@@ -41,7 +45,12 @@ class ScriptedSocket {
   constructor() {
     ScriptedSocket.made.push(this)
     const how = ScriptedSocket.script.shift() ?? 'never'
-    if (how !== 'never') {
+    if (typeof how !== 'string') {
+      setTimeout(() => {
+        this.emit('error', {})
+        this.emit('close', { code: 1006, reason: how.failed })
+      }, 10)
+    } else if (how !== 'never') {
       setTimeout(() => {
         if (how === 'open') this.readyState = 1
         this.emit(how === 'open' ? 'open' : 'error', { message: 'refused' })
@@ -123,5 +132,24 @@ describe('opening the mediator socket', () => {
     await jest.advanceTimersByTimeAsync(100)
     expect(await outcome).toMatch(/socket failed to open: refused/)
     expect(ScriptedSocket.made).toHaveLength(1)
+  })
+
+  // React Native 0.81 (WebSocket.js, `websocketFailed`): a bare `error`, then at once a `close` with the reason.
+  it.each([
+    ['Android', "Expected HTTP 101 response but was '403 Forbidden'"],
+    ['iOS', 'Received bad response code from server: 403.'],
+  ])('reads a refused upgrade from the close that follows the error (%s), by its status alone', async (_, reason) => {
+    ScriptedSocket.script = [{ failed: reason }]
+    const outcome = freshSession()
+      .start()
+      .then(
+        () => new Error('opened'),
+        (e: Error) => e
+      )
+    await jest.advanceTimersByTimeAsync(100)
+    const error = await outcome
+    expect(error.message).toMatch(/socket failed to open: the service answered HTTP 403$/)
+    // Not the agent saying it no longer knows this phone.
+    expect(connectFailureRevokes(error)).toBe(false)
   })
 })

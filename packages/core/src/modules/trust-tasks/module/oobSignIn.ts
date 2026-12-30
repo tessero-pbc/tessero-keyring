@@ -122,6 +122,7 @@ const LOGIN = 'login'
 /**
  * Why a sign-in could not go ahead, for a screen to word:
  *  - `expired`, `invalid`, `update`, `unreachable`: what the scanner says of the code;
+ *  - `identityUnresolved`: the person's own identity DID could not be resolved;
  *  - `notAMember`: the code is from a community this phone has not joined;
  *  - `noSignIn`: the community's DID document offers no sign-in endpoint;
  *  - `alreadyClaimed`: another phone took this code first;
@@ -137,6 +138,7 @@ const LOGIN = 'login'
  *  - `noUvKey` / `uvRequired`: the agent has no Face ID approval key for this phone, or got no approval;
  *  - `uvCancelled`: the person cancelled the Face ID prompt; nothing was sent;
  *  - `uvKeyLost`: the approval key is gone (Face ID or fingerprints changed) and setting it up again failed too;
+ *  - `uvKeyNotReplaceable`: the agent holds an approval key that this phone's cannot replace (vta-service 0.98.0 on);
  *  - `uvUnavailable`: the phone could not use its approval key;
  *  - `grantReplayed`: the agent already signed this approval;
  *  - `assertionMethodMissing`: the persona's DID document cannot approve sign-ins;
@@ -146,12 +148,19 @@ const LOGIN = 'login'
  *  - `farmNotLinked`: the Farm does not know the agent chosen as one got from it; the request is over;
  *  - `farmKeyMissing`: this phone no longer holds the key it got the agent with, so it cannot sign;
  *  - `contextMismatch`: the Farm says the approval does not match its request; the request is over.
+ *
+ * A sign-in service added on consent (§3.7 of the native HCP developer note):
+ *  - `appNotChecked`: its DID did not verify, or it lists no `https` sign-in portal, or a host broke the host rules
+ *    (VTI-LNK-060); nothing was sent;
+ *  - `mintFailed`: the identity made only for it could not be made; nothing was added;
+ *  - `appRefused`: it answered the identity step with a refusal; the app and identity are kept for the next try.
  */
 export type SignInFailure =
   | 'expired'
   | 'invalid'
   | 'update'
   | 'unreachable'
+  | 'identityUnresolved'
   | 'notAMember'
   | 'noSignIn'
   | 'alreadyClaimed'
@@ -166,6 +175,7 @@ export type SignInFailure =
   | 'uvRequired'
   | 'uvCancelled'
   | 'uvKeyLost'
+  | 'uvKeyNotReplaceable'
   | 'uvUnavailable'
   | 'grantReplayed'
   | 'assertionMethodMissing'
@@ -175,6 +185,9 @@ export type SignInFailure =
   | 'farmNotLinked'
   | 'farmKeyMissing'
   | 'contextMismatch'
+  | 'appNotChecked'
+  | 'mintFailed'
+  | 'appRefused'
 
 /** The words for each, in the person's terms. */
 export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
@@ -182,6 +195,8 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
   invalid: "This code can't be used.",
   update: 'This code needs a newer version of the app.',
   unreachable: "This service can't be reached from your wallet.",
+  identityUnresolved:
+    "Your identity couldn't be looked up, so nothing was signed in. Check your connection, then refresh the sign-in page and try again.",
   notAMember: "This sign-in code is from a community you haven't joined on this phone.",
   noSignIn: "This community doesn't offer sign-in from the app.",
   alreadyClaimed: 'Another device already scanned this code. Refresh the sign-in page and scan the new code.',
@@ -197,6 +212,8 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
   uvCancelled: "The sign-in wasn't approved.",
   uvKeyLost:
     "Approving sign-ins couldn't be set up again after your Face ID or fingerprints changed. Try signing in again.",
+  uvKeyNotReplaceable:
+    "Your agent won't accept a new approval key for this phone. This can happen after your Face ID or fingerprints change. First get a new link code for your agent, from another device or whoever runs your agent. Then unlink your agent from this phone and link it again.",
   uvUnavailable: "This phone couldn't approve the sign-in.",
   grantReplayed: 'This approval was already used. Refresh the sign-in page and scan the new code.',
   assertionMethodMissing: "Your identity in this community can't approve sign-ins yet.",
@@ -207,6 +224,9 @@ export const SIGN_IN_FAILURE_MESSAGES: Record<SignInFailure, string> = {
     "This service doesn't know that agent as one you got from it. Refresh the sign-in page, scan the new code and pick the agent you got from this service. If you have none, get a new agent from this service, or sign in another way.",
   farmKeyMissing:
     "This phone no longer holds the key it got that agent with, so it can't sign in with it. Get a new agent from this service, or sign in another way.",
+  appNotChecked: "This app couldn't be checked, so nothing was signed in.",
+  mintFailed: "An identity for this app couldn't be made, so nothing was added.",
+  appRefused: "This app didn't let you in. If it only admits people it knows, send this identifier to whoever runs it.",
   contextMismatch: "The service didn't accept the approval for this sign-in. Refresh the sign-in page and try again.",
 }
 
@@ -231,6 +251,9 @@ export class SignInError extends Error {
    * cancels a request it already approved (findings G2).
    */
   readonly responded: boolean
+
+  /** The agent holds another UV key than the one that signed the approval. */
+  otherUvKey?: boolean
 }
 
 /**
@@ -552,6 +575,8 @@ export async function claimSignIn(link: string | TriggerAccept, deps: SignInDeps
   try {
     vtcDocument = await deps.resolveDid(vtcDid)
   } catch (e) {
+    // A resolver's own sign-in failure (a service whose hosts fail the host rules) is said as it is.
+    if (e instanceof SignInError) throw e
     throw new SignInError('unreachable', e instanceof Error ? e.message : String(e))
   }
   if (vtcDocument.id !== vtcDid) throw new SignInError('badAnswer', 'the DID document is for another DID')

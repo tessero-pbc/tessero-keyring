@@ -6,10 +6,17 @@
  * `didcomm-authcrypt` JWE from the manager identity.
  */
 import Ajv from 'ajv/dist/2020'
+import { PAYLOAD_SCHEMA as DELETE_0_1 } from '@openvtc/trust-tasks/vault/delete/0.1/payload'
 import { PAYLOAD_SCHEMA as UPSERT_0_3 } from '@openvtc/trust-tasks/vault/upsert/0.3/payload'
 import { PAYLOAD_SCHEMA as UPSERT_0_4 } from '@openvtc/trust-tasks/vault/upsert/0.4/payload'
 
-import { VAULT_SECRET_MESSAGE_TYPE, VTA_TASK, VtaClient, vaultPayloadFor } from '../module/VtaClient'
+import {
+  VAULT_LIST_MAX_PAGES,
+  VAULT_SECRET_MESSAGE_TYPE,
+  VTA_TASK,
+  VtaClient,
+  vaultPayloadFor,
+} from '../module/VtaClient'
 import { AGENT_DEVICE_TASK } from '../module/vtaDevices'
 import { vtaSignInPort } from '../module/oobSignInAgent'
 import { authcryptTo } from '../module/VtiMediatorTransport'
@@ -203,6 +210,16 @@ describe("the sign-in's port onto VtaClient", () => {
     ])
   })
 
+  // A sign-in asks whether the agent holds an approval key with a beat that carries none, and reads the answer.
+  it('beats with nothing, and answers what the agent said', async () => {
+    const answer = { ext: { 'org.openvtc.uv-key': { kind: 'hardwareKey' } } }
+    const vta = client()
+    jest.spyOn(vta, 'managerDid', 'get').mockReturnValue('did:peer:2.phone-asking')
+    const task = jest.spyOn(vta, 'task').mockResolvedValue(answer)
+    await expect(vtaSignInPort(vta, { platform: 'ios' }).heartbeat()).resolves.toEqual(answer)
+    expect(task.mock.calls[0].slice(0, 2)).toEqual([AGENT_DEVICE_TASK.heartbeat03, {}])
+  })
+
   // IN-390 (276.9): a website sign-in beats before every grant, and it beat only at device/heartbeat/0.2. From
   // vta-service 0.67 (#2309) the agent serves heartbeat only at 0.3, refused 0.2 as unsupportedVersion, and the
   // sign-in ended "Your agent needs an update" before any grant was asked, with the agent the current side.
@@ -215,7 +232,7 @@ describe("the sign-in's port onto VtaClient", () => {
     const vta = client()
     jest.spyOn(vta, 'managerDid', 'get').mockReturnValue('did:peer:2.phone-on-067')
     const task = jest.spyOn(vta, 'task').mockImplementation(beatsAt(AGENT_DEVICE_TASK.heartbeat03) as never)
-    await expect(vtaSignInPort(vta, { platform: 'ios' }).heartbeat(ext)).resolves.toBeUndefined()
+    await expect(vtaSignInPort(vta, { platform: 'ios' }).heartbeat(ext)).resolves.toEqual({})
     expect(task.mock.calls.map(([type]) => type)).toEqual([AGENT_DEVICE_TASK.heartbeat03])
     expect(task.mock.calls[0][1]).toEqual({ ext })
   })
@@ -224,7 +241,7 @@ describe("the sign-in's port onto VtaClient", () => {
     const vta = client()
     jest.spyOn(vta, 'managerDid', 'get').mockReturnValue('did:peer:2.phone-on-066')
     const task = jest.spyOn(vta, 'task').mockImplementation(beatsAt(AGENT_DEVICE_TASK.heartbeat) as never)
-    await expect(vtaSignInPort(vta, { platform: 'ios' }).heartbeat(ext)).resolves.toBeUndefined()
+    await expect(vtaSignInPort(vta, { platform: 'ios' }).heartbeat(ext)).resolves.toEqual({})
     expect(task.mock.calls.map(([type]) => type)).toEqual([AGENT_DEVICE_TASK.heartbeat03, AGENT_DEVICE_TASK.heartbeat])
     expect(task.mock.calls[1][1]).toEqual({ ext })
   })
@@ -259,5 +276,74 @@ describe("the sign-in's port onto VtaClient", () => {
       .spyOn(vta, 'task')
       .mockRejectedValue(new VtiRefusal('conflict', 'device/register:alreadyRegistered — did:peer:2.phone'))
     await expect(vtaSignInPort(vta, { platform: 'ios' }).register(ext)).resolves.toBe('alreadyRegistered')
+  })
+})
+
+describe('vault/delete and the pages of vault/list', () => {
+  it('deletes at 0.1, with the version when known, and never with force', async () => {
+    const vta = client()
+    const task = jest.spyOn(vta, 'task').mockResolvedValue({})
+    await vta.vaultDelete({ id: 'vault_1', expectedVersion: 3, reason: 'removed by the person' })
+    await vta.vaultDelete({ id: 'vault_2' })
+    expect(task.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      [VTA_TASK.vaultDelete, { id: 'vault_1', expectedVersion: 3, reason: 'removed by the person' }],
+      [VTA_TASK.vaultDelete, { id: 'vault_2' }],
+    ])
+    expect(VTA_TASK.vaultDelete).toBe('https://trusttasks.org/spec/vault/delete/0.1')
+    const valid = new Ajv({ strict: false, allErrors: true, logger: false }).compile(DELETE_0_1 as object)
+    for (const [, sent] of task.mock.calls) expect(valid(sent)).toBe(true)
+  })
+
+  it('a refusal of the delete is the answer: nothing else is tried', async () => {
+    const vta = client()
+    const task = jest.spyOn(vta, 'task').mockRejectedValue(new VtiRefusal('permissionDenied', 'no'))
+    await expect(vta.vaultDelete({ id: 'vault_1' })).rejects.toThrow('no')
+    expect(task).toHaveBeenCalledTimes(1)
+  })
+
+  it("follows 0.4's nextCursor with the same filters", async () => {
+    const vta = client()
+    const task = jest
+      .spyOn(vta, 'task')
+      .mockResolvedValueOnce({ entries: [{ id: 'a' }], nextCursor: 'two' })
+      .mockResolvedValueOnce({ entries: [{ id: 'b' }] })
+    await expect(vta.vaultList({ targetDid: 'did:web:v' })).resolves.toEqual([{ id: 'a' }, { id: 'b' }])
+    expect(task.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      [VTA_TASK.vaultList04, { targetDid: 'did:web:v' }],
+      [VTA_TASK.vaultList04, { targetDid: 'did:web:v', cursor: 'two' }],
+    ])
+  })
+
+  it("follows 0.3's cursor while truncated, at the version that answered", async () => {
+    const vta = client()
+    const task = jest
+      .spyOn(vta, 'task')
+      .mockRejectedValueOnce(new VtiRefusal('unsupportedVersion', 'no'))
+      .mockResolvedValueOnce({ entries: [{ id: 'a' }], truncated: true, cursor: 'two' })
+      .mockResolvedValueOnce({ entries: [{ id: 'b' }], truncated: false })
+    await expect(vta.vaultList()).resolves.toEqual([{ id: 'a' }, { id: 'b' }])
+    expect(task.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      [VTA_TASK.vaultList04, {}],
+      [VTA_TASK.vaultList03, {}],
+      [VTA_TASK.vaultList03, { cursor: 'two' }],
+    ])
+  })
+
+  it('reads a one-page answer once, and a truncated one with no cursor as it is', async () => {
+    const vta = client()
+    const task = jest
+      .spyOn(vta, 'task')
+      .mockResolvedValueOnce({ entries: [{ id: 'a' }] })
+      .mockResolvedValueOnce({ entries: [{ id: 'b' }], truncated: true })
+    await expect(vta.vaultList()).resolves.toEqual([{ id: 'a' }])
+    await expect(vta.vaultList()).resolves.toEqual([{ id: 'b' }])
+    expect(task).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops with an error at the page cap rather than read for ever or answer a part', async () => {
+    const vta = client()
+    const task = jest.spyOn(vta, 'task').mockResolvedValue({ entries: [], nextCursor: 'again' })
+    await expect(vta.vaultList()).rejects.toThrow(/did not end/)
+    expect(task).toHaveBeenCalledTimes(VAULT_LIST_MAX_PAGES)
   })
 })

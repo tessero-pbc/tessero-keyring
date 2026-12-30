@@ -89,12 +89,17 @@ export const RULES = [
   // Shaped the install, so store, though they sat in a tooling folder. Gone with the move (one yarn install at the root
   // needs neither); the rule stays so a range that removes them still reads store, which that range is.
   ['store', 'install script (shapes node_modules)', /^scripts\/(ensure-bifold-ready|fix-portal-symlinks)\.js$/],
-  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move).
-  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules)\//],
+  // Folders the app never ships. eslint-rules/ holds the framework's own lint rules (at the root since the move);
+  // .sync/ the VTI Keyring sync's path lists, brand denylist and job settings, read only by scripts/sync/.
+  ['none', 'e2e, CI and tooling', /^(e2e|\.github|scripts|tsp-reference|deploy|\.claude|\.husky|\.yarn\/releases|\.demo-local|docs|eslint-rules|\.sync)\//],
   // The app's own tooling: the OTA publisher, the ledger refresh. Nothing the bundle imports. A hot fix branch carries
   // the publisher it is published with, so a change here must never make the fix itself read store. Its script files
   // only: a manifest there (package.json) still reads store, by the rule below.
   ['none', "the app's tooling (app/scripts: the OTA publisher, the ledger refresh)", /^app\/scripts\/[^/]+\.(mjs|cjs|js)$/],
+  // The link sites' pages and pictures: a web server serves them, and nothing in the app reads them (tier.test.mjs holds
+  // that). Their .well-known/ files are left out on purpose: they vouch for the app's own links, so a change there still
+  // reads store, as an unknown path.
+  ['none', "a link site's web pages (served by a web server; never in the app)", /^app\/(universal|witness)-link-site\/(?!\.well-known\/).+/],
   ['none', 'server-side package (not in the app)', /^packages\/(witness-server|mediator-server|vrc-reference|vrc-shared)\//],
   // The framework's old place. Since the move (Phase 2 of the single-codebase plan) nothing lives under bifold/, so a
   // path there is from before it, and a range reaching back that far cannot be graded file by file (the whole tree
@@ -129,6 +134,9 @@ export const RULES = [
   // A pack's own published-identity test (node --test, found by scripts/ci/find-tests.mjs): Metro bundles only what the
   // pack's index.ts imports, and the native builds read brand.json and native/ alone.
   ['none', "a brand pack's own test (node --test; never bundled or built)", /^brands\/[^/]+\/[^/]+\.test\.mjs$/],
+  // A pack's changes to the plan mockups' tokens: read only by scripts/plans/mockup-kit/tokens.ts, when a mockup is drawn.
+  // tier.test.mjs fails if anything the app ships names it.
+  ['none', "a brand pack's plan mockup tokens (read only by scripts/plans)", /^brands\/[^/]+\/mockup-tokens\.mjs$/],
   ['store', 'install config at the root', /^(\.yarnrc\.yml|\.env(\.[^/]*)?|\.npmrc)$/],
   // A store build's signing at the root: xcodebuild reads release.xcconfig with -xcconfig, and the export reads these
   // options. Graded store by name, not by the unknown-path default.

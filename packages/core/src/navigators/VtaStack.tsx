@@ -47,6 +47,7 @@ import VtaAskMe from '../modules/trust-tasks/screens/VtaAskMe'
 import VtaClaim from '../modules/trust-tasks/screens/VtaClaim'
 import VtaCreateAgent from '../modules/trust-tasks/screens/VtaCreateAgent'
 import VtaDevices from '../modules/trust-tasks/screens/VtaDevices'
+import VtaSignInApps from '../modules/trust-tasks/screens/VtaSignInApps'
 import VtaLink from '../modules/trust-tasks/screens/VtaLink'
 import VtaNewPhoneOffer from '../modules/trust-tasks/screens/VtaNewPhoneOffer'
 import VtaRequests from '../modules/trust-tasks/screens/VtaRequests'
@@ -235,6 +236,11 @@ export function vtaScreens(
         name={Screens.VtaAgentSettings}
         component={VtaAgentSettings}
         options={{ title: title('Screens.VtaAgentSettings'), ...options[Screens.VtaAgentSettings] }}
+      />
+      <Stack.Screen
+        name={Screens.VtaSignInApps}
+        component={VtaSignInApps}
+        options={{ title: title('Screens.VtaSignInApps'), ...options[Screens.VtaSignInApps] }}
       />
       {/* A community sign-in code, scanned or pasted (trigger-link sign-in, off by default). */}
       <Stack.Screen

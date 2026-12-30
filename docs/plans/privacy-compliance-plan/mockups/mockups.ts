@@ -6,6 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { CONTENT_W, HEADER_BOTTOM, TAB_TOP, type Mockup, writeMockups } from '../../../../scripts/plans/mockup-kit/kit.ts'
+import { tok } from '../../../../scripts/plans/mockup-kit/tokens.ts'
 
 const PLAN = 'privacy-compliance-plan'
 const TOP = HEADER_BOTTOM + 24
@@ -22,12 +23,12 @@ export const MOCKUPS: Mockup[] = [
       y = s.body("Your messages are end-to-end encrypted, so the relay servers cannot read them. They can still see technical data needed to deliver them: your messaging address, your IP address, when messages are sent and how large they are, and, if you turn on notifications, your device's push token.", y)
       y = s.body('Messages waiting for you on our message relay stay there until your phone collects them. They do not yet expire.', y)
       y = s.body('You must be 18 or older to use this app.', y)
-      y = s.body('Terms of Use', y + 4, '#2B6CB0')
-      s.body('Privacy Notice', y, '#2B6CB0')
-      s.primaryButton('I understand and agree', BOTTOM + 24)
+      y = s.body('Terms of Use', y + 4, tok('color.link') as string)
+      s.body('Privacy Notice', y, tok('color.link') as string)
+      s.primaryButton('I understand and agree', BOTTOM + 56)
     },
     omits: { tabBar: NO_TAB_BAR },
-    notes: ['The body is one scrollable block; the button is the only way on, there is no skip. Shown again when the terms version changes.', 'The two links open the Terms and the Privacy Notice in place and come back here. Link colour is a mockup choice.', 'Text is as in docs/legal/demo-notice.md; the screen scrolls to its deletion sentence.'],
+    notes: ['The body is one scrollable block; the button is the only way on, there is no skip. Shown again when the terms version changes.', 'The two links open the Terms and the Privacy Notice in place and come back here. Drawing them in the theme’s link colour is a mockup choice.', 'Text is as in docs/legal/demo-notice.md; the screen scrolls to its deletion sentence.'],
   },
   {
     file: '02-terms-of-use.svg',
