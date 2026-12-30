@@ -1,0 +1,285 @@
+{
+  "about": "Replies of verifiable-trust-infrastructure's real hcp/management-client/{get,set} 0.2 handlers (vta-service, feature hcp, VTI b64cedbe7), recorded 2026-12-30 by a local, uncommitted test in trust_tasks/hcp_tests.rs that sent the payloads under 'sent' over the DIDComm binding: one admin, then a second unrestricted admin, naming, the second trying to take it, and a hand-over and back.",
+  "dids": {
+    "first": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+    "second": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+  },
+  "sent": {
+    "name": {
+      "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+    },
+    "handOverAdd": {
+      "action": "add",
+      "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+    },
+    "handOverPrimary": {
+      "action": "primary",
+      "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+    },
+    "takeBack": {
+      "action": "primary",
+      "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+    }
+  },
+  "replies": {
+    "soleAdmin": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": null,
+          "addedBy": null,
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "soleAdmin"
+    },
+    "ambiguous": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [],
+      "managementClient": null,
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": false,
+        "reason": "ambiguous"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "none"
+    },
+    "primaryWithNothingNamed": {
+      "code": "hcp/management-client/set:notListed",
+      "inResponseTo": {
+        "id": "urn:uuid:5a015fad-515a-4b06-9048-d69d9ba578cd",
+        "typeUri": "https://trusttasks.org/spec/hcp/management-client/set/0.2"
+      },
+      "message": "that key is not on the Management Client list",
+      "retryable": false
+    },
+    "name": {
+      "changed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "source": "store"
+    },
+    "namedSeenByFirst": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "store"
+    },
+    "namedSeenBySecond": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "store"
+    },
+    "secondNamesItself": {
+      "code": "hcp/management-client/set:alreadySet",
+      "details": {
+        "current": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+      },
+      "inResponseTo": {
+        "id": "urn:uuid:e18183d9-a5f3-4461-95a3-1960df7e9af5",
+        "typeUri": "https://trusttasks.org/spec/hcp/management-client/set/0.2"
+      },
+      "message": "a Management Client is in effect; only a key on its list can change it",
+      "retryable": false
+    },
+    "secondMakesItselfPrimary": {
+      "code": "hcp/management-client/set:alreadySet",
+      "details": {
+        "current": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+      },
+      "inResponseTo": {
+        "id": "urn:uuid:dd7d7eff-2114-4c7b-be3e-a41c46b43f6b",
+        "typeUri": "https://trusttasks.org/spec/hcp/management-client/set/0.2"
+      },
+      "message": "a Management Client is in effect; only a key on its list can change it",
+      "retryable": false
+    },
+    "handOverAdd": {
+      "changed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "source": "store"
+    },
+    "handOverPrimary": {
+      "changed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn",
+      "source": "store"
+    },
+    "handedSeenByFirst": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "store"
+    },
+    "handedSeenBySecond": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "store"
+    },
+    "takeBack": {
+      "changed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "source": "store"
+    },
+    "takenBackSeenByFirst": {
+      "formerKeys": [],
+      "hcpServed": true,
+      "keys": [
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk"
+        },
+        {
+          "addedAt": "2026-12-30T17:54:16Z",
+          "addedBy": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+          "did": "did:key:z6MkuHHpPWjyqBjVvtMKYocwC38zfCyzHqKsBgQ7iZSBBUZn"
+        }
+      ],
+      "managementClient": "did:key:z6MkrzLVGt1DYmz58RfGbd2uQ8NPCTuUYQEDWMEsBFiYRHhk",
+      "maxKeys": 8,
+      "maxPendingRemovals": 8,
+      "pendingRemovals": [],
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      },
+      "removalDelaySeconds": 86400,
+      "source": "store"
+    }
+  }
+}

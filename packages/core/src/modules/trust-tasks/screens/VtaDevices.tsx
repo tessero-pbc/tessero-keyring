@@ -16,7 +16,7 @@ import { useAgent } from '@bifold/react-hooks'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Platform, ScrollView, StyleSheet } from 'react-native'
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import Button, { ButtonType } from '../../../components/buttons/Button'
@@ -29,6 +29,7 @@ import { vtaAgent } from '../module/vtaAgent'
 import { devicesOfTheOwner, type AgentDevice } from '../module/vtaDevices'
 import { deviceRefusalOf } from '../module/vtaOwner'
 
+import { ApprovalsDeviceCard, canSendApprovalsTo, useApprovalsDevice } from './ApprovalsDevice'
 import { DeviceNamePrompt } from './DeviceNamePrompt'
 import { DeviceRow } from './DeviceRow'
 import { LostPhoneCard, type RotationSupport } from './LostPhoneCard'
@@ -36,6 +37,7 @@ import { deviceViewOf } from './deviceWords'
 import { didHashKey } from './testIdKey'
 import { useRoomAboveTabBar } from './aboveTabBar'
 import ApproverWaitNote from './ApproverWaitNote'
+import { deviceErrorWords } from './deviceErrorWords'
 
 /**
  * A row's handle for tests: {@link didHashKey} of the device's whole DID. Not
@@ -43,26 +45,13 @@ import ApproverWaitNote from './ApproverWaitNote'
  */
 export const deviceKey = (did: string): string => didHashKey(did)
 
+export { deviceErrorWords } from './deviceErrorWords'
 export { deviceNameKey } from './deviceWords'
 
-/**
- * A device action's refusal in words: a cancelled Face ID says nothing, no
- * screen lock says how to set one, and the agent's refusals by reason.
- */
-export const deviceErrorWords = (
-  e: unknown,
-  t: (key: string, options?: Record<string, unknown>) => string
-): string | undefined => {
-  if (e instanceof Error && e.name === 'OwnerNotConfirmed') {
-    const reason = (e as { reason?: string }).reason
-    return reason === 'cancelled'
-      ? undefined
-      : reason === 'unavailable'
-        ? t(Platform.OS === 'ios' ? 'CreateAgent.NeedsScreenLockIos' : 'CreateAgent.NeedsScreenLockAndroid')
-        : t('CreateAgent.NotConfirmed')
-  }
-  const refusal = deviceRefusalOf(e)
-  return t(`CreateAgent.Device.${refusal.reason}`, { code: refusal.code ?? '' })
+/** What the list calls the device with this DID, when it lists it. */
+const nameOf = (devices: AgentDevice[] | undefined, did: string, t: Parameters<typeof deviceViewOf>[1]) => {
+  const found = devices?.find((d) => d.did === did)
+  return found ? deviceViewOf(found, t).name : undefined
 }
 
 /** This phone first; the rest in the agent's order. */
@@ -85,6 +74,8 @@ const VtaDevices: React.FC = () => {
   const [renaming, setRenaming] = useState<AgentDevice | undefined>()
   const [rotation, setRotation] = useState<RotationSupport | undefined>()
   const navigation = useNavigation()
+  // Which device the agent asks when an app wants access: adding a second one can leave none named.
+  const approvalsChoice = useApprovalsDevice()
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: ColorPalette.brand.primaryBackground },
@@ -156,6 +147,8 @@ const VtaDevices: React.FC = () => {
         })
       )
       await load()
+      // A device that is gone may have been the one asked.
+      void approvalsChoice.reload()
     } catch (e) {
       setError(wordsFor(e))
     } finally {
@@ -187,6 +180,12 @@ const VtaDevices: React.FC = () => {
       <ScrollView contentContainerStyle={styles.content} testID={testIdWithKey('AgentDeviceList')}>
         {/* A held task waits here as anywhere: who it waits on (off with the trusted-approvers switch). */}
         <ApproverWaitNote />
+        <ApprovalsDeviceCard
+          choice={approvalsChoice}
+          deviceName={
+            approvalsChoice.state?.kind === 'otherDevice' ? nameOf(devices, approvalsChoice.state.did, t) : undefined
+          }
+        />
         <ThemedText>{t('Devices.Intro')}</ThemedText>
         <Button
           title={t('Devices.AddAnother')}
@@ -228,8 +227,13 @@ const VtaDevices: React.FC = () => {
             device={deviceViewOf(device, t)}
             onRemove={() => void onRemove(device)}
             onRename={() => setRenaming(device)}
+            onSendApprovals={
+              canSendApprovalsTo(approvalsChoice.state, device)
+                ? () => void approvalsChoice.sendTo(device.did)
+                : undefined
+            }
             busy={busy === device.did}
-            disabled={busy !== undefined}
+            disabled={busy !== undefined || approvalsChoice.busy}
           />
         ))}
         {/* Also when only this phone is left: a lost phone that never

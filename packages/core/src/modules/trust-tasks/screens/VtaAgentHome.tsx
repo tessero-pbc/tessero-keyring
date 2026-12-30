@@ -50,6 +50,7 @@ import { useRereadOnReturn } from '../../rooms/useRereadOnReturn'
 import { useRoomOffersBadge } from '../../rooms/useRoomOffersCount'
 import { useRoomsService } from '../../rooms/useRoomsService'
 
+import { ApprovalsNeededNotice } from './ApprovalsDevice'
 import { DevicesCard } from './DevicesCard'
 import { ErasedNotice, RemovedPhoneCard } from './RemovedPhoneCard'
 import { agentDisplayName, withAgentName } from './agentName'
@@ -1143,6 +1144,8 @@ const VtaAgentHome: React.FC = () => {
         ) : null}
 
         <SectionRule />
+        {/* A second device can leave the agent not knowing which to ask: said here, where a new phone lands. */}
+        <ApprovalsNeededNotice />
         <DevicesCard onPress={() => go(Screens.VtaDevices)} />
 
         {/* "Your memories" (agent-connect plan §7.16; backlog 4 part 1): the memories are this VTA's contexts, so "My

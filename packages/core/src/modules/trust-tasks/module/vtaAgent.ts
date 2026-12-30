@@ -16,6 +16,16 @@ import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 
 import type { EnrolmentOffer } from '@bifold/trust-tasks'
 
+import {
+  approvalsRefusalOf,
+  readApprovalsDevice,
+  sendApprovals,
+  takeApprovals,
+  type ApprovalsDevice,
+  type ApprovalsDevicePort,
+} from '../../connected-agents/hcp/approvalsDevice'
+import { isHcpEnabled } from '../../connected-agents/hcp/hcpFlag'
+
 import { AGENT_NOT_FOUND_CONFIRM_MS, agentGoneVerdict, type AgentGoneWhy } from './agentGone'
 import { didPrefix } from './didPrefix'
 import { withKeyLock } from './keyedRecords'
@@ -3044,6 +3054,59 @@ export class VtaAgentController {
   async acceptAsApprover(agent: Agent, reason: string): Promise<string> {
     await this.confirmOwner(reason)
     return this.approverDid(agent)
+  }
+
+  /**
+   * Which device this phone's agent asks when an app wants access (approvalsDevice.ts). Never throws: an agent that
+   * cannot be reached answers `unchecked`.
+   */
+  async approvalsDevice(agent: Agent): Promise<ApprovalsDevice> {
+    const vtaDid = this.agentAddress()
+    if (!vtaDid || !isHcpEnabled()) return { kind: 'none' }
+    try {
+      const port = this.approvalsPort(await this.signedIn(agent, vtaDid))
+      // Read on each visit to a screen, so the task list kept for this agent is used where there is one.
+      return await readApprovalsDevice({ ...port, supportedTypes: () => this.servedTypes(agent) })
+    } catch {
+      return { kind: 'unchecked' }
+    }
+  }
+
+  /**
+   * Make this phone the one asked (an owner act: confirmed first). `onList`: it is already on the agent's list.
+   * Throws the task's own refusal as it came (approvalsRefusalOf), else {@link DeviceActionRefused}.
+   */
+  async useThisPhoneForApprovals(agent: Agent, onList: boolean): Promise<void> {
+    return this.changeApprovals(agent, 'Send approval requests to this phone', (port) => takeApprovals(port, onList))
+  }
+
+  /** Hand approvals to another of the person's devices, from the one that has them. */
+  async sendApprovalsToDevice(agent: Agent, did: string): Promise<void> {
+    return this.changeApprovals(agent, 'Send approval requests to another device', (port) => sendApprovals(port, did))
+  }
+
+  private async changeApprovals(
+    agent: Agent,
+    reason: string,
+    change: (port: ApprovalsDevicePort) => Promise<void>
+  ): Promise<void> {
+    const vtaDid = this.linkedAgent()
+    await this.confirmOwner(reason)
+    return this.withinOwnerDeadline(async () => {
+      const client = await this.signedIn(agent, vtaDid)
+      await change(this.approvalsPort(client)).catch((error: unknown) => {
+        throw approvalsRefusalOf(error) ? error : this.refused(error)
+      })
+    })
+  }
+
+  /** Never waits for consent: the approver a rule names may be this phone, so the wait could not end. */
+  private approvalsPort(client: VtaClient): ApprovalsDevicePort {
+    return {
+      managerDid: client.managerDid,
+      supportedTypes: () => client.supportedTypes(),
+      task: (type, payload) => client.task(type, payload, undefined, {}, undefined, { waitForConsent: false }),
+    }
   }
 
   /**

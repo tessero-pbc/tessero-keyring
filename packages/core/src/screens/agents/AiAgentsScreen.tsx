@@ -35,6 +35,7 @@ import { useHoldsAgentCode } from '../../modules/connected-agents/agentCodeHooks
 import { useHcpLane, useHcpPullRecheck } from '../../modules/connected-agents/hcp/useHcpLane'
 import YourProfileRow from '../../modules/connected-agents/components/YourProfileRow'
 import AgentListView, { type FirstTimeAgents } from '../../modules/connected-agents/screens/AgentListView'
+import { ApprovalsNeededNotice } from '../../modules/trust-tasks/screens/ApprovalsDevice'
 import SheetKeyboardLift from '../../modules/trust-tasks/components/SheetKeyboardLift'
 import type { AgentActionLine } from '../../modules/connected-agents/components/AgentActionNotice'
 import { AGENT_COLORS } from '../../modules/connected-agents/components/agentStyle'
@@ -521,6 +522,7 @@ const AiAgentsScreen: React.FC<AiAgentsScreenProps> = (props) => {
       {notFinished ? (
         <AgentNotFinished name={notFinished} onClose={() => props.navigation.setParams({ notFinished: undefined })} />
       ) : null}
+      {lane === 'hcp' ? <ApprovalsNeededNotice inset /> : null}
       {lane === 'hcp' ? <YourProfileRow onOpen={() => props.navigation.navigate(Screens.YourProfile)} /> : null}
       {list}
     </View>
