@@ -2693,7 +2693,7 @@
     "ThisPhone": "Os pedidos de aprovação chegam a este telefone.",
     "OtherDevice": "Os pedidos de aprovação vão para {{device}}.",
     "AnotherDevice": "outro dispositivo",
-    "MoveThere": "Para trazê-los para este telefone, abra Meus dispositivos naquele dispositivo e escolha “Enviar aprovações para este dispositivo” abaixo deste telefone. Se você não tem mais aquele dispositivo, remova-o em Meus dispositivos.",
+    "MoveThere": "Para trazê-los para este telefone, faça a mudança naquele dispositivo. Se ele usa este aplicativo, abra Meus dispositivos lá e escolha “Enviar aprovações para este dispositivo” abaixo deste telefone. Se você não tem mais aquele dispositivo, remova-o em Meus dispositivos.",
     "Fixed": "O provedor do seu agente definiu isto, então não dá para mudar aqui.",
     "Unchecked": "Não foi possível verificar para onde vão os pedidos de aprovação.",
     "SendTo": "Enviar aprovações para este dispositivo",

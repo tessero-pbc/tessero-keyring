@@ -2780,7 +2780,7 @@
     "ThisPhone": "Les demandes d'approbation arrivent sur ce téléphone.",
     "OtherDevice": "Les demandes d'approbation vont à {{device}}.",
     "AnotherDevice": "un autre appareil",
-    "MoveThere": "Pour les recevoir sur ce téléphone, ouvrez Mes appareils sur cet autre appareil et choisissez « Envoyer les approbations à cet appareil » sous ce téléphone. Si vous n'avez plus cet appareil, retirez-le dans Mes appareils.",
+    "MoveThere": "Pour les recevoir sur ce téléphone, faites le changement sur cet autre appareil. S'il utilise cette application, ouvrez-y Mes appareils et choisissez « Envoyer les approbations à cet appareil » sous ce téléphone. Si vous n'avez plus cet appareil, retirez-le dans Mes appareils.",
     "Fixed": "L'hébergeur de votre agent l'a défini ainsi ; vous ne pouvez pas le changer ici.",
     "Unchecked": "Impossible de vérifier où vont les demandes d'approbation.",
     "SendTo": "Envoyer les approbations à cet appareil",
