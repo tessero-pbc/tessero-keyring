@@ -92,7 +92,7 @@ export async function rotatePersonaKeys(
 ): Promise<{ persona: VtiPersona; publicKeys: string[] }> {
   await port.task(ROTATE_KEYS_TASK, {
     did: persona.did,
-    label: 'Keys rotated from Tessero Keyring after a lost phone',
+    label: 'Keys rotated from Keyring after a lost phone',
     ext: HOLDERS_LOSE_THEIR_COPY,
   })
   const [keyAgreement, signing] = await Promise.all([
