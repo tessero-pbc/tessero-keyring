@@ -144,7 +144,7 @@ export const CR: Mockup[] = [
       s.header('agent-9')
       s.bottomSheet((sh, y) => {
         let yy = sh.heading('Resume agent-9?', y)
-        yy = sh.body('It carries on from where it paused.', yy + 6) + 20
+        yy = sh.body("Resuming only cancels a pause that is still in progress; an agent that has already paused does not restart. An agent started by hand can't be paused or resumed from here.", yy + 6) + 20
         yy = sh.primaryButton('Resume', yy) + 10
         return sh.secondaryButton('Cancel', yy)
       })

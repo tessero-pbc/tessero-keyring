@@ -16,9 +16,9 @@
     <path d="M46 94 l-9 9 l9 9" fill="none" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="200" y="110" font-size="20" font-weight="600" fill="#FAF7F2" text-anchor="middle">agent-9</text>
     <rect x="20" y="20" width="360" height="780" fill="rgba(1,11,19,0.42)"/>
-    <path d="M20 566 a20 20 0 0 1 20 -20 h320 a20 20 0 0 1 20 20 V800 H20 Z" fill="#FFFFFF"/>
-    <text font-size="26" font-weight="600" fill="#1E1A16"><tspan x="36" y="592">Resume agent-9?</tspan></text>
-    <text font-size="18" fill="#1E1A16"><tspan x="36" y="622">It carries on from where it paused.</tspan></text>
+    <path d="M20 470 a20 20 0 0 1 20 -20 h320 a20 20 0 0 1 20 20 V800 H20 Z" fill="#FFFFFF"/>
+    <text font-size="26" font-weight="600" fill="#1E1A16"><tspan x="36" y="496">Resume agent-9?</tspan></text>
+    <text font-size="18" fill="#1E1A16"><tspan x="36" y="526">Resuming only cancels a pause that is</tspan><tspan x="36" dy="24">still in progress; an agent that has</tspan><tspan x="36" dy="24">already paused does not restart. An</tspan><tspan x="36" dy="24">agent started by hand can't be paused</tspan><tspan x="36" dy="24">or resumed from here.</tspan></text>
     <rect x="36" y="652" width="328" height="48" rx="10" fill="#1E1A16" fill-opacity="0.15" filter="url(#kr-button-shadow)"/>
     <rect x="36" y="648" width="328" height="48" rx="10" fill="#1E1A16"/>
     <text x="200" y="678.3" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Resume</text>
