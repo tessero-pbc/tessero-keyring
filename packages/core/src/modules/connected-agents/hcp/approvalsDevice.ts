@@ -3,7 +3,7 @@
  * "Management Client" (`hcp/management-client/{get,set}`).
  *
  * With one administrator the VTA asks that one. With two or more unrestricted administrators and none named, it
- * refuses new HCP requests (VTI-HCP-021). Adding a second device in Tessero Keyring makes exactly that, so:
+ * refuses new HCP requests (VTI-HCP-021). Adding a second device in this app makes exactly that, so:
  * - a phone that is the only administrator records itself ({@link recordSoleApprover}), without asking: it already is
  *   the one asked, and this only makes that stay when a second device is added;
  * - "Add a device" can put the new device on the list ({@link addApprover}), under the same owner check.
