@@ -2773,6 +2773,25 @@
     "Removed": "Retirée : {{app}}.",
     "Partial": "{{app}} est peut-être encore conservée par {{agents}} : il se peut qu’on ne vous redemande rien. Réessayez plus tard."
   },
+  "Approvals": {
+    "NeededTitle": "Choisissez un téléphone pour les approbations",
+    "NeededBody": "Plusieurs appareils peuvent gérer votre agent, et il ne sait pas auquel demander quand une application veut accéder à vos informations. Tant que vous n'avez pas choisi, les nouvelles demandes sont refusées, et il se peut que vous ne puissiez pas retirer un accès déjà accordé.",
+    "UseThisPhone": "Utiliser ce téléphone pour les approbations",
+    "ThisPhone": "Les demandes d'approbation arrivent sur ce téléphone.",
+    "OtherDevice": "Les demandes d'approbation vont à {{device}}.",
+    "AnotherDevice": "un autre appareil",
+    "MoveThere": "Pour les recevoir sur ce téléphone, faites le changement sur cet autre appareil. S'il utilise cette application, ouvrez-y Mes appareils et choisissez « Envoyer les approbations à cet appareil » sous ce téléphone. Si vous n'avez plus cet appareil, retirez-le dans Mes appareils.",
+    "Fixed": "L'hébergeur de votre agent l'a défini ainsi ; vous ne pouvez pas le changer ici.",
+    "Unchecked": "Impossible de vérifier où vont les demandes d'approbation.",
+    "SendTo": "Envoyer les approbations à cet appareil",
+    "Refused": {
+      "alreadySet": "Un autre appareil reçoit maintenant les approbations, et lui seul peut les déplacer. Ouvrez Mes appareils sur cet appareil.",
+      "notEligible": "Votre agent ne peut pas envoyer les approbations à un appareil qui n'est pas autorisé à le gérer entièrement.",
+      "fixedByProvider": "L'hébergeur de votre agent choisit où vont les approbations ; vous ne pouvez pas le changer ici.",
+      "tooManyKeys": "La liste des appareils d'approbation de votre agent est pleine. Retirez un appareil que vous n'utilisez plus.",
+      "other": "Votre agent n'a pas changé la destination des approbations."
+    }
+  },
   "Devices": {
     "Title": "Mes appareils",
     "Intro": "Tout ce qui peut agir comme propriétaire de votre agent : ce téléphone, d'autres téléphones, un ordinateur, une extension de navigateur. Si vous en perdez un, retirez-le ici depuis un autre.",

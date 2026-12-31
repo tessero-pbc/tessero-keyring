@@ -2855,6 +2855,25 @@
     "Removed": "Removed: {{app}}.",
     "Partial": "{{app}} may still be kept by {{agents}}, so you might not be asked again. Try again later."
   },
+  "Approvals": {
+    "NeededTitle": "Choose a phone for approvals",
+    "NeededBody": "More than one device can manage your agent, and it doesn't know which one to ask when an app wants access to your information. Until you choose, new requests are refused, and you may not be able to remove access you already gave.",
+    "UseThisPhone": "Use this phone for approvals",
+    "ThisPhone": "Approval requests come to this phone.",
+    "OtherDevice": "Approval requests go to {{device}}.",
+    "AnotherDevice": "another device",
+    "MoveThere": "To move them to this phone, change it on that device. If it runs this app, open My devices there and choose “Send approvals to this device” under this phone. If you no longer have that device, remove it in My devices.",
+    "Fixed": "Your agent's host set this, so it can't be changed here.",
+    "Unchecked": "Couldn't check where approval requests go.",
+    "SendTo": "Send approvals to this device",
+    "Refused": {
+      "alreadySet": "Another device has approvals now, and only it can move them. Open My devices on that device.",
+      "notEligible": "Your agent can't send approvals to a device that isn't allowed to manage all of it.",
+      "fixedByProvider": "Your agent's host chooses where approvals go, so it can't be changed here.",
+      "tooManyKeys": "Your agent's list of approval devices is full. Remove a device you no longer use.",
+      "other": "Your agent didn't change where approvals go."
+    }
+  },
   "Devices": {
     "Title": "My devices",
     "Intro": "Everything that can act as your agent's owner: this phone, other phones, a computer, a browser plugin. If you lose one, remove it here from another.",

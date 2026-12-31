@@ -103,6 +103,8 @@ jest.mock('../../trust-tasks/module/vtaAgent', () => ({
     },
     decide: async () => undefined,
     registerDecideHook: () => () => undefined,
+    // The notice beside approvals asks which device answers them: no VTA here to say.
+    approvalsDevice: async () => ({ kind: 'none' }),
   },
 }))
 jest.mock('../../trust-tasks/module/VtiIdentityStore', () => ({

@@ -345,6 +345,9 @@ describe('ConnectedAgents words', () => {
       'modules/trust-tasks/module/triggerLink.ts -> d63Flag',
       'modules/trust-tasks/module/triggerLink.ts -> pairClaim/mediators',
       // A "which VTA?" code that also names an agent builds its HCP connect link, for "Connect an agent".
+      // Which device answers approvals (`hcp/management-client`): read and set on the person's own VTA, HCP on only.
+      'modules/trust-tasks/module/vtaAgent.ts -> hcp/approvalsDevice',
+      'modules/trust-tasks/module/vtaAgent.ts -> hcp/hcpFlag',
       'modules/trust-tasks/module/vtaAsk.ts -> hcp/connectLink',
       // The "which VTA?" code reads only while agent connect is on.
       'modules/trust-tasks/module/vtaAskFlow.ts -> agentConnectFlag',
@@ -353,6 +356,7 @@ describe('ConnectedAgents words', () => {
       'modules/trust-tasks/module/vtiLinks.ts -> agentConnectFlag',
       // My devices marks a row that reads as an AI agent with the same "AI agent" tag (the existing Rooms.AgentBadge
       // string); such a row is there only when the AI agents screen does not offer it. No new words.
+      'modules/trust-tasks/screens/ApprovalsDevice.tsx -> hcp/approvalsDevice',
       'modules/trust-tasks/screens/DeviceRow.tsx -> components/AgentMark',
       // 7.16's second entrance (backlog 4 part 1): the VTA home's "Your memories" row, drawn only with the P1 switch on.
       'modules/trust-tasks/screens/VtaAgentHome.tsx -> agentRoomsFlag',

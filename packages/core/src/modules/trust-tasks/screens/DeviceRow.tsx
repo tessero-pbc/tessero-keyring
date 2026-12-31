@@ -49,10 +49,12 @@ export const DeviceRow: React.FC<{
   device: DeviceView
   onRemove: () => void
   onRename: () => void
+  /** Offered only for a device approval requests can be handed to (ApprovalsDevice.tsx). */
+  onSendApprovals?: () => void
   busy?: boolean
   disabled?: boolean
   now?: Date
-}> = ({ device, onRemove, onRename, busy, disabled, now }) => {
+}> = ({ device, onRemove, onRename, onSendApprovals, busy, disabled, now }) => {
   const { t } = useTranslation()
   const { ColorPalette } = useTheme()
   const [details, setDetails] = useState(false)
@@ -136,6 +138,15 @@ export const DeviceRow: React.FC<{
               testID={testIdWithKey(`AgentDeviceRename_${key}`)}
             />
           )}
+          {onSendApprovals ? (
+            <Button
+              title={t('Approvals.SendTo')}
+              buttonType={ButtonType.Secondary}
+              onPress={onSendApprovals}
+              disabled={disabled}
+              testID={testIdWithKey(`AgentDeviceSendApprovals_${key}`)}
+            />
+          ) : null}
           <Button
             title={t(device.phone ? 'Devices.RemoveThisPhone' : 'Devices.Remove')}
             buttonType={ButtonType.Secondary}
