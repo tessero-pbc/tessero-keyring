@@ -2585,6 +2585,7 @@
     "BackupEnterCode": "Digitar o código",
     "BackupNowScan": "Agora adicione o código do outro dispositivo",
     "BackupNowScanBody": "Escaneie o código que o outro dispositivo mostra, ou cole-o. Um telefone com {{appName}} mostra na tela; um app de computador mostra como seu DID de cliente, que começa com did:key.",
+    "ApprovesMemory": "Também pode aprovar o acesso à memória",
     "AddBackup": "Adicionar como backup",
     "ScanItsCode": "Escanear o código dele",
     "AddThisPhone": "Adicionar este dispositivo",
@@ -2592,6 +2593,7 @@
     "YourBackup": "Adicionado: {{device}}.",
     "Device": {
       "notLinked": "Este telefone ainda não tem agente.",
+      "approvalsNotSet": "Não foi possível manter a aprovação do acesso à memória neste telefone, então nada foi adicionado. Tente novamente.",
       "notADid": "Isso não é um código de dispositivo. Escaneie ou cole o código que o outro dispositivo mostra.",
       "thisPhone": "Esse é o código deste telefone. Use o código do outro dispositivo.",
       "alreadyAdded": "Esse dispositivo já foi adicionado.",
@@ -2685,6 +2687,16 @@
     "Keep": "Manter",
     "Removed": "Removido: {{app}}.",
     "Partial": "{{app}} talvez ainda esteja guardado por {{agents}}, então pode ser que você não seja perguntado de novo. Tente mais tarde."
+  },
+  "Approvals": {
+    "Fixed": "A aprovação do acesso à memória é definida por quem administra o seu agente e não pode ser alterada aqui.",
+    "Elsewhere": "Os pedidos de acesso à memória vão para outro dispositivo. Adicione este lá, se ele também deve aprovar.",
+    "Waiting": "“{{device}}” ainda não pode aprovar o acesso à memória.",
+    "Refused": {
+      "alreadySet": "Outro dispositivo agora cuida do acesso à memória. Adicione este lá.",
+      "fixedByProvider": "A aprovação do acesso à memória é definida por quem administra o seu agente e não pode ser alterada aqui.",
+      "tooManyKeys": "Já há dispositivos demais que podem aprovar o acesso à memória."
+    }
   },
   "Devices": {
     "Title": "Meus dispositivos",

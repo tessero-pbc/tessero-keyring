@@ -431,3 +431,20 @@ describe('your devices', () => {
     expect(tree.getByTestId(id('LostPhoneRotate'))).toBeTruthy()
   })
 })
+
+describe('a device that could not be made an approver', () => {
+  test('is said with Try again, which asks once more and clears it', async () => {
+    jest.spyOn(vtaAgent, 'agentDevices').mockResolvedValue([thisPhone, oldPhone])
+    const keep = jest
+      .spyOn(vtaAgent, 'keepMemoryApprovals')
+      .mockResolvedValue({ waiting: [{ did: OLD, label: 'Pixel', refusal: 'tooManyKeys' }], watching: false })
+    const tree = await show()
+    expect(tree.getByTestId(id('MemoryApproverWaiting'))).toHaveTextContent(/Approvals.Waiting/)
+    expect(tree.getByTestId(id('MemoryApproverWaiting'))).toHaveTextContent(/Approvals.Refused.tooManyKeys/)
+    keep.mockResolvedValue({ waiting: [], watching: false })
+    await act(async () => {
+      fireEvent.press(tree.getByTestId(id('MemoryApproverTryAgain')))
+    })
+    expect(tree.queryByTestId(id('MemoryApproverWaiting'))).toBeNull()
+  })
+})

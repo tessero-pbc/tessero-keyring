@@ -35,6 +35,8 @@ export const VtaCreateAgentIds = {
   backupEnterCode: 'AgentBackupEnterCode',
   backupScanCode: 'AgentBackupScanCode',
   backupCodeInput: 'AgentBackupCodeInput',
+  backupApprovesMemory: 'BackupApprovesMemory',
+  backupApprovesMemoryNote: 'BackupApprovesMemoryNote',
   backupScanButton: 'AgentBackupScanButton',
   backupPasteCode: 'AgentBackupPasteCode',
   backupAdd: 'AgentBackupAdd',

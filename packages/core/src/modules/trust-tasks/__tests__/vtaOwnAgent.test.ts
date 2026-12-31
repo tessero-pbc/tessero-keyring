@@ -43,7 +43,18 @@ const PERMANENT = 'did:peer:2.permanent'
 const FARM = 'did:webvh:QmHost:farm.example'
 
 type Plain = { from: string; body: { type: string; payload: Record<string, unknown> } }
-type Row = { role: string; scopes?: string[]; label?: string; expiresAt?: string }
+type Row = {
+  role: string
+  scopes?: string[]
+  label?: string
+  expiresAt?: string
+  createdAt?: string
+  createdBy?: string
+}
+const MC_GET = 'https://trusttasks.org/spec/hcp/management-client/get/0.2'
+const MC_SET = 'https://trusttasks.org/spec/hcp/management-client/set/0.2'
+/** What an agent with HCP lists, beside the `acl/*` tasks these tests use. */
+const mockHcpTypes = () => [MC_GET, MC_SET, ACL_LIST, ACL_GRANT, ACL_REVOKE, DISCOVERY]
 type Refusal = { code: string; message: string; details?: unknown }
 
 const mockVta = {
@@ -74,6 +85,29 @@ const mockVta = {
   discovery: undefined as string[] | undefined,
   /** Hold every task a consent rule in the approvals row names, by its exact type URI (policy_gate.rs, the Rego). */
   enforceRules: false,
+  /** The Management Client as vta-hcp keeps it: the stored list, and a configuration that wins over it. */
+  mc: { list: [] as string[], config: undefined as string | undefined },
+}
+
+/** `hcp/management-client/get` (vta-hcp `resolve`): configured, else the listed admins, else the only admin. */
+function mockManagementClient() {
+  const admins = [...mockVta.acl].filter(([, r]) => r.role === 'admin' && !r.scopes?.length).map(([did]) => did)
+  const listed = mockVta.mc.list.filter((did) => admins.includes(did))
+  const [keys, source] = mockVta.mc.config
+    ? [[mockVta.mc.config], 'config']
+    : listed.length
+      ? [listed, 'store']
+      : admins.length === 1
+        ? [admins, 'soleAdmin']
+        : [[], 'none']
+  return {
+    managementClient: keys[0] ?? null,
+    keys: keys.map((did) => ({ did })),
+    source,
+    hcpServed: true,
+    readiness: { ready: keys.length > 0, reason: keys.length ? 'ready' : 'ambiguous' },
+    admins,
+  }
 }
 const mockSessions: { did: string; onMessage: (m: unknown) => void; open: boolean }[] = []
 let mockMinted: string[] = []
@@ -99,8 +133,8 @@ function mockWireEntry(subject: string, row: Row) {
     ...(row.scopes?.length ? { scopes: row.scopes } : {}),
     ...(row.label ? { label: row.label } : {}),
     ...(row.expiresAt ? { expiresAt: row.expiresAt } : {}),
-    createdAt: '2026-09-25T00:00:00Z',
-    createdBy: PHONE,
+    createdAt: row.createdAt ?? '2026-09-25T00:00:00Z',
+    createdBy: row.createdBy ?? PHONE,
     ...mockVta.extraEntryMembers,
   }
 }
@@ -183,6 +217,23 @@ jest.mock('../module/VtiMediatorTransport', () => ({
         return
       }
       switch (body.type) {
+        case MC_GET: {
+          const view = mockManagementClient()
+          mockAnswer(this.record, `${MC_GET}#response`, view)
+          return
+        }
+        case MC_SET: {
+          // vta-hcp `set`: a first set or add with no list, else only a listed key changes it.
+          const did = String(payload.did)
+          const code = (reason: string) => refuse({ code: `hcp/management-client/set:${reason}`, message: reason })
+          if (mockVta.mc.config) return code('fixedByProvider')
+          if (!mockManagementClient().admins.includes(did)) return code('notEligible')
+          const listed = mockVta.mc.list.filter((d) => mockManagementClient().admins.includes(d))
+          if (listed.length && !listed.includes(from)) return code('alreadySet')
+          mockVta.mc.list = payload.action === 'add' && listed.length ? [...new Set([...listed, did])] : [did]
+          mockAnswer(this.record, `${MC_SET}#response`, { managementClient: mockVta.mc.list[0], changed: true })
+          return
+        }
         case WHOAMI:
           mockAnswer(this.record, `${WHOAMI}#response`, mockVta.whoami)
           return
@@ -314,6 +365,8 @@ jest.mock('../module/VtiMediatorTransport', () => ({
             return
           }
           mockVta.acl.set(entry.subject, {
+            // Each grant has its own instant, as on a VTA, once a test looks at it.
+            ...(mockVta.discovery?.includes(MC_GET) ? { createdAt: '2026-12-31T10:00:00Z' } : {}),
             role: entry.role,
             scopes: entry.scopes,
             label: entry.label,
@@ -389,6 +442,9 @@ jest.mock('../module/VtaClient', () => {
 import { DeviceEventEmitter } from 'react-native'
 
 import { hasOtaApplyBlockers, otaApplyBlockerReasons } from '../../../utils/otaApply'
+import { setAgentConnectEnabled } from '../../connected-agents/agentConnectFlag'
+import { setHcpEnabled } from '../../connected-agents/hcp/hcpFlag'
+import type { PendingApprover } from '../../connected-agents/hcp/pendingApprovers'
 import { VTI_PERSONA_KEYS_HELD_EVENT } from '../module/communityChanged'
 import { VtaClient } from '../module/VtaClient'
 import type { VtaLink } from '../module/VtaLinkStore'
@@ -502,6 +558,7 @@ beforeEach(() => {
   mockVta.contextsDelete = [CONTEXTS_DELETE]
   mockVta.discovery = undefined
   mockVta.enforceRules = false
+  mockVta.mc = { list: [], config: undefined }
   mockSessions.length = 0
   mockMinted = []
   for (const key of Object.keys(mockClientOptions)) delete mockClientOptions[key]
@@ -1936,5 +1993,173 @@ describe('"Ask me before…": the agent\'s approval rules', () => {
     expect(renewed.view.offered.find((o) => o.key === 'contextsDelete')).toMatchObject({ on: true, renew: false })
     expect(await vta.sendTestRequest(agent)).toEqual({ kind: 'letThrough', cleanedUp: false })
     expect(mockVta.contexts.size).toBe(1)
+  })
+})
+
+/**
+ * Memory approvals keep working without pnm: the first phone records itself, "Add a device" can put the new one on the
+ * agent's list, and a new phone's key swap is followed (approvalsDevice.ts, pendingApprovers.ts).
+ */
+describe('memory access approvals', () => {
+  const NEW_KEY = 'did:key:z6MkNewPhoneTemporary'
+  const LASTING = 'did:peer:2.newPhoneLasting'
+
+  beforeEach(() => {
+    setAgentConnectEnabled(true)
+    setHcpEnabled(true)
+    mockVta.discovery = mockHcpTypes()
+  })
+  afterEach(() => {
+    setHcpEnabled(false)
+    setAgentConnectEnabled(false)
+  })
+
+  async function hcpPhone() {
+    const records = new Map<string, PendingApprover>()
+    const linked = await linkedPhone({ confirmOwner: confirmed() })
+    linked.vta.configure({
+      linkStore: () => linked.links,
+      identityStore: () => linked.identities as never,
+      confirmOwner: confirmed(),
+      pendingApprovers: () => ({
+        list: async () => [...records.values()],
+        put: async (r) => void records.set(r.did, r),
+        remove: async (r) => void records.delete(r.did),
+      }),
+    })
+    // What coming online records on its own has happened.
+    await linked.vta.keepMemoryApprovals(agent)
+    return { ...linked, records }
+  }
+  const sets = () => sentOf(MC_SET).map((a) => a.payload)
+  /** The new phone connects and moves to its lasting key; released VTAs leave the list as it was. */
+  const swap = ({ listFollows }: { listFollows: boolean }) => {
+    mockVta.acl.set(LASTING, mockVta.acl.get(NEW_KEY) as Row)
+    mockVta.acl.delete(NEW_KEY)
+    if (listFollows) mockVta.mc.list = mockVta.mc.list.map((d) => (d === NEW_KEY ? LASTING : d))
+  }
+
+  it('the only administrator records itself once, and is asked nothing', async () => {
+    const { vta } = await hcpPhone()
+    expect(mockVta.mc.list).toEqual([PHONE])
+    mockVta.asked = []
+    await vta.keepMemoryApprovals(agent)
+    expect(sets()).toEqual([])
+  })
+
+  it('a phone still on its temporary key records nothing: the swap would lose it', async () => {
+    const { vta, disk } = await hcpPhone()
+    mockVta.mc.list = []
+    disk.manager = { ...linkedManager, stage: 'temporary' }
+    mockVta.asked = []
+    await vta.keepMemoryApprovals(agent)
+    expect(sets()).toEqual([])
+  })
+
+  it('with other administrators and none named, nothing is named', async () => {
+    mockVta.acl.set(BACKUP, { role: 'admin' })
+    await hcpPhone()
+    expect(mockVta.mc.list).toEqual([])
+    expect(sets()).toEqual([])
+  })
+
+  it('switch on: itself before the grant, the new device after it', async () => {
+    const { vta } = await hcpPhone()
+    mockVta.mc.list = []
+    mockVta.log = []
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8', { approvesMemory: true })
+    expect(mockVta.mc.list).toEqual([PHONE, NEW_KEY])
+    const sent = mockVta.log.filter((l) => l === `sent ${MC_SET}` || l === `sent ${ACL_GRANT}`)
+    expect(sent).toEqual([`sent ${MC_SET}`, `sent ${ACL_GRANT}`, `sent ${MC_SET}`])
+  })
+
+  it('switch off: the phone stays the one asked, and the new device is not listed', async () => {
+    const { vta, records } = await hcpPhone()
+    mockVta.mc.list = []
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8')
+    expect(mockVta.mc.list).toEqual([PHONE])
+    expect(records.size).toBe(0)
+  })
+
+  it('a released VTA: the lasting key is added after the new phone swaps, and the record goes', async () => {
+    const { vta, records } = await hcpPhone()
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8', { approvesMemory: true })
+    expect(await vta.keepMemoryApprovals(agent)).toEqual({ waiting: [], watching: true })
+    swap({ listFollows: false })
+    await vta.keepMemoryApprovals(agent)
+    expect(mockVta.mc.list).toEqual([PHONE, LASTING])
+    expect(records.size).toBe(0)
+  })
+
+  it('a VTA whose list follows the swap: nothing more is sent', async () => {
+    const { vta, records } = await hcpPhone()
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8', { approvesMemory: true })
+    swap({ listFollows: true })
+    mockVta.asked = []
+    await vta.keepMemoryApprovals(agent)
+    expect(sets()).toEqual([])
+    expect(records.size).toBe(0)
+  })
+
+  it('a device taken off the list afterwards is not put back', async () => {
+    const { vta, records } = await hcpPhone()
+    await vta.addBackupDevice(agent, NEW_KEY, 'A computer', { approvesMemory: true })
+    await vta.keepMemoryApprovals(agent)
+    mockVta.mc.list = [PHONE]
+    await vta.keepMemoryApprovals(agent)
+    expect(mockVta.mc.list).toEqual([PHONE])
+    expect(records.size).toBe(0)
+  })
+
+  it('an add that fails is said, the device stays added, and trying again finishes it', async () => {
+    const { vta } = await hcpPhone()
+    mockVta.refuseNext.set(MC_SET, { code: 'hcp/management-client/set:tooManyKeys', message: 'full' })
+    // The grant answers; the add after it is refused.
+    const added = await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8', { approvesMemory: true })
+    expect(added.did).toBe(NEW_KEY)
+    expect(mockVta.acl.has(NEW_KEY)).toBe(true)
+    expect(mockVta.mc.list).toEqual([PHONE])
+    mockVta.refuseNext.set(MC_SET, { code: 'hcp/management-client/set:tooManyKeys', message: 'full' })
+    expect(await vta.keepMemoryApprovals(agent)).toMatchObject({
+      waiting: [{ did: NEW_KEY, label: 'Pixel 8', refusal: 'tooManyKeys' }],
+    })
+    await vta.keepMemoryApprovals(agent)
+    expect(mockVta.mc.list).toEqual([PHONE, NEW_KEY])
+  })
+
+  it('where it cannot first record itself, nothing is added', async () => {
+    const { vta } = await hcpPhone()
+    mockVta.mc.list = []
+    // Both the record made on coming online and the one before the grant.
+    mockVta.silentFor = new Set([MC_GET])
+    const failure = await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8').catch((e: unknown) => e)
+    expect(failure).toBeInstanceOf(DeviceActionRefused)
+    expect(mockVta.acl.has(NEW_KEY)).toBe(false)
+  }, 60000)
+
+  it('a set the agent refuses before the grant adds nothing', async () => {
+    const { vta } = await hcpPhone()
+    mockVta.mc.list = []
+    mockVta.refuseNext.set(MC_SET, { code: 'internalError', message: 'no' })
+    await expect(vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8')).rejects.toMatchObject({ reason: 'approvalsNotSet' })
+    expect(sentOf(ACL_GRANT)).toEqual([])
+  })
+
+  it('named in the agent configuration: nothing is sent to change it', async () => {
+    mockVta.mc.config = PHONE
+    const { vta } = await hcpPhone()
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8')
+    expect(sets()).toEqual([])
+    expect(mockVta.acl.has(NEW_KEY)).toBe(true)
+  })
+
+  it('an agent without HCP: the device is added, and no approval task is sent', async () => {
+    mockVta.discovery = [ACL_LIST, ACL_GRANT, DISCOVERY]
+    const { vta, records } = await hcpPhone()
+    mockVta.asked = []
+    await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8', { approvesMemory: true })
+    expect([...sentOf(MC_GET), ...sentOf(MC_SET)]).toEqual([])
+    expect(mockVta.acl.has(NEW_KEY)).toBe(true)
+    expect(records.size).toBe(0)
   })
 })
