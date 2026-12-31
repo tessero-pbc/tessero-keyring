@@ -2782,9 +2782,7 @@ export class VtaAgentController {
     await this.confirmOwner(
       approvesMemory ? 'Add a device that can approve memory access' : 'Add a backup device to your agent'
     )
-    const pending: PendingApprover | undefined = approvesMemory
-      ? { vtaDid, did, ...(label ? { label } : {}), since: new Date(this.now()).toISOString() }
-      : undefined
+    let pending: PendingApprover | undefined
     const added = await this.withinOwnerDeadline(async () => {
       const client = await this.signedIn(agent, vtaDid)
       mine = await this.phoneKeys(agent, vtaDid)
@@ -2796,13 +2794,16 @@ export class VtaAgentController {
       // Before there is a second administrator: the agent must already know which device it asks, or it stops
       // taking requests for access once there are two.
       // Asked what it serves now: a list kept from before the agent served these tasks would skip this.
-      await this.keepSoleApprover({
+      const approvals = await this.keepSoleApprover({
         ...this.approvalsPort(client, vtaDid, agent),
         supportedTypes: async () =>
           (await client.supportedTypes().catch(() => undefined)) ?? this.servedLastKnown(agent, vtaDid),
       })
-      // Kept before the grant, so an app closed in between still finishes it.
-      if (pending) await this.pendingApprovers(agent).put(pending)
+      // Kept before the grant, so an app closed in between still finishes it. Not where there is nothing to approve.
+      if (approvesMemory && approvals.kind !== 'none') {
+        pending = { vtaDid, did, ...(label ? { label } : {}), since: new Date(this.now()).toISOString() }
+        await this.pendingApprovers(agent).put(pending)
+      }
       // The new device gets this phone's own purposes, which is the most it may be given (VTI-ACL-107).
       const grant = (expiresAt?: string) =>
         client.grantAdmin(did, {
@@ -2918,12 +2919,13 @@ export class VtaAgentController {
   }
 
   /** {@link recordSoleApprover} before a second administrator: where it cannot be done, nothing more is. */
-  private async keepSoleApprover(port: ApprovalsDevicePort): Promise<void> {
+  private async keepSoleApprover(port: ApprovalsDevicePort): Promise<ApprovalsDevice> {
     const state = await recordSoleApprover(port).catch((error: unknown) => {
       throw new DeviceActionRefused('approvalsNotSet', error instanceof Error ? error.message : String(error))
     })
     // Served, but it did not answer: going on could leave two administrators and none named.
     if (state.kind === 'unchecked' && state.served) throw new DeviceActionRefused('approvalsNotSet')
+    return state
   }
 
   private pendingApprovers(agent: Agent): PendingApproverStore {

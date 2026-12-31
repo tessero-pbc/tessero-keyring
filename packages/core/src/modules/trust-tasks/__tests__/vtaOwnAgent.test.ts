@@ -185,6 +185,7 @@ jest.mock('../module/VtiMediatorTransport', () => ({
     async stop() {
       this.record.open = false
     }
+    checkAlive() {}
     async sendTo(_to: string, message: Plain) {
       const { from, body } = message
       const payload = body.payload ?? {}
@@ -2130,12 +2131,11 @@ describe('memory access approvals', () => {
   it('where it cannot first record itself, nothing is added', async () => {
     const { vta } = await hcpPhone()
     mockVta.mc.list = []
-    // Both the record made on coming online and the one before the grant.
-    mockVta.silentFor = new Set([MC_GET])
+    mockVta.refuseNext.set(MC_GET, { code: 'internalError', message: 'no' })
     const failure = await vta.addBackupDevice(agent, NEW_KEY, 'Pixel 8').catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(DeviceActionRefused)
     expect(mockVta.acl.has(NEW_KEY)).toBe(false)
-  }, 60000)
+  })
 
   it('a set the agent refuses before the grant adds nothing', async () => {
     const { vta } = await hcpPhone()
