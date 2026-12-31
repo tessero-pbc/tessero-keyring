@@ -344,6 +344,11 @@ describe('ConnectedAgents words', () => {
       // pairing's own mediator list. No words.
       'modules/trust-tasks/module/triggerLink.ts -> d63Flag',
       'modules/trust-tasks/module/triggerLink.ts -> pairClaim/mediators',
+      // Memory approvals keep working when a second device is added: the first phone records itself before the
+      // grant and adds the new one afterwards. All behind the memory switch (hcpFlag).
+      'modules/trust-tasks/module/vtaAgent.ts -> hcp/approvalsDevice',
+      'modules/trust-tasks/module/vtaAgent.ts -> hcp/hcpFlag',
+      'modules/trust-tasks/module/vtaAgent.ts -> hcp/pendingApprovers',
       // A "which VTA?" code that also names an agent builds its HCP connect link, for "Connect an agent".
       'modules/trust-tasks/module/vtaAsk.ts -> hcp/connectLink',
       // The "which VTA?" code reads only while agent connect is on.
@@ -364,6 +369,8 @@ describe('ConnectedAgents words', () => {
       'modules/trust-tasks/screens/VtaAsk.tsx -> hcp/approveFlow',
       'modules/trust-tasks/screens/VtaAsk.tsx -> hcp/connectLink',
       'modules/trust-tasks/screens/VtaAsk.tsx -> hcp/hcpFlag',
+      // The switch on “Add a device”: whether the new one can also approve memory access.
+      'modules/trust-tasks/screens/VtaCreateAgent.tsx -> hcp/approvalsDevice',
       // My devices leaves a row to "AI agents" when this phone lists it there (listedAgents.ts): a read of the stored
       // records behind the agent-connect switch, and the list row's own rule for what it offers (`rowActions`, a pure
       // function in the list view's file). No words, and nothing drawn.
