@@ -40,3 +40,12 @@
 #
 #     - script: "hello.go"
 #       runner: go run
+
+# DCO sign-off: reject a commit message with no "Signed-off-by:" trailer (git commit -s; git merge --signoff).
+# It runs beside the husky commit-msg hook (commitlint, whose signed-off-by rule is the same test), not instead of it,
+# and needs only node, so it also works where yarn has not installed commitlint. The check on a whole range, with
+# the upstream exemption, is scripts/ci/dco-check.mjs (docs/UPSTREAM_SYNC.md).
+commit-msg:
+  jobs:
+    - name: dco signed-off-by
+      run: node scripts/ci/dco-check.mjs --message-file {1}

@@ -1,0 +1,67 @@
+name: DCO (upstream-aware)
+
+# Every commit a pull request adds must carry a Signed-off-by trailer naming its author or committer, except commits
+# that are already in an upstream's history (berkman/main, mickens/main; scripts/ci/dco-upstream-refs.json): those are
+# merged with merge commits and never rewritten or signed off on anyone's behalf. See docs/UPSTREAM_SYNC.md.
+#
+# This is the only workflow enabled while the others stay disabled in the repository's Actions settings. A new
+# workflow file is enabled by default; the existing ones are "disabled_manually" by name and stay so.
+
+on:
+  pull_request:
+    # Any base branch, as Commit Requirements: a stacked PR gets the same check.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    runs-on: ubuntu-22.04
+    name: DCO sign-off (upstream-aware)
+    timeout-minutes: 10
+    steps:
+      # The PR's head commit, not the merge ref: the range is base..head, and the merge ref's own commit is not in it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the upstream refs
+        run: |
+          set -euo pipefail
+          # Only the branches the check needs, with their history (the check asks what is reachable from them).
+          git remote add berkman https://github.com/berkmancenter/keyring-wallet
+          git remote add mickens https://github.com/Mickens-Lab/keyring-wallet
+          git fetch --no-tags berkman main:refs/remotes/berkman/main
+          git fetch --no-tags mickens main:refs/remotes/mickens/main
+
+      # A pull request must not be able to change its own check: the script and its upstream-ref list come from the
+      # base commit (as the docs-only guard does in framework.yml), not from the PR's tree. The one exception is the
+      # bootstrap: when the base has no copy yet (the PR that introduces the check), the PR's copy runs, with a loud
+      # warning. See docs/UPSTREAM_SYNC.md.
+      - name: Check sign-offs (the base's copy of the script)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/dco-base"
+          mkdir -p "$dir"
+          if git show "$BASE:scripts/ci/dco-check.mjs" > "$dir/dco-check.mjs" 2>/dev/null; then
+            # Both files from the base; a base with the script but no ref list is an error, never a fallback.
+            git show "$BASE:scripts/ci/dco-upstream-refs.json" > "$dir/dco-upstream-refs.json"
+            echo "Running the base's ($BASE) copy of scripts/ci/dco-check.mjs and dco-upstream-refs.json."
+          else
+            echo "::warning title=DCO bootstrap::The base ($BASE) has no scripts/ci/dco-check.mjs, so this run uses the PR's own copy. This happens once, for the PR that introduces the check; it is not a protection against changes to the check."
+            cp scripts/ci/dco-check.mjs scripts/ci/dco-upstream-refs.json "$dir/"
+          fi
+          node "$dir/dco-check.mjs" --base "$BASE" --head "$HEAD" --repo "$GITHUB_WORKSPACE"

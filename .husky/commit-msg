@@ -1,1 +1,3 @@
+# DCO sign-off first, with a plain message and no install needed; commitlint then checks the rest of the format.
+node scripts/ci/dco-check.mjs --message-file "$1"
 yarn commitlint --edit "$1"
