@@ -42,6 +42,7 @@ import { jcsCanonicalize, signDocumentProof, verifyDocumentProof } from '@bifold
 
 // eslint-disable-next-line import/order
 import upstream from './fixtures/vti-upstream-eligibility.json'
+import { roleGrantBody } from '../../../../__tests__/helpers/roleGrant'
 // eslint-disable-next-line import/order
 import {
   VETTING,
@@ -101,27 +102,19 @@ const DESK_UUID = '0f2c8a91-desk-request-id'
 // `new Date()`: the test setup pins Date.now() to 2024.
 const realNow = () => new Date()
 
-async function grantFor(
-  subject: string,
-  options: { role?: string; validFrom?: string; validUntil?: string; issuer?: ReturnType<typeof didKeySigner> } = {}
-) {
-  const issuer = options.issuer ?? community
+async function grantFor(subject: string, options: { role?: string; validFrom?: string; validUntil?: string } = {}) {
   return signDocumentProof(
-    issuer.agent as never,
-    {
-      '@context': ['https://www.w3.org/ns/credentials/v2', 'https://firstperson.network/credentials/dtg/v1'],
-      type: ['VerifiableCredential', 'DTGCredential', 'EndorsementCredential'],
+    community.agent as never,
+    roleGrantBody({
       id: 'urn:uuid:grant-1',
-      issuer: issuer.did,
+      issuer: community.did,
+      subject,
+      role: options.role,
       validFrom: options.validFrom ?? new Date(realNow().getTime() - 86400000).toISOString(),
       validUntil: options.validUntil ?? new Date(realNow().getTime() + 90 * 86400000).toISOString(),
-      credentialSubject: {
-        id: subject,
-        endorsement: { type: 'CommunityRole', role: options.role ?? 'vetter', communityDid: community.did },
-      },
-    },
-    issuer.did,
-    { kmsKeyId: 'community', verificationMethodId: issuer.verificationMethodId }
+    }),
+    community.did,
+    { kmsKeyId: 'community', verificationMethodId: community.verificationMethodId }
   )
 }
 
@@ -437,15 +430,10 @@ describe("Tessero Keyring's applicant judging an eligibility presentation", () =
 
   it('refuses a grant the community did not sign', async () => {
     const impostor = didKeySigner()
-    const { proof: _proof, ...unsigned } = await grantFor(vetter.did, { issuer: impostor })
+    const { proof: _proof, ...unsigned } = await grantFor(vetter.did)
     const { deliver, request } = applicant({ now: realNow() })
     // Names the community as issuer and its key as signer, signed by someone else.
-    const relabelled = handSign(
-      impostor.secret,
-      { ...unsigned, issuer: community.did },
-      community.verificationMethodId,
-      'assertionMethod'
-    )
+    const relabelled = handSign(impostor.secret, unsigned, community.verificationMethodId, 'assertionMethod')
     await deliver({ requestId: 'r', eligibilityVp: await presentation({}, relabelled) })
     expect(request()).toMatchObject({ eligibilityOk: false, eligibilityRefusal: 'grantProof' })
   })
