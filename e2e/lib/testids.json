@@ -43,6 +43,8 @@
     "AgentBackupAddressQr": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
     "AgentBackupAddressQrCode": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
     "AgentBackupAddressText": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
+    "AgentBackupApprovesMemory": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
+    "AgentBackupApprovesMemoryNote": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
     "AgentBackupCodeInput": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
     "AgentBackupCopyAddress": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
     "AgentBackupEnterCode": ["src/modules/trust-tasks/screens/VtaCreateAgent.ids.ts"],
@@ -1348,6 +1350,8 @@
     "MemoryAccessRequestUnchecked": ["src/modules/trust-tasks/screens/VtaRequests.tsx"],
     "MemoryAccessRestore": ["src/modules/connected-agents/components/MemoryAccessNotice.tsx"],
     "MemoryAccessRevoke": ["src/modules/connected-agents/components/MemoryAccessNotice.tsx"],
+    "MemoryApproverTryAgain": ["src/modules/trust-tasks/screens/MemoryApproverWaiting.tsx"],
+    "MemoryApproverWaiting": ["src/modules/trust-tasks/screens/MemoryApproverWaiting.tsx"],
     "MemoryItemAddToProfile": ["src/modules/connected-agents/screens/MemoryItemsView.tsx"],
     "MemoryItemCancel": ["src/modules/connected-agents/screens/MemoryItemSheets.tsx"],
     "MemoryItemDelete": ["src/modules/connected-agents/screens/MemoryItemsView.tsx"],
@@ -3300,6 +3304,12 @@
       "src/modules/trust-tasks/screens/DidDetails.tsx": "`${testIdStem}Toggle`"
     },
     {
+      "src/modules/trust-tasks/screens/MemoryApproverWaiting.tsx": "MemoryApproverIds.card"
+    },
+    {
+      "src/modules/trust-tasks/screens/MemoryApproverWaiting.tsx": "MemoryApproverIds.retry"
+    },
+    {
       "src/modules/trust-tasks/screens/MyAgent.tsx": "MyAgentIds.activity"
     },
     {
@@ -3706,6 +3716,12 @@
     },
     {
       "src/modules/trust-tasks/screens/VtaCreateAgent.tsx": "VtaCreateAgentIds.backupAddressText"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaCreateAgent.tsx": "VtaCreateAgentIds.backupApprovesMemory"
+    },
+    {
+      "src/modules/trust-tasks/screens/VtaCreateAgent.tsx": "VtaCreateAgentIds.backupApprovesMemoryNote"
     },
     {
       "src/modules/trust-tasks/screens/VtaCreateAgent.tsx": "VtaCreateAgentIds.backupCodeInput"
