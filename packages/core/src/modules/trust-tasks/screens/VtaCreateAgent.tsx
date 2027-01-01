@@ -31,6 +31,7 @@ import {
   ScrollView,
   Share,
   StyleSheet,
+  Switch,
   TextInput,
   useWindowDimensions,
   View,
@@ -58,6 +59,7 @@ import { DeviceNameField } from './DeviceNamePrompt'
 import { defaultNameOf } from './deviceWords'
 import { SuggestedAccessLabel } from './SuggestedAccessLabel'
 import { openScanner } from './openScanner'
+import { approverOfferOf, type ApproverOffer } from '../../connected-agents/hcp/approvalsDevice'
 import { VtaCreateAgentIds, type VtaCreateAgentId } from './VtaCreateAgent.ids'
 import { useSafeHeaderHeight } from './VtaLink'
 import { useMeasuredKeyboardOffset } from './keyboardOffset'
@@ -222,6 +224,23 @@ const VtaCreateAgent: React.FC = () => {
       : t('Devices.ShortPhone')
   const nameForCode = deviceName ?? defaultDeviceName(backupCode)
 
+  // Whether the new device may also approve memory access: asked of the agent on the code step, where the one
+  // owner check covers both. On by default, since a second phone is added as a backup.
+  const [approverOffer, setApproverOffer] = useState<ApproverOffer>('hidden')
+  const [approvesMemory, setApprovesMemory] = useState(true)
+  // Asked from the first of the two steps, so it is known by the time a code is scanned (and added straight away).
+  const addingDevice = (step === 'backupAddress' || step === 'backupCode') && link.kind === 'linked'
+  useEffect(() => {
+    if (!agent || !addingDevice) return
+    let gone = false
+    void vtaAgent.approvalsDevice(agent).then((state) => {
+      if (!gone) setApproverOffer(approverOfferOf(state))
+    })
+    return () => {
+      gone = true
+    }
+  }, [agent, addingDevice])
+
   /** `scanned`: a code the scanner just read, added straight away (IN-125); Face ID still asks first. */
   const onAddBackup = async (scanned?: string) => {
     if (!agent) return
@@ -233,7 +252,12 @@ const VtaCreateAgent: React.FC = () => {
       const raw = scanned ?? backupCode
       const code = deviceCodeIn(raw) ?? raw.trim()
       const label = (deviceName ?? defaultDeviceName(raw)).trim() || t('CreateAgent.BackupLabel')
-      const device = await vtaAgent.addBackupDevice(agent, code, label)
+      const device = await vtaAgent.addBackupDevice(
+        agent,
+        code,
+        label,
+        ...(approverOffer === 'offer' && approvesMemory ? [{ approvesMemory: true }] : [])
+      )
       setBackupAdded(device.label ?? label)
       // Back to My devices, which reads the list again on focus.
       if (addDevice) navigation.goBack()
@@ -780,6 +804,24 @@ const VtaCreateAgent: React.FC = () => {
         />
         {/* Its name, as My devices will show it; renamed later beside Remove. */}
         {backupCode.trim() ? <DeviceNameField value={nameForCode} onChange={setDeviceName} other /> : null}
+        {approverOffer === 'offer' ? (
+          <View style={styles.row}>
+            <ThemedText style={{ flex: 1 }}>{t('CreateAgent.ApprovesMemory')}</ThemedText>
+            <Switch
+              value={approvesMemory}
+              onValueChange={setApprovesMemory}
+              disabled={busy}
+              accessibilityRole="switch"
+              accessibilityLabel={t('CreateAgent.ApprovesMemory')}
+              accessibilityState={{ checked: approvesMemory, disabled: busy }}
+              testID={testIdWithKey(VtaCreateAgentIds.backupApprovesMemory)}
+            />
+          </View>
+        ) : approverOffer !== 'hidden' ? (
+          <ThemedText style={styles.muted} testID={testIdWithKey(VtaCreateAgentIds.backupApprovesMemoryNote)}>
+            {t(approverOffer === 'fixed' ? 'Approvals.Fixed' : 'Approvals.Elsewhere')}
+          </ThemedText>
+        ) : null}
       </View>
     )
     actions = (

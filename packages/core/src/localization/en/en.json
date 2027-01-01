@@ -2754,6 +2754,7 @@
     "BackupEnterCode": "Enter its code",
     "BackupNowScan": "Now add the other device's code",
     "BackupNowScanBody": "Scan the code the other device shows, or paste it. An {{appName}} phone shows it on screen; a computer app shows it as its client DID, starting with did:key.",
+    "ApprovesMemory": "Can also approve memory access",
     "AddBackup": "Add as backup",
     "ScanItsCode": "Scan its code",
     "AddThisPhone": "Add this device",
@@ -2761,6 +2762,7 @@
     "YourBackup": "Added: {{device}}.",
     "Device": {
       "notLinked": "This phone has no agent yet.",
+      "approvalsNotSet": "Couldn't keep memory access approval on this phone, so nothing was added. Try again.",
       "notADid": "That isn't a device code. Scan or paste the code the other device shows.",
       "thisPhone": "That's this phone's own code. Use the other device's code.",
       "alreadyAdded": "That device is already added.",
@@ -2854,6 +2856,16 @@
     "Keep": "Keep it",
     "Removed": "Removed: {{app}}.",
     "Partial": "{{app}} may still be kept by {{agents}}, so you might not be asked again. Try again later."
+  },
+  "Approvals": {
+    "Fixed": "Memory access approval is set by whoever runs your agent, so it can't be changed here.",
+    "Elsewhere": "Memory access requests go to another device. Add this one there if it should approve too.",
+    "Waiting": "“{{device}}” can't approve memory access yet.",
+    "Refused": {
+      "alreadySet": "Another device now handles memory access. Add this one there.",
+      "fixedByProvider": "Memory access approval is set by whoever runs your agent, so it can't be changed here.",
+      "tooManyKeys": "Too many devices can already approve memory access."
+    }
   },
   "Devices": {
     "Title": "My devices",

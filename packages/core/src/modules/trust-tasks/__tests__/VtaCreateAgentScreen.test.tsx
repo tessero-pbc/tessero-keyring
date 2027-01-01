@@ -527,6 +527,40 @@ describe('setup ends at Ready; another device is added from My devices', () => {
     expect(tree.getByTestId(id('AgentCreateErrorDetail'))).toHaveTextContent(/authority/)
   })
 
+  // Memory access: the switch is on the step where the one owner check is asked, and only where it can be done.
+  test.each([
+    ['on by default, it is asked for', false, [{ approvesMemory: true }]],
+    ['turned off, it is not', true, []],
+  ])('can also approve memory access: %s', async (_name, turnOff, extra) => {
+    linked()
+    asAddDevice()
+    jest.spyOn(vtaAgent, 'agentAddress').mockReturnValue(VTA)
+    jest
+      .spyOn(vtaAgent, 'approvalsDevice')
+      .mockResolvedValue({ kind: 'thisPhone', named: true, fixed: false, listed: [] })
+    const add = jest.spyOn(vtaAgent, 'addBackupDevice').mockRejectedValue(new DeviceActionRefused('noAnswer'))
+    const tree = await toBackupCode()
+    await act(async () => undefined)
+    if (turnOff) fireEvent(tree.getByTestId(id('AgentBackupApprovesMemory')), 'valueChange', false)
+    await act(async () => {
+      fireEvent.press(tree.getByTestId(id('AgentBackupAdd')))
+    })
+    expect(add.mock.calls[0].slice(3)).toEqual(extra)
+  })
+
+  test('approval fixed by the agent configuration: said, with no switch', async () => {
+    linked()
+    asAddDevice()
+    jest.spyOn(vtaAgent, 'agentAddress').mockReturnValue(VTA)
+    jest
+      .spyOn(vtaAgent, 'approvalsDevice')
+      .mockResolvedValue({ kind: 'thisPhone', named: false, fixed: true, listed: [] })
+    const tree = await toBackupCode()
+    await act(async () => undefined)
+    expect(tree.queryByTestId(id('AgentBackupApprovesMemory'))).toBeNull()
+    expect(tree.getByTestId(id('AgentBackupApprovesMemoryNote'))).toHaveTextContent('Approvals.Fixed')
+  })
+
   // VTI-ACL-053: an add the agent bounds by this phone's own access is said as that, not "doesn't let this phone".
   test("an add beyond this phone's own access is said as that", async () => {
     linked()

@@ -25,12 +25,13 @@ import { useTheme } from '../../../contexts/theme'
 import { Screens } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
 import { listedAiAgents } from '../../connected-agents/listedAgents'
-import { vtaAgent } from '../module/vtaAgent'
+import { vtaAgent, type MemoryApprovals } from '../module/vtaAgent'
 import { devicesOfTheOwner, type AgentDevice } from '../module/vtaDevices'
 import { deviceRefusalOf } from '../module/vtaOwner'
 
 import { DeviceNamePrompt } from './DeviceNamePrompt'
 import { DeviceRow } from './DeviceRow'
+import { MemoryApproverWaiting } from './MemoryApproverWaiting'
 import { LostPhoneCard, type RotationSupport } from './LostPhoneCard'
 import { deviceViewOf } from './deviceWords'
 import { didHashKey } from './testIdKey'
@@ -65,6 +66,10 @@ export const deviceErrorWords = (
   return t(`CreateAgent.Device.${refusal.reason}`, { code: refusal.code ?? '' })
 }
 
+/** How often, and how many times, a device still to be put on the approver list is looked at again. */
+export const APPROVER_LOOK_EVERY_MS = 5000
+export const APPROVER_LOOKS = 24
+
 /** This phone first; the rest in the agent's order. */
 const thisPhoneFirst = (devices: AgentDevice[]): AgentDevice[] => [
   ...devices.filter((d) => d.isThisPhone),
@@ -85,6 +90,8 @@ const VtaDevices: React.FC = () => {
   const [renaming, setRenaming] = useState<AgentDevice | undefined>()
   const [rotation, setRotation] = useState<RotationSupport | undefined>()
   const navigation = useNavigation()
+  // Devices added to approve memory access that the agent's list does not hold yet (pendingApprovers.ts).
+  const [approvals, setApprovals] = useState<MemoryApprovals | undefined>()
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: ColorPalette.brand.primaryBackground },
@@ -112,6 +119,32 @@ const VtaDevices: React.FC = () => {
       setError(deviceRefusalOf(e).reason === 'noAnswer' ? t('Devices.ListNoAnswer') : wordsFor(e))
     }
   }, [agent, wordsFor, t])
+
+  const keepApprovals = useCallback(async () => {
+    if (agent) setApprovals(await vtaAgent.keepMemoryApprovals(agent))
+  }, [agent])
+
+  // A new phone moves to its lasting key moments after it is added: looked at again while this screen is in view,
+  // for a while.
+  useFocusEffect(
+    useCallback(() => {
+      let looks = 0
+      let gone = false
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const look = async () => {
+        if (!agent) return
+        const found = await vtaAgent.keepMemoryApprovals(agent)
+        if (gone) return
+        setApprovals(found)
+        if (found?.watching && ++looks < APPROVER_LOOKS) timer = setTimeout(() => void look(), APPROVER_LOOK_EVERY_MS)
+      }
+      void look()
+      return () => {
+        gone = true
+        if (timer) clearTimeout(timer)
+      }
+    }, [agent])
+  )
 
   useFocusEffect(
     useCallback(() => {
@@ -193,6 +226,7 @@ const VtaDevices: React.FC = () => {
       <ScrollView contentContainerStyle={styles.content} testID={testIdWithKey('AgentDeviceList')}>
         {/* A held task waits here as anywhere: who it waits on (off with the trusted-approvers switch). */}
         <ApproverWaitNote />
+        <MemoryApproverWaiting waiting={approvals?.waiting} onRetry={keepApprovals} />
         <ThemedText>{t('Devices.Intro')}</ThemedText>
         <Button
           title={t('Devices.AddAnother')}

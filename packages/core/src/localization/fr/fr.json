@@ -2672,6 +2672,7 @@
     "BackupEnterCode": "Saisir son code",
     "BackupNowScan": "Ajoutez maintenant le code de l'autre appareil",
     "BackupNowScanBody": "Scannez le code affiché par l'autre appareil, ou collez-le. Un téléphone {{appName}} l'affiche à l'écran ; une app sur ordinateur l'affiche comme son DID client, qui commence par did:key.",
+    "ApprovesMemory": "Peut aussi approuver l'accès à la mémoire",
     "AddBackup": "Ajouter comme sauvegarde",
     "ScanItsCode": "Scanner son code",
     "AddThisPhone": "Ajouter cet appareil",
@@ -2679,6 +2680,7 @@
     "YourBackup": "Ajouté : {{device}}.",
     "Device": {
       "notLinked": "Ce téléphone n'a pas encore d'agent.",
+      "approvalsNotSet": "Impossible de conserver l'approbation de l'accès à la mémoire sur ce téléphone ; rien n'a été ajouté. Réessayez.",
       "notADid": "Ce n'est pas un code d'appareil. Scannez ou collez le code affiché par l'autre appareil.",
       "thisPhone": "C'est le code de ce téléphone. Utilisez le code de l'autre appareil.",
       "alreadyAdded": "Cet appareil est déjà ajouté.",
@@ -2772,6 +2774,16 @@
     "Keep": "La garder",
     "Removed": "Retirée : {{app}}.",
     "Partial": "{{app}} est peut-être encore conservée par {{agents}} : il se peut qu’on ne vous redemande rien. Réessayez plus tard."
+  },
+  "Approvals": {
+    "Fixed": "L'approbation de l'accès à la mémoire est fixée par la personne qui gère votre agent ; elle ne peut pas être changée ici.",
+    "Elsewhere": "Les demandes d'accès à la mémoire vont à un autre appareil. Ajoutez celui-ci depuis cet appareil s'il doit aussi approuver.",
+    "Waiting": "« {{device}} » ne peut pas encore approuver l'accès à la mémoire.",
+    "Refused": {
+      "alreadySet": "Un autre appareil gère maintenant l'accès à la mémoire. Ajoutez celui-ci depuis cet appareil.",
+      "fixedByProvider": "L'approbation de l'accès à la mémoire est fixée par la personne qui gère votre agent ; elle ne peut pas être changée ici.",
+      "tooManyKeys": "Trop d'appareils peuvent déjà approuver l'accès à la mémoire."
+    }
   },
   "Devices": {
     "Title": "Mes appareils",

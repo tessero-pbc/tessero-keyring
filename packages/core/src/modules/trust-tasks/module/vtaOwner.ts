@@ -101,6 +101,8 @@ export class DeviceCannotOwn extends Error {
  * - `failed` — anything else; the agent's words are in `detail`.
  */
 export type DeviceRefusalReason =
+  /** Memory access approval could not be recorded before a second device, so none was added. */
+  | 'approvalsNotSet'
   | 'notLinked'
   | 'notADid'
   | 'thisPhone'
@@ -124,6 +126,7 @@ export type DeviceRefusalReason =
 
 const PLAIN_WORDS: Record<DeviceRefusalReason, string> = {
   notLinked: 'This phone has no agent yet.',
+  approvalsNotSet: "Couldn't keep memory access approval on this phone, so nothing was added. Try again.",
   notADid: "That isn't a device code. Scan or paste the code the other phone shows.",
   thisPhone: 'That is this phone.',
   alreadyAdded: 'That device is already added.',

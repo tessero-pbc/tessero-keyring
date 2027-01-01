@@ -16,6 +16,23 @@ import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 
 import type { EnrolmentOffer } from '@bifold/trust-tasks'
 
+import {
+  addApprover,
+  approvalsRefusalOf,
+  readApprovalsDevice,
+  recordSoleApprover,
+  type ApprovalsDevice,
+  type ApprovalsDevicePort,
+  type ApprovalsRefusal,
+} from '../../connected-agents/hcp/approvalsDevice'
+import { isHcpEnabled } from '../../connected-agents/hcp/hcpFlag'
+import {
+  GenericRecordsPendingApprovers,
+  pendingApproverStep,
+  type PendingApprover,
+  type PendingApproverStore,
+} from '../../connected-agents/hcp/pendingApprovers'
+
 import { AGENT_NOT_FOUND_CONFIRM_MS, agentGoneVerdict, type AgentGoneWhy } from './agentGone'
 import { didPrefix } from './didPrefix'
 import { withKeyLock } from './keyedRecords'
@@ -346,6 +363,14 @@ export interface VtaActivity {
 
 const ACTIVITY_LIMIT = 20
 
+/** What {@link VtaAgentController.keepMemoryApprovals} found. */
+export interface MemoryApprovals {
+  /** Devices the person said may approve memory access, that the agent's list does not take yet. */
+  waiting: { did: string; label?: string; refusal?: ApprovalsRefusal }[]
+  /** Whether there is a device to look at again, so a screen in view may ask once more. */
+  watching: boolean
+}
+
 /** What the controller needs from outside, replaceable in tests. */
 export interface VtaAgentDeps {
   fetch?: typeof fetch
@@ -375,6 +400,7 @@ export interface VtaAgentDeps {
   /** Whether the agent's address exists: its DID host says `notFound`, it resolves (`found`), or no one could tell. */
   agentAddress?: (agent: Agent, vtaDid: string) => Promise<'notFound' | 'found' | 'unknown'>
   identityStore?: (agent: Agent) => VtiIdentityStore
+  pendingApprovers?: (agent: Agent) => PendingApproverStore
   communityStore?: (agent: Agent) => Pick<VtiCommunityStore, 'forgetCommunity'>
   enrol?: {
     submit: typeof submitEnrolment
@@ -1081,6 +1107,8 @@ export class VtaAgentController {
         this.set({ status: 'connected', managerDid: client.managerDid, sessionOpenedAt: this.now() })
         // Signed in: this phone's identity here is known, so what came before it is checked now.
         this.releaseHeld(client, vtaDid)
+        const linked = this.state.link
+        if (linked.kind === 'linked' && linked.vtaDid === vtaDid) void this.keepMemoryApprovals(agent)
         // With a name already shown for the agent, asking it again waits behind the session's first work, with the
         // ask of what it serves (agentLastKnownSwitch.ts). With none, or with the switch off: at once, as before.
         if (isAgentLastKnownOn()) {
@@ -2286,6 +2314,8 @@ export class VtaAgentController {
     this.set({ status: 'connected', vtaDid, managerDid: client.managerDid })
     this.dispatch({ type: 'linked', linkedAt })
     this.learnAgentName(client, vtaDid)
+    // The phone now speaks with its lasting key: where it is the only administrator, record it as the approver.
+    void this.keepMemoryApprovals(agent)
   }
 
   /** Whether this phone still speaks to `vtaDid` with the temporary key its link began with. */
@@ -2739,13 +2769,21 @@ export class VtaAgentController {
    * screen to say. When the list cannot be read, the agent's refusal names the
    * expiry, and the grant is sent once more with it.
    */
-  async addBackupDevice(agent: Agent, did: string, label?: string): Promise<VtaDevice> {
+  async addBackupDevice(
+    agent: Agent,
+    did: string,
+    label?: string,
+    { approvesMemory = false }: { approvesMemory?: boolean } = {}
+  ): Promise<VtaDevice> {
     const vtaDid = this.linkedAgent()
     if (!looksLikeDid(did)) throw new DeviceActionRefused('notADid')
     let mine = await this.phoneKeys(agent, vtaDid)
     if (mine.includes(did)) throw new DeviceActionRefused('thisPhone')
-    await this.confirmOwner('Add a backup device to your agent')
-    return this.withinOwnerDeadline(async () => {
+    await this.confirmOwner(
+      approvesMemory ? 'Add a device that can approve memory access' : 'Add a backup device to your agent'
+    )
+    let pending: PendingApprover | undefined
+    const added = await this.withinOwnerDeadline(async () => {
       const client = await this.signedIn(agent, vtaDid)
       mine = await this.phoneKeys(agent, vtaDid)
       if (mine.includes(did)) throw new DeviceActionRefused('thisPhone')
@@ -2753,6 +2791,19 @@ export class VtaAgentController {
         .listAcl()
         .then((entries) => entries.find((e) => mine.includes(e.subject)))
         .catch(() => undefined)
+      // Before there is a second administrator: the agent must already know which device it asks, or it stops
+      // taking requests for access once there are two.
+      // Asked what it serves now: a list kept from before the agent served these tasks would skip this.
+      const approvals = await this.keepSoleApprover({
+        ...this.approvalsPort(client, vtaDid, agent),
+        supportedTypes: async () =>
+          (await client.supportedTypes().catch(() => undefined)) ?? this.servedLastKnown(agent, vtaDid),
+      })
+      // Kept before the grant, so an app closed in between still finishes it. Not where there is nothing to approve.
+      if (approvesMemory && approvals.kind !== 'none') {
+        pending = { vtaDid, did, ...(label ? { label } : {}), since: new Date(this.now()).toISOString() }
+        await this.pendingApprovers(agent).put(pending)
+      }
       // The new device gets this phone's own purposes, which is the most it may be given (VTI-ACL-107).
       const grant = (expiresAt?: string) =>
         client.grantAdmin(did, {
@@ -2766,11 +2817,129 @@ export class VtaAgentController {
           if (!expiresAt) throw error
           return grant(expiresAt)
         })
-        .catch((error: unknown) => {
-          throw this.refused(error)
+        .catch(async (error: unknown) => {
+          const refusal = this.refused(error)
+          // Unanswered, the grant may still have been made: the record stays, and the next look settles it.
+          if (pending && refusal.reason !== 'noAnswer') await this.pendingApprovers(agent).remove(pending)
+          throw refusal
         })
+      if (pending) {
+        const { createdAt, createdBy } = entry
+        await this.pendingApprovers(agent).put({ ...pending, createdAt, createdBy })
+      }
       return deviceFrom(entry, mine)
     })
+    // The device is added whatever happens next; what did not happen is said on My devices, with Try again.
+    if (pending) await this.withinOwnerDeadline(() => this.keepMemoryApprovals(agent)).catch(() => undefined)
+    return added
+  }
+
+  /**
+   * Which device the agent asks when an app wants access (approvalsDevice.ts). Never throws: an agent that cannot be
+   * reached answers `unchecked`.
+   */
+  async approvalsDevice(agent: Agent): Promise<ApprovalsDevice> {
+    const vtaDid = this.agentAddress()
+    if (!vtaDid || !isHcpEnabled()) return { kind: 'none' }
+    try {
+      const client = await this.signedIn(agent, vtaDid)
+      return await readApprovalsDevice(this.approvalsPort(client, vtaDid, agent))
+    } catch {
+      return { kind: 'unchecked' }
+    }
+  }
+
+  /**
+   * Keep memory approvals working (no question asked): record this phone where it is the only administrator, and put
+   * on the list the devices the person said may approve (pendingApprovers.ts). Safe to call at any time; never throws.
+   *
+   * `waiting`: devices that could not be put on the list. `watching`: there is a device still to look at again.
+   */
+  async keepMemoryApprovals(agent: Agent): Promise<MemoryApprovals> {
+    const none: MemoryApprovals = { waiting: [], watching: false }
+    const vtaDid = this.agentAddress()
+    if (!vtaDid || !isHcpEnabled()) return none
+    // One at a time: a screen and a new session may both ask.
+    return withKeyLock(`keyring/hcp-approver:${vtaDid}`, async () => {
+      const client = await this.signedIn(agent, vtaDid)
+      const port = this.approvalsPort(client, vtaDid, agent)
+      // A temporary key is about to be replaced, and released VTAs would lose it from the list.
+      const manager = await Promise.resolve(this.identityStore(agent).getManager?.(vtaDid)).catch(() => undefined)
+      if (manager?.stage !== 'temporary' && !manager?.pendingNext) {
+        await recordSoleApprover(port).catch(() => undefined)
+      }
+      const store = this.pendingApprovers(agent)
+      const records = await store.list(vtaDid)
+      if (records.length === 0) return none
+      const state = await readApprovalsDevice(port)
+      if (state.kind === 'none') return none
+      if (state.kind === 'unchecked') return { waiting: [], watching: true }
+      // `add` with no list in effect would make the new device the only one asked: only ever added to a list that
+      // is there already. The VTA refuses it from a phone that is not on that list.
+      const hasList = state.kind === 'otherDevice' || (state.kind === 'thisPhone' && state.named)
+      const listed = state.kind === 'needed' ? [] : state.listed
+      const acl = await client.listAclChecked()
+      const result: MemoryApprovals = { waiting: [], watching: false }
+      for (const record of records) {
+        const step = pendingApproverStep(record, acl, listed, this.now())
+        if (step.kind === 'done') {
+          await store.remove(record)
+          continue
+        }
+        result.watching = true
+        const entry = acl.entries.find((e) => e.subject === record.did)
+        const next: PendingApprover = {
+          ...record,
+          // A grant whose answer was lost: taken from the list, for what a later key swap keeps.
+          ...(entry && !record.createdAt ? { createdAt: entry.createdAt, createdBy: entry.createdBy } : {}),
+          ...(step.kind === 'wait' ? { listedAs: record.did } : {}),
+        }
+        if (step.kind === 'add') {
+          const waiting = { did: step.did, ...(record.label ? { label: record.label } : {}) }
+          if (!hasList) {
+            result.waiting.push(waiting)
+          } else {
+            await addApprover(port, step.did).then(
+              () => {
+                next.listedAs = step.did
+              },
+              (error: unknown) => {
+                const refusal = approvalsRefusalOf(error)
+                result.waiting.push({ ...waiting, ...(refusal ? { refusal } : {}) })
+              }
+            )
+          }
+        }
+        // Listed under its lasting key: nothing more to do. Under the key it was granted with, it may still move.
+        if (next.listedAs && next.listedAs !== record.did) await store.remove(record)
+        else if (JSON.stringify(next) !== JSON.stringify(record)) await store.put(next)
+      }
+      return result
+    }).catch(() => none)
+  }
+
+  /** {@link recordSoleApprover} before a second administrator: where it cannot be done, nothing more is. */
+  private async keepSoleApprover(port: ApprovalsDevicePort): Promise<ApprovalsDevice> {
+    const state = await recordSoleApprover(port).catch((error: unknown) => {
+      throw new DeviceActionRefused('approvalsNotSet', error instanceof Error ? error.message : String(error))
+    })
+    // Served, but it did not answer: going on could leave two administrators and none named.
+    if (state.kind === 'unchecked' && state.served) throw new DeviceActionRefused('approvalsNotSet')
+    return state
+  }
+
+  private pendingApprovers(agent: Agent): PendingApproverStore {
+    return this.deps.pendingApprovers?.(agent) ?? new GenericRecordsPendingApprovers(agent)
+  }
+
+  /** Never waits for consent: the approver a rule names may be this phone, so the wait could not end. */
+  private approvalsPort(client: VtaClient, vtaDid: string, agent: Agent): ApprovalsDevicePort {
+    return {
+      managerDid: client.managerDid,
+      supportedTypes: async () =>
+        (isAgentLastKnownOn() ? await this.servedLastKnown(agent, vtaDid) : undefined) ?? client.supportedTypes(),
+      task: (type, payload) => client.task(type, payload, undefined, {}, undefined, { waitForConsent: false }),
+    }
   }
 
   /**
@@ -3751,6 +3920,7 @@ export class VtaAgentController {
       void this.noteReached(agent, link.vtaDid)
       void this.holdPersonaKeys(agent, link.vtaDid)
       void this.carryApprovers(agent, link.vtaDid)
+      void this.keepMemoryApprovals(agent)
     } catch (error) {
       // Signed in with an agent the app replaced meanwhile (an unlock): its client was closed, which is not a drop.
       if (this.retiredAgents.has(agent)) {
