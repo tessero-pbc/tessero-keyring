@@ -7,7 +7,7 @@
   "height": 10392,
   "sheet": {
     "file": "sheet.png",
-    "sha256": "5935b9f3cad1b94855d4670ad859d835ef320c51e41962f4b51c9ec0a198fc7e"
+    "sha256": "e671db5df8c4fe79df3d77a6b804aed497c56f17d219265929e0f424a260be9f"
   },
   "svgs": {
     "01-connect-name.svg": "b064a3a939442753a564d91a24a99880ddc0b95be17cb2fb5a4c282dcab08128",
@@ -27,7 +27,7 @@
     "15-room-agents-section.svg": "dd17800d06c9f9bd7884206d2035b73a6b72aabf9d1f9f496fbb8b1b7001ed81",
     "16-room-members-agents.svg": "8deb0cc9899d2055099772c93d48f317cf481340682a9df836b53b4b58738c33",
     "17-revoke.svg": "588bd887a4a4d712bddc7ccc42e3943ab1508b6fd5ebcff5a560071eb012a132",
-    "18-pairing-expired.svg": "70662f22bfb4b79c7cf21faa93a1f979da85c016c452ec4e14e4336e61d3b192",
+    "18-pairing-expired.svg": "0b4ead4ead9822ab131cd7df442b023fd0b6be69482bfdf5a1a94dc8f2a7b1f7",
     "19-settings-my-vta.svg": "a5c7a766a2afe694c61a954d1664c1d4ba67b9792b6260f062e88fc139204d6b",
     "20-change-memories.svg": "857927afcc3460ec890554920a592c6348ae57e50bbc1fa2f31d0fd3f682bfaf",
     "21-delete-memory.svg": "fb3ef2e8fd2343dfd9431a8960d8416d27b869a915c95888cf3eedb23c144058",
@@ -38,12 +38,13 @@
     "26-credential-in-memory.svg": "e9cbd472fe29bbc62a2b52febff2f7086510667c79bc6c07937cb4617b5790dd",
     "27-room-join-code.svg": "d8c9ae85c79b2849bb346f45af5a64fb4c45669378967e235dc700187c99bbad",
     "28-room-join-approve.svg": "4bfb84d000ec4e3104b14c557df7d49962a4f2a9bdfc08b02054b24a2b4ee0b6",
-    "29-d63-connect-form.svg": "a9bf9ffd4b02c56220ae727e27b31a262850a8a0cc8c0001e1c70d7c15e3004d",
-    "30-d63-waiting.svg": "49a4e6d34452aa5de2271d28535d6e4cd2135dac50983aeec9b5557ba61d847d",
-    "31-d63-number.svg": "1d333168183265cfc44fbdaff81cf462f354ba71c69292e198883027f0a93d0d",
-    "32-d63-approve.svg": "0b79bee0097aa96462c7a5f91218b41f0154f5ad818923390a6682defa63eae4",
-    "33-d63-no-terminal.svg": "adff25f9681b83ee345bb1a1210a6c5f163c80fa48d715410e8b0beb0e9ff191",
-    "34-d63-pin-mismatch.svg": "6d5add1ca33b076c5c0b231fb98afea48e9b603caefa259e810355d758c7d971",
-    "35-d63-waiting-for-agent.svg": "7c3e089d6b2167422d0a242e71d52a258aa7b9ffb71b45bccf1ae1a3a9f02666"
+    "29-d63-connect-form.svg": "3d650fb7d951e0869a61d93ee8e4b129111da25b146d55b76a0882b2dca10ee9",
+    "30-d63-waiting.svg": "532e689d2d414dd65a4e44da4ffc8eef1bd835120f2f9ee60a4395303e22e808",
+    "31-d63-number.svg": "ae73815ba5b926106d9bfa7c84bc1be3c91b7649526d8beebefa760cbdf4b17f",
+    "32-d63-approve.svg": "7d9e5c66b02f25ba8ccadaf2d7d71bb4791b624014f715b171cb0ed56d5775a2",
+    "33-d63-no-terminal.svg": "0ecec69201eb1424de0f400984df187e0b4cb679a1fc7c27bb88f3ff81d1f781",
+    "34-d63-pin-mismatch.svg": "a333555f898cc1a22b79efd2325e31ebe776c7d8c46da0f2989145e17ee142b5",
+    "35-d63-waiting-for-agent.svg": "7c3e089d6b2167422d0a242e71d52a258aa7b9ffb71b45bccf1ae1a3a9f02666",
+    "36-d63-scan.svg": "7b4fa8730eb28e29732fcb951e8b91ef64779140c81703dae64309ef40973fed"
   }
 }

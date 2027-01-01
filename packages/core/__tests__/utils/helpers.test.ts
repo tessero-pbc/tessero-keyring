@@ -67,9 +67,14 @@ describe('formatTime', () => {
   })
 
   test('trim with current year', () => {
-    const currentYear = new Date().getFullYear()
-    const result = formatTime(new Date(`January 1, ${currentYear} 03:24:00`), { trim: true })
-    expect(result).toBe('Jan 1')
+    // A fixed today: on January 1 itself the date below is today, and shows as a time.
+    jest.useFakeTimers({ now: new Date('June 15, 2025 12:00:00') })
+    try {
+      const result = formatTime(new Date('January 1, 2025 03:24:00'), { trim: true })
+      expect(result).toBe('Jan 1')
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('trim with previous year', () => {
@@ -338,11 +343,7 @@ describe('getAttributeFormats', () => {
 
   test('extracts formats from attributes with names', () => {
     const bundle = {
-      attributes: [
-        { name: 'birthdate', format: 'YYYYMMDD' },
-        { name: 'email', format: 'email' },
-        { name: 'noFormat' },
-      ],
+      attributes: [{ name: 'birthdate', format: 'YYYYMMDD' }, { name: 'email', format: 'email' }, { name: 'noFormat' }],
     }
     const result = getAttributeFormats(bundle)
     expect(result).toEqual({

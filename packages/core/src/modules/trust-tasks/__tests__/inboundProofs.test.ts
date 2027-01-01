@@ -37,6 +37,7 @@ import { ed25519 } from '@noble/curves/ed25519.js'
 // eslint-disable-next-line import/order
 import { signDocumentProof, verifyTrustTaskProof } from '@bifold/trust-tasks'
 
+import { roleGrantBody } from '../../../../__tests__/helpers/roleGrant'
 // eslint-disable-next-line import/order
 import {
   VETTING,
@@ -384,18 +385,13 @@ describe("Tessero Keyring's applicant opens every peer document before acting on
 async function vetterDesk(extra: { desk?: VettingDeskRequest[] } = {}) {
   const grant = await signDocumentProof(
     community.agent as never,
-    {
-      '@context': ['https://www.w3.org/ns/credentials/v2', 'https://firstperson.network/credentials/dtg/v1'],
-      type: ['VerifiableCredential', 'DTGCredential', 'EndorsementCredential'],
+    roleGrantBody({
       id: 'urn:uuid:grant-1',
       issuer: community.did,
+      subject: vetter.did,
       validFrom: new Date(new Date().getTime() - 86400000).toISOString(),
       validUntil: new Date(new Date().getTime() + 90 * 86400000).toISOString(),
-      credentialSubject: {
-        id: vetter.did,
-        endorsement: { type: 'CommunityRole', role: 'vetter', communityDid: community.did },
-      },
-    },
+    }),
     community.did,
     { kmsKeyId: 'sig', verificationMethodId: community.verificationMethodId }
   )
