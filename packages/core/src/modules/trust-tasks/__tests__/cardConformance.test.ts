@@ -25,10 +25,8 @@
  * presentation as `eligibility-v1.json`, with `expect.json`'s `eligibilityV1`
  * member naming what vta-sdk `verify_eligibility_vp` (vetting/eligibility.rs)
  * must be given — the check an openvtc applicant runs on it (openvtc-core
- * `vetting/inbound.rs:607-620`, at ed13d29). The presentation with the older
- * CommunityRole grant is still checked here, but no longer written. The
- * community is a did:key of its own so the upstream checker needs no network
- * to verify the grant.
+ * `vetting/inbound.rs:607-620`, at ed13d29). The community is a did:key of its
+ * own so the upstream checker needs no network to verify the grant.
  *
  * And every Trust Task document Keyring signs — to a peer, to a community, to
  * its VTA — made by the shipping code, written to `tasks/<name>.json`, with
@@ -80,6 +78,7 @@ jest.mock('../module/vtiAgent', () => ({
 }))
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
+import { roleGrantBody } from '../../../../__tests__/helpers/roleGrant'
 // eslint-disable-next-line import/order
 import {
   MAX_CARD_VALIDITY_MS,
@@ -315,18 +314,13 @@ describe('a Vetting Card from the shipping code, really signed', () => {
     const requestDocumentId = 'urn:uuid:request-conformance'
     const grant = await signDocumentProof(
       grantor.agent as never,
-      {
-        '@context': ['https://www.w3.org/ns/credentials/v2', 'https://firstperson.network/credentials/dtg/v1'],
-        type: ['VerifiableCredential', 'DTGCredential', 'EndorsementCredential'],
+      roleGrantBody({
         id: 'urn:uuid:grant-conformance',
         issuer: grantor.did,
+        subject: vetter.did,
         validFrom: new Date(new Date().getTime() - 86400000).toISOString(),
         validUntil: new Date(new Date().getTime() + 90 * 86400000).toISOString(),
-        credentialSubject: {
-          id: vetter.did,
-          endorsement: { type: 'CommunityRole', role: 'vetter', communityDid: grantor.did },
-        },
-      },
+      }),
       grantor.did,
       { kmsKeyId: 'community-key', verificationMethodId: grantor.verificationMethodId }
     )
@@ -552,18 +546,13 @@ describe('every Trust Task Tessero Keyring signs, from the shipping code', () =>
     // --- Peer: the vetter ------------------------------------------------------
     const grant = await signDocumentProof(
       community.agent as never,
-      {
-        '@context': ['https://www.w3.org/ns/credentials/v2', 'https://firstperson.network/credentials/dtg/v1'],
-        type: ['VerifiableCredential', 'DTGCredential', 'EndorsementCredential'],
+      roleGrantBody({
         id: 'urn:uuid:grant-tasks',
         issuer: community.did,
+        subject: vetter.did,
         validFrom: new Date(new Date().getTime() - 86400000).toISOString(),
         validUntil: new Date(new Date().getTime() + 90 * 86400000).toISOString(),
-        credentialSubject: {
-          id: vetter.did,
-          endorsement: { type: 'CommunityRole', role: 'vetter', communityDid: community.did },
-        },
-      },
+      }),
       community.did,
       { kmsKeyId: 'community-key', verificationMethodId: community.verificationMethodId }
     )

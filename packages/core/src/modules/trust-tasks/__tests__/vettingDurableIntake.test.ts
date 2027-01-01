@@ -52,6 +52,7 @@ import { signDocumentProof } from '@bifold/trust-tasks'
 
 // eslint-disable-next-line import/order
 import { readOneClock } from '../../../../__tests__/helpers/oneClock'
+import { roleGrantBody } from '../../../../__tests__/helpers/roleGrant'
 // eslint-disable-next-line import/order
 import { startPersonaInbox } from '../module/vtiPersonaInbox'
 // eslint-disable-next-line import/order
@@ -166,18 +167,13 @@ async function phone(options: { uses?: number } = {}) {
   await store.saveTicket(ticket)
   const credential = await signDocumentProof(
     community.agent as never,
-    {
-      '@context': ['https://www.w3.org/ns/credentials/v2', 'https://firstperson.network/credentials/dtg/v1'],
-      type: ['VerifiableCredential', 'DTGCredential', 'EndorsementCredential'],
+    roleGrantBody({
       id: 'urn:uuid:grant-1',
       issuer: community.did,
+      subject: vetter.did,
       validFrom: new Date(Date.now() - DAY_MS).toISOString(),
       validUntil: new Date(Date.now() + 90 * DAY_MS).toISOString(),
-      credentialSubject: {
-        id: vetter.did,
-        endorsement: { type: 'CommunityRole', role: 'vetter', communityDid: community.did },
-      },
-    },
+    }),
     community.did,
     { kmsKeyId: 'sig', verificationMethodId: community.verificationMethodId }
   )
